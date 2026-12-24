@@ -181,9 +181,14 @@ function grenzeAb(seite: AmpelSeite | null | undefined, ab: Farbe): number | nul
 	return null;
 }
 
-/** Einheit, in der die Ampel-Grenzwerte stehen (#2946); Rueckfall auf `unit` bei aelterer Antwort. */
+/** Groessen, deren Grenzen relativ zur Hoehe gelten (#3947), wie `AMPEL_RELATIV` in src/app/ampel.py. */
+const RELATIVE_GRENZEN: readonly string[] = ['freezing_level', 'snowfall_limit'];
+
+/** Einheit, in der die Ampel-Grenzwerte stehen (#2946); Rueckfall auf `unit` bei aelterer Antwort.
+ *  Relative Groessen tragen den Zusatz „rel.“ (#3947). */
 function grenzEinheit(eig: MetrikEigenschaften | undefined): string {
-	return eig?.threshold_unit || eig?.unit || '';
+	const einheit = eig?.threshold_unit || eig?.unit || '';
+	return einheit && RELATIVE_GRENZEN.includes(eig!.id) ? `${einheit} rel.` : einheit;
 }
 
 /** „grün: a bis b {Einheit}“ / „grün: ab …“ / „grün: bis …“ / „immer grün“ (AC-15). */
@@ -215,16 +220,22 @@ export const HINWEIS_IDS: readonly string[] = [
 	'sunshine'
 ];
 
+/** Vom Metrik-Hinweis abweichende Schluessel je Kontext (#3947): Orte haben keine „hoechste Stelle“. */
+const HINWEIS_JE_KONTEXT: Record<Kontext, Record<string, string>> = {
+	route: {},
+	vergleich: Object.fromEntries(RELATIVE_GRENZEN.map((id) => [id, 'wetter.hinweis.ueber_ortshoehe']))
+};
+
 /** Katalogschluessel des Hinweises: Vorbote vor reiner Anzeige (#2955, Luftdruck) vor Metrik-Hinweis; sonst keiner. */
-export function hinweisSchluessel(id: string, eig: MetrikEigenschaften | undefined): string | null {
+export function hinweisSchluessel(id: string, eig: MetrikEigenschaften | undefined, context: Kontext): string | null {
 	if (eig?.is_precursor) return 'wetter.untertitel.vorbote';
 	if (eig?.display_only) return 'wetter.untertitel.nur_anzeige';
-	return HINWEIS_IDS.includes(id) ? `wetter.hinweis.${id}` : null;
+	return HINWEIS_JE_KONTEXT[context][id] ?? (HINWEIS_IDS.includes(id) ? `wetter.hinweis.${id}` : null);
 }
 
 /** Untertitel unter dem Metrik-Namen: `[Einheit, Hinweis]` mit „ · “ verbunden, ohne leere Teile. */
-export function untertitel(id: string, eig: MetrikEigenschaften | undefined, uebersetze: (schluessel: string) => string): string {
-	const k = hinweisSchluessel(id, eig);
+export function untertitel(id: string, eig: MetrikEigenschaften | undefined, uebersetze: (schluessel: string) => string, context: Kontext): string {
+	const k = hinweisSchluessel(id, eig, context);
 	return [grenzEinheit(eig), k ? uebersetze(k) : ''].filter(Boolean).join(' · ');
 }
 

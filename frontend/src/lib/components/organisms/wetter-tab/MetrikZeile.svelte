@@ -8,10 +8,11 @@
 	import { t } from '$lib/i18n';
 	import AmpelLeiste from './AmpelLeiste.svelte';
 	import GrenzenEditor from './GrenzenEditor.svelte';
-	import { alarmAbOptionen, erklaersatz, gruenZeile, untertitel, type AlarmAb, type Farbe, type KatalogModell, type MetrikEigenschaften } from '../../shared/wetter-tab/ampelModell.ts';
+	import { alarmAbOptionen, erklaersatz, gruenZeile, untertitel, type AlarmAb, type Farbe, type KatalogModell, type Kontext, type MetrikEigenschaften } from '../../shared/wetter-tab/ampelModell.ts';
 
 	interface Props {
 		id: string;
+		context: Kontext;
 		name: string;
 		eig: MetrikEigenschaften;
 		eintrag: AmpelMetrik | undefined;
@@ -26,7 +27,7 @@
 		onWert: (seite: 'lower' | 'upper', farbe: Farbe, wert: number | null) => void;
 		onGewitter: (stufe: 'mittel' | 'hoch', farbe: Farbe) => void;
 	}
-	let { id, name, eig, eintrag, thunder, offen, abweichend, vorlageLabel, fehler, onEntfernen, onAlarmAb, onGrenzen, onWert, onGewitter }: Props = $props();
+	let { id, context, name, eig, eintrag, thunder, offen, abweichend, vorlageLabel, fehler, onEntfernen, onAlarmAb, onGrenzen, onWert, onGewitter }: Props = $props();
 
 	const istGewitter = $derived(eig.allowed_sides === 'level');
 	const optionen = $derived(alarmAbOptionen(id, eig));
@@ -55,7 +56,7 @@
 	const stufe = $derived(eintrag?.alarm_ab ?? 'never');
 	// #2913 Fix Metrik-Liste (AC-5): Untertitel `Einheit · Hinweis` (Mockup Z. ~434), Hinweis aus dem Katalog.
 	// i18n-dynamic: wetter.hinweis.
-	const unter = $derived(untertitel(id, eig, (k) => $t(k as 'wetter.untertitel.vorbote')));
+	const unter = $derived(untertitel(id, eig, (k) => $t(k as 'wetter.untertitel.vorbote'), context));
 </script>
 
 <!-- #2966 AC-4: Haken grenzen-<id> nur, solange die Grenzen offen sind („Fertig“ liegt im Bereich). -->
