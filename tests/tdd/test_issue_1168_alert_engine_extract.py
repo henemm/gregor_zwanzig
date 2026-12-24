@@ -469,7 +469,6 @@ def test_ac3_engine_evaluates_generic_point_data_without_trip():
         cooldown_minutes=0,
         quiet_from=None,
         quiet_to=None,
-        metric_alert_levels={"precipitation_sum": "standard"},
         channels={"telegram"},
         display_config=UnifiedWeatherDisplayConfig(
             trip_id="", metrics=[MetricConfig(metric_id="precipitation", enabled=True)],
@@ -531,7 +530,6 @@ def test_ac3_engine_evaluates_generic_activation_gap_without_explicit_levels():
         cooldown_minutes=0,
         quiet_from=None,
         quiet_to=None,
-        metric_alert_levels=None,  # KEIN expliziter Level-Eintrag
         channels={"telegram"},
         display_config=display_config,
         ampel=AMPEL_ALLGEMEIN,  # #2793 S2b: Abo-Ampel ist Pflicht

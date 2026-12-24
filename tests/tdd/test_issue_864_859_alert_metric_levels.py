@@ -127,19 +127,19 @@ class TestVisibilityThresholdCrossing:
 # ───────────────────────── AC-11: trip_alert Prioritätskette ─────────────────
 
 class TestTripAlertPriority:
-    """AC-11: trip_alert.py liest metric_alert_levels vor alert_preset."""
+    """AC-11, abgelöst mit #3960: weder metric_alert_levels noch alert_preset
+    bestimmen die Schwelle, sondern „Alarm ab“."""
 
-    def test_metric_alert_levels_takes_priority_over_alert_preset(self):
+    def test_alarm_ab_statt_metric_alert_levels_und_alert_preset(self):
         """
-        metric_alert_levels={'thunder_onset':'off'} UND alert_preset='entspannt':
-        metric_alert_levels gewinnt, der vorgezogene Gewitterbeginn bleibt still.
-        Mit 'standard' reicht 1 h (bei 'entspannt' wären es 2 h). #3946: geprüft
-        am echten Weg der Engine; andere Größen folgen allein der Ampel.
+        alert_preset='entspannt' und jede alte Stufe für 'thunder_onset': der um
+        1 h vorgezogene Gewitterbeginn meldet (bei 'entspannt' wären es 2 h),
+        solange „Alarm ab“ nicht „Nie“ ist. Geprüft am echten Weg der Engine.
         """
         from datetime import datetime, timezone
 
         from app.ampel import resolve_ampel
-        from app.models import SegmentWeatherSummary, UnifiedWeatherDisplayConfig
+        from app.models import MetricConfig, SegmentWeatherSummary, UnifiedWeatherDisplayConfig
         from services.deviation_alert_engine import DeviationAlertEngine
         from services.point_weather import AlertEvaluationConfig, PointWeatherData
 
@@ -149,14 +149,17 @@ class TestTripAlertPriority:
                 aggregated=SegmentWeatherSummary(thunder_onset_utc=datetime(2026, 6, 23, stunde)),
                 fetched_at=datetime.now(timezone.utc), provider="tdd-864")
 
-        for stufe, gemeldet in (("off", []), ("standard", ["thunder_onset_utc"])):
-            dc = UnifiedWeatherDisplayConfig(
-                trip_id="tdd-864-priority", alert_preset="entspannt",
-                metric_alert_levels={"thunder_onset": stufe})
-            config = AlertEvaluationConfig(
-                metric_alert_levels=dc.metric_alert_levels, display_config=dc, ampel=resolve_ampel({}))
-            changes = DeviationAlertEngine().evaluate([punkt(15)], [punkt(14)], config, {}).changes
-            assert [c.metric for c in changes] == gemeldet, stufe
+        for stufe in ("off", "entspannt", "standard"):
+            for ab, gemeldet in (("never", []), ("orange", ["thunder_onset_utc"])):
+                dc = UnifiedWeatherDisplayConfig(
+                    trip_id="tdd-864-priority", alert_preset="entspannt",
+                    metrics=[MetricConfig(metric_id="thunder", enabled=True)],
+                    metric_alert_levels={"thunder_onset": stufe})
+                ampel = resolve_ampel({"display_config": {"ampel": {
+                    "template": "allgemein", "metrics": {"thunder": {"alarm_ab": ab}}}}})
+                config = AlertEvaluationConfig(display_config=dc, ampel=ampel)
+                changes = DeviationAlertEngine().evaluate([punkt(15)], [punkt(14)], config, {}).changes
+                assert [c.metric for c in changes] == gemeldet, (stufe, ab)
 
     def test_metric_alert_levels_off_for_all_produces_no_rules(self):
         """metric_alert_levels mit allen Metriken='off' → leere Regel-Liste."""

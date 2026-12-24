@@ -413,7 +413,7 @@ def test_ac7_compare_path_via_deviation_alert_engine_inherits_conversion():
 
     config = AlertEvaluationConfig(
         cooldown_minutes=0, quiet_from=None, quiet_to=None,
-        metric_alert_levels={"cape": "standard"}, channels={"email"},
+        channels={"email"},
         ampel=AMPEL_ALLGEMEIN,  # #2793 S2b: Abo-Ampel ist Pflicht
     )
     engine = DeviationAlertEngine()
@@ -676,7 +676,7 @@ def test_engine_modellwechsel_ergibt_kein_ausgeloestes_ergebnis():
 
     config = AlertEvaluationConfig(
         cooldown_minutes=0, quiet_from=None, quiet_to=None,
-        metric_alert_levels={"cape": "standard"}, channels={"email"},
+        channels={"email"},
         ampel=AMPEL_ALLGEMEIN,  # #2793 S2b: Abo-Ampel ist Pflicht
     )
     engine = DeviationAlertEngine()
@@ -718,7 +718,7 @@ def test_engine_gleiches_modell_loest_weiterhin_aus():
 
     config = AlertEvaluationConfig(
         cooldown_minutes=0, quiet_from=None, quiet_to=None,
-        metric_alert_levels={"cape": "standard"}, channels={"email"},
+        channels={"email"},
         ampel=AMPEL_ALLGEMEIN,  # #2793 S2b: Abo-Ampel ist Pflicht
     )
     engine = DeviationAlertEngine()

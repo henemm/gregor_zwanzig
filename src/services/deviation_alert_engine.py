@@ -19,9 +19,10 @@ from typing import List, Optional, Set
 from zoneinfo import ZoneInfo
 
 from app.models import AlertMetric, AlertRule, ChangeSeverity, GPXPoint, WeatherChange
-from services.alert_preset import ONSET_METRICS, make_level_rule
+from services.alert_preset import make_level_rule
 from services.point_weather import AlertEvaluationConfig, PointWeatherData
 from services.weather_change_detection import (
+    _ALERT_METRIC_TO_CATALOG_ID,
     WeatherChangeDetectionService,
     is_alert_metric_active,
 )
@@ -35,28 +36,26 @@ _BEGINN_GROESSEN: tuple[AlertMetric, ...] = (
 )
 
 
-def beginn_regeln(config: AlertEvaluationConfig) -> list[AlertRule]:
-    """Regeln der Beginn-Alarme (Gewitter, Starkregen) -- die einzigen Alarme,
-    die noch einer Schwelle statt der Ampel folgen (Issue #2793 S2b, #3946).
+def beginn_regeln(config: AlertEvaluationConfig, ampel: dict) -> list[AlertRule]:
+    """Regeln der Beginn-Alarme (Gewitter, Starkregen): Schwelle ist immer
+    'standard' (ab 1 h frueher, ab 3 h spaeter).
 
-    Die Stufe kommt aus `metric_alert_levels`. Fehlt sie, gilt 'standard', wenn
-    die Groesse im Reiter Wetter aktiv ist bzw. (ohne `display_config`) der
-    Erbauer Teil-Angaben ergaenzen laesst. 'off' und abgewaehlt: keine Regel.
-    Ein Abo ohne Stufen UND ohne Metrik-Auswahl hat keine Beginn-Alarme.
+    Ob gemeldet wird, entscheidet „Alarm ab" der Groesse in der aufgeloesten
+    ``ampel`` (alles ausser „Nie", Issue #3960) UND die Auswahl im Reiter Wetter
+    bzw. ohne `display_config` der Schalter des Vergleichs. Eine leere
+    Metrik-Auswahl hat keine Beginn-Alarme.
     """
-    levels = config.metric_alert_levels or {}
+    from services.ampel_alarm import alarm_ab_rang
+
     dc = config.display_config
-    if dc is not None and not levels and not dc.metrics:
+    if not (config.supplement_missing_levels if dc is None else dc.metrics):
         return []
-    groessen = [AlertMetric(m) for m in levels if m in ONSET_METRICS]
-    if dc is not None or config.supplement_missing_levels:
-        groessen += [m for m in _BEGINN_GROESSEN if m.value not in levels]
-    regeln = [
-        make_level_rule(m.value, levels.get(m.value, "standard"))
-        for m in groessen
-        if dc is None or is_alert_metric_active(m, dc)
+    return [
+        make_level_rule(m.value, "standard")
+        for m in _BEGINN_GROESSEN
+        if any(alarm_ab_rang(ampel, cid) for cid in _ALERT_METRIC_TO_CATALOG_ID[m])
+        and (dc is None or is_alert_metric_active(m, dc))
     ]
-    return [r for r in regeln if r is not None]
 
 
 @dataclass
@@ -277,7 +276,7 @@ class DeviationAlertEngine:
         ampel = self._ampel(config)
         ampel_report = ampel_changes(cached, fresh, config, alert_state, ampel)
         beginn = self._detect_all_changes(
-            WeatherChangeDetectionService.from_alert_rules(beginn_regeln(config)),
+            WeatherChangeDetectionService.from_alert_rules(beginn_regeln(config, ampel)),
             cached, fresh)
         to_report = ampel_report + self._filter_against_alert_state(beginn, alert_state)
         if not to_report:

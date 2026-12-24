@@ -45,7 +45,7 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
   - **D1 Sprung-Schwelle** = heutige Spalte „standard“ der Δ-Tabelle (`alert_preset._PRESET_TABLE`): Temperatur oben 6 °C, unten 5 °C, Wind 25 km/h, Böen 20 km/h, Niederschlag 10 mm, Neuschnee 8 cm; Sicht, UV und Gewitter ohne Sprung-Zweig. Innerhalb einer Farbe ab „Alarm ab“ meldet eine Änderung zum Schlechteren ab dieser Größe („weiter rot, großer Sprung“).
   - **D2 Entwarnung** nur beim Fallen unter „Alarm ab“. Ein Rückgang innerhalb des Alarmbereichs (z. B. rot → orange bei „Alarm ab Orange“) bleibt stumm.
   - **D3 Dringlichkeit aus der Farbe:** gelb gering, orange mittel, rot hoch; bei der Entwarnung die verlassene Farbe. Mehrere Ereignisse: die höchste. Ersetzt „Δ/Schwelle“ und „Entwarnung immer hoch“ für die Ampel-Metriken.
-  - **D4 Nullgradgrenze und Beginn-Verschiebung** (Gewitter, Starkregen) laufen bis S7 auf der heutigen Δ-Logik weiter (`metric_alert_levels`, heutige Dringlichkeit, heutiger Text). CAPE und die `*_change`-Delta-Metriken lösen nicht mehr eigenständig aus.
+  - **D4 Nullgradgrenze und Beginn-Verschiebung** (Gewitter, Starkregen) laufen bis S7 auf der heutigen Δ-Logik weiter (`metric_alert_levels`, heutige Dringlichkeit, heutiger Text; *beendet am 2026-12-24, siehe Nachtrag unten*). CAPE und die `*_change`-Delta-Metriken lösen nicht mehr eigenständig aus.
 - **Nachtrag D5 · Puffer an der Schwelle (Hysterese)** (PO-Entscheidung E1, 2026-11-29, Issue #3556, Spec `fix_3556_alarm_schwellen_puffer.md`). Ergänzt D2, ohne sie abzulösen: D2 regelte das Pendeln an der Farbschwelle nicht (der Pendelschutz des früheren Grenzwert-Alarms, ADR-0040, war nicht übernommen worden). Anlass: Orts-Vergleich-Alarm Niederschlag 4,0 → 5,0 („gestiegen“) → 4,95 („Entwarnung“), angezeigt als „5,0 mm → 5,0 mm“.
   - **Fester Puffer je Metrik, vom System festgelegt** (wie die Sprung-Größe, nicht je Trip einstellbar, abgelegt im Kern `AmpelFeld.puffer`, nicht in `_PRESET_TABLE`): Niederschlag 0,5 mm · Wind 3 km/h · Böen 3 km/h · Temperatur (oben und unten) 1 °C · Neuschnee 1 cm · Sicht 100 m · UV 1 · Gewitter kein Puffer (diskrete Stufen).
   - **Wirkt in beide Richtungen, relativ zur zuletzt gemeldeten Farbe** (sonst dem Anker): eine höhere Farbe gilt erst ab Schwelle + Puffer, die bisherige bleibt, bis der Wert unter Schwelle − Puffer fällt; bei „niedriger = schlimmer“ (Tagestief, Sicht) gespiegelt. Beispiel Niederschlag, Orange ab 5 mm: Alarm erst ab 5,5 mm, Entwarnung erst unter 4,5 mm. Beim Rückgang über mehrere Stufen gilt der Puffer jeder Zwischenstufe: die neue Farbe ist die höchste Stufe zwischen der zuletzt gemeldeten und der Rohfarbe, deren Schwelle − Puffer (oben) bzw. Schwelle + Puffer (unten) der Wert noch erreicht; daher kann eine Entwarnung von orange auf gelb statt grün enden, solange der Wert im Gelb-Puffer liegt. Sprung-Zweig (D1) unverändert.
@@ -67,6 +67,13 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
 - Einzige verbleibende Ausnahme: Sonnenstunden stündlich (Stundentabelle, Telegram-Stunde), weil dort stündlich DNI-Werte stehen.
 - Ob eine Stelle färbt, entscheidet allein `faerbt_an(stelle, metrik)` in `src/app/ampel.py`; der Orte-Stundenverlauf ist dafür die eigene Stelle `orte_stunden`. Keine zweite Liste je Renderer (ADR-0127).
 - Überholt in diesem Punkt: die Bestandsausnahmen in `docs/specs/modules/feat_2799_s7_ampel_weitere.md`, `feat_2799_s7a1_ampel_ableitung.md` (AC-5 „ungefärbt“) und `feat_2799_s7a2_ampel_aktivierung.md`. Spec: `docs/specs/modules/feat_3260_s3c_faerbung_eine_quelle.md`.
+
+### Nachtrag 2026-12-24 · Übergangsregel D4 beendet (Issues #3960, #3961)
+
+- Der Alarm „Beginn früher/später“ (Gewitter, Starkregen) folgt „Alarm ab“ der jeweiligen Größe: „Nie“ schaltet ihn ab, jede andere Wahl meldet ab 1 h früher und ab 3 h später (die frühere Stufe „standard“). Dringlichkeit und Text bleiben. Die Nullgradgrenze war schon seit #3944 aus D4 heraus.
+- Die alten Empfindlichkeitsstufen (`metric_alert_levels`) wirken damit auf keinen Alarm mehr: nicht auf den Beginn, nicht als „aus“ der Nullgradgrenze, nicht als Alarmquelle, nicht im Test-Alarm und nicht in der Nacht-Gewitter-Warnung (ADR-0133, Nachtrag). Sie bleiben gespeichert (ADR-0101), eine Migration gibt es nicht.
+- Eine leere Metrik-Auswahl löst weiter keinen Beginn-Alarm aus.
+- Spec: `docs/specs/fast/feat-3960-alarme-folgen-alarm-ab.md`.
 
 ## Verworfene Alternativen
 

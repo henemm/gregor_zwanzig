@@ -16,7 +16,7 @@
 //
 //       export function tripWetterAlarmAktiv(trip: Trip, vorlagen?: VorlagenAmpeln | null,
 //                                            eig?: Record<string, MetrikEigenschaften> | null): boolean
-//         bisherige Quellen (Preset, Stufen, Regeln, alert_on_changes) ODER Ampel-Alarmquelle
+//         bisherige Quellen (Preset, Regeln, alert_on_changes; alte Stufen seit #3960 nicht mehr) ODER Ampel-Alarmquelle
 //         des Servers (src/services/trip_alert.py ampel_alarmquelle_aktiv): nur wenn
 //         display_config.ampel gesetzt, mindestens eine aktive, alarmfähige Metrik mit
 //         „Alarm ab" ≠ never auf der aufgelösten Ampel. Einparametriger Aufruf bleibt gültig.
@@ -82,16 +82,16 @@ const FAELLE: Record<string, Json> = {
 };
 
 /** Erwartung aus der echten Server-Regel (Python), nicht aus einer Frontend-Kopie. */
-function serverAktiv(): Record<string, boolean> {
+function serverAktiv(faelle = FAELLE, regel = 'ampel_alarmquelle_aktiv'): Record<string, boolean> {
 	const PY = [
 		'import sys, json',
 		"sys.path.insert(0, 'src'); sys.path.insert(0, '.')",
 		'from app.loader import load_trip_from_dict',
-		'from services.trip_alert import ampel_alarmquelle_aktiv',
+		`from services.trip_alert import ${regel} as regel`,
 		'faelle = json.loads(sys.stdin.read())',
-		'print(json.dumps({k: bool(ampel_alarmquelle_aktiv(load_trip_from_dict(v))) for k, v in faelle.items()}))'
+		'print(json.dumps({k: bool(regel(load_trip_from_dict(v))) for k, v in faelle.items()}))'
 	].join('\n');
-	const out = execFileSync('uv', ['run', 'python3', '-c', PY], { cwd: REPO, encoding: 'utf-8', input: JSON.stringify(FAELLE) });
+	const out = execFileSync('uv', ['run', 'python3', '-c', PY], { cwd: REPO, encoding: 'utf-8', input: JSON.stringify(faelle) });
 	return JSON.parse(out.trim().split('\n').pop()!);
 }
 
@@ -144,6 +144,27 @@ describe('AC-32 U4: „Alarm aktiv" folgt der Server-Regel ampel_alarmquelle_akt
 		assert.equal(soll['ohne ampel-Schlüssel (Altbestand)'], false, 'Fixtur-Schutz: ohne ampel-Schlüssel alarmiert der Server nicht');
 		const abweichung = Object.keys(FAELLE).filter((k) => m.tripWetterAlarmAktiv(FAELLE[k], aufgeloestVon(FAELLE[k]), eig) !== soll[k]);
 		assert.deepEqual(abweichung, [], `Übersicht weicht vom Server ab: ${abweichung.map((k) => `${k} (Server ${soll[k]})`).join('; ')}`);
+	});
+
+	test('#3960 AC-5: alte Stufen zählen weder im Alarm-Lauf noch in der Übersicht', async () => {
+		const m = await modell();
+		const { eig } = await umgebung();
+		const stufen = { metric_alert_levels: { wind_gust: 'sensibel', thunder_onset: 'off' } };
+		const mitStufen = Object.fromEntries(
+			Object.entries(FAELLE).map(([k, t]) => [k, { ...t, display_config: { ...t.display_config, ...stufen } }])
+		);
+		const soll = {
+			'ohne ampel-Schlüssel (Altbestand)': false,
+			'nur Vorlage „allgemein" (Böen Alarm ab Orange)': true,
+			'Böen „Alarm ab" nie': false,
+			'Böen Alarm ab Rot': true,
+			'Böen abgewählt': false
+		};
+		const uebersicht = Object.fromEntries(
+			Object.entries(mitStufen).map(([k, t]) => [k, m.tripWetterAlarmAktiv(t, aufgeloestVon(t), eig)])
+		);
+		assert.deepEqual(serverAktiv(mitStufen, 'trip_alarmquelle_aktiv'), soll, 'Alarm-Lauf');
+		assert.deepEqual(uebersicht, soll, 'Trip-Übersicht');
 	});
 
 	test('einparametriger Aufruf bleibt gültig (bisherige Quellen unverändert)', async () => {

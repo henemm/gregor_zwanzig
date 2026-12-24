@@ -240,7 +240,7 @@ def is_alert_metric_active(
     aktiv für Alarm-Zwecke gelten.
 
     Issue #961: Schließt die Lücke zwischen Weather-Tab (`display_config.metrics[]`)
-    und Alarm-Regeln (`metric_alert_levels`). OR-Verknüpfung bei Mehrfach-Mapping
+    und Alarm-Regeln. OR-Verknüpfung bei Mehrfach-Mapping
     (aktuell SNOW_LINE → snowfall_limit/freezing_level; Übergangslösung, siehe Spec
     fix_961 und Issue #959).
 

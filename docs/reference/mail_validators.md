@@ -1173,9 +1173,10 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      mit `enabled` in `display_config.metrics` (Tagestief: `temperature` oder
      `temperature_cold`, ein `temperature_cold` mit `enabled: false` wählt es verbindlich ab),
      dazu eine offene Alarmquelle (Ampel-Abo, `alert_preset` ≠ `deaktiviert`,
-     `metric_alert_levels`, aktive `alert_rules`-Regel oder `report_config.alert_on_changes`
-     nicht aus). Orte: `active_metrics` fehlt = jede Metrik, sonst nur die gewählten
-     Schlüssel (`gust_max_kmh`, `precip_sum_mm`, `temp_min_c` … oder `{metric_id, aggregation}`).
+     aktive `alert_rules`-Regel oder `report_config.alert_on_changes` nicht aus; die alten
+     Stufen `metric_alert_levels` zählen seit #3960 nicht mehr). Orte: `active_metrics` fehlt =
+     jede Metrik, sonst nur die gewählten Schlüssel (`gust_max_kmh`, `precip_sum_mm`,
+     `temp_min_c` … oder `{metric_id, aggregation}`).
      `alert_rules` und `metric_alert_levels` schalten **keine** Ampel-Metrik ein oder aus.
      HTML- und Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen
      seit dem Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ bzw.
@@ -1215,7 +1216,7 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      `Abweichungs-Alarm trip|vergleich|trip-schwelle|vergleich-schwelle gesendet: …`). Die
      Schwellen-Mails tragen Ereignisse wie der Test-Alarm (#3441, `|neu − alt| = 1,2 × Schwelle`,
      ohne Ampel-Art) aus `trip_schwelle.json` (`alert_rules`: Böen 50 → Einzel-Karte) bzw.
-     `vergleich_schwelle.json` (`metric_alert_levels`: Böen und Gewitter, zwei Orte); so wird der
+     `vergleich_schwelle.json` (`active_metrics`: Böen und Gewitter, zwei Orte); so wird der
      Kern-Test rot, wenn der Prüfer den Schwellen-Aufbau der Staging-Mail nicht mehr kennt.
 
 ### Schwellen-Zweig (seit #3691, Paket #3692)
@@ -1245,9 +1246,9 @@ Schwellen-Ereignissen ist erlaubt; jedes Ereignis wird nach seinem Zweig geprüf
   („N values above the alert threshold“) genau die Zahl aller Ereignisse (auch unter Schwelle),
   in einer reinen Ampel-Mail bleibt sie eine Obergrenze (S1).
 - **Alarmfähigkeit:** Trip: Metrik in einer aktiven Regel `alert_rules`; ohne aktive Regel ist
-  nur Böen erlaubt (Rückfall-Schwelle 50). Vergleich: Metrik in `metric_alert_levels` nicht
-  `off` (fehlende Einträge gelten als `standard`) und, falls `active_metrics` gesetzt ist, dort
-  gewählt.
+  nur Böen erlaubt (Rückfall-Schwelle 50). Vergleich: Metrik mit Standardschwelle
+  (`STANDARD_LEVELS`) und, falls `active_metrics` eine Liste ist, dort gewählt; ohne Liste gelten
+  alle. Die alten Stufen `metric_alert_levels` wirken nicht, auch `off` nicht (#3960).
 - **T6:** Wortlaute DE/EN, Einheiten, Stufenwörter, Regel-Zuordnung und Rückfall stehen von Hand
   in `_deviation_schwelle.py`, kein Import aus `src/`.
 - **Grenze:** Schwellen-Ereignisse werden auf Form, Pfeil, Betrag, Urteil, Einheit und Alarmfähigkeit

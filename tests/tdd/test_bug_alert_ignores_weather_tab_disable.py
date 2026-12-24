@@ -40,8 +40,7 @@ def _gemeldet(metrics: list[MetricConfig], levels: dict, alt: dict, neu: dict) -
             fetched_at=datetime.now(timezone.utc), provider="tdd-961", bezug_m=1000.0)
 
     dc = UnifiedWeatherDisplayConfig(trip_id="tdd-961", metrics=metrics, metric_alert_levels=levels)
-    config = AlertEvaluationConfig(
-        metric_alert_levels=levels, display_config=dc, ampel=resolve_ampel({}))
+    config = AlertEvaluationConfig(display_config=dc, ampel=resolve_ampel({}))
     return {c.metric for c in DeviationAlertEngine().evaluate([punkt(alt)], [punkt(neu)], config, {}).changes}
 
 

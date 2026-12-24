@@ -174,10 +174,11 @@ export function tripAlarmAbText(
 
 /** Hat der Trip Wetter-Änderungs-Alarme? Spiegel der Backend-Regel
  *  (src/services/trip_alert.py `trip_alarmquelle_aktiv` + report_config.alert_on_changes;
- *  fehlendes Feld lädt src/app/loader.py als True): Preset, Stufen, Regeln
+ *  fehlendes Feld lädt src/app/loader.py als True): Preset, Regeln
  *  ODER Ampel-Alarmquelle (`ampel_alarmquelle_aktiv`: nur mit `display_config.ampel`,
  *  mindestens eine gewählte, alarmfähige Metrik mit „Alarm ab" ≠ nie auf der aufgelösten Ampel).
- *  Ohne Auflösung/Katalog zählen nur die bisherigen Quellen. Amtliche Warnungen zählen nicht. */
+ *  Ohne Auflösung/Katalog zählen nur die übrigen Quellen. Amtliche Warnungen und die alten
+ *  Stufen `metric_alert_levels` (#3960) zählen nicht. */
 export function tripWetterAlarmAktiv(
 	trip: Trip,
 	aufgeloest?: Aufgeloest | null,
@@ -185,11 +186,10 @@ export function tripWetterAlarmAktiv(
 ): boolean {
 	const dc = trip.display_config;
 	const hatPreset = !!dc?.alert_preset && dc.alert_preset !== 'deaktiviert';
-	const hatStufen = !!dc?.metric_alert_levels && Object.keys(dc.metric_alert_levels).length > 0;
 	const hatRegel = (trip.alert_rules ?? []).some((r) => r.enabled);
 	const rc = trip.report_config;
 	const beiAenderung = !!rc && (rc.alert_on_changes === undefined ? true : !!rc.alert_on_changes);
-	if (hatPreset || hatStufen || hatRegel || beiAenderung) return true;
+	if (hatPreset || hatRegel || beiAenderung) return true;
 	// Wie der Server: die Ampel-Alarmquelle greift nur, wenn das Abo den Schlüssel `ampel` trägt.
 	if ((dc as { ampel?: unknown } | undefined)?.ampel == null) return false;
 	const z = tripAlarmZaehler(trip, aufgeloest, eig);

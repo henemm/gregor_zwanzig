@@ -146,10 +146,6 @@ def _dringlichkeit_des_laufs(uid: str, trip, paar: tuple[float, float], at: date
     cached, fresh = _lage(paar)
     config = AlertEvaluationConfig(
         cooldown_minutes=trip.alert_cooldown_minutes,
-        metric_alert_levels=(
-            getattr(trip.display_config, "metric_alert_levels", None)
-            if trip.display_config else None
-        ),
         display_config=trip.display_config,
         zone=anchor_tz(trip, at),
         ampel=resolve_ampel(trip),  # #2793 S2b: wie TripAlertService
@@ -1358,7 +1354,6 @@ def test_ac14_die_geteilte_engine_bleibt_in_signatur_und_verhalten_unveraendert(
         cached, fresh = _lage(LAGE_HIGH)
         config = AlertEvaluationConfig(
             cooldown_minutes=COOLDOWN_MIN,
-            metric_alert_levels=trip.display_config.metric_alert_levels,
             display_config=trip.display_config,
             zone=anchor_tz(trip, _AT),
             ampel=resolve_ampel(trip),  # #2793 S2b: wie TripAlertService

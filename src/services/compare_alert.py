@@ -31,7 +31,6 @@ from services import alert_retry_backoff, parallel_fetch
 import services.alert_urgency as alert_urgency
 from services.alert_gate import check_briefing_imminent
 from services.alarm_anchor_basis import aelteste_basis, kanal_basis
-from services.alert_preset import _PRESET_TABLE
 from services.alert_check_state import report_unit_failure
 from services.briefing_slots import compare_slot_store
 from services.alert_state import AlertStateService
@@ -58,9 +57,6 @@ from utils.timezone import (
 
 logger = logging.getLogger("compare_alert")
 
-# B2 (Spec): alle 12 Tabellenmetriken auf "standard" — äquivalent zu
-# expand_per_metric_levels(..., display_config=None) mit allen Stufen "standard".
-_STANDARD_METRIC_LEVELS: dict[str, str] = {row[0].value: "standard" for row in _PRESET_TABLE}
 _DEFAULT_COOLDOWN_MINUTES = 120
 # Issue #1584 Scheibe C: Hoechstalter des Δ-Ankers. Ohne aktuellen
 # Briefing-Stand gibt es keinen validen Vergleichspunkt (ADR-0009) — ein
@@ -120,14 +116,9 @@ def vergleich_alarm_groessen(preset: dict) -> dict:
     """Die Felder von ``AlertEvaluationConfig``, die bestimmen, welche Groessen
     der Alarm fuer dieses Preset prueft."""
     return {
-        "metric_alert_levels": (
-            (preset.get("display_config") or {}).get("metric_alert_levels")
-            or _STANDARD_METRIC_LEVELS
-        ),
         "display_config": CompareAlertService._display_config_from_active_metrics(preset),
-        # Issue #1971: das Preset-`metric_alert_levels` ist eine TEIL-Angabe —
-        # eine später eingeführte Metrik (Beginn-Alarme #1468) steht darin
-        # nicht und bliebe ohne `active_metrics` (display_config=None) still.
+        # Issue #1971: ohne `active_metrics` (display_config=None) gelten alle
+        # Größen als gewählt, sonst bliebe ein nie eingestelltes Preset still.
         "supplement_missing_levels": True,
         # Issue #2793 S2b: Abo-Ampel des Presets (ampel.template -> profil).
         "ampel": resolve_ampel(preset),
@@ -141,8 +132,7 @@ def vergleich_schnee_abruf(preset: Optional[dict]) -> dict:
 
     g = vergleich_alarm_groessen(preset or {})
     return schnee_abruf(alarmfaehige_felder(
-        g["ampel"], g["display_config"], g["supplement_missing_levels"],
-        g["metric_alert_levels"]))
+        g["ampel"], g["display_config"], g["supplement_missing_levels"]))
 
 
 def _gelistete_alarm_katalog_ids() -> list[str]:
