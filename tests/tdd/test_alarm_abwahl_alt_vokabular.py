@@ -16,7 +16,7 @@ PRUEFORT = WIRKORT. Gefahren wird die echte Produktionskette wie in
 `load_compare_presets` -> `compare_preset_to_dict` (der Roh-Dict, den der
 Alarm-Pfad liest) -> `CompareAlertService._build_eval_config` ->
 `expand_per_metric_levels` mit denselben drei Argumenten wie
-`DeviationAlertEngine._select_detector`. Kein `Mock()`/`patch()`.
+`alert_test_service._vergleich_regeln` (Test-Alarm). Kein `Mock()`/`patch()`.
 
 Die Faelle fuer den Normalisierer (AC-4/5/9) stehen in der gemeinsamen Fixture
 `tests/fixtures/metric_alert_levels_alt_vokabular/faelle.json`, die auch der
@@ -112,7 +112,7 @@ def _geladene_levels(data_root: Path) -> dict:
 
 
 def _regel_namen(data_root: Path) -> list[str]:
-    """Regelmenge GENAU wie `DeviationAlertEngine._select_detector` sie bildet."""
+    """Regelmenge GENAU wie der Test-Alarm des Vergleichs sie bildet."""
     service = CompareAlertService(
         settings=Settings(smtp_host="dummy.invalid", smtp_user="dummy",
                           smtp_pass="dummy", mail_to="dummy@example.com"),

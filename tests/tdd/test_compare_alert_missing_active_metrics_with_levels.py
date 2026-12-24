@@ -16,17 +16,16 @@ diese Groesse bekommt nie eine Regel und meldet nie.
 
 PRUEFORT = WIRKORT. Gefahren wird die echte Kette
 `CompareAlertService._build_eval_config(preset, ...)` ->
-`DeviationAlertEngine._select_detector()` (der Produktions-Waehler, der
-`expand_per_metric_levels` + `from_alert_rules` in sich traegt) ->
-`detect_changes()`. Keine handgesetzte Regel-Liste, kein `Mock()`/`patch()`
+`DeviationAlertEngine.evaluate()` (Alarm; Δ-Regeln nur noch fuer die
+Beginn-Groessen, #3946) bzw. `expand_per_metric_levels` (Regelmenge des
+Test-Alarms). Keine handgesetzte Regel-Liste, kein `Mock()`/`patch()`
 (CLAUDE.md, Kern-Schicht).
 
 RED (neues Verhalten, schlaegt HEUTE fehl):
   - test_onset_alarm_fires_without_active_metrics_key                (AC-1)
   - test_cape_rule_survives_missing_active_metrics_with_levels_set   (AC-6, zweite Haelfte)
   - test_explicit_off_survives_standard_levels_merge                 (AC-7, Regel-Ebene)
-  - test_explicit_off_wind_gust_stays_silent_while_supplemented_metric_fires
-                                                                     (AC-7, Feld-Ebene)
+  - test_explicit_off_wind_gust_keeps_its_field_out_of_the_supplement (AC-7, Feld-Ebene)
   - test_explicit_off_collision_free_metric_stays_silent             (AC-7, Gegenbeleg)
 
 Der `wind_gust`-Test der Feld-Ebene bleibt auch nach einem reinen
@@ -56,13 +55,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from app.config import Settings  # noqa: E402
-from app.models import (  # noqa: E402
-    ForecastMeta, GPXPoint, NormalizedTimeseries, Provider, SegmentWeatherData,
-    SegmentWeatherSummary, TripSegment,
-)
+from app.models import SegmentWeatherSummary  # noqa: E402
 from services.alert_preset import expand_per_metric_levels  # noqa: E402
 from services.compare_alert import CompareAlertService  # noqa: E402
 from services.deviation_alert_engine import DeviationAlertEngine  # noqa: E402
+from services.point_weather import PointWeatherData  # noqa: E402
+from services.weather_change_detection import WeatherChangeDetectionService  # noqa: E402
 
 TAG = date(2026, 8, 20)
 
@@ -77,32 +75,6 @@ LEVELS_OHNE_ONSET = {
 
 def _utc(stunde: int) -> datetime:
     return datetime(TAG.year, TAG.month, TAG.day, stunde, 0)
-
-
-def _segment() -> TripSegment:
-    return TripSegment(
-        segment_id=1,
-        start_point=GPXPoint(lat=47.0, lon=12.0, elevation_m=1000.0,
-                             distance_from_start_km=0.0),
-        end_point=GPXPoint(lat=47.1, lon=12.1, elevation_m=1200.0,
-                           distance_from_start_km=8.0),
-        start_time=_utc(6).replace(tzinfo=timezone.utc),
-        end_time=_utc(18).replace(tzinfo=timezone.utc),
-        duration_hours=12.0, distance_km=8.0, ascent_m=500.0, descent_m=200.0,
-    )
-
-
-def _data(**summary) -> SegmentWeatherData:
-    return SegmentWeatherData(
-        segment=_segment(),
-        timeseries=NormalizedTimeseries(
-            meta=ForecastMeta(provider=Provider.OPENMETEO, model="test",
-                              grid_res_km=1.0),
-            data=[],
-        ),
-        aggregated=SegmentWeatherSummary(**summary),
-        fetched_at=datetime.now(timezone.utc), provider="openmeteo",
-    )
 
 
 def _preset(display_config: dict | None) -> dict:
@@ -133,12 +105,12 @@ def _eval_config(display_config: dict | None):
 
 
 def _regeln(config):
-    """Regelmenge GENAU so gebildet wie in `DeviationAlertEngine._select_detector`.
+    """Regelmenge GENAU so gebildet wie der Test-Alarm des Vergleichs
+    (`alert_test_service._vergleich_regeln`) — seit #3946 der einzige
+    Verbraucher der vollen Regelmenge.
 
     Alle drei Argumente stammen aus der echten `_build_eval_config`-Ausgabe —
-    inklusive `supplement_missing_levels` (#1971), das der Vergleichs-Pfad setzt
-    und der Trip-Pfad beim Default `False` laesst. Wer diese Zeile von der
-    Produktions-Fassung entkoppelt, misst nicht mehr den Wirkort.
+    inklusive `supplement_missing_levels` (#1971).
     """
     return expand_per_metric_levels(
         config.metric_alert_levels or {},
@@ -152,14 +124,20 @@ def _namen(regeln) -> list[str]:
 
 
 def _gemeldet(config, alt: dict, neu: dict) -> set[str]:
-    """Produktions-Detektorwahl + Δ-Auswertung (`include_absolute=False` wie
-    im Alarm-Pfad, `DeviationAlertEngine._detect_all_changes`)."""
-    detektor = DeviationAlertEngine._select_detector(config)
-    return {
-        c.metric for c in detektor.detect_changes(
-            _data(**alt), _data(**neu), include_absolute=False
-        )
-    }
+    """Gemeldete Felder am echten Alarmweg (`DeviationAlertEngine.evaluate`)."""
+    def punkt(summary: dict) -> PointWeatherData:
+        return PointWeatherData(
+            id="ort", name="Ort", lat=47.0, lon=12.0, timeseries=None,
+            aggregated=SegmentWeatherSummary(**summary),
+            fetched_at=datetime.now(timezone.utc), provider="tdd-1971")
+
+    return {c.metric for c in DeviationAlertEngine().evaluate(
+        [punkt(alt)], [punkt(neu)], config, {}).changes}
+
+
+def _bewachte_felder(config) -> dict[str, float]:
+    """Felder mit Schwelle aus der ergaenzten Regelmenge (Test-Alarm)."""
+    return WeatherChangeDetectionService.from_alert_rules(_regeln(config))._thresholds
 
 
 # ══════════════════════════════ AC-1 (RED) ═══════════════════════════════════
@@ -245,10 +223,11 @@ def test_partial_active_metrics_with_partial_levels_keeps_single_watched_field()
     Editor entsteht, sobald der Nutzer sowohl Metriken abwaehlt als auch eine
     Empfindlichkeitsstufe setzt.
 
-    WHEN der Produktions-Waehler `DeviationAlertEngine._select_detector()`
-    daraus einen Detektor baut.
+    WHEN die Regelmenge des Test-Alarms gebildet wird bzw. alle Groessen
+    zeitgleich springen.
 
-    THEN bewacht dieser GENAU EIN Summary-Feld: `gust_max_kmh`.
+    THEN bewacht sie GENAU EIN Summary-Feld, und nur dieses alarmiert:
+    `gust_max_kmh`.
 
     WARUM ES DEN BESTEHENDEN AC-3-TEST NICHT DOPPELT:
     `test_partial_active_metrics_only_selected_metric_fires` setzt
@@ -271,34 +250,32 @@ def test_partial_active_metrics_with_partial_levels_keeps_single_watched_field()
                                        'temp_max_c', 'temp_min_c',
                                        'thunder_level_max', 'thunder_onset_utc',
                                        'wind_max_kmh']
-    Das Leck entsteht, sobald die #1971-Ergaenzung trotz vorhandenem
-    `display_config` durchschlaegt — also wenn entweder
-    `deviation_alert_engine.py:188-197` `supplement_missing_levels`
-    durchreicht oder `alert_preset.py:408` seine `display_config is None`-
-    Bedingung verliert. Dann ergaenzt der Standard-Satz die 13 nicht
-    genannten Metriken; nur die vom expliziten `wind_gust`-Eintrag belegten
-    Felder bleiben verschont. Die Abwahl des Nutzers waere damit
-    unterwandert — Bevormundung, die AC-3 ausdruecklich ausschliesst.
-
-    PRUEFORT = WIRKORT: geprueft werden die Schwellen des fertigen Detektors
-    (`_thresholds`), nicht die Regelmenge davor — die Explosion zeigt sich
-    erst dort, wo die Regeln zu bewachten Feldern werden.
+    Das Leck entsteht, sobald die Ergaenzung die Metrik-Auswahl nicht mehr
+    beachtet. Dann ergaenzt der Standard-Satz die 13 nicht genannten
+    Metriken; nur die vom expliziten `wind_gust`-Eintrag belegten Felder
+    bleiben verschont. Die Abwahl des Nutzers waere damit unterwandert —
+    Bevormundung, die AC-3 ausdruecklich ausschliesst.
     """
     config = _eval_config({
         "active_metrics": ["gust_max_kmh"],
         "metric_alert_levels": {"wind_gust": "standard"},
     })
-    detektor = DeviationAlertEngine._select_detector(config)
-    bewacht = sorted(detektor._thresholds)
+    bewacht = sorted(_bewachte_felder(config))
 
     assert bewacht == ["gust_max_kmh"], (
         "Teil-Auswahl `active_metrics=['gust_max_kmh']` mit partiellem "
-        "`metric_alert_levels={'wind_gust': 'standard'}`: der Detektor "
+        "`metric_alert_levels={'wind_gust': 'standard'}`: die Regelmenge "
         f"bewacht {len(bewacht)} Felder statt genau eines — {bewacht!r}. Die "
-        "#1971-Ergaenzung (alert_preset.py:408) hat trotz vorhandenem "
-        "`display_config` durchgeschlagen und die Abwahl des Nutzers "
-        "unterwandert (AC-3: 'die Teil-Auswahl bleibt vom Fix unberuehrt')."
+        "Ergaenzung hat die Abwahl des Nutzers unterwandert (AC-3: 'die "
+        "Teil-Auswahl bleibt vom Fix unberuehrt')."
     )
+    assert _gemeldet(
+        config,
+        alt={"gust_max_kmh": 20.0, "precip_sum_mm": 0.0,
+             "thunder_onset_utc": _utc(17), "precip_heavy_onset_utc": _utc(17)},
+        neu={"gust_max_kmh": 60.0, "precip_sum_mm": 80.0,
+             "thunder_onset_utc": _utc(13), "precip_heavy_onset_utc": _utc(13)},
+    ) == {"gust_max_kmh"}
 
 
 # ══════════════════════════════ AC-4 (GUARD) ═════════════════════════════════
@@ -428,95 +405,34 @@ def test_explicit_off_survives_standard_levels_merge():
     )
 
 
-def test_explicit_off_wind_gust_stays_silent_while_supplemented_metric_fires():
-    """AC-7 (RED) — der Fall, der in der Praxis vorkommt, bis zum Alarm
-    durchgefahren.
+def test_explicit_off_wind_gust_keeps_its_field_out_of_the_supplement():
+    """AC-7 (Feld-Ebene) GIVEN ein Preset ohne `active_metrics` mit
+    `metric_alert_levels = {wind_gust: "off", precipitation_sum: "standard"}`.
 
-    GIVEN ein Preset ohne `active_metrics` mit `metric_alert_levels =
-    {wind_gust: "off", precipitation_sum: "standard"}`.
+    THEN bewacht die ergaenzte Regelmenge die Nullgradgrenze (400 m), aber
+    NICHT `gust_max_kmh`: die nachgefuellte `wind_change`-Regel deckt laut
+    `_ALERT_DELTA_METRIC_TO_FIELDS` dasselbe Feld ab und stellte es ohne den
+    Feld-Schutz (`claimed_fields`/`suppressed_fields`) mit 25.0 wieder scharf —
+    die Abwahl waere unterwandert, obwohl die Regelmenge (Test darueber)
+    richtig aussieht.
 
-    WHEN die Boeen (20 -> 60 km/h) und die Nullgradgrenze (2500 -> 1500 m,
-    Δ=1000 > 400) ZEITGLEICH springen.
-
-    THEN meldet nur die vom Fix ERGAENZTE Nullgradgrenze; die ausdruecklich
-    abgewaehlten Boeen bleiben still.
-
-    ROT UND ROT BLEIBEND — dieser Test bewacht die FELD-Ebene, nicht die
-    Regel-Ebene. Gemessen:
-
-        HEUTE               1 Regel   | gust_max_kmh bewacht: None
-                                      | gemeldet: []
-        NAIVER LEVEL-MERGE  13 Regeln | gust_max_kmh bewacht: 25.0
-                                      | gemeldet: ['freezing_level_m',
-                                                   'gust_max_kmh']
-
-    Heute faellt er ueber die Nullgradgrenze (nichts ist ergaenzt). Ein
-    blosser `{**_STANDARD_METRIC_LEVELS, **levels}`-Merge macht ihn NICHT
-    gruen, sondern verschiebt den Fehlschlag auf die zweite Zusicherung: die
-    nachgefuellte `wind_change`-Regel deckt laut
-    `_ALERT_DELTA_METRIC_TO_FIELDS` (`weather_change_detection.py:74`)
-    DASSELBE Summary-Feld `gust_max_kmh` ab und stellt es mit 25.0 wieder
-    scharf — die Abwahl des Nutzers waere unterwandert, obwohl die Regelmenge
-    (Test darueber) richtig aussieht.
-
-    Gruen wird er erst, wenn das Nachfuellen den bereits vorhandenen
-    Feld-Schutz mitbenutzt: `claimed_fields`/`suppressed_fields`
-    (`alert_preset.py:347-358`) schuetzen die Felder ausdruecklich gesetzter
-    Metriken — bisher nur im Zweig `display_config is not None`.
+    Umgestellt mit #3946: der Alarm fuer Boeen und Nullgradgrenze folgt der
+    Ampel, nicht mehr dieser Regelmenge; sie speist nur noch den Test-Alarm.
     """
-    config = _eval_config({"metric_alert_levels": {
+    felder = _bewachte_felder(_eval_config({"metric_alert_levels": {
         "wind_gust": "off", "precipitation_sum": "standard",
-    }})
-    gemeldet = _gemeldet(
-        config,
-        alt={"gust_max_kmh": 20.0, "freezing_level_m": 2500.0},
-        neu={"gust_max_kmh": 60.0, "freezing_level_m": 1500.0},
-    )
-    assert "freezing_level_m" in gemeldet, (
-        "Die vom Standard-Satz ergaenzte Nullgradgrenze meldet nicht "
-        f"(Δ=1000 m > 400 m). Gemeldet wurde: {sorted(gemeldet)!r}"
-    )
-    assert "gust_max_kmh" not in gemeldet, (
-        "Die ausdruecklich abgewaehlten Boeen (`wind_gust: 'off'`) melden "
-        f"trotzdem (Δ=40 km/h). Gemeldet wurde: {sorted(gemeldet)!r} — die "
-        "nachgefuellte `wind_change`-Regel deckt dasselbe Summary-Feld "
-        "`gust_max_kmh` ab und unterwandert die Abwahl. Der Feld-Schutz "
-        "(`claimed_fields`/`suppressed_fields`, alert_preset.py:347-358) "
-        "greift im Zweig `display_config is None` noch nicht."
-    )
+    }}))
+    assert felder.get("freezing_level_m") == 400.0, felder
+    assert felder.get("wind_max_kmh") == 25.0, felder
+    assert "gust_max_kmh" not in felder, felder
 
 
 def test_explicit_off_collision_free_metric_stays_silent():
-    """AC-7 (RED, kollisionsfreier Gegenbeleg) — dieselbe Zusicherung mit
-    einer Groesse, deren Summary-Feld KEINE zweite Metrik teilt.
-
-    GIVEN `metric_alert_levels = {fresh_snow: "off", precipitation_sum:
-    "standard"}` ohne `active_metrics`.
-
-    WHEN Neuschnee (0 -> 40 cm, Δ=40 weit ueber der Standard-Schwelle 8) und
-    die Nullgradgrenze (2500 -> 1500 m) ZEITGLEICH springen.
-
-    THEN meldet nur die ergaenzte Nullgradgrenze.
-
-    Er ERSETZT den `wind_gust`-Test oben NICHT, sondern trennt zwei Ursachen:
-    `fresh_snow` haengt allein an `snow_new_sum_cm`, `freezing_level` allein
-    an `freezing_level_m`. Bleibt dieser Test rot, waehrend der obere gruen
-    ist, liegt es an der Ergaenzung selbst; bleibt nur der obere rot, liegt es
-    ausschliesslich an der Feld-Kollision `wind_change` ⊃ `gust_max_kmh`.
-    """
-    config = _eval_config({"metric_alert_levels": {
+    """AC-7 (kollisionsfreier Gegenbeleg): `fresh_snow` haengt allein an
+    `snow_new_sum_cm`. Ist nur der Test oben rot, liegt es ausschliesslich an
+    der Feld-Kollision `wind_change` ⊃ `gust_max_kmh`."""
+    felder = _bewachte_felder(_eval_config({"metric_alert_levels": {
         "fresh_snow": "off", "precipitation_sum": "standard",
-    }})
-    gemeldet = _gemeldet(
-        config,
-        alt={"snow_new_sum_cm": 0.0, "freezing_level_m": 2500.0},
-        neu={"snow_new_sum_cm": 40.0, "freezing_level_m": 1500.0},
-    )
-    assert "freezing_level_m" in gemeldet, (
-        "Die vom Standard-Satz ergaenzte Nullgradgrenze meldet nicht "
-        f"(Δ=1000 m > 400 m). Gemeldet wurde: {sorted(gemeldet)!r}"
-    )
-    assert "snow_new_sum_cm" not in gemeldet, (
-        "Der ausdruecklich abgewaehlte Neuschnee (`fresh_snow: 'off'`) meldet "
-        f"trotzdem (Δ=40 cm). Gemeldet wurde: {sorted(gemeldet)!r}"
-    )
+    }}))
+    assert felder.get("freezing_level_m") == 400.0, felder
+    assert "snow_new_sum_cm" not in felder, felder
