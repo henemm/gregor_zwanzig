@@ -3,7 +3,7 @@ entity_id: feat_3960_alarme_folgen_alarm_ab
 type: bugfix
 created: 2026-12-24
 updated: 2026-12-24
-status: draft
+status: implemented
 supersedes: []
 version: "1.0"
 workflow: feat-3960-alarme-folgen-alarm-ab
