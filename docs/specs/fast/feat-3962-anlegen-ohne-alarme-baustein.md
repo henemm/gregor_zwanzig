@@ -2,7 +2,7 @@
 entity_id: feat-3962-anlegen-ohne-alarme-baustein
 type: fast
 created: 2026-12-24
-status: draft
+status: implemented
 issue: 3962
 epic: 2791
 supersedes:
