@@ -1,0 +1,66 @@
+{
+  "verified_commit": "39bf2d41ad60c4703ac307f2491b2a9e48d53837",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Trip Skitouren, Schneeh\u00f6he Anker 70 cm, frisch 0 cm (SNOWGRID): genau 1 Alarm gr\u00fcn->rot je in DE und EN, zweiter Lauf 0. Nur E-Mail gemessen; \u00dcbergang 35->25 cm und die \u00fcbrigen Kan\u00e4le nur durch Kern-Tests belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/scheduler/compare-alert-checks",
+      "evidence": "Orts-Vergleich Skitouren mit zwei Orten, Anker nur an Ort 1 auf 70 cm, frisch 0 cm: 1 Alarm, Mail nennt nur Ort 1, zweiter Lauf 0, DE und EN.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Trip Wandern, Nacht 4,9 -> -10,1 Grad: 1 Alarm Nacht/Night gr\u00fcn->rot, zweiter Lauf 0, DE und EN. Entwarnung und Stufe orange nur durch Kern-Tests belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/api/scheduler/alert-checks",
+      "evidence": "Trip Skitouren zu warm, Nacht -4,6 -> 3,4 Grad: 1 Alarm gr\u00fcn->orange, zweiter Lauf 0, nur EN. Bei 2,6 Grad kein Alarm (Puffer 1 Grad \u00fcber der Grenze 2). Zu kalt bei Skitouren nur durch Kern-Tests belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-12",
+      "status": "PASS",
+      "url": "mail:gregor-test",
+      "evidence": "Alle 7 zugestellten Alarm-Mails (Schneeh\u00f6he Trip und Orte DE/EN, Nacht kalt DE/EN, Nacht warm EN): deviation_alert_mail_validator.py mit gespeicherter Konfiguration Exit 0, Bezeichnungen Schneeh\u00f6he/Snow depth und Nacht/Night.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Regression",
+      "status": "PASS",
+      "url": "mail:gregor-test",
+      "evidence": "staging_mail_pruefen.py --typ beide und --typ deviation, je DE und EN: Exit 0.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-24T01:02:38.592261+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Echte Alarme f\u00fcr Schneeh\u00f6he (Trip, Orte) und Nacht (Trip) auf Staging ausgel\u00f6st, zugestellte Mails DE/EN gepr\u00fcft",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Echte Alarme f\u00fcr Schneeh\u00f6he (Trip, Orte) und Nacht (Trip) auf Staging ausgel\u00f6st, zugestellte Mails DE/EN gepr\u00fcft",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-24T01:02:38.592261+00:00"
+    }
+  }
+}
