@@ -2,8 +2,8 @@
 // Spec docs/specs/modules/feat_3333_zustellung_anlegen_orte.md, Test Plan Nr. 10 bis 12
 // (AC-1, AC-2, AC-3, AC-4, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-14). Pendant zu trip-anlegen-zustellung-3332.spec.ts.
 // Echte Go- und Python-Server (Staging in /e2e-verify), keine gemockten Antworten. Einzige Ausnahme wie in
-// #3332 TZ-1: die PROFIL-LESUNG im Browser des Prüfkontos wird um eine Test-Chat-ID ergänzt (kein Profil wird
-// verändert), damit Telegram als verbunden gilt und die Dringlichkeit bedienbar ist.
+// #3332 TZ-1: die PROFIL-LESUNG im Browser des Prüfkontos wird um eine Test-Chat-ID und eine Test-Adresse ergänzt
+// (kein Profil wird verändert), damit Telegram und E-Mail als verbunden gelten und bedienbar sind (#3970).
 //
 //   OZ-1 (AC-1/2/3/4/6/9/10/11) Morgen 06:45, Abend aus, E-Mail aus, Telegram-Briefing an, Telegram-Alarm mit
 //                         Dringlichkeit HIGH, Stille 22:30–06:15, Cooldown 45 im Reiter setzen; genau ein POST
@@ -35,13 +35,15 @@ test.afterEach(async ({ page }) => {
 	await cleanupTracked(page.request);
 });
 
-/** Nur die Profil-Lesung im Browser: Telegram gilt als verbunden (nichts am Konto wird verändert). */
-async function telegramVerbunden(page: Page): Promise<void> {
+/** Nur die Profil-Lesung im Browser: E-Mail und Telegram gelten als verbunden (nichts am Konto wird verändert).
+ *  #3970: ohne `mail_to` (Seed-Konto des lokalen Stacks) ist der E-Mail-Schalter gesperrt und steht auf aus; die
+ *  Abwahl liefe dann ins Leere und der POST trüge zu Recht `send_email:true`. */
+async function kanaeleVerbunden(page: Page): Promise<void> {
 	await page.route('**/api/auth/profile', async (route) => {
 		if (route.request().method() !== 'GET') return route.continue();
 		const echt = await route.fetch();
 		const profil = (await echt.json()) as Record<string, unknown>;
-		await route.fulfill({ response: echt, json: { ...profil, telegram_chat_id: 'e2e-oz3333-chat' } });
+		await route.fulfill({ response: echt, json: { ...profil, mail_to: 'e2e-oz3333@example.com', telegram_chat_id: 'e2e-oz3333-chat' } });
 	});
 }
 
@@ -101,6 +103,14 @@ async function anlegen(page: Page, m: Mitschnitt, mobil = false, aufraeumen = tr
 	return { id: m.anlegeIds[0], status: antwort.status() };
 }
 
+/** Echte Abwahl: der Schalter ist bedienbar und steht vorher auf an (#3970: sonst wäre `schalte` ein Leerlauf). */
+async function emailAbwaehlen(reiter: Locator): Promise<void> {
+	const email = reiter.getByTestId(ZT.briefing('email'));
+	await expect(email, 'E-Mail-Schalter gesperrt: Konto ohne E-Mail-Adresse?').toBeEnabled();
+	await expect(email, 'E-Mail-Briefing ist beim Anlegen vorbelegt').toHaveAttribute('aria-checked', 'true');
+	await schalte(email, false);
+}
+
 /** Bedient den Reiter: Morgen 06:45, Abend aus, E-Mail aus, Telegram-Briefing an, Telegram-Alarm an mit
  *  Dringlichkeit „hoch“, Stille 22:30–06:15, Cooldown 45. */
 async function bedienen(page: Page, reiter: Locator): Promise<void> {
@@ -109,7 +119,7 @@ async function bedienen(page: Page, reiter: Locator): Promise<void> {
 	expect(await angezeigteZeit(reiter.getByTestId(ZT.zeit('morgen')))).toBe('06:45');
 	await schalte(reiter.getByTestId(ZT.schalter('abend')), false);
 	await schalte(reiter.getByTestId(ZT.briefing('telegram')), true);
-	await schalte(reiter.getByTestId(ZT.briefing('email')), false);
+	await emailAbwaehlen(reiter);
 	await schalte(reiter.getByTestId(ZT.alarm('telegram')), true);
 	const hoch = reiter.getByTestId(ZT.dringlichkeitOption('telegram', 'HIGH'));
 	await hoch.click();
@@ -126,7 +136,7 @@ async function bedienen(page: Page, reiter: Locator): Promise<void> {
 
 test.describe('#3333 Reiter Zustellung beim Ortsvergleich-Anlegen', () => {
 	test('OZ-1 (AC-1/2/3/4/6/9/10/11): ein POST mit Zeiten, Kanälen, E-Mail aus, Dringlichkeit, Stille, Cooldown; Hub zeigt denselben Stand', async ({ page }) => {
-		await telegramVerbunden(page);
+		await kanaeleVerbunden(page);
 		const m = mitschneiden(page);
 		const reiter = await zumSchrittZustellung(page, einName('1'));
 		const cm = page.locator('.cm-desktop');
@@ -193,7 +203,7 @@ test.describe('#3333 Reiter Zustellung beim Ortsvergleich-Anlegen', () => {
 	});
 
 	test('OZ-3 (AC-1/AC-7): Mobil und Desktop — Reiter statt Alt-Panel, Stand überlebt Ansichts- und Schrittwechsel', async ({ page }) => {
-		await telegramVerbunden(page);
+		await kanaeleVerbunden(page);
 		const m = mitschneiden(page);
 		const reiter = await zumSchrittZustellung(page, einName('3'));
 		await tippeUhrzeit(page, reiter.getByTestId(ZT.zeit('morgen')), '06:45');
@@ -208,7 +218,7 @@ test.describe('#3333 Reiter Zustellung beim Ortsvergleich-Anlegen', () => {
 		expect(await angezeigteZeit(mobil.getByTestId(ZT.zeit('morgen'))), 'AC-7: Wechsel auf Mobil verliert die Zeit').toBe('06:45');
 		await expect(mobil.getByTestId(ZT.dringlichkeitOption('telegram', 'HIGH')), 'AC-7: Wechsel auf Mobil verliert die Dringlichkeit').toHaveAttribute('aria-checked', 'true');
 		await schalte(mobil.getByTestId(ZT.stilleSchalter), true);
-		await schalte(mobil.getByTestId(ZT.briefing('email')), false);
+		await emailAbwaehlen(mobil);
 
 		await page.setViewportSize(DESKTOP);
 		await schritt(page, 'wetter');
@@ -228,7 +238,7 @@ test.describe('#3333 Reiter Zustellung beim Ortsvergleich-Anlegen', () => {
 	});
 
 	test('OZ-4 (AC-14): A mit Telegram sieht die Dringlichkeit, B ohne nicht; jeder Vergleich nur beim eigenen Nutzer', async ({ page, browser }) => {
-		await telegramVerbunden(page);
+		await kanaeleVerbunden(page);
 		const mA = mitschneiden(page);
 		const reiterA = await zumSchrittZustellung(page, einName('4A'));
 		await schalte(reiterA.getByTestId(ZT.alarm('telegram')), true);
