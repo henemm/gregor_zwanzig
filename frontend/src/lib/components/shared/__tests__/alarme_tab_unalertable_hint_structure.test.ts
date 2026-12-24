@@ -30,14 +30,6 @@ import { trFor } from '../../../i18n/index.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ALARME_TAB = join(here, '..', 'AlarmeTab.svelte');
-// Alle Flaechen, die den Alarme-Reiter im Vergleichs-Kontext einbetten, mit der
-// Zahl der dortigen Einbettungen (Adversary-Befund F001 aus E1a-2: die zweite
-// Einbettung in CompareNewEditor wurde uebersehen).
-// #2795 S3b Teilschritt 1b: der Vergleichs-Hub bettet keinen AlarmeTab mehr ein (neuer Reiter
-// Zustellung, „Kanaele je Wettergroesse“ entfaellt, Spec §2) — es bleibt die Anlege-Seite.
-const COMPARE_MOUNTS: Array<[string, string, number]> = [
-	['/compare/new (Desktop + mobil)', join(here, '..', '..', 'compare-new', 'CompareNewEditor.svelte'), 2]
-];
 
 const SRC = readFileSync(ALARME_TAB, 'utf-8');
 const AST: any = parse(SRC, { modern: true });
@@ -366,35 +358,13 @@ describe('#1435 E1b AC-7: der Trip-Kontext bleibt bei zwei Zustaenden', () => {
 	});
 });
 
-describe('#1435 E1b AC-8: alle drei Vergleichs-Flaechen zeigen denselben Satz', () => {
-	test('Jede Einbettung reicht denselben Katalog durch, aus dem der Satz liest', () => {
-		let gesamt = 0;
-		for (const [flaeche, datei, erwartet] of COMPARE_MOUNTS) {
-			const quelle = readFileSync(datei, 'utf-8');
-			const baum: any = parse(quelle, { modern: true });
-			const instanzen = find(baum.fragment, (n) => n.type === 'Component' && n.name === 'AlarmeTab').filter(
-				(i) => staticAttr(i, 'context') === 'vergleich'
-			);
-			assert.equal(
-				instanzen.length,
-				erwartet,
-				`${flaeche}: erwartet ${erwartet} <AlarmeTab context="vergleich">, gefunden ` +
-					`${instanzen.length} — eine still uebersprungene Einbettung zeigte den Satz nicht (AC-8, F001).`
-			);
-			for (const inst of instanzen) {
-				const attr = (inst.attributes ?? []).find((a: any) => a.name === 'catalog');
-				assert.ok(attr, `${flaeche}: <AlarmeTab context="vergleich"> ohne \`catalog\` (AC-8).`);
-				// Issue #2659 (i18n F10): derselbe Katalog, um `label_en` aus dem Register ergaenzt.
-				assert.equal(quelle.slice(attr.start, attr.end), 'catalog={alarmeCatalogMitNamen}');
-				assert.match(quelle, /const alarmeCatalogMitNamen = \$derived\(mitRegisterNamen\(alarmeCatalog, alarmeRegister\)\);/);
-			}
-			gesamt += instanzen.length;
-		}
-		assert.equal(gesamt, 2); // #2795 S3b 1b: ohne Hub-Mount
+describe('#1435 E1b AC-8: ein Datenpfad fuer die Erklaersaetze', () => {
+	// #3962: der Baustein ist auf keiner Seite mehr eingebettet; die Mount-Zusicherung (catalog an jeder
+	// Einbettung) hat kein Objekt mehr. Es bleibt die Ableitung am Baustein.
+	test('Der Satz haengt an der durchgereichten `catalog`-Prop', () => {
 		assert.ok(
 			identifiers(derivedInit('unalertableSelectedMetricNames')).has('catalog'),
-			'Der Satz haengt nicht an der durchgereichten `catalog`-Prop — dann kann er an einer ' +
-				'der drei Flaechen fehlen oder anderes zeigen (AC-8, Fehlerklasse #1320).'
+			'Der Satz haengt nicht an der durchgereichten `catalog`-Prop (AC-8, Fehlerklasse #1320).'
 		);
 	});
 

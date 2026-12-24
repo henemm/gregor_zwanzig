@@ -1,12 +1,11 @@
-// gz-eigenstaendig: Block „Kanäle je Wettergröße" (alerts-tab/AlertMetricChannelsBlock.svelte) im Alarme-Reiter aller vier Flächen (Trip-Hub, Ortsvergleich-Hub, /trips/new, /compare/new) — kein Trip-/Compare-Pendant, der Baustein ist EINER und geteilt
+// gz-eigenstaendig: Block „Kanäle je Wettergröße" (alerts-tab/AlertMetricChannelsBlock.svelte) in Trip-Hub und Ortsvergleich-Hub; im Anlegen (/trips/new, /compare/new) seit #3962 entfallen — kein Trip-/Compare-Pendant, der Baustein ist EINER und geteilt
 // E2E (Staging) — Issue #1895 S3b1: Kanäle je Wettergröße.
 //
 // Spec: docs/specs/modules/alert_metric_channels.md
 //   AC-62 (Ablauf Umschalten → Kanal wählen → Speichern → Neuladen → zurück auf
 //          „wie Abo-Kanäle" in .tn-mobile UND .tn-desktop, Schalter nicht verdeckt),
 //   AC-52 (Hinweis „Radar-/Regen-Alarme und amtliche Warnungen immer über die Abo-Kanäle"),
-//   AC-55 (Ortsvergleich-Editor + /compare/new), AC-58 (alle vier Flächen, ein Baustein),
-//   AC-54 (Trip-Hub + /trips/new).
+//   AC-55 (Ortsvergleich-Hub), AC-54 (Trip-Hub). Anlegen-Seiten: nur noch „Block fehlt" (#3962).
 //
 // Gemessen wird am GESPEICHERTEN Stand (GET /api/trips/{id} bzw.
 // /api/compare/presets/{id}, Top-Level-Feld `alert_metric_channels`), nicht nur an
@@ -16,8 +15,6 @@
 // o. ä.; deshalb wird der Kontrast hier NICHT automatisch geprüft (nichts
 // erfunden). Der Block verwendet die Design-Tokens --g-ink / --g-ink-muted der
 // bestehenden WCAG-geprüften Oberfläche (docs/reference/design_system.md).
-// Ausnahme S3b2 AC-76 (Kanal-Hinweise): dort wird das Kontrastverhältnis am
-// echten Rendering gemessen (Hilfsfunktion `kontrast`, ohne Zusatzpaket).
 //
 // Sprache: Cookie gz_lang (Standard de; GZ_LANG=en für die EN-Variante). Ist am
 // Konto eine Profil-Sprache gesetzt, überschreibt diese das Cookie
@@ -250,135 +247,20 @@ for (const kind of ['route', 'vergleich'] as const) {
 	}
 }
 
-// ── Anlegen-Seiten: Block sichtbar + bedienbar in .tn-/.cm-mobile und -desktop ──
-
-/** Reiterkette bis „Zustellung" mit den Alarmen (#2794 S3a; jeder Besuch schaltet den nächsten frei). */
-async function zumAlarmeReiter(page: Page, kind: HubKind, mobil: boolean): Promise<void> {
-	const sel = ANLEGE_SEL[kind];
-	if (kind === 'vergleich' && !mobil) {
-		// Desktop-Vergleich: Weiter-Knöpfe (Muster compare-neu-kanal-anlegen).
-		await page.getByTestId('compare-editor-continue-wetter').click();
-		await page.getByTestId('compare-editor-continue-zustellung').click();
-		return;
-	}
-	for (const reiter of ['wetter', 'zustellung']) {
-		await sel.reiter(page, reiter, mobil).click({ force: true });
-	}
-}
-
-const ANLEGE_LAYOUTS = [
-	{ mobil: true, vp: MOBIL, name: 'mobil' },
-	{ mobil: false, vp: DESKTOP, name: 'Desktop' }
-] as const;
+// ── Anlegen-Seiten: der Block ist entfallen (#3962) ─────────────────────────
+//
+// „Kanäle je Wettergröße" steht beim Anlegen nicht mehr (PO 2026-11-12, feat_2795_s3b_teil1 AC-27; Spec
+// feat-3962-anlegen-ohne-alarme-baustein). Die früheren Fälle AC-54/55/58/76 auf /trips/new und /compare/new
+// haben keine Bedienstelle mehr; geprüft wird, dass der Block dort nicht zurückkehrt.
 
 for (const kind of ['route', 'vergleich'] as const) {
-	const praefix = kind === 'route' ? (m: boolean) => (m ? '.tn-mobile' : '.tn-desktop') : (m: boolean) => (m ? '.cm-mobile' : '.cm-desktop');
-	for (const l of ANLEGE_LAYOUTS) {
-		test(`AC-58/AC-62: Anlege-Seite ${ANLEGE_SEL[kind].url}, ${praefix(l.mobil)} (${l.name}) — Block sichtbar, bedienbar, Wahl landet im angelegten Objekt`, async ({ page }) => {
-			const s = Date.now();
-			// Vergleich: ≥ 3 Orte VOR dem Öffnen (Bibliothek lädt beim goto).
-			const orte =
-				kind === 'vergleich'
-					? [
-							await createTestLocation(page.request, { name: `1895-kb-neu-A-${s}`, lat: 47.1, lon: 11.2 }),
-							await createTestLocation(page.request, { name: `1895-kb-neu-B-${s}`, lat: 47.2, lon: 11.3 }),
-							await createTestLocation(page.request, { name: `1895-kb-neu-C-${s}`, lat: 47.3, lon: 11.4 })
-						]
-					: undefined;
-			await anlegenPflicht(page, kind, {
-				name: `E2E-GZ-1895-Kanalblock-Neu-${s}`,
-				mobil: l.mobil,
-				viewport: l.vp,
-				orte
-			});
-			await zumAlarmeReiter(page, kind, l.mobil);
-
-			const scope = page.locator(praefix(l.mobil));
-			const block = scope.getByTestId('kanal-block');
-			const { key, zeile } = await blockPruefen(page, block);
-			await eigeneWahlMitTelegram(page, zeile, key);
-
-			// Abschluss: Trip „Speichern", Vergleich „Briefing aktivieren" direkt nach Alarme (kein Versand-Schritt seit #1743).
-			const abschluss = ANLEGE_SEL[kind].abschluss(page, l.mobil);
-			await expect(abschluss, 'Abschluss-Knopf bleibt gesperrt').toBeEnabled({ timeout: 20_000 });
-			const antwort = page.waitForResponse(
-				(r) => r.request().method() === 'POST' && new URL(r.url()).pathname === ANLEGE_SEL[kind].postPfad,
-				{ timeout: 30_000 }
-			);
-			await abschluss.click();
-			const res = await antwort;
-			expect(res.ok(), `Anlage HTTP ${res.status()}`).toBeTruthy();
-			const rumpf = res.request().postDataJSON() as Stand;
-			expect(Object.keys(rumpf), 'AC-54/55: Anlege-Payload trägt alert_metric_channels nicht').toContain('alert_metric_channels');
-			const angelegt = (await res.json()) as { id: string };
-			registerForCleanup(kind === 'route' ? 'trip' : 'preset', angelegt.id);
-
-			await expect
-				.poll(async () => (await gespeichert(page, kind, angelegt.id, key))?.telegram, {
-					message: 'AC-54/55: angelegtes Objekt trägt die Wahl nicht',
-					timeout: 20_000
-				})
-				.toBe(true);
+	for (const l of [{ mobil: true, vp: MOBIL, name: 'mobil' }, { mobil: false, vp: DESKTOP, name: 'Desktop' }]) {
+		test(`#3962: Anlege-Seite ${ANLEGE_SEL[kind].url} (${l.name}) — kein Block „Kanäle je Wettergröße" im Schritt Zustellung`, async ({ page }) => {
+			await anlegenPflicht(page, kind, { name: `E2E-GZ-3962-ohne-Kanalblock-${Date.now()}`, mobil: l.mobil, viewport: l.vp });
+			for (const reiter of ['wetter', 'zustellung']) await ANLEGE_SEL[kind].reiter(page, reiter, l.mobil).click({ force: true });
+			await expect(page.locator('[data-testid="zustellung-kanal-tabelle"]:visible')).toHaveCount(1, { timeout: 15_000 });
+			await expect(page.getByTestId('kanal-block')).toHaveCount(0);
+			await expect(page.getByTestId('alarme-tab')).toHaveCount(0);
 		});
 	}
-}
-
-// ── S3b2 (AC-76): Kanal-Hinweis sichtbar in .tn-mobile UND .tn-desktop ────────
-//
-// Deterministischer Auslöser ist der Schwellen-Hinweis (Telegram-Schwelle „hoch"
-// über die Stufen-Knöpfe der Alert-Kanäle): der Empfänger-Hinweis hinge am
-// Profil des Staging-Logins und wäre nicht planbar. Der Kontrast wird hier am
-// echten Rendering gemessen (Textfarbe gegen den ersten deckenden Hintergrund).
-
-/** WCAG-Kontrastverhältnis der Textfarbe gegen den ersten deckenden Vorfahren-Hintergrund. */
-async function kontrast(loc: Locator): Promise<number> {
-	return loc.evaluate((el) => {
-		const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
-		const lum = ([r, g, b]: number[]) => {
-			const k = (c: number) => {
-				const v = c / 255;
-				return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-			};
-			return 0.2126 * k(r) + 0.7152 * k(g) + 0.0722 * k(b);
-		};
-		let bg = [255, 255, 255];
-		for (let n: Element | null = el; n; n = n.parentElement) {
-			const c = rgb(getComputedStyle(n).backgroundColor);
-			if (c.length >= 3 && (c.length < 4 || c[3] === 1)) {
-				bg = c;
-				break;
-			}
-		}
-		const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(bg)];
-		return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-	});
-}
-
-for (const l of ANLEGE_LAYOUTS) {
-	const rahmen = l.mobil ? '.tn-mobile' : '.tn-desktop';
-	test(`AC-76: /trips/new, ${rahmen} (${l.name}) — Schwellen-Hinweis sichtbar, nicht abgeschnitten, Kontrast AA`, async ({ page }) => {
-		await anlegenPflicht(page, 'route', {
-			name: `E2E-GZ-1895-Kanalhinweis-Neu-${Date.now()}`,
-			mobil: l.mobil,
-			viewport: l.vp
-		});
-		await zumAlarmeReiter(page, 'route', l.mobil);
-
-		const scope = page.locator(rahmen);
-		const hoch = scope.getByTestId('alert-channel-threshold-telegram-HIGH');
-		await expect(hoch, 'Stufen-Knopf Telegram „hoch" fehlt').toBeVisible({ timeout: 15_000 });
-		await hoch.click();
-		await expect(hoch).toHaveAttribute('aria-pressed', 'true');
-
-		const { key, zeile } = await blockPruefen(page, scope.getByTestId('kanal-block'));
-		await eigeneWahlMitTelegram(page, zeile, key);
-
-		const hinweis = zeile.getByTestId('kanal-hinweis-schwelle-telegram');
-		await expect(hinweis, 'AC-76: Schwellen-Hinweis fehlt').toBeVisible({ timeout: 10_000 });
-		await expect(hinweis, 'AC-76: Hinweis nennt den Kanal nicht').toContainText('Telegram');
-		await pruefeBedienbar(page, hinweis, 'Schwellen-Hinweis Telegram');
-		expect(await kontrast(hinweis), 'AC-76: Kontrast unter WCAG-AA (4.5:1)').toBeGreaterThanOrEqual(4.5);
-		// Nur Anzeige (AC-72): der Telegram-Schalter bleibt bedienbar.
-		await pruefeBedienbar(page, telegram(zeile, key).locator('label'), 'Kanal-Schalter Telegram neben Hinweis');
-	});
 }

@@ -8,7 +8,7 @@
 //   OZ-1 (AC-1/2/3/4/6/9/10/11) Morgen 06:45, Abend aus, E-Mail aus, Telegram-Briefing an, Telegram-Alarm mit
 //                         Dringlichkeit HIGH, Stille 22:30–06:15, Cooldown 45 im Reiter setzen; genau ein POST
 //                         /api/compare/presets mit diesen Werten (send_email:false), kein PUT, kein Schreibaufruf
-//                         vorher; Alt-Panel weg, Banner im Reiter; Reiter Alarme ohne Kanäle/Cooldown/Stille;
+//                         vorher; Alt-Panel weg, Banner im Reiter; alter Alarme-Block nicht da (#3962);
 //                         Hub-Reiter Zustellung des neuen Vergleichs zeigt denselben Stand.
 //   OZ-2 (AC-8)           rasterfremde Uhrzeit 06:50: Meldung, Anlegen gelingt (kein 400), POST trägt die letzte gültige.
 //   OZ-3 (AC-1/AC-7)      Mobil und Desktop: Reiter da, Alt-Panel weg; Stand überlebt Ansichts- und Schrittwechsel und
@@ -134,12 +134,10 @@ test.describe('#3333 Reiter Zustellung beim Ortsvergleich-Anlegen', () => {
 		const banner = reiter.getByTestId('compare-step5-activation-banner');
 		await expect(banner, 'AC-11: Aktivierungs-Banner fehlt im Reiter Zustellung').toBeVisible();
 		await expect(banner).toHaveAttribute('data-ready', 'true');
-		// AC-10: jede Alarm-Einstellung genau eine Bedienstelle.
-		await expect(cm.getByTestId('alarme-section-official-warnings'), 'AC-10: amtliche Warnungen bleiben im Reiter Alarme').toHaveCount(1, { timeout: 15_000 });
-		for (const s of ['radar', 'metric-levels'])
-			await expect(cm.getByTestId(`alarme-section-${s}`), `AC-10: ${s} bleibt im Reiter Alarme`).toHaveCount(1);
-		for (const s of ['channels', 'cooldown', 'quiet-hours'])
-			await expect(cm.getByTestId(`alarme-section-${s}`), `AC-10: Abschnitt ${s} im Reiter Alarme hat eine zweite Bedienstelle`).toHaveCount(0);
+		// AC-10 / #3962 AC-2: jede Alarm-Einstellung hat genau eine Bedienstelle — der alte Alarme-Block ist weg. Er
+		// erschien erst nach dem Laden des Katalogs; den hat der Schritt Wetter (vorher besucht) bereits geladen.
+		await expect(page.getByTestId('alarme-tab'), '#3962 AC-2: alter Alarme-Block noch im Orte-Anlegen').toHaveCount(0);
+		await expect(page.getByTestId('infobox-alarme-vergleich'), '#3962 AC-2: Hinweiskasten noch im Orte-Anlegen').toHaveCount(0);
 
 		await bedienen(page, reiter);
 		expect(schreibAufrufe(m), 'AC-6: Schreibaufruf vor dem Anlegen').toEqual([]);

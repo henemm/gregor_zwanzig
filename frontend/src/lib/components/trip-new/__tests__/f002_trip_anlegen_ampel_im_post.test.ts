@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { umgebungFuer, findeKomponenten, attributAusdruck, ohneTypen, werte, type Knoten } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
 import { aufloesungPost, live } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
+import { standAusTrip } from '../../shared/zustellung-tab/zustellungModell.ts';
 import type { Ampel } from '../../../types.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
@@ -176,5 +177,40 @@ describe('F-A1 (Trip): Warnungen und Tagesfenster aus dem Reiter Wetter reisen i
 		const rc = p.report_config as Knoten;
 		assert.equal(rc.day_window_start_hour, 6);
 		assert.equal(rc.day_window_end_hour, 21);
+	});
+});
+
+// #3962 AC-3/AC-6: seit dem Wegfall des alten Alarme-Blocks ist der Schritt Wetter die einzige Bedienstelle
+// fuer Warnungen und „Alarm ab", der Reiter Zustellung die einzige fuer Kanaele, Dringlichkeit, Stille, Abstand.
+// Beide schreiben in denselben Editor-Zustand (`alarm`) — keiner darf den anderen ueberschreiben.
+describe('#3962 AC-3 (Trip): Warnungen aus und „Alarm ab" ueberleben die Zustellung und den Weg zurueck', () => {
+	test('Wetter aendern, Zustellung bedienen, zurueck zu Wetter, speichern ⇒ POST traegt alles', async () => {
+		const ed = await editor();
+		const wt1 = await wetterTabMontieren(ed);
+		assert.equal(wt1.stand.warnungenAn, true, 'Messaufbau: Vorgabe ist „an"');
+		assert.notEqual(wt1.stand.ampel.metrics?.gust?.alarm_ab, 'red', 'Messaufbau: „Alarm ab" darf nicht schon Rot sein');
+		wt1.aendern({ ...wt1.stand, warnungenAn: false });
+		wt1.aendern(Z.mitAlarmAb(wt1.stand, 'gust', 'red'));
+
+		const start = standAusTrip({ ...ed.neuAbleiten(), alert_channels: ed.u.alarm.channels, alert_channel_thresholds: ed.u.alarm.channelThresholds } as never);
+		const stand = structuredClone(start);
+		stand.alarme.email = !start.alarme.email;
+		stand.dringlichkeit.sms = 'HIGH';
+		Object.assign(stand, { stilleAn: true, stilleVon: '22:30', stilleBis: '06:15', cooldown: 45 });
+		ed.u.handleZustellungAnlegeStand({ stand, nutzlast: { versand: null, alarme: null } });
+
+		const wt2 = await wetterTabMontieren(ed); // zurueck in den Schritt Wetter
+		assert.equal(wt2.stand.warnungenAn, false, 'Warnungen springen beim Zurueckgehen auf „an"');
+		assert.equal(wt2.stand.ampel.metrics?.gust?.alarm_ab, 'red', '„Alarm ab" geht beim Zurueckgehen verloren');
+
+		const p = await speichern(ed);
+		assert.equal(p.official_alerts_enabled, false);
+		assert.equal((p.official_warnings as Knoten).enabled, false);
+		assert.equal(((p.display_config as Knoten).ampel as Ampel).metrics?.gust?.alarm_ab, 'red', 'POST ohne „Alarm ab"');
+		assert.equal((p.alert_channels as Knoten).email, !start.alarme.email, 'AC-6: Alarm-Kanal');
+		assert.equal((p.alert_channel_thresholds as Knoten).sms, 'HIGH', 'AC-6: Dringlichkeit');
+		assert.equal(p.alert_quiet_from, '22:30', 'AC-6: Stille von');
+		assert.equal(p.alert_quiet_to, '06:15', 'AC-6: Stille bis');
+		assert.equal(p.alert_cooldown_minutes, 45, 'AC-6: Mindestabstand');
 	});
 });

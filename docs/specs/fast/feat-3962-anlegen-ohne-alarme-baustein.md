@@ -5,6 +5,11 @@ created: 2026-12-24
 status: draft
 issue: 3962
 epic: 2791
+supersedes:
+  - feat_3332_zustellung_anlegen_trip (AC-9 und AC-11, Alarme-Block im Anlegen)
+  - feat_3333_zustellung_anlegen_orte (AC-12, Alarme-Block im Anlegen)
+  - fix_2277_s1_alarme_tab_route (Einbau AlarmeTab in TripNewEditor)
+  - begriff_erklaerung_infobox (Alarme-Infobox im Anlegen)
 ---
 
 # Mini-Spec: Anlegen von Trip und Orten ohne den alten Alarme-Block

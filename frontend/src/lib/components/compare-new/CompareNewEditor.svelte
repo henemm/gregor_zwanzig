@@ -4,7 +4,7 @@
 	//
 	// Struktureller Spiegel von trip-new/TripNewEditor.svelte (#622): eigene
 	// Anlege-Shell je Domäne (ADR-0029), zusammengesetzt aus den GETEILTEN
-	// Organismen (Step2Orte, WetterTab, WeatherMetricsTab (gelöscht, #3297), AlarmeTab, VersandTab (gelöscht, #3297);
+	// Organismen (Step2Orte, WetterTab, ZustellungTab;
 	// Stundenverlauf/Ausblick seit #3276 nur in „Was steht wo“). Die Wertebereiche-Vorbelegung
 	// ist seit #2794 S3a Teil-PR 4a eine reine Funktion (shared/wetter-tab/anlegeVorbelegung.ts).
 	// Reine Freischalt-Logik
@@ -60,19 +60,7 @@
 	import type { Ampel } from '$lib/types';
 	type WetterAnlegeNutzlast = ReturnType<typeof vergleichNutzlast>;
 	import { anlegeKette } from '$lib/components/shared/subscriptionTabs';
-	import AlarmeTab from '$lib/components/shared/AlarmeTab.svelte';
-	// Issue #2276 S6c: Buendel-Bauer des Alarme-Mounts (#3333: Versand/Wetter-Metriken entfallen mit dem Alt-Panel).
-	import { alarmePropsAus } from '../compare/alarmePropsAus.ts';
-	// #1435 E1a-2: der Alarme-Reiter leitet seine Zeilen aus dem Register-Katalog
-	// ab — die Anlege-Seite muss ihn deshalb ebenfalls laden (geteilter
-	// Promise-Cache, kein zweiter Netzwerk-Request) und durchreichen.
-	import {
-		loadCompareSelectionEntries,
-		loadCompareMetricCatalog,
-		loadMetricRegister,
-		mitRegisterNamen
-	} from '$lib/components/shared/wetter-tab/compareMetricCatalogLoader';
-	import type { MetricLabelFields } from '$lib/i18n/metricLabel';
+	import { loadCompareSelectionEntries, loadCompareMetricCatalog } from '$lib/components/shared/wetter-tab/compareMetricCatalogLoader';
 	import type { CompareSelectionEntry } from '$lib/components/shared/weather-metrics-tab/compareMetricSelection';
 	import Toast from '$lib/components/mobile/Toast.svelte';
 	import MBtn from '$lib/components/mobile/MBtn.svelte';
@@ -131,28 +119,11 @@
 		)
 	});
 
-	// #1435 E1a-2: Register-Katalog fuer die Empfindlichkeits-Tabelle des
-	// Alarme-Reiters. Ohne ihn zeigte der Reiter hier null Zeilen.
-	//
-	// Fix-Loop 1 (Adversary F001): der Reiter wird — wie in CompareTabs.svelte
-	// (:597-607, 1407) — erst hinter `{#if alarmeHydrated}` gemountet. Ohne
-	// dieses Gatter rendert er waehrend des laufenden Fetches mit leerem
-	// Katalog und behauptet faelschlich "keine Metriken" (AC-5, #1320).
+	// Register-Katalog der Auswahl (geteilter Promise-Cache): `wetterAbo` uebersetzt damit die Auswahl einer
+	// Vorlage ins Speicherformat. Scheitert der Abruf, bleibt er leer.
 	let alarmeCatalog = $state<CompareSelectionEntry[]>([]);
-	let alarmeHydrated = $state(false);
-	// Issue #2659 (i18n F10): englische Groessennamen aus dem Register (nicht blockierend).
-	let alarmeRegister = $state<Record<string, MetricLabelFields>>({});
-	const alarmeCatalogMitNamen = $derived(mitRegisterNamen(alarmeCatalog, alarmeRegister));
-	async function hydrateAlarmeTab(): Promise<void> {
-		void loadMetricRegister().then((r) => (alarmeRegister = r), () => {});
-		// Fehlerfall gibt den Reiter ebenfalls frei (identisch CompareTabs:
-		// `.catch(() => [])`) — sonst bliebe er nach einem misslungenen Laden
-		// dauerhaft unerreichbar.
-		alarmeCatalog = await loadCompareSelectionEntries().catch(() => []);
-		alarmeHydrated = true;
-	}
 	onMount(() => {
-		void hydrateAlarmeTab();
+		void loadCompareSelectionEntries().then((k) => (alarmeCatalog = k), () => {});
 	});
 
 	// ── Reiter Wetter im Anlegen (Issue #2794 S3a Teil-PR 3, AC-38) ─────────────
@@ -568,13 +539,9 @@
 		</div>
 	{:else if activeTab === 'zustellung'}
 		<!-- #3333 (AC-1, AC-11): derselbe Reiter Zustellung wie im Hub (createMode, kein PUT) statt Alt-Panel;
-		     einziger Schreiber der Versand- und Alarm-Zustellungsfelder, Aktivierungs-Banner im Reiter.
-		     Der Reiter Alarme blendet im Anlegen Kanaele, Cooldown und Stille Stunden aus (AC-10). -->
+		     einziger Schreiber der Versand- und Alarm-Zustellungsfelder, Aktivierungs-Banner im Reiter. -->
 		{#if !isMobileViewport}
 			<ZustellungTab context="vergleich" preset={zustellungAbo} createMode={true} zustellungStart={zustellungStand} onAnlegeStand={handleZustellungAnlegeStand} activation={versandActivationBanner} />
-		{/if}
-		{#if alarmeHydrated}
-			<AlarmeTab context="vergleich" createMode={true} {...alarmePropsAus(wiz)} catalog={alarmeCatalogMitNamen} showInfobox={true} />
 		{/if}
 	{/if}
 	</AnlegeRahmen>
@@ -620,9 +587,6 @@
 			{#if isMobileViewport}
 				<!-- #3333 (AC-1, AC-7): Reiter Zustellung, XOR zum Desktop-Mount oben; Startstand vom Editor. -->
 				<ZustellungTab context="vergleich" preset={zustellungAbo} createMode={true} zustellungStart={zustellungStand} onAnlegeStand={handleZustellungAnlegeStand} activation={versandActivationBanner} />
-			{/if}
-			{#if alarmeHydrated}
-				<AlarmeTab context="vergleich" createMode={true} {...alarmePropsAus(wiz)} catalog={alarmeCatalogMitNamen} showInfobox={true} />
 			{/if}
 		{/if}
 	</div>

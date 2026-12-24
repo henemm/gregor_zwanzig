@@ -777,10 +777,10 @@ test.describe('Anlege-Ablauf (mobil 390)', () => {
 for (const kind of HUB_KINDS) {
 	const sel = ANLEGE_SEL[kind];
 	// #2794 S3a: vier Schritte; Inhalt je Schritt: Wetter = Metrik-Oberfläche + Wertebereiche,
-	// Zustellung = Alarme.
-	const INHALT_JE_SCHRITT: Record<string, ReadonlyArray<'wetter-metriken' | 'wertebereiche' | 'alarme'>> = {
+	// Zustellung = Reiter Zustellung (#3962: der alte Alarme-Block ist entfallen).
+	const INHALT_JE_SCHRITT: Record<string, ReadonlyArray<'wetter-metriken' | 'wertebereiche' | 'zustellung'>> = {
 		wetter: ['wetter-metriken', 'wertebereiche'],
-		zustellung: ['alarme']
+		zustellung: ['zustellung']
 	};
 	test(`AN-11 (${kind}): alle vier Schritte mit echten Etappen bzw. Orten ⇒ kein pageerror, Inhalt sichtbar`, async ({
 		page
@@ -795,6 +795,8 @@ for (const kind of HUB_KINDS) {
 				await expect(sel.inhalt[inhalt](page), `AN-11: Inhalt „${inhalt}" des Schritts „${id}" fehlt`).toBeVisible({ timeout: 15_000 });
 			}
 		}
+		// #3962 AC-1/AC-2: im letzten Schritt (Zustellung) steht kein alter Alarme-Block, auch nicht verborgen.
+		await expect(page.getByTestId('alarme-tab'), '#3962: alter Alarme-Block noch im Anlegen').toHaveCount(0);
 		expect(fehler, 'AN-11: pageerror beim Durchklicken').toEqual([]);
 	});
 }

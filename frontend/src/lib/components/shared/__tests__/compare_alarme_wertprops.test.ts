@@ -47,14 +47,15 @@
 import { test, describe } from 'node:test';
 import { newEntityAlertChannelDefault } from '../alarme-tab/alertChannelState.ts';
 import assert from 'node:assert/strict';
-import { execFileSync, execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'svelte/compiler';
 import { toCompareSelectionEntries } from '../weather-metrics-tab/compareMetricSelection.ts';
 import { deriveActiveAlertMetricsFromCatalog } from '../alarme-tab/activeAlertMetricsFromCatalog.ts';
 import { materializeActiveMetricKeys } from '../weather-metrics-tab/compareMetricOrder.ts';
+import { alarmePropsAus } from '../../compare/alarmePropsAus.ts';
 import { alarmSnapshotAus, rollbackAlarmSnapshot } from '../alarmeVergleichSpeicherung.ts';
 import {
 	umgebungFuer,
@@ -68,17 +69,9 @@ import {
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const SHARED = join(HIER, '..');
-const COMPONENTS = join(SHARED, '..');
 const TAB = join(SHARED, 'AlarmeTab.svelte');
-const HUB = join(COMPONENTS, 'compare', 'CompareTabs.svelte');
-const ANLEGE = join(COMPONENTS, 'compare-new', 'CompareNewEditor.svelte');
-// #2795 S3b Teilschritt 1b: der Vergleichs-Hub bettet keinen AlarmeTab mehr ein (der neue Reiter
-// Zustellung speichert Alarme ueber EINEN eigenen Speicherer). Die Buendel-Messungen, die bisher am
-// Hub-Mount (Mount B) ansetzten, setzen am ersten Mount der Anlege-Seite an: dasselbe
-// `{...alarmePropsAus(wiz)}`-Buendel, derselbe Organismus. Der Selbst-Speicher-Zweig wird wie bisher
-// ueber gesaetes preset/saveController/api am Organismus gemessen.
-const BUENDEL_MOUNT = ANLEGE;
-const TRIPNEW = join(COMPONENTS, 'trip-new', 'TripNewEditor.svelte');
+// #3962: keine Seite bettet den AlarmeTab mehr ein (Hub seit #2795 1b, Anlege-Seiten seit #3962). Die
+// Buendel-Messungen nehmen `alarmePropsAus(zustand)` deshalb direkt — dasselbe Buendel, derselbe Organismus.
 // __tests__ -> shared -> components -> lib -> src -> frontend -> repo
 const REPO = resolve(HIER, '..', '..', '..', '..', '..', '..');
 const FRONTEND = join(REPO, 'frontend');
@@ -358,47 +351,7 @@ describe('AC-1: AlarmeTab leitet den Vergleichs-Zweig aus Wertprops her', () => 
 	}
 });
 
-/** Die `{...alarmePropsAus(x)}`-Streuung einer Einbettung — als AST, nicht als
- *  Textmuster. Liefert den Quelltext des Aufrufs und den Namen des uebergebenen
- *  Zustands-Bezeichners. */
-function streuung(
-	einbettung: Knoten,
-	quelle: string
-): { ausdruck: string; zustand: string } | null {
-	for (const a of (einbettung.attributes ?? []) as Knoten[]) {
-		if (a.type !== 'SpreadAttribute') continue;
-		const e = a.expression as Knoten;
-		if (e?.type !== 'CallExpression') continue;
-		const callee = e.callee as Knoten;
-		if (callee?.type !== 'Identifier' || callee.name !== 'alarmePropsAus') continue;
-		const arg = (e.arguments as Knoten[])?.[0];
-		if (arg?.type !== 'Identifier') continue;
-		return { ausdruck: quelle.slice(e.start, e.end), zustand: arg.name as string };
-	}
-	return null;
-}
-
-/** Der Wert eines fest geschriebenen Text-Attributs (`context="vergleich"`) —
- *  `attributAusdruck()` aus dem Pruefstand liest nur Ausdruecke und faellt bei
- *  Text-Attributen auf den Attributnamen zurueck. */
-function textAttribut(einbettung: Knoten, name: string): string | null {
-	for (const a of (einbettung.attributes ?? []) as Knoten[]) {
-		if (a.type !== 'Attribute' || a.name !== name) continue;
-		const v = a.value;
-		if (Array.isArray(v) && v.length === 1 && v[0]?.type === 'Text') return String(v[0].data);
-		return null;
-	}
-	return null;
-}
-
-/** Alle AlarmeTab-Einbettungen einer Datei samt Quelltext. */
-function einbettungen(datei: string): { quelle: string; treffer: Knoten[] } {
-	const quelle = readFileSync(datei, 'utf-8');
-	const ast: Knoten = parse(quelle, { modern: true });
-	return { quelle, treffer: findeKomponenten(ast, 'AlarmeTab') };
-}
-
-describe('AC-3: alle drei Vergleichs-Mounts speisen dasselbe Buendel ein', () => {
+describe('AC-3: das Buendel `alarmePropsAus` traegt alle Werte und schreibt jede Geste zurueck', () => {
 	/** Ein vollstaendig besetzter Wizard-Zustand (alle 13 Alarm-Felder). */
 	function wizStand(): Knoten {
 		return {
@@ -418,178 +371,98 @@ describe('AC-3: alle drei Vergleichs-Mounts speisen dasselbe Buendel ein', () =>
 		};
 	}
 
-	const mounts: [string, string, number][] = [
-		['Anlege-Seite /compare/new, Desktop + Mobil (Mounts C und D)', ANLEGE, 2]
-	];
-
-	test('#2795 S3b 1b: Hub /compare/[id] bettet keinen AlarmeTab mehr ein (kein zweiter Speicherweg)', () => {
-		assert.strictEqual(einbettungen(HUB).treffer.length, 0, 'der Hub bettet noch einen AlarmeTab ein');
-	});
-
-	for (const [was, datei, anzahl] of mounts) {
-		test(`${was}: ruft \`alarmePropsAus(wiz)\` IM Markup-Ausdruck auf und reicht kein \`wiz\` mehr durch`, () => {
-			const { quelle, treffer } = einbettungen(datei);
-			assert.strictEqual(
-				treffer.length,
-				anzahl,
-				`AC-3 FAIL: ${treffer.length} AlarmeTab-Einbettungen in ${relative(FRONTEND, datei)} ` +
-					`statt ${anzahl}.`
-			);
-			for (const [i, einbettung] of treffer.entries()) {
-				const s = streuung(einbettung, quelle);
-				assert.ok(
-					s,
-					`AC-3 FAIL: Einbettung ${i + 1} in ${relative(FRONTEND, datei)} streut kein ` +
-						'`{...alarmePropsAus(<zustand>)}`. 🔴 Form-Auflage der Spec (Implementation ' +
-						'Details Punkt 4): der Aufruf steht IM Markup-Ausdruck, nicht in einer ' +
-						'Skript-Variablen — ein einmal berechnetes, eingefrorenes Objekt bestuende ' +
-						'SSR-Pruefstand und AST-Waechter anstandslos und fiele erst im Browser auf. ' +
-						`Attribute heute: ${attributNamen(einbettung).join(', ') || '—'}.`
-				);
-				assert.ok(
-					!attributNamen(einbettung).includes('wiz'),
-					`AC-3 FAIL: Einbettung ${i + 1} in ${relative(FRONTEND, datei)} reicht weiterhin ` +
-						'`wiz` durch.'
-				);
-				assert.ok(
-					attributAusdruck(einbettung, quelle, 'catalog'),
-					`AC-3 FAIL: Einbettung ${i + 1} in ${relative(FRONTEND, datei)} reicht kein ` +
-						'`catalog` mehr durch — ohne Katalog zeigt die Empfindlichkeits-Tabelle ' +
-						'„keine Metriken".'
-				);
-			}
-		});
-
-		test(`${was}: das gestreute Buendel traegt alle Werte und alle Rueckrufe`, async () => {
-			const { quelle: q0, treffer } = einbettungen(datei);
-			const gestreut = treffer.map((e) => streuung(e, q0));
+	test('das Buendel traegt alle Werte und alle Rueckrufe', () => {
+		const wiz = wizStand();
+		const buendel = alarmePropsAus(wiz) as unknown as Knoten;
+		for (const feld of WERTPROPS) {
 			assert.ok(
-				gestreut.length > 0 && gestreut.every((s) => s !== null),
-				`AC-3 FAIL: nicht jede AlarmeTab-Einbettung in ${relative(FRONTEND, datei)} streut ` +
-					'`alarmePropsAus(...)` — siehe vorigen Test.'
+				feld in buendel,
+				`AC-3 FAIL: dem Buendel fehlt der Wert \`${feld}\`. Fehlt ein Wert, zeigt die Flaeche dort ` +
+					'stumm den Vorgabewert statt des gespeicherten Standes.'
 			);
+		}
+		for (const r of RUECKRUFE) {
+			assert.strictEqual(
+				typeof buendel[r],
+				'function',
+				`AC-3 FAIL: dem Buendel fehlt der Rueckruf \`${r}\` (alarmePropsAus). Regel „Prop da -> Bedienelement da": ohne ` +
+					'Rueckruf verschwindet das Bedienelement oder die Geste verpufft.'
+			);
+		}
+		// Issue #2659 (i18n F10): kein deutscher Bezugstext mehr im Buendel — den Bezug
+		// der Stillen Stunden zeigt AlarmeTab je context aus dem Katalog (F7).
+		assert.ok(
+			!('zonenBezug' in buendel),
+			'F10: das Buendel reicht noch `zonenBezug` (deutscher Anzeigetext) durch'
+		);
 
-			for (const [i, s] of gestreut.entries()) {
-				const wiz = wizStand();
-				const { u } = await umgebungFuer(datei, {
-					[s!.zustand]: wiz,
-					untrack: (fn: () => unknown) => fn(),
-					catalog: katalog(),
-					alarmeCatalog: katalog()
-				});
-				const buendel = holeAusdruck(
-					u,
-					s!.ausdruck,
-					`AC-3 FAIL: \`${s!.ausdruck}\` (Einbettung ${i + 1}) laesst sich nicht auswerten.`
-				) as Knoten;
-				assert.ok(
-					buendel && typeof buendel === 'object',
-					`AC-3 FAIL: \`${s!.ausdruck}\` liefert kein Objekt.`
-				);
-
-				for (const feld of WERTPROPS) {
-					assert.ok(
-						feld in buendel,
-						`AC-3 FAIL: dem Buendel fehlt der Wert \`${feld}\` (Einbettung ${i + 1}, ` +
-							`${relative(FRONTEND, datei)}). Fehlt ein Wert, zeigt die Flaeche dort ` +
-							'stumm den Vorgabewert statt des gespeicherten Standes.'
-					);
-				}
-				for (const r of RUECKRUFE) {
-					assert.strictEqual(
-						typeof buendel[r],
-						'function',
-						`AC-3 FAIL: dem Buendel fehlt der Rueckruf \`${r}\` (Einbettung ${i + 1}, ` +
-							`${relative(FRONTEND, datei)}). Regel „Prop da -> Bedienelement da": ohne ` +
-							'Rueckruf verschwindet das Bedienelement oder die Geste verpufft — und ' +
-							'KEINE gelistete E2E-Spec beruehrt /compare/new im Alarme-Reiter.'
-					);
-				}
-				// Issue #2659 (i18n F10): kein deutscher Bezugstext mehr im Buendel — den Bezug
-				// der Stillen Stunden zeigt AlarmeTab je context aus dem Katalog (F7).
-				assert.ok(
-					!('zonenBezug' in buendel),
-					`F10: Vergleichs-Mount ${i + 1} reicht noch \`zonenBezug\` (deutscher Anzeigetext) durch`
-				);
-
-				// Rueckschreiben: jeder Rueckruf trifft GENAU sein Feld im Zustand.
-				(buendel.onOfficialWarningsChange as (v: boolean) => void)(false);
-				assert.strictEqual(
-					wiz.officialWarningsEnabled,
-					false,
-					'AC-3 FAIL: `onOfficialWarningsChange` schreibt nicht nach `officialWarningsEnabled`.'
-				);
-				(buendel.onMetricLevelChange as (m: string, l: string) => void)('wind_max_kmh', 'gering');
-				assert.deepStrictEqual(
-					wiz.metricAlertLevels,
-					{ wind_max_kmh: 'gering' },
-					'AC-3 FAIL: `onMetricLevelChange` schreibt nicht nach `metricAlertLevels`.'
-				);
-				(buendel.onChannelToggle as (k: string) => void)('telegram');
-				assert.strictEqual(
-					(wiz.channels as Record<string, boolean>).telegram,
-					// Issue #2518: Neuanlage-Default hat Telegram AN — Umschalten kippt auf AUS.
-					!newEntityAlertChannelDefault().telegram,
-					'AC-3 FAIL (Issue #2293 S2): `onChannelToggle("telegram")` schaltet ' +
-						'`wiz.channels.telegram` nicht um.'
-				);
-				(buendel.onThresholdChange as (k: string, s: string) => void)('sms', 'hoch');
-				assert.strictEqual(
-					(wiz.channelThresholds as Record<string, string>).sms,
-					'hoch',
-					'AC-3 FAIL: `onThresholdChange` schreibt nicht nach `channelThresholds`.'
-				);
-				assert.strictEqual(
-					(wiz.channelThresholds as Record<string, string>).telegram,
-					'mittel',
-					'AC-3 FAIL: `onThresholdChange` hat eine fremde Kanal-Schwelle mitbeschrieben.'
-				);
-				(buendel.onTelegramStyleChange as (s: string) => void)('rich');
-				assert.strictEqual(
-					wiz.telegramStyle,
-					'rich',
-					'AC-3 FAIL: `onTelegramStyleChange` schreibt nicht nach `telegramStyle`.'
-				);
-				(buendel.onCooldownChange as (m: number | undefined) => void)(45);
-				assert.strictEqual(
-					wiz.alertCooldownMinutes,
-					45,
-					'AC-3 FAIL: `onCooldownChange` schreibt nicht nach `alertCooldownMinutes`.'
-				);
-				(buendel.onQuietHoursChange as (v: string | undefined, b: string | undefined) => void)(
-					'23:00',
-					'06:00'
-				);
-				assert.deepStrictEqual(
-					{ von: wiz.alertQuietFrom, bis: wiz.alertQuietTo },
-					{ von: '23:00', bis: '06:00' },
-					'AC-3 FAIL: `onQuietHoursChange(von, bis)` schreibt nicht nach ' +
-						'`alertQuietFrom`/`alertQuietTo`.'
-				);
-				(buendel.onRadarAlertChange as (v: boolean) => void)(false);
-				assert.strictEqual(
-					wiz.radarAlertEnabled,
-					false,
-					'AC-3 FAIL: `onRadarAlertChange` schreibt nicht nach `radarAlertEnabled`.'
-				);
-			}
-		});
-	}
+		// Rueckschreiben: jeder Rueckruf trifft GENAU sein Feld im Zustand.
+		(buendel.onOfficialWarningsChange as (v: boolean) => void)(false);
+		assert.strictEqual(
+			wiz.officialWarningsEnabled,
+			false,
+			'AC-3 FAIL: `onOfficialWarningsChange` schreibt nicht nach `officialWarningsEnabled`.'
+		);
+		(buendel.onMetricLevelChange as (m: string, l: string) => void)('wind_max_kmh', 'gering');
+		assert.deepStrictEqual(
+			wiz.metricAlertLevels,
+			{ wind_max_kmh: 'gering' },
+			'AC-3 FAIL: `onMetricLevelChange` schreibt nicht nach `metricAlertLevels`.'
+		);
+		(buendel.onChannelToggle as (k: string) => void)('telegram');
+		assert.strictEqual(
+			(wiz.channels as Record<string, boolean>).telegram,
+			// Issue #2518: Neuanlage-Default hat Telegram AN — Umschalten kippt auf AUS.
+			!newEntityAlertChannelDefault().telegram,
+			'AC-3 FAIL (Issue #2293 S2): `onChannelToggle("telegram")` schaltet ' +
+				'`wiz.channels.telegram` nicht um.'
+		);
+		(buendel.onThresholdChange as (k: string, s: string) => void)('sms', 'hoch');
+		assert.strictEqual(
+			(wiz.channelThresholds as Record<string, string>).sms,
+			'hoch',
+			'AC-3 FAIL: `onThresholdChange` schreibt nicht nach `channelThresholds`.'
+		);
+		assert.strictEqual(
+			(wiz.channelThresholds as Record<string, string>).telegram,
+			'mittel',
+			'AC-3 FAIL: `onThresholdChange` hat eine fremde Kanal-Schwelle mitbeschrieben.'
+		);
+		(buendel.onTelegramStyleChange as (s: string) => void)('rich');
+		assert.strictEqual(
+			wiz.telegramStyle,
+			'rich',
+			'AC-3 FAIL: `onTelegramStyleChange` schreibt nicht nach `telegramStyle`.'
+		);
+		(buendel.onCooldownChange as (m: number | undefined) => void)(45);
+		assert.strictEqual(
+			wiz.alertCooldownMinutes,
+			45,
+			'AC-3 FAIL: `onCooldownChange` schreibt nicht nach `alertCooldownMinutes`.'
+		);
+		(buendel.onQuietHoursChange as (v: string | undefined, b: string | undefined) => void)(
+			'23:00',
+			'06:00'
+		);
+		assert.deepStrictEqual(
+			{ von: wiz.alertQuietFrom, bis: wiz.alertQuietTo },
+			{ von: '23:00', bis: '06:00' },
+			'AC-3 FAIL: `onQuietHoursChange(von, bis)` schreibt nicht nach ' +
+				'`alertQuietFrom`/`alertQuietTo`.'
+		);
+		(buendel.onRadarAlertChange as (v: boolean) => void)(false);
+		assert.strictEqual(
+			wiz.radarAlertEnabled,
+			false,
+			'AC-3 FAIL: `onRadarAlertChange` schreibt nicht nach `radarAlertEnabled`.'
+		);
+	});
 
 	test('die gewaehlten Metriken erreichen die Empfindlichkeits-Tabelle ueber das Buendel', async () => {
 		// Name-agnostisch: WELCHES Feld das Buendel fuer die gewaehlten Metriken
 		// fuehrt, entscheidet /50 — gemessen wird die WIRKUNG am Organismus.
-		const { quelle: q0, treffer } = einbettungen(BUENDEL_MOUNT);
-		const s = streuung(treffer[0], q0);
-		assert.ok(s, 'AC-3 FAIL: der Hub-Mount streut kein `alarmePropsAus(...)` — siehe oben.');
-
 		const wiz = wizStand();
-		const { u } = await umgebungFuer(BUENDEL_MOUNT, {
-			[s!.zustand]: wiz,
-			untrack: (fn: () => unknown) => fn(),
-			alarmeCatalog: katalog()
-		});
-		const buendel = holeAusdruck(u, s!.ausdruck, 'AC-3 FAIL: Buendel nicht auswertbar.') as Knoten;
+		const buendel = alarmePropsAus(wiz) as unknown as Knoten;
 
 		const { u: uTab } = await umgebungFuer(TAB, saatVergleich({ ...buendel, catalog: katalog() }));
 		const erwartet = deriveActiveAlertMetricsFromCatalog(
@@ -701,10 +574,6 @@ describe('AC-4 Wirkort-Guard: der Selbst-Speicher-Effekt schweigt ohne Vergleich
 		// Zusaetzlich faengt sie stillen Datenverlust: der Speicherweg liest 13
 		// Felder. Verliert der Weg von `wiz` ueber das Buendel zum Speicherweg
 		// eines davon, faellt es beim naechsten Alarm-PUT aus der Nutzlast.
-		const { quelle: q0, treffer } = einbettungen(BUENDEL_MOUNT);
-		const s = streuung(treffer[0], q0);
-		assert.ok(s, 'AC-4 FAIL: der Hub-Mount streut kein Prop-Buendel (siehe AC-3).');
-
 		const wiz: Knoten = {
 			officialAlertsEnabled: true,
 			officialWarningsEnabled: true,
@@ -721,16 +590,7 @@ describe('AC-4 Wirkort-Guard: der Selbst-Speicher-Effekt schweigt ohne Vergleich
 			// Issue #1895 S3b1: Kanäle je Wettergröße laufen mit durch den Speicherweg.
 			alertMetricChannels: { gust: { email: false, telegram: true, sms: false, premium_sms: false } }
 		};
-		const { u: uHub } = await umgebungFuer(BUENDEL_MOUNT, {
-			[s!.zustand]: wiz,
-			untrack: (fn: () => unknown) => fn(),
-			alarmeCatalog: katalog()
-		});
-		const buendel = holeAusdruck(
-			uHub,
-			s!.ausdruck,
-			'AC-4 FAIL: Buendel nicht auswertbar.'
-		) as Knoten;
+		const buendel = alarmePropsAus(wiz) as unknown as Knoten;
 
 		const geplant: unknown[] = [];
 		const { u, rueckruf, gesehen } = await effektAufbauen({
@@ -777,51 +637,17 @@ describe('AC-4 Wirkort-Guard: der Selbst-Speicher-Effekt schweigt ohne Vergleich
 // nicht, bleibt `:345` stehen und sie endet bei 54. Der Beweis besteht aus zwei
 // Teilen — der Praemisse an den ECHTEN Mounts und dem Wirkort-Test des Effekts.
 describe('AC-6: `context !== "route"` und `!trip` sind an den echten Mounts gleichbedeutend', () => {
-	// #3047 Runde 7 (p11): der Trip-Hub-Container AlarmeScheduleTab war toter Code und ist entfernt.
-	test('Praemisse: nur der Trip-Anlege-Mount uebergibt `trip` — und es gibt keinen weiteren Ort', () => {
-		const ausgabe = execSync("grep -rl '<AlarmeTab' src --include='*.svelte'", {
-			cwd: FRONTEND,
-			encoding: 'utf-8'
+	// #3962: der Aequivalenz-Beweis ist ohne Mounts gegenstandslos; bewacht wird jetzt, dass kein Mount
+	// zurueckkehrt (Hub seit #2795 1b, Anlegen von Trip und Orten seit #3962) — ein neuer Mount waere ein
+	// zweiter Bedienort neben den Reitern Wetter und Zustellung und muesste den Beweis neu fuehren.
+	test('Praemisse: keine Seite bettet den AlarmeTab mehr ein', () => {
+		const dateien = (readdirSync(join(FRONTEND, 'src'), { recursive: true }) as string[]).filter((d) => d.endsWith('.svelte'));
+		assert.ok(dateien.some((d) => d.endsWith('AlarmeTab.svelte')), 'Messaufbau: Dateiliste enthaelt den Baustein nicht');
+		const mitMount = dateien.filter((d) => {
+			const quelle = readFileSync(join(FRONTEND, 'src', d), 'utf-8');
+			return quelle.includes('<AlarmeTab') && findeKomponenten(parse(quelle, { modern: true }), 'AlarmeTab').length > 0;
 		});
-		const dateien = ausgabe
-			.split('\n')
-			.map((z) => z.trim())
-			.filter((z) => z !== '')
-			.sort();
-		assert.deepStrictEqual(
-			dateien,
-			[
-				'src/lib/components/compare-new/CompareNewEditor.svelte',
-				'src/lib/components/trip-new/TripNewEditor.svelte'
-			].sort(),
-			'AC-6 FAIL: die Menge der AlarmeTab-Einbettungen hat sich geaendert. Der ' +
-				'Aequivalenz-Beweis `context !== "route"` <=> `!trip` gilt nur fuer die hier ' +
-				'gezaehlten Mounts — ein neuer Mount kann ihn brechen.'
-		);
-
-		for (const [datei, mitTrip] of [
-			[ANLEGE, false],
-			[TRIPNEW, true]
-		] as [string, boolean][]) {
-			const { treffer } = einbettungen(datei);
-			assert.ok(treffer.length > 0, `Messgrundlage weg: keine Einbettung in ${datei}.`);
-			for (const [i, e] of treffer.entries()) {
-				assert.strictEqual(
-					attributNamen(e).includes('trip'),
-					mitTrip,
-					`AC-6 FAIL: Einbettung ${i + 1} in ${relative(FRONTEND, datei)} uebergibt \`trip\` ` +
-						'anders als erwartet. Damit faellt die Praemisse des Aequivalenz-Beweises: ' +
-						'`:345` darf dann NICHT auf `if (!trip) return;` verkuerzt werden (die ' +
-						'Ratsche endete bei 54 statt 53).'
-				);
-				assert.strictEqual(
-					textAttribut(e, 'context'),
-					mitTrip ? 'route' : 'vergleich',
-					`AC-6 FAIL: Einbettung ${i + 1} in ${relative(FRONTEND, datei)} faehrt einen ` +
-						'anderen Kontext — die Zuordnung Kontext <-> `trip` stimmt nicht mehr.'
-				);
-			}
-		}
+		assert.deepStrictEqual(mitMount, [], 'AlarmeTab ist wieder eingebettet');
 	});
 
 	// 🔴 WAS DIESER FALL WIRKLICH BEWACHT (Adversary-Finding F002, /50 Fix-Loop):
@@ -1035,26 +861,9 @@ const FELD_AM_ORGANISMUS: Record<string, { prop: string; neu: unknown }> = {
 const SNAPSHOT_FELDER_SOLL = 11; // #1895 S3b1: + alertMetricChannels
 
 describe('F001/F003 Frische-Garantie: die Bruecke liest JEDES Feld bei JEDEM Zugriff neu', () => {
-	/** Das Buendel des Hub-Mounts — einmal gebaut, als Saat wiederverwendet.
+	/** Das Buendel — einmal gebaut, als Saat wiederverwendet.
 	 *  Geaendert wird spaeter die Umgebung des Organismus, nie dieses Objekt. */
-	let buendelCache: Knoten | null = null;
-	async function hubBuendel(): Promise<Knoten> {
-		if (buendelCache) return buendelCache;
-		const { quelle: q0, treffer } = einbettungen(BUENDEL_MOUNT);
-		const s = streuung(treffer[0], q0);
-		assert.ok(s, 'F001 FAIL: der Hub-Mount streut kein Prop-Buendel (siehe AC-3).');
-		const { u: uHub } = await umgebungFuer(BUENDEL_MOUNT, {
-			[s!.zustand]: alarmAusgangsstand(),
-			untrack: (fn: () => unknown) => fn(),
-			alarmeCatalog: katalog()
-		});
-		buendelCache = holeAusdruck(
-			uHub,
-			s!.ausdruck,
-			'F001 FAIL: das Buendel des Hub-Mounts laesst sich nicht auswerten.'
-		) as Knoten;
-		return buendelCache!;
-	}
+	const BUENDEL = alarmePropsAus(alarmAusgangsstand()) as unknown as Knoten;
 
 	/** Der Organismus, gespeist aus dem ECHTEN Buendel. Das Buendel ist noetig,
 	 *  weil die Bruecke ALLE Snapshot-Felder liest — fehlte eines in der Saat,
@@ -1062,7 +871,7 @@ describe('F001/F003 Frische-Garantie: die Bruecke liest JEDES Feld bei JEDEM Zug
 	async function organismus(zusatz: Knoten = {}) {
 		const { ast, quelle, u } = await umgebungFuer(
 			TAB,
-			saatVergleich({ ...(await hubBuendel()), ...zusatz })
+			saatVergleich({ ...BUENDEL, ...zusatz })
 		);
 		assert.ok(
 			u.alarmZustand,

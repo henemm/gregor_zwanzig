@@ -39,44 +39,20 @@ afterEach(() => {
 	netz.abbauen();
 });
 
-// #3384 S4: Block „AC-14: Cooldown/Ruhezeit — Versand und Alarme zeigen denselben Wert“ (Adapter-Ebene
-// über versandPropsAus) mit der Waise versandPropsAus.ts gelöscht; die Zusicherung „ein Feldsatz für
-// beide Reiter“ misst der Block unten am echten Editor, in beiden Richtungen: Zustellung → Alarme und
-// (#3385 AC-4, Finding F002 aus #3384) Alarme → Zustellung, dort nur auf dem Schreibweg zum Speichern
-// (Prop `preset` des Reiters Zustellung und POST der Aktivierung).
+// #3962: der alte Alarme-Block ist im Anlegen entfallen — der Reiter Zustellung ist der einzige Schreiber.
+// Die Rueckrichtung „Alarme → Zustellung" (#3385 AC-4) hat damit keinen Ausloeser mehr; ihre bleibende
+// Aussage (gesetzter Wert steht im Prop `preset` und im POST, geloeschter in keinem von beiden) misst der
+// Block unten jetzt ueber die Geste im Reiter Zustellung.
 
-describe('AC-14 (Wirkort Anlegen, #3333): Reiter Zustellung und Reiter Alarme teilen DENSELBEN Feldsatz', () => {
-	test('Cooldown und Stille Stunden aus dem Reiter Zustellung kommen im Buendel des Reiters Alarme und im POST an', async () => {
-		const e = await vergleichEditor({
-			stateOverride: { activeTab: 'zustellung', isMobileViewport: false, metrikenVisited: true, zustellungVisited: true, name: 'AC-14', pickedIds: ['loc-a', 'loc-b'] }
-		});
-		zustellungsGeste(e, (st) => ({ ...st, cooldown: 45, stilleAn: true, stilleVon: '23:00', stilleBis: '05:00' }));
-		const alarme = buendelAus(e, 'AlarmeTab');
-		assert.equal(alarme.cooldownMinutes, 45, 'Reiter Alarme liest einen anderen Feldsatz als der Reiter Zustellung schreibt');
-		assert.equal(alarme.quietFrom, '23:00');
-		assert.equal(alarme.quietTo, '05:00');
-		await e.u.handleActivate();
-		const b = netz.presetPosts()[0]?.koerper as Record<string, unknown>;
-		assert.equal(b.alert_cooldown_minutes, 45);
-		assert.equal(b.alert_quiet_from, '23:00');
-		assert.equal(b.alert_quiet_to, '05:00');
-	});
-
-	// #3385 AC-4 (F002 aus #3384): Rückrichtung. Der Reiter Alarme schreibt über die Rückrufe seines
-	// Bündels; gemessen wird nur, was der Editor dem Reiter Zustellung übergibt und was er speichert.
+describe('AC-14 (Wirkort Anlegen, #3333): Cooldown und Stille Stunden stehen im Feldsatz, im Prop preset und im POST', () => {
 	const anlegen = () =>
 		vergleichEditor({
-			stateOverride: { activeTab: 'zustellung', isMobileViewport: false, metrikenVisited: true, zustellungVisited: true, name: 'AC-4', pickedIds: ['loc-a', 'loc-b'] }
+			stateOverride: { activeTab: 'zustellung', isMobileViewport: false, metrikenVisited: true, zustellungVisited: true, name: 'AC-14', pickedIds: ['loc-a', 'loc-b'] }
 		});
 	type Editor = Awaited<ReturnType<typeof anlegen>>;
-	/** Geste im Reiter Alarme über den echten Rückruf seines Bündels; danach rechnet der Prüfstand die
-	 *  `$derived`-Werte neu (wie Svelte nach der Zustandsänderung), dann wird gemessen. */
-	const cooldown = (e: Editor, m: number | undefined) => {
-		(buendelAus(e, 'AlarmeTab').onCooldownChange as (m: number | undefined) => void)(m);
-		derivedNeu(e);
-	};
-	const stille = (e: Editor, von: string | undefined, bis: string | undefined) => {
-		(buendelAus(e, 'AlarmeTab').onQuietHoursChange as (v?: string, b?: string) => void)(von, bis);
+	/** Geste im Reiter Zustellung; danach rechnet der Pruefstand die `$derived`-Werte neu (wie Svelte). */
+	const geste = (e: Editor, f: Parameters<typeof zustellungsGeste>[1]) => {
+		zustellungsGeste(e, f);
 		derivedNeu(e);
 	};
 	const postKoerper = async (e: Editor) => {
@@ -86,43 +62,29 @@ describe('AC-14 (Wirkort Anlegen, #3333): Reiter Zustellung und Reiter Alarme te
 		return posts[0].koerper as Record<string, unknown>;
 	};
 
-	test('#3385 AC-4: Cooldown 60 aus dem Reiter Alarme steht im Prop preset des Reiters Zustellung und im POST', async () => {
+	test('gesetzt: Cooldown 45 und Stille 23:00–05:00 stehen im Prop preset und im POST', async () => {
 		const e = await anlegen();
-		cooldown(e, 60);
-		assert.equal(buendelAus(e, 'ZustellungTab', 'preset').alert_cooldown_minutes, 60, 'Prop preset trägt den Cooldown aus dem Reiter Alarme nicht');
-		assert.equal((await postKoerper(e)).alert_cooldown_minutes, 60);
-	});
-
-	test('#3385 AC-4: Cooldown 60 und danach gelöscht: weder Prop preset noch POST enthalten 60', async () => {
-		const e = await anlegen();
-		cooldown(e, 60);
-		assert.equal(buendelAus(e, 'ZustellungTab', 'preset').alert_cooldown_minutes, 60);
-		cooldown(e, undefined);
-		assert.notEqual(buendelAus(e, 'ZustellungTab', 'preset').alert_cooldown_minutes, 60, 'gelöschter Cooldown steht noch im Prop preset');
-		assert.notEqual((await postKoerper(e)).alert_cooldown_minutes, 60, 'gelöschter Cooldown steht noch im POST');
-	});
-
-	test('#3385 AC-4: Stille Stunden 22:00–06:00 aus dem Reiter Alarme stehen im Prop preset und im POST', async () => {
-		const e = await anlegen();
-		stille(e, '22:00', '06:00');
+		geste(e, (st) => ({ ...st, cooldown: 45, stilleAn: true, stilleVon: '23:00', stilleBis: '05:00' }));
 		const p = buendelAus(e, 'ZustellungTab', 'preset');
-		assert.equal(p.alert_quiet_from, '22:00', 'Prop preset trägt die Stillen Stunden aus dem Reiter Alarme nicht');
-		assert.equal(p.alert_quiet_to, '06:00');
 		const b = await postKoerper(e);
-		assert.equal(b.alert_quiet_from, '22:00');
-		assert.equal(b.alert_quiet_to, '06:00');
+		for (const [ort, w] of [['Prop preset', p], ['POST', b]] as const) {
+			assert.equal(w.alert_cooldown_minutes, 45, `${ort}: Cooldown`);
+			assert.equal(w.alert_quiet_from, '23:00', `${ort}: Stille von`);
+			assert.equal(w.alert_quiet_to, '05:00', `${ort}: Stille bis`);
+		}
 	});
 
-	test('#3385 AC-4: Stille Stunden gesetzt und danach gelöscht: weder Prop preset noch POST enthalten sie', async () => {
+	test('gesetzt und zurueckgenommen: weder Prop preset noch POST enthalten die alten Werte', async () => {
 		const e = await anlegen();
-		stille(e, '22:00', '06:00');
-		assert.equal(buendelAus(e, 'ZustellungTab', 'preset').alert_quiet_from, '22:00');
-		stille(e, undefined, undefined);
+		geste(e, (st) => ({ ...st, cooldown: 60, stilleAn: true, stilleVon: '23:00', stilleBis: '05:00' }));
+		assert.equal(buendelAus(e, 'ZustellungTab', 'preset').alert_quiet_from, '23:00', 'Messaufbau: erste Geste kam nicht an');
+		geste(e, (st) => ({ ...st, cooldown: 90, stilleAn: false }));
 		const p = buendelAus(e, 'ZustellungTab', 'preset');
-		assert.notEqual(p.alert_quiet_from, '22:00', 'gelöschte Stille Stunden stehen noch im Prop preset');
-		assert.notEqual(p.alert_quiet_to, '06:00');
 		const b = await postKoerper(e);
-		assert.notEqual(b.alert_quiet_from, '22:00', 'gelöschte Stille Stunden stehen noch im POST');
-		assert.notEqual(b.alert_quiet_to, '06:00');
+		for (const [ort, w] of [['Prop preset', p], ['POST', b]] as const) {
+			assert.equal(w.alert_cooldown_minutes, 90, `${ort}: alter Cooldown`);
+			assert.notEqual(w.alert_quiet_from, '23:00', `${ort}: zurueckgenommene Stille Stunden (von)`);
+			assert.notEqual(w.alert_quiet_to, '05:00', `${ort}: zurueckgenommene Stille Stunden (bis)`);
+		}
 	});
 });

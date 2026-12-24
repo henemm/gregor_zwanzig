@@ -66,9 +66,8 @@ const SOLL_TRIP: Record<string, Ergebnis[]> = {
 	'wegpunkte#0': ['wetter', 'wetter', 'wetter', 'wetter'], // Banner + Fuss: Ueberspringen / Uebernehmen (F015)
 	// Teil-PR 3: die WMT-/Versand-Instanz traegt nur noch den Schritt Zustellung (samt Mail-Inhalt);
 	// der Schritt Wetter ist der WetterTab mit dem Weiter-Fuss.
-	'zustellung#0': [], // Versand + Mail-Inhalt (Desktop)
+	'zustellung#0': [], // Reiter Zustellung (Desktop); #3962: kein zweiter Zweig mit dem alten Alarme-Block
 	'wetter#0': ['zustellung'], // „Zustellung einrichten"
-	'zustellung#1': [], // Alarme (Desktop)
 	// ── Handy-Inhalt ──
 	'route#1': [],
 	'etappen#1': [
@@ -79,11 +78,10 @@ const SOLL_TRIP: Record<string, Ergebnis[]> = {
 		'bleibt' // Sheet: Uebernehmen
 	],
 	'wegpunkte#1': [],
-	'zustellung#2': [], // Versand + Mail-Inhalt (Handy)
+	'zustellung#1': [], // Reiter Zustellung (Handy)
 	'wetter#1': [], // WetterTab (Handy)
-	'zustellung#3': [], // Alarme (Handy)
 	// ── Handy Sticky-Fuss ──
-	'zustellung#4': ['abschluss'], // Trip speichern
+	'zustellung#2': ['abschluss'], // Trip speichern
 	'route#2': ['etappen'],
 	'etappen#2': ['wegpunkte', 'wetter'], // „Wegpunkte pruefen", „Wetter direkt" (F017, :1205)
 	'wegpunkte#2': ['wetter', 'wetter'], // Uebernehmen / Ueberspringen

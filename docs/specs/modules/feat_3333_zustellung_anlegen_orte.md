@@ -7,6 +7,8 @@ status: draft
 version: "1.0"
 workflow: feat-3333-orte-anlegen-zustellung
 tags: [zustellung, anlegen, ortsvergleich, alarme, epic-3122]
+superseded_by:
+  - feat-3962-anlegen-ohne-alarme-baustein (AC-12, Alarme-Block im Anlegen)
 ---
 
 # Reiter Zustellung beim Ortsvergleich-Anlegen (#3333, Teil D2 von #3307)

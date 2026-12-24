@@ -372,8 +372,9 @@ describe('AC-2.T2 Vergleich-Anlegen (CompareNewEditor): Schritte wetter/zustellu
 
 	test('s3a2794_t2_vergleich_neu_alarme_im_schritt_zustellung', () => {
 		const { ast, quelle } = svelteAst(DATEI.vergleichNeu);
-		const direkt = einbettungenMitWeichen(ast, quelle, ['AlarmeTab']).filter((x) => reiterVon(x).includes('zustellung'));
-		const ueberBaustein = einbettungenMitWeichen(ast, quelle, ['ZustellungTab']).filter((x) => reiterVon(x).includes('zustellung'));
-		assert.ok(direkt.length + ueberBaustein.length >= 1, 'Alarm-Einstellungen im Schritt zustellung fehlen');
+		// #3962: der alte Alarme-Block ist entfallen; Alarm-Kanaele, Stille und Abstand traegt allein der Reiter Zustellung.
+		const reiter = einbettungenMitWeichen(ast, quelle, ['ZustellungTab']);
+		assert.equal(reiter.length, 2, 'Reiter Zustellung: Desktop + Mobil');
+		for (const x of reiter) assert.deepEqual(reiterVon(x), ['zustellung'], `${beschreibe(x, quelle)}: nicht (nur) im Schritt zustellung`);
 	});
 });
