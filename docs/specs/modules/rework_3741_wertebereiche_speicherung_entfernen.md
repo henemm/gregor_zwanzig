@@ -116,6 +116,15 @@ Entscheidung je Datei. Pfade relativ zu `frontend/src/lib/components/`. **Regel 
 
 Der Waisen-Wächter erkennt nur ganze Dateien; das Modul bleibt lebend. Darum erhält `trip_pfad_altfeld_loeschnachweis_3297.test.ts` einen Block `#3741` nach dem Muster `#3389`: Exportmenge des Moduls ist genau `[SELBST_SPEICHERNDE_VERGLEICH_REITER, sichereSelbstSpeichererVorReiterwechsel]`; die 10 gelöschten Namen kommen in keiner Quelldatei unter `frontend/src` (ohne Kommentare, wortgenau) mehr vor; die 7 gelöschten Testdateien existieren nicht; Produktionsaufrufer `CompareTabs.svelte` der lebenden Funktion ist gesichert. Der Block ist RED, solange ein gelöschter Name existiert (Verfälschungsprobe: einen Namen wieder einfügen, der Test wird rot).
 
+## Nachtrag nach Merge #3982 (2026-12-25)
+
+Nach dem Zusammenführen mit dem Hauptstand (#3982 entfernt `anlegeVorbelegung.ts`) hatte
+`weather-metrics-tab/compareMetricOrder.ts` keinen Aufrufer aus `routes/` mehr (Waisen-Wächter rot):
+sein letzter Produktions-Aufrufer war die hier entfernte Speicherung. Datei samt reiner Testfälle gelöscht
+(`compareMetricOrder.test.ts`; Fälle in `vergleich_ladepfad_erfindet_keine_kindmetriken`, `outlookMetricIdSelection`,
+`compareDefaultOrder2989` entfernt, unbenutzter Import in `fix_3061_hub_hydrierer`), Ein-Katalog-Ausnahme
+(`ein_katalog_ausnahmen.json`, Höchststand 363 → 362) angepasst.
+
 ## Acceptance Criteria
 
 - **AC-1:** Given der Quelltext von `wertebereicheVergleichSpeicherung.ts`, When die exportierten Namen ausgelesen werden, Then sind es genau `SELBST_SPEICHERNDE_VERGLEICH_REITER` und `sichereSelbstSpeichererVorReiterwechsel` und keiner der 10 gelöschten Namen.

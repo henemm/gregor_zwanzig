@@ -43,7 +43,6 @@ const GELOESCHT = [
 /** Bleiben (Vergleich/Vorlagen, Rest #3298/#3301). */
 const ERHALTEN = [
 	'lib/components/shared/weather-metrics-tab/compareMetricSelection.ts',
-	'lib/components/shared/weather-metrics-tab/compareMetricOrder.ts',
 	'lib/components/shared/weather-metrics-tab/compareChannelMetricLayouts.ts',
 	'lib/components/shared/weather-metrics-tab/weatherMetricsCompareSave.ts',
 	'lib/components/shared/weather-metrics-tab/SavePresetDialog.svelte',

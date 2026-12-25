@@ -18,9 +18,6 @@
     "frontend/src/lib/components/shared/mailInhaltKonstanten.ts": {
       "FRONTEND_LISTE": 1
     },
-    "frontend/src/lib/components/shared/weather-metrics-tab/compareMetricOrder.ts": {
-      "FRONTEND_LISTE": 1
-    },
     "frontend/src/lib/components/shared/wetter-tab/ampelModell.ts": {
       "FRONTEND_LISTE": 2
     },
@@ -203,5 +200,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 363
+  "hoechststand": 362
 }

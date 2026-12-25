@@ -19,10 +19,6 @@
 // Flaechen; ein Trip-eigener Auswahl-Baustein existiert nicht und duerfte
 // nach der Trip/Compare-Teilungs-Invariante auch nicht entstehen.
 //
-// Die Anzeige (`materializeOutlookMetricKeys`) und der Umschalt-Pfad
-// (`toggleOutlookMetricKeyFromState`) MUESSEN dasselbe Vokabular sprechen
-// (Issue #1366 F001) — deshalb stehen beide hier.
-//
 // Reine Verhaltenstests auf den Pure-Functions des Lese-/Schreibwegs, kein
 // Mock, keine Dateiinhalt-Pruefung. Muster:
 // compareOutlookMetricSelection.test.ts.
@@ -44,10 +40,6 @@ import {
 	registerCompareMetricCatalog,
 	type CompareSelectionEntry
 } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
-import {
-	materializeOutlookMetricKeys,
-	toggleOutlookMetricKeyFromState
-} from '../../shared/weather-metrics-tab/compareMetricOrder.ts';
 import type { ComparePreset } from '../../../types.ts';
 
 // Ausschnitt der echten Antwort von GET /api/compare/metrics
@@ -155,78 +147,6 @@ function newPresetFields(extra: Record<string, unknown> = {}): any {
 function displayConfigOf(body: unknown): Record<string, unknown> {
 	return (body as ComparePreset).display_config as unknown as Record<string, unknown>;
 }
-
-// ─── AC-8: je Groesse genau EIN Eintrag in der Auswahlliste ─────────────────
-
-describe('AC-8 — die Ausblick-Auswahl zeigt je Groesse einen einzigen Eintrag', () => {
-	test('die Vorbelegung („nie eingestellt") fuehrt Temperatur genau einmal', () => {
-		const angezeigt = materializeOutlookMetricKeys(null);
-		const zaehler = eintraegeJeGroesse(angezeigt);
-
-		assert.equal(
-			zaehler['temperature'],
-			1,
-			`Die Ausblick-Auswahl zeigt ${zaehler['temperature']} Eintraege fuer die Temperatur ` +
-				`(angezeigt: ${JSON.stringify(angezeigt)}). AC-8 verlangt EINEN einzigen Eintrag ` +
-				'„Temperatur" statt getrennter Kaestchen fuer Minimum und Maximum — die Oberflaeche ' +
-				'verspricht sonst eine Halbauswahl, die das Backend nach A2 gar nicht mehr ' +
-				'speichern kann (Kontext, Abschnitt ZUSCHNITT-VERSCHIEBUNG).'
-		);
-		const mehrfach = Object.entries(zaehler).filter(([, n]) => n > 1);
-		assert.deepEqual(
-			mehrfach,
-			[],
-			`Diese Groessen erscheinen mehrfach in der Ausblick-Auswahl: ${JSON.stringify(mehrfach)} ` +
-				`(angezeigt: ${JSON.stringify(angezeigt)}). AC-8: je Groesse ein Eintrag.`
-		);
-	});
-
-	test('ein Klick auf „Temperatur" waehlt die Groesse ab, statt einen weiteren Eintrag anzuhaengen', () => {
-		const vorher = materializeOutlookMetricKeys(null);
-		const nachher = toggleOutlookMetricKeyFromState(null, 'temperature');
-
-		assert.equal(
-			nachher.filter((k) => metricIdOf(k) === 'temperature').length,
-			0,
-			`Nach dem Klick auf „Temperatur" steht die Groesse weiterhin in der Auswahl: ` +
-				`${JSON.stringify(nachher)} (vorher: ${JSON.stringify(vorher)}). Anzeige und ` +
-				'Umschalt-Pfad muessen dasselbe Vokabular sprechen (#1366 F001) — sonst fuegt ein ' +
-				'Klick auf den einen sichtbaren Eintrag einen zusaetzlichen hinzu, statt ihn ' +
-				'abzuwaehlen (AC-8).'
-		);
-		assert.ok(
-			nachher.length < vorher.length,
-			`Die Auswahl ist nach dem Abwaehlen nicht kuerzer geworden: ${JSON.stringify(vorher)} ` +
-				`-> ${JSON.stringify(nachher)} (AC-8).`
-		);
-	});
-
-	test('gefuehlte Temperatur verhaelt sich wie die Temperatur — ein Eintrag, ein Klick', () => {
-		// Ausgangslage aus einer BESTANDS-Auswahl, in der Tief UND Hoch der
-		// gefuehlten Temperatur gespeichert sind: die Bedienflaeche zeigt dafuer
-		// eine Zeile, ein Klick darauf muss die Groesse ganz abwaehlen.
-		// #3298: die Hub-Hydration liest den Ausblick nicht mehr; die Rueckuebersetzung
-		// des Bestands wird direkt am Leser gemessen.
-		const geladen = normalizeStoredOutlookMetrics(
-			[
-				{ metric_id: 'wind_chill', aggregation: 'min' },
-				{ metric_id: 'wind_chill', aggregation: 'max' },
-				{ metric_id: 'precipitation', aggregation: 'sum' }
-			],
-			CATALOG
-		);
-		const nachher = toggleOutlookMetricKeyFromState(geladen, 'wind_chill');
-
-		assert.deepEqual(
-			nachher,
-			['precipitation'],
-			`Ein Klick auf „Gefühlte Temperatur" ergab ${JSON.stringify(nachher)} statt ` +
-				`['precipitation'] (Ausgangslage: ${JSON.stringify(geladen)}). Auch diese Groesse ` +
-				'traegt zwei Auswertungen und muss als EIN Eintrag gefuehrt werden, den EIN Klick ' +
-				'vollstaendig abwaehlt (AC-8).'
-		);
-	});
-});
 
 // ─── Lesen: die Paar-Altform wird zu je einer Kennung ────────────────────────
 
