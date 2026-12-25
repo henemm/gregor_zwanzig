@@ -37,7 +37,13 @@ from pathlib import Path
 def test_klein():
     with open(os.environ["GZ3884_MARKE"], "a") as datei:
         datei.write("{name} " + os.environ.get("OPENSPEC_VOLLLAUF_PID", "-") + "\\n")
-    innen = os.environ.pop("GZ3884_INNEN", "")
+    if "GZ3984_OOM" in os.environ:
+        eigener = Path("/proc/self/oom_score_adj").read_text().strip()
+        kind = subprocess.run(["cat", "/proc/self/oom_score_adj"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+        arbeiter = os.environ.get("PYTEST_XDIST_WORKER", "-")
+        Path(os.environ["GZ3984_OOM"]).write_text(f"{arbeiter} {eigener} {kind}")
+    innen =os.environ.pop("GZ3884_INNEN", "")
     if innen:
         halter = Path(os.environ["OPENSPEC_VOLLLAUF_DIR"], "halter.json").read_text()
         Path(os.environ["GZ3884_MARKE"] + ".halter").write_text(halter)
@@ -119,7 +125,8 @@ def baum(tmp_path_factory) -> Path:
 class Lauf:
     """Ein pytest-Prozess im kleinen Baum; Ausgabe geht in eine Datei."""
 
-    def __init__(self, baum: Path, tmp_path: Path, args, *, home: Path, cwd=".", **extra):
+    def __init__(self, baum: Path, tmp_path: Path, args, *, home: Path, cwd=".",
+                 oom: "int | None" = None, **extra):
         self.marke = tmp_path / "marke.txt"
         self.anmeldung = tmp_path / "anmeldung.txt"
         self.log = tmp_path / "ausgabe.txt"
@@ -128,9 +135,13 @@ class Lauf:
         env.update(HOME=str(home), OPENSPEC_VOLLLAUF_DIR=str(tmp_path / "sperre"),
                    GZ3884_MARKE=str(self.marke), GZ3884_ANMELDUNG=str(self.anmeldung),
                    PYTHONDONTWRITEBYTECODE="1", **extra)
+        befehl = [sys.executable, "-m", "pytest", *args]
+        if oom is not None:  # Startwert selbst setzen: der geerbte hängt vom Aufrufer ab
+            befehl = ["sh", "-c", 'echo "$0" > /proc/self/oom_score_adj && exec "$@"',
+                      str(oom), *befehl]
         with self.log.open("w") as ziel:
             self.prozess = subprocess.Popen(
-                [sys.executable, "-m", "pytest", *args], cwd=baum / cwd, env=env,
+                befehl, cwd=baum / cwd, env=env,
                 stdout=ziel, stderr=subprocess.STDOUT)
 
     @property
@@ -345,6 +356,55 @@ def test_ac5_registereintrag_mit_scope_user_gewinnt(starte, tmp_path, scopes, ge
     assert lauf.ende() == 0, lauf.ausgabe
     assert lauf.zeilen(lauf.anmeldung) == [f"{gewinner}:{PROJEKT}"]
 
+
+# --- #3984: bei Speichermangel zuerst den Volllauf beenden ---------------------
+
+@pytest.mark.parametrize("args, vorher, nachher, arbeiter", [
+    (["tests", "-n", "2"], 600, 800, "gw"),
+    (["tests/tdd"], 600, 800, "-"),
+    (["tests/tdd"], 900, 900, "-"),
+    (["tests/tdd/test_klein_tdd.py"], 600, 600, "-"),
+], ids=["volllauf-parallel", "tests-tdd", "hoeherer-wert-bleibt", "einzelne-datei"])
+@pytest.mark.skipif(not sys.platform.startswith("linux"),
+                    reason="oom_score_adj gibt es nur unter Linux")
+def test_3984_volllauf_wird_bei_speichermangel_zuerst_beendet(
+        starte, tmp_path, args, vorher, nachher, arbeiter):
+    """Ohne Plugin im HOME: der Wert hängt nicht an der Sperre, gilt auch in der CI."""
+    home = tmp_path / "home"
+    home.mkdir()
+    werte = tmp_path / "oom.txt"
+    lauf = starte(args, home=home, oom=vorher, GZ3984_OOM=str(werte))
+    assert lauf.ende() == 0, lauf.ausgabe
+    name, eigener, kind = werte.read_text().split()
+    assert name.startswith(arbeiter)
+    assert (eigener, kind) == (str(nachher), str(nachher))
+
+
+@pytest.mark.parametrize("inhalt", [None, "", "keine Zahl"],
+                         ids=["fehlt-wie-auf-macos", "leer", "keine-zahl"])
+def test_3984_ohne_nutzbaren_wert_laeuft_der_test_weiter(tmp_path, inhalt):
+    from tests.helpers.volllauf_anmeldung import bei_speichermangel_zuerst_beenden
+
+    datei = tmp_path / "oom_score_adj"
+    if inhalt is not None:
+        datei.write_text(inhalt)
+    bei_speichermangel_zuerst_beenden(datei)
+    assert (datei.read_text() if datei.exists() else None) == inhalt
+
+
+def test_3984_ohne_schreibrecht_laeuft_der_test_weiter(tmp_path):
+    from tests.helpers.volllauf_anmeldung import bei_speichermangel_zuerst_beenden
+
+    datei = tmp_path / "oom_score_adj"
+    datei.write_text("0\n")
+    datei.chmod(0o444)
+    if os.access(datei, os.W_OK):
+        pytest.skip("läuft als root, Schreibrecht nicht entziehbar")
+    bei_speichermangel_zuerst_beenden(datei)
+    assert datei.read_text() == "0\n"
+
+
+# --- AC-5 (Konfiguration) -----------------------------------------------------
 
 def test_ac5_openspec_yaml_schaltet_serial_run_ein():
     abschnitt = yaml.safe_load((ROOT / "openspec.yaml").read_text())["qa_gate"]

@@ -14,6 +14,8 @@ from pathlib import Path
 
 PROJEKT = "gregor_zwanzig"
 _TDD = Path(__file__).resolve().parents[1] / "tdd"
+_OOM_WERT = Path("/proc/self/oom_score_adj")
+_OOM_VOLLLAUF = 800  # Dienste 0, Claude-Sitzungen 200, Obergrenze 1000
 
 
 def _ziel_enthaelt_tdd(config) -> bool:
@@ -37,10 +39,22 @@ def _plugin_ordner() -> Path:
     return Path(eintraege[0]["installPath"])
 
 
+def bei_speichermangel_zuerst_beenden(datei: Path = _OOM_WERT) -> None:
+    """#3984: Der Kernel beendet zuerst Prozesse mit hohem Wert, also den Volllauf
+    vor den Diensten (0). Kindprozesse erben ihn. Ohne ``/proc`` (macOS) oder ohne
+    Schreibrecht bleibt alles wie es ist."""
+    try:
+        if int(datei.read_text()) < _OOM_VOLLLAUF:
+            datei.write_text(str(_OOM_VOLLLAUF))
+    except (OSError, ValueError):
+        return
+
+
 def melde_volllauf_an(config) -> None:
     """Wartet, solange ein anderer Volllauf die Sperre haelt."""
     if not _ziel_enthaelt_tdd(config):
         return
+    bei_speichermangel_zuerst_beenden()
     try:
         datei = _plugin_ordner() / "core" / "hooks" / "volllauf_sperre.py"
         spec = importlib.util.spec_from_file_location("volllauf_sperre", datei)
