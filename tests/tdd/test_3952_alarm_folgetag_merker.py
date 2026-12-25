@@ -143,3 +143,12 @@ def test_altmerker_mit_unlesbarem_zeitstempel_gilt_wie_bisher():
     erwartet = {"unten": (-4.0, None)}
     assert _bezug_mit({"last_reported_value": -4.0, "reported_at": "kein-datum"}) == erwartet
     assert _bezug_mit({"last_reported_value": -4.0, "reported_at": None}) == erwartet
+
+
+def test_stage_date_geht_dem_zeitstempel_vor():
+    """Mutationsfund M6: ``stage_date`` entscheidet, auch wenn ``reported_at`` anders datiert."""
+    eintrag = {"last_reported_value": -4.0, "stage_date": "2026-07-21",
+               "reported_at": "2026-07-19T10:00:00+00:00"}
+    assert _bezug_mit(eintrag) == {"unten": (-4.0, None)}
+    eintrag["stage_date"] = "2026-07-19"
+    assert _bezug_mit(eintrag) == {"unten": (-1.0, None)}
