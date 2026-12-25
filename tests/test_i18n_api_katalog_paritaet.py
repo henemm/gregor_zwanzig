@@ -64,6 +64,14 @@ ANKER: dict[str, tuple[str, str]] = {
     "api.fehler.schwere_unbekannt": (
         "Unbekannte Schwere '{severity}' in changes, erlaubt sind: {erlaubt}",
         "Unknown severity '{severity}' in changes, allowed values: {erlaubt}"),
+    # Issue #2875: Ampel-Felder der Alarm-Vorschau (art, stufe_von, stufe_bis).
+    "api.fehler.ampel_feld_ungueltig": (
+        "Ungültige Ampel-Angabe in changes (art '{art}', stufe_von '{stufe_von}', "
+        "stufe_bis '{stufe_bis}'): art muss einer von {arten} sein und braucht "
+        "stufe_von und stufe_bis aus {stufen}, Stufen ohne art sind unzulässig",
+        "Invalid traffic-light fields in changes (art '{art}', stufe_von '{stufe_von}', "
+        "stufe_bis '{stufe_bis}'): art must be one of {arten} and needs stufe_von and "
+        "stufe_bis from {stufen}, levels without art are not allowed"),
     "api.fehler.zeitstempel_ohne_zone": (
         "Zeitstempel '{timestamp}' in nowcast_frames ist kein ISO-Zeitpunkt mit Zeitzone",
         "Timestamp '{timestamp}' in nowcast_frames is not an ISO timestamp with time zone"),

@@ -15,6 +15,7 @@
   "api.fehler.metrik_unbekannt": "Unbekannte Metrik '{metric}' in changes",
   "api.fehler.alarm_body_ungueltig": "Ungültiger Alarm-Körper: {grund}",
   "api.fehler.schwere_unbekannt": "Unbekannte Schwere '{severity}' in changes, erlaubt sind: {erlaubt}",
+  "api.fehler.ampel_feld_ungueltig": "Ungültige Ampel-Angabe in changes (art '{art}', stufe_von '{stufe_von}', stufe_bis '{stufe_bis}'): art muss einer von {arten} sein und braucht stufe_von und stufe_bis aus {stufen}, Stufen ohne art sind unzulässig",
   "api.fehler.zeitstempel_ohne_zone": "Zeitstempel '{timestamp}' in nowcast_frames ist kein ISO-Zeitpunkt mit Zeitzone",
   "api.fehler.onset_tagesbezug_unvollstaendig": "Tagesversatz ohne Wochentagskürzel: {feld} fehlt",
   "api.fehler.onset_shift_null": "Beginn-Verschiebung von '{metric}' beträgt {sekunden} s und liegt unter der kleinsten Meldeschwelle von {grenze} s",

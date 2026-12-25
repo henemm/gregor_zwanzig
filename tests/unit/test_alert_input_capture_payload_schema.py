@@ -69,3 +69,21 @@ def test_ac9_zweig_a_change_felder_decken_changepayload_verlustfrei_ab():
         # Echte Pydantic-Validierung statt reinem Namensabgleich: beweist
         # Typ-Kompatibilitaet, nicht nur gleiche Schluesselnamen.
         ChangePayload(**{k: change[k] for k in required_fields})
+
+
+def test_2875_ampel_aenderung_wird_verlustfrei_protokolliert():
+    """#2875: Ein Ampel-Aenderungseintrag (art/stufe_von/stufe_bis) geht
+    ueber ``_change_to_capture_dict`` unveraendert in ``ChangePayload``."""
+    from app.models import ChangeSeverity, WeatherChange
+    from services.trip_alert import _change_to_capture_dict
+
+    change = WeatherChange(
+        metric="thunder_level", old_value=1.0, new_value=2.0, delta=1.0,
+        threshold=0.5, severity=ChangeSeverity.MODERATE,
+        direction="increase", art="verschaerfung",
+        stufe_von="yellow", stufe_bis="orange",
+    )
+    payload = ChangePayload(**_change_to_capture_dict(change))
+    assert (payload.art, payload.stufe_von, payload.stufe_bis) == (
+        "verschaerfung", "yellow", "orange",
+    )

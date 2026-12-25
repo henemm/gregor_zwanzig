@@ -106,16 +106,20 @@ def _deviation(
     )
     from services.compare_alert import CompareAlertService
 
-    from services.validator_render_service import validate_change_severity
+    from services.validator_render_service import (
+        validate_ampel_fields, validate_change_severity,
+    )
 
     location_ids = list(preset.get("location_ids") or [])
     by_loc: dict[str, list] = {}
     for c in changes:
         validate_change_severity(c["severity"])  # Issue #2219 (C5-52)
+        validate_ampel_fields(c.get("art"), c.get("stufe_von"), c.get("stufe_bis"))  # #2875
         by_loc.setdefault(c["location_id"], []).append(WeatherChange(
             metric=c["metric"], old_value=c["old_value"], new_value=c["new_value"],
             delta=c["delta"], threshold=c["threshold"],
             severity=ChangeSeverity(c["severity"]), direction=c["direction"],
+            stufe_von=c.get("stufe_von"), stufe_bis=c.get("stufe_bis"), art=c.get("art"),
         ))
     ordered = _ordered(location_ids, list(by_loc), all_locations)
     from services.alert_preview_hours import preview_deadline
