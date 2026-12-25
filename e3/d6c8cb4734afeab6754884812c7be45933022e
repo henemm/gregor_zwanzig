@@ -1,0 +1,61 @@
+{
+  "verified_commit": "e3d6c8cb4734afeab6754884812c7be45933022e",
+  "findings": [
+    {
+      "ac": "Mockup-Abgleich Etappen",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging e3d6c8cb, elementliste:abgleich --strict --abnahme --scope etappen, DE und EN: je 72 gefunden, 0 abweichend, 0 zus\u00e4tzlich, 16 freigegeben, Exit 0",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "Mockup-Abgleich Orte",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging e3d6c8cb, --scope orte, DE und EN: je 48 gefunden, 0 abweichend, 0 zus\u00e4tzlich, Exit 0",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "Kein App-Code ge\u00e4ndert",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Diff 0e29620fe..e3d6c8cb: nur docs/, zwei Testdateien und scripts/elementliste_aus_mockup.ts. Reiter Wetter mit demselben Soll auf 0e29620fe gemessen (DE/EN 0 abweichend), auf e3d6c8cb nicht wiederholt",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    }
+  ],
+  "verified_at": "2026-12-25T15:10:09.182310+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: nur Pr\u00fcfdaten und Tests ge\u00e4ndert, Abgleich Etappen und Orte DE/EN auf Staging e3d6c8cb Exit 0",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3964-alarm-mail-pruefer-alarm-ab": {
+      "verdict": "VERIFIED: nur Pr\u00fcfdaten und Tests ge\u00e4ndert, Abgleich Etappen und Orte DE/EN auf Staging e3d6c8cb Exit 0",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T15:10:09.182310+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
