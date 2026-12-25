@@ -1,0 +1,52 @@
+{
+  "verified_commit": "8996da22dc2544e955d166ee13872516c6774043",
+  "findings": [
+    {
+      "ac": "AC-Abweichungs-Alarm-Trip-DE",
+      "status": "PASS",
+      "url": "mail-pruefen deviation",
+      "evidence": "Staging 8996da22d, Wegwerf-Nutzer, Test-Alarm Trip, Mail zugestellt, deviation_alert_mail_validator Exit 0 (E2E bestanden)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-Abweichungs-Alarm-Orte-DE",
+      "status": "PASS",
+      "url": "mail-pruefen deviation",
+      "evidence": "Orts-Vergleich, Mail zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-Abweichungs-Alarm-Trip-EN",
+      "status": "PASS",
+      "url": "mail-pruefen deviation --lang en",
+      "evidence": "Nutzer en, Trip-Alarm, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-Abweichungs-Alarm-Orte-EN",
+      "status": "PASS",
+      "url": "mail-pruefen deviation --lang en",
+      "evidence": "Nutzer en, Orte-Alarm, Validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-25T20:18:15.581353+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Abweichungs-Alarm #3968 Trip+Orte DE+EN auf Staging 8996da22d gemessen, Validator Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Abweichungs-Alarm #3968 Trip+Orte DE+EN auf Staging 8996da22d gemessen, Validator Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T20:18:15.581353+00:00"
+    }
+  }
+}
