@@ -24,10 +24,12 @@ Von-/Bis-Werte (``get_decimals``) ergeben keine Verschaerfung/Entwarnung.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
 
 from app.models import AlertMetric, ChangeSeverity, ThunderLevel, WeatherChange
+from utils.timezone import local_dt
 
 RANG = {"green": 0, "yellow": 1, "orange": 2, "red": 3}
 _ALARM_AB_RANG = {"yellow": 1, "orange": 2, "red": 3}  # "never" -> kein Rang
@@ -245,9 +247,25 @@ def _art(feld: AmpelFeld, ab: int, ref: tuple, neu: tuple) -> Optional[str]:
     return None
 
 
-def _bezug(feld: AmpelFeld, alter_wert: dict, segment_id: str, alert_state: dict):
-    """Zuletzt gemeldeter Wert dieses Felds/Abschnitts, sonst der Anker."""
-    zuletzt = (alert_state.get(f"{feld.field}:{segment_id}") or {}).get("last_reported_value")
+def _merker_tag(eintrag: dict, zone) -> Optional[str]:
+    """Etappentag (ISO) eines Merkers: ``stage_date``, sonst das Ortsdatum von
+    ``reported_at`` (Altbestand, Issue #3952); ``None`` = nicht bestimmbar."""
+    if eintrag.get("stage_date"):
+        return str(eintrag["stage_date"])
+    try:
+        return local_dt(datetime.fromisoformat(eintrag["reported_at"]), zone or timezone.utc).date().isoformat()
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _bezug(feld: AmpelFeld, alter_wert: dict, segment_id: str, alert_state: dict,
+           tag: Optional[str] = None, zone=None):
+    """Zuletzt gemeldeter Wert dieses Felds/Abschnitts, sonst der Anker. Mit ``tag``
+    (Etappentag des Laufs, Issue #3952) zaehlt nur ein Merker desselben Tages."""
+    eintrag = alert_state.get(f"{feld.field}:{segment_id}") or {}
+    zuletzt = eintrag.get("last_reported_value")
+    if zuletzt is not None and tag is not None and _merker_tag(eintrag, zone) not in (None, tag):
+        zuletzt = None
     return alter_wert if zuletzt is None else {s: (zuletzt, None) for s in alter_wert}
 
 
@@ -315,8 +333,8 @@ def ampel_changes(cached, fresh, config, alert_state: dict, ampel: dict) -> list
             alter_wert = _werte(alt, feld, fenster)
             if neuer_wert is None or alter_wert is None:
                 continue
-            ch = _ereignis(feld, punkt_ampel, ab, _bezug(feld, alter_wert, sid, alert_state),
-                           neuer_wert, sid)
+            ch = _ereignis(feld, punkt_ampel, ab, _bezug(feld, alter_wert, sid, alert_state, config.stage_date,
+                                         config.zone), neuer_wert, sid)
             if ch is not None:
                 if feld.seite != "beide" and feld.catalog_id not in AMPEL_OHNE_STUNDE:
                     ch.occurred_at = _peak_occurred_at(feld.field, _occurred_shim(neu))
