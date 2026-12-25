@@ -9,9 +9,7 @@
 // WeatherMetricsTab.svelte im context="vergleich"-Zweig tatsaechlich nutzt --
 // `rehydrateActiveMetrics()` (Laden, compareEditorLoad.ts, ruft intern
 // `normalizeStoredActiveMetrics()` aus compareMetricSelection.ts),
-// `materializeActiveMetricKeys()`/`toggleCompareMetricKeyFromState()`
-// (Anzeige/Umschalten, compareMetricOrder.ts, s. WeatherMetricsTab.svelte
-// Zeilen ~1180-1209) und `toStoredActiveMetrics()` (Speichern,
+// `toStoredActiveMetrics()` (Speichern,
 // compareMetricSelection.ts). `deriveMissingChildMetrics()`/
 // `moveWithDerivedChildren()` (metricsEditor.ts) werden aus KEINEM dieser
 // Bausteine aufgerufen -- Spec Abschnitt 3.
@@ -34,10 +32,6 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { rehydrateActiveMetrics } from '../../../compare/compareEditorLoad.ts';
-import {
-	materializeActiveMetricKeys,
-	toggleCompareMetricKeyFromState,
-} from '../compareMetricOrder.ts';
 import { toStoredActiveMetrics, type CompareSelectionEntry } from '../compareMetricSelection.ts';
 
 // 1:1 aus src/output/renderers/compare_metric_catalog.py (Zeilen 129-168):
@@ -82,18 +76,6 @@ describe('AC-5: der echte Ortsvergleich-Ladepfad erfindet keine Trip-Kind-Metrik
 		assert.ok(rehydriert, 'Vorbedingung: ein vorhandenes Array wird rehydriert (#1191)');
 		assert.deepEqual(rehydriert!.activeMetricKeys, ['wind_chill_min_c', 'wind_chill_max_c']);
 		assertKeineTripKindIds(rehydriert!.activeMetricKeys, 'activeMetricKeys nach dem Laden');
-	});
-
-	test('materializeActiveMetricKeys (Anzeige) + toggleCompareMetricKeyFromState (Umschalten) erfinden keine Trip-Kind-IDs', () => {
-		const geladen = ['wind_chill_min_c'];
-		const angezeigt = materializeActiveMetricKeys(geladen);
-		assertKeineTripKindIds(angezeigt, 'materialisierte Anzeige');
-
-		// Nutzer waehlt zusaetzlich wind_chill_max_c an -- derselbe Umschalt-Pfad
-		// wie toggleCompareMetric() in WeatherMetricsTab.svelte.
-		const nachToggle = toggleCompareMetricKeyFromState(geladen, 'wind_chill_max_c');
-		assert.deepEqual(nachToggle, ['wind_chill_min_c', 'wind_chill_max_c']);
-		assertKeineTripKindIds(nachToggle, 'Auswahl nach Umschalten');
 	});
 
 	test('toStoredActiveMetrics (Speichern) einer wind_chill-Auswahl erfindet keine Trip-Kind-IDs', () => {

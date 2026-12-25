@@ -26,7 +26,6 @@ import { parse } from 'svelte/compiler';
 import type { ComparePreset } from '../../../types.ts';
 import { hydrateAlarmFieldsFromPreset } from '../compareHubHydration.ts';
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
-import { materializeActiveMetricKeys } from '../../shared/weather-metrics-tab/compareMetricOrder.ts';
 import {
 	hydrateLayoutFieldsFromPreset,
 	hydrateWeatherMetricsFromPreset

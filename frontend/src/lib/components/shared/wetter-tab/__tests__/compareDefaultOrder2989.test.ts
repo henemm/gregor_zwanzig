@@ -8,7 +8,6 @@
 // Erwartete Produktions-Schnittstelle:
 //   compareMetricCatalogLoader.ts: getCompareDefaultOrder(): string[] | null, befuellt aus
 //     `default_order` der ersten verarbeiteten Katalog-Antwort (im geteilten Promise-Chain).
-//   compareMetricOrder.ts: materializeActiveMetricKeys(null) -> Kopie der Standardfolge.
 //   ampelSchreiben.ts: vergleichSpeicherPayload rangiert Alt-Schluessel (bisherigeZeilen) ueber
 //     die Standardfolge.
 //
@@ -20,7 +19,6 @@ import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as Lader from '../compareMetricCatalogLoader.ts';
-import { materializeActiveMetricKeys } from '../../weather-metrics-tab/compareMetricOrder.ts';
 import { vergleichSpeicherPayload } from '../ampelSchreiben.ts';
 import { BISHERIGE_FOLGE, altvergleichEingabe, endpointAntwort, endpointFetch } from './compareDefaultOrder2989Daten.ts';
 
@@ -45,20 +43,6 @@ describe('#2989 Standardfolge geladen', () => {
 		assert.ok(Array.isArray(ANTWORT.default_order), 'Endpoint-Antwort ohne default_order');
 		assert.deepEqual(standardfolge(), ANTWORT.default_order);
 		assert.deepEqual(standardfolge(), BISHERIGE_FOLGE, 'Standardfolge weicht von der bisherigen Mail-Folge ab');
-	});
-
-	test('Test 6 (AC-4): materializeActiveMetricKeys(null) = Standardfolge, als Kopie', () => {
-		const geladen = standardfolge();
-		assert.ok(geladen, 'Standardfolge nicht geladen');
-		const a = materializeActiveMetricKeys(null);
-		assert.deepEqual(a, BISHERIGE_FOLGE);
-		assert.deepEqual(a, geladen);
-		a.push('fremd');
-		a.reverse();
-		assert.deepEqual(standardfolge(), BISHERIGE_FOLGE, 'Mutation des Ergebnisses veraendert den Speicher');
-		assert.deepEqual(materializeActiveMetricKeys(null), BISHERIGE_FOLGE, 'zweiter Aufruf liefert mutierte Liste');
-		// „bewusst leer" bleibt leer.
-		assert.deepEqual(materializeActiveMetricKeys([]), []);
 	});
 
 	test('Test 8 (AC-6): Altvergleich nie eingestellt ⇒ active_metrics in bisheriger CV2-Folge', () => {

@@ -87,25 +87,25 @@ describe('S6h AC-2-Endbilanz: Spec-Tabelle deckt die Ratsche restlos ab', () => 
 		assert.ok(existsSync(RATSCHE), `Ratsche nicht gefunden (aufgeloest: ${RATSCHE})`);
 	});
 
-	test('aus der Ratsche extrahiert: genau 2 Eintraege (Positiv-Kontrolle des Regex)', () => {
+	test('aus der Ratsche extrahiert: genau 1 Eintrag (Positiv-Kontrolle des Regex)', () => {
 		const ratsche = extrahiereRatschenListe();
 		assert.strictEqual(
 			ratsche.length,
-			2, // #3969: AlarmeTab.svelte (3) und alarme-tab/alarmeTabSections.ts (2) geloescht; #3458: AlarmeTab.svelte:608 (Beispielwarnung) entfaellt; #3389: versandVergleichSpeicherung.ts:236 und weatherMetricsCompareSave.ts:364 (…SpeicherungAktiv-Weichen) mit den toten Exporten entfallen; #3385: vtBriefingChannelsText.ts:22/:29 und VTSchedulePlan.svelte:72 (Waisen) entfallen; #3297/#3020: elf Eintraege der geloeschten Alt-Editor-Dateien entfallen; #3276: weatherMetricsTabSections.ts:68 (Stundenverlauf nur im Vergleich) entfaellt; #2287: alarmeTabSections.ts:42 gestrichen; #1743: WetterMetrikenVersandPanel.svelte:66 neu; #1721: WeatherMetricsTab.svelte:2042 neu; #2794 Teil-PR 4a: 22 CorridorEditor-Eintraege entfernt; #3155: VTSchedulePlan.svelte:57 entfernt
-			`Extraktion aus EINGEFROREN lieferte ${ratsche.length} statt 2 Eintraege`
+			1, // #3741: wertebereicheVergleichSpeicherung.ts:203 (…SpeicherungAktiv-Weiche) mit dem toten Export entfallen; #3969: AlarmeTab.svelte (3) und alarme-tab/alarmeTabSections.ts (2) geloescht; #3458: AlarmeTab.svelte:608 (Beispielwarnung) entfaellt; #3389: versandVergleichSpeicherung.ts:236 und weatherMetricsCompareSave.ts:364 (…SpeicherungAktiv-Weichen) mit den toten Exporten entfallen; #3385: vtBriefingChannelsText.ts:22/:29 und VTSchedulePlan.svelte:72 (Waisen) entfallen; #3297/#3020: elf Eintraege der geloeschten Alt-Editor-Dateien entfallen; #3276: weatherMetricsTabSections.ts:68 (Stundenverlauf nur im Vergleich) entfaellt; #2287: alarmeTabSections.ts:42 gestrichen; #1743: WetterMetrikenVersandPanel.svelte:66 neu; #1721: WeatherMetricsTab.svelte:2042 neu; #2794 Teil-PR 4a: 22 CorridorEditor-Eintraege entfernt; #3155: VTSchedulePlan.svelte:57 entfernt
+			`Extraktion aus EINGEFROREN lieferte ${ratsche.length} statt 1 Eintrag`
 		);
 		assert.strictEqual(new Set(ratsche).size, ratsche.length, 'EINGEFROREN enthaelt Duplikate');
 	});
 
-	test('aus der Spec extrahiert: FACHLICH 1, DARSTELLUNG 0, HERKUNFT 1, Summe 2', () => {
+	test('aus der Spec extrahiert: FACHLICH 1, DARSTELLUNG 0, HERKUNFT 0, Summe 1', () => {
 		const spec = leseSpec();
 		const fachlich = extrahiereSpecKategorie(spec, 'FACHLICH');
 		const darstellung = extrahiereSpecKategorie(spec, 'DARSTELLUNG');
 		const herkunft = extrahiereSpecKategorie(spec, 'HERKUNFT');
 		assert.strictEqual(fachlich.length, 1, 'FACHLICH-Tabelle hat nicht 1 Eintrag (#3969: -AlarmeTab.svelte:270/:555, -alarmeTabSections.ts:27; #3458: -AlarmeTab.svelte:608; #3385: -vtBriefingChannelsText.ts:22/:29; #3297: -5 Alt-Editor; #3276: -weatherMetricsTabSections.ts:68; #1721: +WeatherMetricsTab.svelte:2042; #2794 4a: -14 CorridorEditor; #3155: -VTSchedulePlan.svelte:57)');
 		assert.strictEqual(darstellung.length, 0, 'DARSTELLUNG-Tabelle ist nicht leer (#3969: -AlarmeTab.svelte:573, -alarmeTabSections.ts:38; #3385: -VTSchedulePlan.svelte:72; #2794 4a: -2 CorridorEditor)');
-		assert.strictEqual(herkunft.length, 1, 'HERKUNFT-Tabelle hat nicht 1 Eintrag (#3389: -versandVergleichSpeicherung.ts:236, -weatherMetricsCompareSave.ts:364; #3297: -6 Alt-Editor; #1743: +WetterMetrikenVersandPanel.svelte:66; #2794 4a: -6 CorridorEditor)');
-		assert.strictEqual(fachlich.length + darstellung.length + herkunft.length, 2);
+		assert.strictEqual(herkunft.length, 0, 'HERKUNFT-Tabelle ist nicht leer (#3741: -wertebereicheVergleichSpeicherung.ts:203; #3389: -versandVergleichSpeicherung.ts:236, -weatherMetricsCompareSave.ts:364; #3297: -6 Alt-Editor; #1743: +WetterMetrikenVersandPanel.svelte:66; #2794 4a: -6 CorridorEditor)');
+		assert.strictEqual(fachlich.length + darstellung.length + herkunft.length, 1);
 	});
 
 	test('jeder Spec-Eintrag steht genau einmal (keine Duplikate, keine Kategorie-Ueberschneidung)', () => {

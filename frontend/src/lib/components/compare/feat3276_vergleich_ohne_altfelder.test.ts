@@ -31,7 +31,6 @@ import {
 	type NewComparePresetFields
 } from './compareEditorSave.ts';
 import { baueAlarmNutzlast } from '../shared/alarmeVergleichSpeicherung.ts';
-import { baueWertebereichNutzlast } from '../shared/wetter-tab/wertebereicheVergleichSpeicherung.ts';
 import type { ComparePreset } from '../../types.ts';
 
 const ALTSCHLUESSEL = [
@@ -135,7 +134,10 @@ describe('#3276 AC-1: Anlegen (POST) ohne Altschluessel', () => {
 describe('#3276 AC-2: Speichern (PUT) ohne Altschluessel, Bestand bleibt', () => {
 	// #3389: der Fall am toten Wetter-Metriken-Speicherer und der Versand-Zweig entfielen; den
 	// lebenden Zustellungs-Speicherer belegt feat3298 (Fall `zustellung`).
-	test('Alarm- und Wertebereiche-Speicherer senden keinen Altschluessel (Bestand mit Altfeldern)', () => {
+	// #3741: der Wertebereiche-Teil entfiel mit dem toten Wertebereiche-Speicherer; die
+	// Altschluessel-Freiheit des lebenden Reiters Wetter erzwingen altfeld_namen_sperre.test.ts und
+	// trip_pfad_altfeld_loeschnachweis_3297.test.ts.
+	test('Alarm-Speicherer sendet keinen Altschluessel (Bestand mit Altfeldern)', () => {
 		const preset = presetMitAltfeldern();
 		const alarm = baueAlarmNutzlast(preset, {
 			metricAlertLevels: {},
@@ -147,14 +149,7 @@ describe('#3276 AC-2: Speichern (PUT) ohne Altschluessel, Bestand bleibt', () =>
 			radarAlertEnabled: false,
 			telegramStyle: 'rich'
 		} as never).body as unknown as Record<string, unknown>;
-		const werte = baueWertebereichNutzlast(preset, {
-			corridors: [],
-			idealRanges: {},
-			activeMetricKeys: ['temp_max_c'],
-			metricAlertLevels: {}
-		} as never).body as unknown as Record<string, unknown>;
 		assert.deepEqual(altschluesselIn(alarm.display_config), [], 'Alarme');
-		assert.deepEqual(altschluesselIn(werte.display_config), [], 'Wertebereiche');
 	});
 
 	test('Voll-Rumpf ueberschreibt Bestands-Altwerte nicht mehr mit Editor-Werten (Read-Modify-Write)', () => {

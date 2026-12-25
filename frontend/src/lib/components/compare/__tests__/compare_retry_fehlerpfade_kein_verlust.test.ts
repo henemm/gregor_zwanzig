@@ -26,6 +26,8 @@ import { hydrateAlarmFieldsFromPreset } from '../compareHubHydration.ts';
 import { erstelleAlarmeVergleichSpeicherung } from '../../shared/alarmeVergleichSpeicherung.ts';
 import { createController } from '../../shared/__tests__/versandVergleichPruefstand.ts';
 import { reiterAufbau } from '../../shared/__tests__/compareReiterAufbauPruefstand.ts';
+import { standAusPreset, type ZustellungStand } from '../../shared/zustellung-tab/zustellungModell.ts';
+import { erstelleZustellungSpeicherung } from '../../shared/zustellung-tab/zustellungSpeicherung.ts';
 import { umgebungFuer, type Knoten } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
 import {
 	createGoMergeServer,
@@ -226,7 +228,9 @@ describe('F101 (Regel 1/2) am Hub: die zuletzt gesehene und gespeicherte Eingabe
 
 describe('F101 (imWiederholen): scheitert der Retry mit 500, behaelt JEDER Compare-Reiter seine Eingabe und sendet sie erneut', () => {
 	// #3389: die Zeilen `versand` und `wetterMetriken` entfielen mit ihren toten Speicherern.
-	const faelle = [['wertebereiche', 'Wertebereiche']] as const;
+	// #3741: die Zeile `wertebereiche` entfiel mit dem toten Wertebereiche-Speicherer; der Fall laeuft
+	// jetzt am lebenden Alarme-Speicherer.
+	const faelle = [['alarme', 'Alarme']] as const;
 	for (const [reiter, titel] of faelle) {
 		test(`${titel}: 500 beim Retry setzt die Anzeige nicht zurueck; der naechste Versuch schreibt die Eingabe auf den Server`, async () => {
 			server.fremdSchreiben(ID, { name: 'Fremder 1' });
@@ -256,20 +260,29 @@ describe('F101 (imWiederholen): scheitert der Retry mit 500, behaelt JEDER Compa
 
 describe('F501 / F502 (Fix-Loop 5): gescheiterter Retry laesst keinen Save mit veraltetem Reiterstand durch', () => {
 	// #3389: der veraltete, nie gespeicherte Reiter ist ein zweiter Alarme-Aufbau (der Versand-Speicherer war tot).
-	test('Teil-Erfolg: Alarme ok, Wertebereiche scheitert ⇒ ein NIE gespeicherter, veralteter Alarme-Reiter bekommt 412; Fremdwert bleibt, Eingabe nicht still geschrieben', async () => {
+	// #3741: der zweite, scheiternde Speicherer ist der lebende Zustellungs-Speicherer (bis #3741 der
+	// tote Wertebereiche-Speicherer), verdrahtet wie in CompareTabs.svelte.
+	test('Teil-Erfolg: Alarme ok, Zustellung scheitert ⇒ ein NIE gespeicherter, veralteter Alarme-Reiter bekommt 412; Fremdwert bleibt, Eingabe nicht still geschrieben', async () => {
 		server.fremdSchreiben(ID, { name: 'Fremder 1', alert_cooldown_minutes: 15 });
 		const geteilt = { ctl: createController(ID), queue: createPutQueue() };
 		const start = vollerVergleich(ID) as unknown as ComparePreset;
 		const al = reiterAufbau('alarme', start, api, geteilt);
-		const we = reiterAufbau('wertebereiche', start, api, geteilt);
+		const zustellBasis: ZustellungStand = standAusPreset(start);
+		const zu = erstelleZustellungSpeicherung({
+			context: 'vergleich',
+			id: ID,
+			client: api,
+			saveController: geteilt.ctl,
+			basis: zustellBasis,
+			enqueueHubWrite: (fn) => geteilt.queue.enqueue(fn)
+		});
 		const ve = reiterAufbau('alarme', start, api, geteilt); // veraltet, nie gespeichert
 		const ctl = geteilt.ctl;
 		al.aendern();
 		al.speicherung.aenderungMelden();
 		await fertig(ctl);
 		assert.equal(ctl.state, 'conflict', 'Vorbedingung: Konflikt');
-		we.aendern();
-		we.speicherung.aenderungMelden();
+		zu.aenderungMelden({ ...zustellBasis, morgenZeit: '07:15' });
 		await fertig(ctl);
 
 		let n = 0;

@@ -1,0 +1,323 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts
+
+(node:11464) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #3297/#3020 AC-7: toter Alt-Editor gelöscht, keine Importe, Vergleich-Hilfen erhalten
+  ✔ gelöscht: lib/components/shared/WeatherMetricsTab.svelte (0.420959ms)
+  ✔ gelöscht: lib/components/shared/WetterMetrikenVersandPanel.svelte (0.112042ms)
+  ✔ gelöscht: lib/components/trip-detail/BriefingScheduleTab.svelte (0.079834ms)
+  ✔ gelöscht: lib/components/shared/VersandTab.svelte (0.03575ms)
+  ✔ gelöscht: lib/components/shared/MailInhaltCard.svelte (0.030875ms)
+  ✔ gelöscht: lib/components/shared/OutlookLayoutControls.svelte (0.089208ms)
+  ✔ gelöscht: lib/components/shared/weather-metrics-tab/channelMetricLayouts.ts (0.046708ms)
+  ✔ gelöscht: lib/components/shared/weather-metrics-tab/weatherMetricsSavePayload.ts (0.031875ms)
+  ✔ gelöscht: lib/components/shared/weather-metrics-tab/weatherMetricsTabSections.ts (0.207541ms)
+  ✔ gelöscht: lib/components/shared/weather-metrics-tab/outlookFriendlyCapability.ts (0.154542ms)
+  ✔ keine Produktionsdatei importiert eine gelöschte Datei (statisch, Barrel-Export, dynamisch) (43.8095ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/compareMetricSelection.ts (0.073375ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/compareMetricOrder.ts (0.017292ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/compareChannelMetricLayouts.ts (0.013167ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/weatherMetricsCompareSave.ts (0.013917ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/SavePresetDialog.svelte (0.012834ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/wetter-tab/wasStehtWoSpeicherung.ts (0.011792ms)
+✔ #3297/#3020 AC-7: toter Alt-Editor gelöscht, keine Importe, Vergleich-Hilfen erhalten (46.098917ms)
+▶ #3366 AC-5: layout-tab-Waisen und Barrels gelöscht, keine Importe, ltChannels und lib/index erhalten
+  ✔ gelöscht: lib/components/shared/layout-tab/LTCapNote.svelte (0.06525ms)
+  ✔ gelöscht: lib/components/shared/layout-tab/LTChannelPicker.svelte (0.094958ms)
+  ✔ gelöscht: lib/components/shared/layout-tab/LTCutLine.svelte (0.01825ms)
+  ✔ gelöscht: lib/components/shared/layout-tab/LayoutTab.svelte (0.009708ms)
+  ✔ gelöscht: lib/components/shared/layout-tab/channelLayoutsDirty.ts (0.01075ms)
+  ✔ gelöscht: lib/components/shared/layout-tab/ltIdealRange.ts (0.009ms)
+  ✔ gelöscht: lib/components/email-preview/index.ts (0.011875ms)
+  ✔ gelöscht: lib/components/ui/dot/index.ts (0.009917ms)
+  ✔ gelöscht: lib/components/ui/elev-sparkline/index.ts (0.010125ms)
+  ✔ gelöscht: lib/components/ui/eyebrow/index.ts (0.013292ms)
+  ✔ gelöscht: lib/components/ui/input/index.ts (0.015208ms)
+  ✔ gelöscht: lib/components/ui/pill/index.ts (0.00975ms)
+  ✔ gelöscht: lib/components/ui/segmented/index.ts (0.012292ms)
+  ✔ gelöscht: lib/components/ui/topo/index.ts (0.072042ms)
+  ✔ gelöscht: lib/components/ui/wicon/index.ts (0.020209ms)
+  ✔ keine Produktionsdatei importiert eine in #3366 gelöschte Datei (statisch, Barrel-Export, dynamisch) (32.006292ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/layout-tab/ltChannels.ts (0.138542ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/index.ts (0.038833ms)
+✔ #3366 AC-5: layout-tab-Waisen und Barrels gelöscht, keine Importe, ltChannels und lib/index erhalten (32.848166ms)
+▶ #3383 AC-1/AC-2/AC-8: Waisen S1 gelöscht, keine Importe, lebende Nachbarn erhalten
+  ✔ Löschliste #3383 hat genau 14 Einträge ohne Doppelte (0.105417ms)
+  ✔ gelöscht (#3383): lib/components/molecules/GrundauswahlLeerHinweis.svelte (0.054958ms)
+  ✔ gelöscht (#3383): lib/components/shared/reportConfigDirty.ts (0.021041ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/AggregationMetricRow.svelte (0.013458ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/MultiSymbolMetricRow.svelte (0.024542ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/ThresholdMetricRow.svelte (0.008959ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/WeatherV2Grundauswahl.svelte (0.008041ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/WeatherV2PresetBar.svelte (0.107584ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/compareAggregationGrouping.ts (0.07ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/nurEinBericht.ts (0.02075ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/outlookFriendlyCapability.ts (0.014875ms)
+  ✔ gelöscht (#3383): lib/components/shared/weather-metrics-tab/wertebereicheAnzeige.ts (0.042417ms)
+  ✔ gelöscht (#3383): lib/components/trip-detail/AboutOutputLayout.svelte (0.016167ms)
+  ✔ gelöscht (#3383): lib/components/trip-detail/WeatherV2Kanaele.svelte (0.010584ms)
+  ✔ gelöscht (#3383): lib/components/trip-detail/weatherSaveGate.ts (0.008792ms)
+  ✔ keine Produktionsdatei importiert eine in #3383 gelöschte Datei (aufgelöster Modulpfad) (31.156875ms)
+  ✔ keine Produktionsdatei importiert einen Basisnamen der #3383-Löschliste (25.949917ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/weather-metrics-tab/weatherMetricsCompareSave.ts (0.135791ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/trip-detail/metricsEditor.ts (0.029208ms)
+✔ #3383 AC-1/AC-2/AC-8: Waisen S1 gelöscht, keine Importe, lebende Nachbarn erhalten (58.183875ms)
+▶ #3384 AC-1: Waisen S4 gelöscht, keine Importe, EinstellTabelle erhalten
+  ✔ Löschliste #3384 hat genau 19 Einträge ohne Doppelte (0.139041ms)
+  ✔ gelöscht (#3384): lib/components/compare/AddReportCard.svelte (0.031041ms)
+  ✔ gelöscht (#3384): lib/components/compare/CreateGroupDialog.svelte (0.008875ms)
+  ✔ gelöscht (#3384): lib/components/compare/LocationPreviewMap.svelte (0.00825ms)
+  ✔ gelöscht (#3384): lib/components/compare/layoutPreviewRows.ts (0.007333ms)
+  ✔ gelöscht (#3384): lib/components/compare/versandPropsAus.ts (0.006833ms)
+  ✔ gelöscht (#3384): lib/components/compare/wetterMetrikenPropsAus.ts (0.006875ms)
+  ✔ gelöscht (#3384): lib/components/edit/EditRouteSection.svelte (0.00725ms)
+  ✔ gelöscht (#3384): lib/components/edit/EditWeatherSection.svelte (0.02975ms)
+  ✔ gelöscht (#3384): lib/components/edit/WeatherSummaryCard.svelte (0.01925ms)
+  ✔ gelöscht (#3384): lib/components/edit/weatherSummary.ts (0.01325ms)
+  ✔ gelöscht (#3384): lib/components/mobile/DrawerGroup.svelte (0.010083ms)
+  ✔ gelöscht (#3384): lib/components/mobile/DrawerItem.svelte (0.007917ms)
+  ✔ gelöscht (#3384): lib/components/mobile/NavIcon.svelte (0.007875ms)
+  ✔ gelöscht (#3384): lib/components/trip-detail/waypoints/WaypointPin.svelte (0.008667ms)
+  ✔ gelöscht (#3384): lib/utils/alertMetricCatalogIds.ts (0.046333ms)
+  ✔ gelöscht (#3384): lib/utils/horizonHelpers.ts (0.014875ms)
+  ✔ gelöscht (#3384): lib/utils/naturalSort.ts (0.026ms)
+  ✔ gelöscht (#3384): lib/utils/rightColumn.ts (0.022208ms)
+  ✔ gelöscht (#3384): lib/utils/weatherEmoji.ts (0.011166ms)
+  ✔ gelöscht (#3384): ../e2e/issue-1093-unit.spec.ts (0.0105ms)
+  ✔ gelöscht (#3384): ../e2e/playwright.1093.unit.config.ts (0.008125ms)
+  ✔ keine Produktionsdatei importiert eine in #3384 gelöschte Datei (aufgelöster Modulpfad) (22.315583ms)
+  ✔ keine Produktionsdatei importiert einen Basisnamen der #3384-Löschliste (25.94275ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/molecules/EinstellTabelle.svelte (0.069458ms)
+✔ #3384 AC-1: Waisen S4 gelöscht, keine Importe, EinstellTabelle erhalten (49.052083ms)
+▶ #3384 AC-5 (F004): Wortscan auf das gelöschte Bauteil über frontend/src
+  ✔ die Ausnahmedatei existiert (sonst wäre die Ausnahme verwaist) (0.028ms)
+  ✔ kein Treffer außerhalb der einen Ausnahmedatei (64.505542ms)
+✔ #3384 AC-5 (F004): Wortscan auf das gelöschte Bauteil über frontend/src (64.600209ms)
+▶ #3385 AC-1/AC-7: Waisen S3 gelöscht, kein Import und kein Pfad mehr, Nachbarn erhalten
+  ✔ Löschliste #3385 hat genau 7 Einträge ohne Doppelte (0.100917ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/VTBriefingChannels.svelte (0.027333ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/VTLaufzeitRoute.svelte (0.010417ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/VTLaufzeitVergleich.svelte (0.007792ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/VTNextBriefing.svelte (0.011833ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/VTSchedulePlan.svelte (0.007166ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/channelContactLabel.ts (0.006916ms)
+  ✔ gelöscht (#3385): lib/components/shared/versand-tab/vtBriefingChannelsText.ts (0.006875ms)
+  ✔ die Ausnahmedatei des Importscans existiert (sonst wäre die Ausnahme verwaist) (0.012917ms)
+  ✔ Importscan frontend/src und frontend/e2e: kein Spezifizierer und keine Pfad-Zeichenkette auf die #3385-Löschliste (155.146291ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/molecules/EinstellTabelle.svelte (0.081042ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/channelConnectionStatus.ts (0.014167ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/premiumSmsChannelState.ts (0.01025ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/sendTargetLabel.ts (0.010125ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/nextBriefingText.ts (0.037375ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/nextBriefingLoad.ts (0.152708ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/naechstesBriefingLader.svelte.ts (0.016583ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/reportConfigPayload.ts (0.008333ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/mergeReportConfig.ts (0.013333ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/versand-tab/dayWindowClamp.ts (0.008666ms)
+✔ #3385 AC-1/AC-7: Waisen S3 gelöscht, kein Import und kein Pfad mehr, Nachbarn erhalten (155.978791ms)
+▶ #3389 AC-1/AC-2/AC-3/AC-6: tote Exporte gelöscht, Exportmenge genau die lebenden Hydrationen
+  ✔ Löschliste #3389 hat genau 23 Namen (21 tote Exporte + VersandSnapshot + LayoutSnapshot) ohne Doppelte (0.053583ms)
+  ✔ Dateien gelöscht: die 21 Testdateien und der Prüfstand wetterMetrikenVergleichPruefstand.ts existieren nicht (0.081416ms)
+  ✔ Exportmenge versandVergleichPruefstand: genau makePreset und createController (0.742541ms)
+  ✔ Exportmenge versandVergleichSpeicherung: genau die lebenden Hydrations-Funktionen (0.187084ms)
+  ✔ Exportmenge weatherMetricsCompareSave: genau die lebenden Hydrations-Funktionen (0.084208ms)
+  ✔ die Ausnahmedatei des Wortscans existiert (sonst wäre die Ausnahme verwaist) (0.024375ms)
+  ✔ Wortscan frontend/src und frontend/e2e: keiner der 23 Namen kommt außerhalb dieser Datei im Code vor (280.387375ms)
+  ✔ Aufrufer vorhanden (Regressionsschutz, heute grün): hydrateVersandFieldsFromPreset (0.502875ms)
+  ✔ Aufrufer vorhanden (Regressionsschutz, heute grün): hydrateDayWindowFromPreset (0.208833ms)
+  ✔ Aufrufer vorhanden (Regressionsschutz, heute grün): hydrateWeatherMetricsFromPreset (0.095666ms)
+  ✔ Aufrufer vorhanden (Regressionsschutz, heute grün): hydrateLayoutFieldsFromPreset (0.061958ms)
+  ✔ Selbstnachweis (a): ein wieder eingeführtes export function erstelleVersandVergleichSpeicherung wird gemeldet (0.541833ms)
+  ✔ Selbstnachweis (b): ein Name nur in einem // oder * Kommentar ist kein Fund (0.081125ms)
+  ✔ Selbstnachweis (c): export const neuerExport erscheint als zusätzlicher Export (0.111792ms)
+  ✔ Selbstnachweis (d): ein Import eines gelöschten Namens in einer anderen Datei wird gemeldet (0.035792ms)
+  ✔ Selbstnachweis (e): VersandSnapshot ist nur im eigenen Modul erlaubt, in jeder anderen Datei ein Fund (0.058042ms)
+✔ #3389 AC-1/AC-2/AC-3/AC-6: tote Exporte gelöscht, Exportmenge genau die lebenden Hydrationen (283.53125ms)
+▶ #3969 AC-1: alter Alarme-Baustein gelöscht, kein Verweis mehr, lebende Nachbarn erhalten
+  ✔ Löschliste #3969 hat genau 19 Einträge ohne Doppelte (0.060291ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/AlertCooldownCard.svelte (0.024667ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/AlertMetricChannelsBlock.svelte (0.008916ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/AlertMetricLevelRow.svelte (0.008125ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/AlertMetricLevelTable.svelte (0.008084ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/AlertQuietHoursCard.svelte (0.008167ms)
+  ✔ gelöscht (#3969): lib/components/alerts-tab/alertMetricTable.ts (0.020875ms)
+  ✔ gelöscht (#3969): lib/components/molecules/BegriffErklaerung.svelte (0.008291ms)
+  ✔ gelöscht (#3969): lib/components/shared/AlarmeTab.svelte (0.007875ms)
+  ✔ gelöscht (#3969): lib/components/shared/AlertChannelPicker.svelte (0.008084ms)
+  ✔ gelöscht (#3969): lib/components/shared/ChannelToggle.svelte (0.008584ms)
+  ✔ gelöscht (#3969): lib/components/shared/TelegramKurzstilToggle.svelte (0.007375ms)
+  ✔ gelöscht (#3969): lib/components/shared/alarme-tab/activeAlertMetricsFromCatalog.ts (0.008083ms)
+  ✔ gelöscht (#3969): lib/components/shared/alarme-tab/alarmeTabSections.ts (0.021875ms)
+  ✔ gelöscht (#3969): lib/components/shared/alarme-tab/tripAlertMetricsFromCatalog.ts (0.007542ms)
+  ✔ gelöscht (#3969): lib/components/ui/popover/index.ts (0.008125ms)
+  ✔ gelöscht (#3969): lib/components/ui/popover/popover-content.svelte (0.006542ms)
+  ✔ gelöscht (#3969): lib/components/ui/popover/popover-trigger.svelte (0.006417ms)
+  ✔ gelöscht (#3969): lib/components/ui/popover/popover.svelte (0.006584ms)
+  ✔ gelöscht (#3969): lib/utils/alertMetricLabels.ts (0.007ms)
+  ✔ Verweis-Scan frontend/src und frontend/e2e: nichts importiert oder lädt eine in #3969 gelöschte Datei (117.994542ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/alerts-tab/alarmAbAnzeige.ts (0.10125ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/aboVorlageId.svelte.ts (0.018542ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/alarmeDeliveryPayload.ts (0.011667ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/alertChannelState.ts (0.009792ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/alertMetricChannels.ts (0.009167ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/premiumSmsAlarmGate.ts (0.008417ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/alarme-tab/tripChannelReconstruction.ts (0.007958ms)
+  ✔ erhalten (Regressionsschutz, heute grün): lib/components/shared/zustellung-tab/ZustellungTab.svelte (0.008458ms)
+  ✔ Selbstnachweis: jede Verweisart wird gemeldet, Kommentar, Nachbar und Namensvetter nicht (0.07875ms)
+✔ #3969 AC-1: alter Alarme-Baustein gelöscht, kein Verweis mehr, lebende Nachbarn erhalten (118.740458ms)
+▶ #3297 AC-8: show_outlook und multi_day_trend_reports aus dem Frontend-Produktionscode
+  ✔ keine Produktionsdatei unter frontend/src nennt einen der beiden Schlüssel (33.02025ms)
+✔ #3297 AC-8: show_outlook und multi_day_trend_reports aus dem Frontend-Produktionscode (33.093333ms)
+▶ #3741 AC-1: Exportmenge des Moduls
+  ✖ genau der lebende Guard, keiner der 10 gelöschten Namen (1.865667ms)
+✖ #3741 AC-1: Exportmenge des Moduls (1.955667ms)
+▶ #3741 AC-2: gelöschte Namen kommen nirgends mehr vor
+  ✖ kein wortgenauer Treffer in frontend/src (ohne Kommentare, ohne diese Datei) (83.810792ms)
+✖ #3741 AC-2: gelöschte Namen kommen nirgends mehr vor (83.863125ms)
+▶ #3741 AC-3: Testdateien der Gruppe Löschen
+  ✖ keine der 7 Dateien existiert noch (0.184375ms)
+✖ #3741 AC-3: Testdateien der Gruppe Löschen (0.212541ms)
+▶ #3741: lebender Guard bleibt angebunden
+  ✔ CompareTabs.svelte importiert sichereSelbstSpeichererVorReiterwechsel (0.080833ms)
+✔ #3741: lebender Guard bleibt angebunden (0.098125ms)
+ℹ tests 152
+ℹ suites 13
+ℹ pass 149
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1108.559792
+
+✖ failing tests:
+
+test at src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:875:2
+✖ genau der lebende Guard, keiner der 10 gelöschten Namen (1.865667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'CorridorSnapshot',
+      'SELBST_SPEICHERNDE_VERGLEICH_REITER',
+  +   'WertebereicheVergleichSpeicherungOptionen',
+  +   'WertebereicheZustand',
+  +   'baueWertebereichNutzlast',
+  +   'corridorSnapshotAus',
+  +   'corridorZustandsBruecke',
+  +   'erstelleWertebereicheVergleichSpeicherung',
+  +   'flushPendingCorridorSave',
+  +   'rollbackCorridorSnapshot',
+      'sichereSelbstSpeichererVorReiterwechsel',
+  +   'wertebereicheVergleichSpeicherungAktiv'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/frontend/src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:880:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'CorridorSnapshot', 'SELBST_SPEICHERNDE_VERGLEICH_REITER', 'WertebereicheVergleichSpeicherungOptionen', 'WertebereicheZustand', 'baueWertebereichNutzlast', 'corridorSnapshotAus', 'corridorZustandsBruecke', 'erstelleWertebereicheVergleichSpeicherung', 'flushPendingCorridorSave', 'rollbackCorridorSnapshot', 'sichereSelbstSpeichererVorReiterwechsel', 'wertebereicheVergleichSpeicherungAktiv' ],
+    expected: [ 'SELBST_SPEICHERNDE_VERGLEICH_REITER', 'sichereSelbstSpeichererVorReiterwechsel' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:885:2
+✖ kein wortgenauer Treffer in frontend/src (ohne Kommentare, ohne diese Datei) (83.810792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> flushPendingCorridorSave',
+  +   'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> CorridorSnapshot',
+  +   'lib/components/compare/__tests__/hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/compare/__tests__/hub_nochmal_speichern_ueber_reiterwechsel.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/compare/__tests__/kebab_toggle_delegation.test.ts -> flushPendingCorridorSave',
+  +   'lib/components/compare/__tests__/kebab_toggle_delegation.test.ts -> CorridorSnapshot',
+  +   'lib/components/compare/feat3276_vergleich_ohne_altfelder.test.ts -> baueWertebereichNutzlast',
+  +   'lib/components/shared/__tests__/alarme_vergleich_kanalwahl_speicherweg.test.ts -> baueWertebereichNutzlast',
+  +   'lib/components/shared/__tests__/alarme_vergleich_kanalwahl_speicherweg.test.ts -> corridorSnapshotAus',
+  +   'lib/components/shared/__tests__/compareReiterAufbauPruefstand.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/weather-metrics-tab/__tests__/wetter_metriken_und_wertebereiche_teilen_active_metric_keys.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> baueWertebereichNutzlast',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> corridorSnapshotAus',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_speicherung_nur_im_vergleich_hub.test.ts -> wertebereicheVergleichSpeicherungAktiv',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_und_alarme_teilen_den_speicherplatz.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_flush_vor_pausieren.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_konflikt_nochmal_speichern.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_speichert_einmal.test.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> erstelleWertebereicheVergleichSpeicherung',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> WertebereicheVergleichSpeicherungOptionen',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> rollbackCorridorSnapshot',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> flushPendingCorridorSave',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> baueWertebereichNutzlast',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> corridorSnapshotAus',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> CorridorSnapshot',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> wertebereicheVergleichSpeicherungAktiv',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> corridorZustandsBruecke',
+  +   'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> WertebereicheZustand'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/frontend/src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:895:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> flushPendingCorridorSave', 'lib/components/compare/__tests__/compare_hub_orte_idealwerte_persistenz.test.ts -> CorridorSnapshot', 'lib/components/compare/__tests__/hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/compare/__tests__/hub_nochmal_speichern_ueber_reiterwechsel.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/compare/__tests__/kebab_toggle_delegation.test.ts -> flushPendingCorridorSave', 'lib/components/compare/__tests__/kebab_toggle_delegation.test.ts -> CorridorSnapshot', 'lib/components/compare/feat3276_vergleich_ohne_altfelder.test.ts -> baueWertebereichNutzlast', 'lib/components/shared/__tests__/alarme_vergleich_kanalwahl_speicherweg.test.ts -> baueWertebereichNutzlast', 'lib/components/shared/__tests__/alarme_vergleich_kanalwahl_speicherweg.test.ts -> corridorSnapshotAus', 'lib/components/shared/__tests__/compareReiterAufbauPruefstand.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/weather-metrics-tab/__tests__/wetter_metriken_und_wertebereiche_teilen_active_metric_keys.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> baueWertebereichNutzlast', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts -> corridorSnapshotAus', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_speicherung_nur_im_vergleich_hub.test.ts -> wertebereicheVergleichSpeicherungAktiv', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_und_alarme_teilen_den_speicherplatz.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_flush_vor_pausieren.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_konflikt_nochmal_speichern.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_speichert_einmal.test.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> erstelleWertebereicheVergleichSpeicherung', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> WertebereicheVergleichSpeicherungOptionen', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> rollbackCorridorSnapshot', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> flushPendingCorridorSave', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> baueWertebereichNutzlast', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> corridorSnapshotAus', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> CorridorSnapshot', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> wertebereicheVergleichSpeicherungAktiv', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> corridorZustandsBruecke', 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts -> WertebereicheZustand' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:900:2
+✖ keine der 7 Dateien existiert noch (0.184375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_flush_vor_pausieren.test.ts',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_speichert_einmal.test.ts',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_konflikt_nochmal_speichern.test.ts',
+  +   'lib/components/shared/wetter-tab/__tests__/wertebereiche_speicherung_nur_im_vergleich_hub.test.ts',
+  +   'lib/components/compare/__tests__/hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts',
+  +   'lib/components/shared/weather-metrics-tab/__tests__/wetter_metriken_und_wertebereiche_teilen_active_metric_keys.test.ts'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/frontend/src/lib/__tests__/trip_pfad_altfeld_loeschnachweis_3297.test.ts:902:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_flush_vor_pausieren.test.ts', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_speichert_einmal.test.ts', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_konflikt_nochmal_speichern.test.ts', 'lib/components/shared/wetter-tab/__tests__/wertebereiche_speicherung_nur_im_vergleich_hub.test.ts', 'lib/components/compare/__tests__/hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts', 'lib/components/shared/weather-metrics-tab/__tests__/wetter_metriken_und_wertebereiche_teilen_active_metric_keys.test.ts' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -2,7 +2,7 @@
 // Katalog-Antwort) — einzige Quelle fuer „nie eingestellt = alle Groessen". Modulweit,
 // sprachunabhaengig; `null` bis eine Antwort da ist.
 //
-// Bewusst OHNE Importe: die reinen Ableitungen (compareMetricOrder.ts, ampelSchreiben.ts)
+// Bewusst OHNE Importe: die reinen Ableitungen (ampelSchreiben.ts)
 // lesen hier, ohne den Katalog-Lader samt API-Client (`$lib/api`, Seiteneffekt auf
 // `window` beim Laden) in ihren Importgraphen zu ziehen. Befuellt wird der Speicher
 // ausschliesslich vom Lader (compareMetricCatalogLoader.ts), der den Getter re-exportiert.

@@ -121,67 +121,32 @@ describe('Test 1 / AC-7: jeder Reiter sendet ausschließlich seine Eigenfelder',
 	// den Feld-Besitz der Zustellung belegt zustellungSpeicherung.test.ts (NIE-Liste).
 });
 
-describe('Test 2 / AC-8: Leerauswahl und Löschen stehen explizit im Rumpf', () => {
-	// #3389: die Fälle „wetterMetriken: Leeren“ und „versand: Bis auf Weiteres“ entfielen mit den toten
-	// Speicherern; `end_date: ""` belegt zustellungSpeicherung.test.ts (ac10_bis_datum_und_zurueck).
-
-	test('wertebereiche: Korridor-Leerung ⇒ corridors: [] UND ideal_ranges: {} im Rumpf', async () => {
-		const { body } = await speichereEinmal('wertebereiche', 'leeren');
-		assert.deepEqual(body.corridors, [], 'Korridor-Leerung muss als [] gesendet werden');
-		const dc = body.display_config as Record<string, unknown>;
-		assert.ok('ideal_ranges' in dc, 'ideal_ranges muss auch leer gesendet werden — weggelassen bliebe der alte Wert');
-		assert.deepEqual(dc.ideal_ranges, {}, 'geleerte Ideal-Ranges müssen als {} gesendet werden, nicht der Bestand');
-		pruefeSchluesselsatz('wertebereiche', body);
-	});
-
-	test('wertebereiche: Leerung erreicht den Server — nach dem Merge sind Korridore und Ideal-Ranges leer', async () => {
-		await speichereEinmal('wertebereiche', 'leeren');
-		const stand = server.stand(ID);
-		assert.deepEqual(stand.corridors, []);
-		assert.deepEqual(
-			(stand.display_config as Record<string, unknown>).ideal_ranges,
-			{},
-			'nach dem Go-Merge müssen die Ideal-Ranges leer sein'
-		);
-	});
-});
+// Test 2 / AC-8 (Leerauswahl und Löschen stehen explizit im Rumpf): kein Fall mehr in dieser Datei.
+// #3389: die Fälle „wetterMetriken: Leeren“ und „versand: Bis auf Weiteres“ entfielen mit den toten
+// Speicherern; `end_date: ""` belegt zustellungSpeicherung.test.ts (ac10_bis_datum_und_zurueck).
+// #3741: die Fälle „wertebereiche: Korridor-Leerung“ (Rumpf und Server-Stand) entfielen mit dem toten
+// Wertebereiche-Speicherer. Kein lebender Schreiber besitzt corridors/ideal_ranges mehr; den
+// Eigenfeld-Satz des lebenden Reiters Wetter belegt f003_vergleich_speicherer_hub_schlange.test.ts (Fall d).
 
 describe('Test 5 / AC-11 (Wächter): geteilte Schlüssel kommen aus dem Live-Zustand', () => {
-	test('Wächter: metric_alert_levels — Alarme und Wertebereiche senden den Live-Wert, nicht den der Basis', async () => {
+	// #3741: die Wertebereiche-Seite beider Wächter entfiel mit dem toten Wertebereiche-Speicherer. Der
+	// lebende Reiter Wetter sendet metric_alert_levels gar nicht (f003 Fall d); dass seine Auswahl
+	// (active_metrics) live auf dem Server landet, belegt wertebereiche_und_alarme_teilen_den_speicherplatz.test.ts (AC-3).
+	test('Wächter: metric_alert_levels — Alarme sendet den Live-Wert, nicht den der Basis', async () => {
 		await api.get(PFAD);
 		const alarme = reiterAufbau('alarme', start());
-		const werte = reiterAufbau('wertebereiche', start());
 		// Live-Zustand geändert (Alarme-Bedienung), Basis bleibt beim Ausgangswert
 		const live = { wind_max_kmh: 'sensibel', snow_depth_cm: 'standard' };
 		alarme.zustand.metricAlertLevels = { ...live };
-		werte.zustand.metricAlertLevels = { ...live };
 		alarme.speicherung.aenderungMelden();
 		await alarme.ctl.flush();
-		// Wertebereiche speichert danach eine eigene Änderung
-		werte.aendern();
-		werte.speicherung.aenderungMelden();
-		await werte.ctl.flush();
-		const [a, w] = server.putRuempfe();
+		const [a] = server.putRuempfe();
 		assert.deepEqual((a.display_config as Record<string, unknown>).metric_alert_levels, live);
-		assert.deepEqual((w.display_config as Record<string, unknown>).metric_alert_levels, live);
 		assert.deepEqual(
 			(server.stand(ID).display_config as Record<string, unknown>).metric_alert_levels,
 			live,
 			'der zuletzt bediente Live-Wert steht auf dem Server'
 		);
-	});
-
-	test('Wächter: active_metrics — Wertebereiche sendet die im Wetter-Reiter gerade geänderte Auswahl', async () => {
-		await api.get(PFAD);
-		const werte = reiterAufbau('wertebereiche', start());
-		const live = ['wind_max_kmh', 'snow_depth_cm', 'temp_max_c', 'gust_max_kmh'];
-		werte.zustand.activeMetricKeys = [...live];
-		werte.aendern();
-		werte.speicherung.aenderungMelden();
-		await werte.ctl.flush();
-		const [w] = server.putRuempfe();
-		const gesendet = JSON.stringify((w.display_config as Record<string, unknown>).active_metrics);
-		assert.ok(gesendet.includes('gust_max_kmh'), `active_metrics muss den Live-Wert tragen, gesendet: ${gesendet}`);
 	});
 });
 

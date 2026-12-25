@@ -1,0 +1,46 @@
+# Lauf 1: Stand des Worktrees (Guard aktiv)
+Running 3 tests using 1 worker
+
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (72ms)
+[ac9] vorher (Server) gust.upper = {}
+[ac9] nach "Fertig": PUTs gesendet = 0 , beantwortet = 0
+[ac9] Reiter Zustellung sichtbar nach 135 ms; beantwortete Wetter-PUTs zu diesem Zeitpunkt = 1
+[ac9] nach Wechsel (Server) gust.upper = {"orange":50,"red":75,"yellow":40}
+[ac9] nach Neuladen: Feld orange = 50 ; Wetter-PUTs mit Grenze = 1
+  ✓  2 [tests] › e2e/ac9-3741-lokal.spec.ts:12:1 › AC-9 (#3741, lokal): Orte-Hub, Grenze im Reiter Wetter ändern, zu Zustellung wechseln -> vor dem Wechsel gespeichert, nach Neuladen unverändert (784ms)
+  ✓  3 [tests] › e2e/hub-wertebereiche-speichert-selbst.spec.ts:158:3 › Hub · Wertebereiche (Reiter Wetter, Grenzen) speichert genau einmal (vergleich) › WS-3 (vergleich): Grenze ändern, sofort zu „Zustellung", dort Alarm ändern → BEIDE gespeichert, Grenze genau EINMAL geschrieben, Altfelder unverändert (1.3s)
+
+  3 passed (10.9s)
+
+# Lauf 2: Mutationsprobe (Guard ohne Flush: `await saveController.flush()` durch `return` ersetzt, danach zurueckgesetzt)
+Running 2 tests using 1 worker
+
+  ✓  1 [setup] › e2e/global.setup.ts:10:1 › authenticate and seed test data (86ms)
+[ac9] vorher (Server) gust.upper = {}
+[ac9] nach "Fertig": PUTs gesendet = 0 , beantwortet = 0
+[ac9] Reiter Zustellung sichtbar nach 37 ms; beantwortete Wetter-PUTs zu diesem Zeitpunkt = 0
+  ✘  2 [tests] › e2e/ac9-3741-lokal.spec.ts:12:1 › AC-9 (#3741, lokal): Orte-Hub, Grenze im Reiter Wetter ändern, zu Zustellung wechseln -> vor dem Wechsel gespeichert, nach Neuladen unverändert (405ms)
+
+
+  1) [tests] › e2e/ac9-3741-lokal.spec.ts:12:1 › AC-9 (#3741, lokal): Orte-Hub, Grenze im Reiter Wetter ändern, zu Zustellung wechseln -> vor dem Wechsel gespeichert, nach Neuladen unverändert 
+
+    Error: AC-9: die Grenzen-Änderung muss VOR dem Reiterwechsel gespeichert sein (Flush-Guard)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 1
+    Received:    0
+
+      32 | 		const beimWechsel = beantwortet.length;
+      33 | 		console.log('[ac9] Reiter Zustellung sichtbar nach', tWechsel - tFertig, 'ms; beantwortete Wetter-PUTs zu diesem Zeitpunkt =', beimWechsel);
+    > 34 | 		expect(beimWechsel, 'AC-9: die Grenzen-Änderung muss VOR dem Reiterwechsel gespeichert sein (Flush-Guard)').toBeGreaterThanOrEqual(1);
+         | 		                                                                                                            ^
+      35 |
+      36 | 		await expect(anzeige(page)).toHaveAttribute('data-state', 'idle', { timeout: 10_000 });
+      37 | 		const nachWechsel = seiteImStand(await stand(page, kind, hub.id), ZEILE, 'upper');
+
+    Error Context: test-results/ac9-3741-lokal-AC-9-3741-l-98363-t-nach-Neuladen-unverändert-tests/error-context.md
+
+  1 failed
+    [tests] › e2e/ac9-3741-lokal.spec.ts:12:1 › AC-9 (#3741, lokal): Orte-Hub, Grenze im Reiter Wetter ändern, zu Zustellung wechseln -> vor dem Wechsel gespeichert, nach Neuladen unverändert 
+  1 passed (9.2s)

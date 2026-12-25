@@ -98,7 +98,7 @@ Diese Scheibe:
   Zählbefehl) und prüft, dass die drei Kategorie-Summen 27/6/14 ergeben.
   Verhindert, dass diese Dokumentation und die Ratsche künftig auseinanderlaufen.
 
-## Anhang: AC-2-Endbilanz — alle 2 Ratschen-Einträge (seit #3969 ohne `AlarmeTab.svelte` (3) und `alarme-tab/alarmeTabSections.ts` (2), Dateien gelöscht; seit #3458 ohne `AlarmeTab.svelte:608` (Beispielwarnung entfernt), AlarmeTab-Zeilen um 2 nachgerückt; seit #3389 ohne `versandVergleichSpeicherung.ts:236` und `weather-metrics-tab/weatherMetricsCompareSave.ts:364`; seit #3385 ohne `versand-tab/vtBriefingChannelsText.ts:22/:29` und `versand-tab/VTSchedulePlan.svelte:72` (Waisen gelöscht); seit #3297/#3020 ohne die elf Einträge von `VersandTab.svelte`, `WeatherMetricsTab.svelte`, `weatherMetricsTabSections.ts` und `WetterMetrikenVersandPanel.svelte` (Dateien gelöscht); Stand `3cece096`, S6g live; seit #2287 ohne `alarmeTabSections.ts:42`; seit #1743 mit `WetterMetrikenVersandPanel.svelte:66`; seit #1721 mit `WeatherMetricsTab.svelte:2042`; AlarmeTab-Zeilen seit #1895 S3b1 und S3b2 nachgemessen; seit #2794 S3a Teil-PR 4a ohne die 22 Einträge von `CorridorEditor.svelte`/`CorridorEditorMobile.svelte` (Oberfläche entfernt), Korridor-Logik unter `wetter-tab/`)
+## Anhang: AC-2-Endbilanz — alle 1 Ratschen-Einträge (seit #3741 ohne `wetter-tab/wertebereicheVergleichSpeicherung.ts:203` (Weiche der toten `…SpeicherungAktiv`-Funktion gelöscht); seit #3969 ohne `AlarmeTab.svelte` (3) und `alarme-tab/alarmeTabSections.ts` (2), Dateien gelöscht; seit #3458 ohne `AlarmeTab.svelte:608` (Beispielwarnung entfernt), AlarmeTab-Zeilen um 2 nachgerückt; seit #3389 ohne `versandVergleichSpeicherung.ts:236` und `weather-metrics-tab/weatherMetricsCompareSave.ts:364`; seit #3385 ohne `versand-tab/vtBriefingChannelsText.ts:22/:29` und `versand-tab/VTSchedulePlan.svelte:72` (Waisen gelöscht); seit #3297/#3020 ohne die elf Einträge von `VersandTab.svelte`, `WeatherMetricsTab.svelte`, `weatherMetricsTabSections.ts` und `WetterMetrikenVersandPanel.svelte` (Dateien gelöscht); Stand `3cece096`, S6g live; seit #2287 ohne `alarmeTabSections.ts:42`; seit #1743 mit `WetterMetrikenVersandPanel.svelte:66`; seit #1721 mit `WeatherMetricsTab.svelte:2042`; AlarmeTab-Zeilen seit #1895 S3b1 und S3b2 nachgemessen; seit #2794 S3a Teil-PR 4a ohne die 22 Einträge von `CorridorEditor.svelte`/`CorridorEditorMobile.svelte` (Oberfläche entfernt), Korridor-Logik unter `wetter-tab/`)
 
 ### FACHLICH (1 — echter Sachunterschied, bleibt dauerhaft)
 
@@ -111,13 +111,12 @@ Diese Scheibe:
 | Datei:Zeile | Grund |
 |---|---|
 
-### HERKUNFT (1 — AC-2-Abweichung, bleibt bestehen, siehe Begründung oben)
+### HERKUNFT (0 — AC-2-Abweichung, bleibt bestehen, siehe Begründung oben)
 
 | Datei:Zeile | Warum es (noch) eine HERKUNFT-Verzweigung ist | Warum sie bleibt |
 |---|---|---|
-| `wetter-tab/wertebereicheVergleichSpeicherung.ts:203` | Erzeugungs-Prädikat für Wertebereiche: nur aktiv, wenn `context === 'vergleich'` | Gate für einen strukturell anderen Persistenz-Endpoint (Compare-Preset) |
 
-**Summe:** 1 FACHLICH + 0 DARSTELLUNG + 1 HERKUNFT = **2**, deckungsgleich
+**Summe:** 1 FACHLICH + 0 DARSTELLUNG + 0 HERKUNFT = **1**, deckungsgleich
 mit `EINGEFROREN_SOLL_ANZAHL` (Summenzeile in #2727 korrigiert — sie nannte 14 / 46;
 Abgleich der `context ===`-Zweige gegen die Soll-Liste bestanden, kein Zweig entfällt;
 #1721 hob danach FACHLICH 27 → 28; #2794 S3a Teil-PR 4a senkte sie mit dem entfernten
@@ -125,10 +124,15 @@ Corridor-Editor auf 14 / 3 / 9 = 26; #3155 entfernte die `isRoute`-Weiche in `VT
 #3389: 5 / 2 / 1 = 8 — `versandVergleichSpeicherung.ts:236` und `weatherMetricsCompareSave.ts:364`
 (die beiden `…SpeicherungAktiv`-Weichen) mit den toten Exporten gelöscht;
 #3458: 4 / 2 / 1 = 7 — `AlarmeTab.svelte:608` (Beispielwarnung, `AlertPreviewCard`) mit dem Abschnitt
-`sample` entfernt; #3969: 1 / 0 / 1 = 2 — `AlarmeTab.svelte` und `alarmeTabSections.ts` gelöscht).
+`sample` entfernt; #3969: 1 / 0 / 1 = 2 — `AlarmeTab.svelte` und `alarmeTabSections.ts` gelöscht;
+#3741: 1 / 0 / 0 = 1 — `wertebereicheVergleichSpeicherung.ts:203` (Erzeugungs-Prädikat der toten
+Wertebereiche-Speicherung) mit dem toten Export gelöscht).
 
 ## Changelog
 
+- 2026-12-25: #3741 (tote Wertebereiche-Speicherung) — `wetter-tab/wertebereicheVergleichSpeicherung.ts:203`
+  (Erzeugungs-Prädikat `…SpeicherungAktiv`) entfällt mit der toten Funktion als ENTFERNTE Verzweigung
+  (HERKUNFT 1 → 0), Summe 2 → 1 (Ratsche und Doc-Compliance-Tests nachgezogen).
 - 2026-12-25: #3969 (alter Alarme-Baustein gelöscht) — `AlarmeTab.svelte:270/:555/:573` und
   `alarme-tab/alarmeTabSections.ts:27/:38` entfallen als ENTFERNTE Verzweigungen (FACHLICH 4 → 1,
   DARSTELLUNG 2 → 0), Summe 7 → 2 (Ratsche und Doc-Compliance-Test nachgezogen).

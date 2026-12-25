@@ -24,13 +24,14 @@
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { ComparePreset, Corridor } from '../../../types.ts';
+//
+// #3741: der zweite Hub-Schreiber war der Wertebereiche-Diff (`flushPendingCorridorSave`, ohne
+// Produktionsaufrufer, entfernt). Er ist durch den lebenden Orte-Edit ersetzt
+// (`buildComparePresetPartialPayload`, Orte-Reiter); die Delegation an
+// `buildToggleActivePutPayload` bleibt unveraendert geprueft.
+import type { ComparePreset } from '../../../types.ts';
 import { createPutQueue, buildToggleActivePutPayload } from '../compareHubPersistenz.ts';
-// Issue #2276 S3: der Wertebereiche-Diff lebt jetzt im geteilten Speichermodul.
-import {
-	flushPendingCorridorSave,
-	type CorridorSnapshot
-} from '../../shared/wetter-tab/wertebereicheVergleichSpeicherung.ts';
+import { buildComparePresetPartialPayload } from '../compareEditorSave.ts';
 
 function makePreset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 	return {
@@ -52,8 +53,8 @@ function makePreset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 	};
 }
 
-describe('F004: Kebab-Toggle und Hub-Corridor-Edit teilen sich EINE currentPreset-Baseline + hubPutQueue', () => {
-	test('Reihenfolge wie probe_kebab_vs_hub_stale_data.mjs: Hub-Idealwerte-Edit zuerst, danach Kebab-Toggle — Korridor bleibt erhalten', async () => {
+describe('F004: Kebab-Toggle und Hub-Edit teilen sich EINE currentPreset-Baseline + hubPutQueue', () => {
+	test('Reihenfolge wie probe_kebab_vs_hub_stale_data.mjs: Hub-Edit (Orte) zuerst, danach Kebab-Toggle — Orte-Aenderung bleibt erhalten', async () => {
 		const queue = createPutQueue();
 		let serverPreset: ComparePreset = makePreset();
 		async function simulatedPut(body: ComparePreset): Promise<ComparePreset> {
@@ -64,27 +65,12 @@ describe('F004: Kebab-Toggle und Hub-Corridor-Edit teilen sich EINE currentPrese
 		// EINE gemeinsame Baseline fuer BEIDE Pfade — genau das ist der Fix:
 		// vorher hatte der Kebab eine eigene `data.preset`-Kopie.
 		let currentPreset = serverPreset;
-		// Mirroring der echten Lazy-Hydration (idealwerteHydrated-$effect in
-		// CompareTabs.svelte): lastPersistedCorridorSnapshot wird beim ersten
-		// Idealwerte-Tab-Besuch aus currentPreset gesetzt, BEVOR irgendeine
-		// Bearbeitung passiert — sonst haette der Diff-Waechter in
-		// flushPendingCorridorSave keine Baseline zum Vergleichen.
-		let lastPersistedCorridorSnapshot: CorridorSnapshot = {
-			corridors: currentPreset.corridors ?? [],
-			idealRanges: {},
-			activeMetricKeys: [],
-			metricAlertLevels: {}
-		};
-
-		// Hub-Idealwerte-Edit (analog Wertebereiche-Speicherung, #2276 S3): neue Metrik hinzufuegen.
-		const newCorridor: Corridor = { metric: 'wind_gust', range: [null, 50], notify: true, mark: false, prio: 'mittel' };
-		const corridorCurrent = { corridors: [...currentPreset.corridors!, newCorridor], idealRanges: {}, activeMetricKeys: [], metricAlertLevels: {} };
+		// Hub-Orte-Edit (Orte-Reiter): einen Ort ergaenzen — sendet nur { location_ids }.
 		currentPreset = await queue.enqueue(async () => {
-			const payload = flushPendingCorridorSave(currentPreset, corridorCurrent, lastPersistedCorridorSnapshot);
-			assert.ok(payload, 'Idealwerte-Edit muss einen PUT-Payload liefern');
-			const result = await simulatedPut(payload.body);
-			lastPersistedCorridorSnapshot = corridorCurrent;
-			return result;
+			const payload = buildComparePresetPartialPayload(currentPreset.id, {
+				location_ids: [...currentPreset.location_ids, 'c']
+			});
+			return simulatedPut(payload.body as ComparePreset);
 		});
 
 		// Kebab-Toggle (delegiert, analog toggleActiveFromParent -> handleToggleActive):
@@ -97,13 +83,13 @@ describe('F004: Kebab-Toggle und Hub-Corridor-Edit teilen sich EINE currentPrese
 
 		assert.strictEqual(currentPreset.schedule, 'manual', 'Kebab-Toggle muss durchgekommen sein');
 		assert.deepStrictEqual(
-			serverPreset.corridors!.map((c) => c.metric),
-			['snow_depth_cm', 'wind_gust'],
-			'F004-Regression: der vorherige Hub-Idealwerte-Edit darf vom Kebab-Toggle NICHT rueckgaengig gemacht werden'
+			serverPreset.location_ids,
+			['a', 'b', 'c'],
+			'F004-Regression: der vorherige Hub-Orte-Edit darf vom Kebab-Toggle NICHT rueckgaengig gemacht werden'
 		);
 	});
 
-	test('Reihenfolge wie probe_kebab_vs_hub_reverse.mjs: Kebab-Toggle zuerst, danach Hub-Idealwerte-Edit — schedule bleibt manual', async () => {
+	test('Reihenfolge wie probe_kebab_vs_hub_reverse.mjs: Kebab-Toggle zuerst, danach Hub-Edit (Orte) — schedule bleibt manual', async () => {
 		const queue = createPutQueue();
 		let serverPreset: ComparePreset = makePreset();
 		async function simulatedPut(body: ComparePreset): Promise<ComparePreset> {
@@ -112,18 +98,6 @@ describe('F004: Kebab-Toggle und Hub-Corridor-Edit teilen sich EINE currentPrese
 		}
 
 		let currentPreset = serverPreset;
-		// Mirroring der echten Lazy-Hydration (idealwerteHydrated-$effect in
-		// CompareTabs.svelte): lastPersistedCorridorSnapshot wird beim ersten
-		// Idealwerte-Tab-Besuch aus currentPreset gesetzt, BEVOR irgendeine
-		// Bearbeitung passiert — sonst haette der Diff-Waechter in
-		// flushPendingCorridorSave keine Baseline zum Vergleichen.
-		let lastPersistedCorridorSnapshot: CorridorSnapshot = {
-			corridors: currentPreset.corridors ?? [],
-			idealRanges: {},
-			activeMetricKeys: [],
-			metricAlertLevels: {}
-		};
-
 		// Kebab-Toggle zuerst.
 		currentPreset = await queue.enqueue(async () => {
 			const { body } = buildToggleActivePutPayload(currentPreset, 'manual', 'daily');
@@ -131,25 +105,20 @@ describe('F004: Kebab-Toggle und Hub-Corridor-Edit teilen sich EINE currentPrese
 		});
 		assert.strictEqual(currentPreset.schedule, 'manual');
 
-		// Danach, im selben Hub (ohne Reload): Idealwerte-Edit. Liest dieselbe,
-		// durch den Toggle bereits aufgefrischte currentPreset-Baseline — ANDERS
-		// als vor dem Fix, wo der Kebab eine eigene `data.preset`-Kopie hatte und
-		// currentPreset im Hub davon nichts mitbekam.
-		const newCorridor: Corridor = { metric: 'wind_gust', range: [null, 50], notify: true, mark: false, prio: 'mittel' };
-		const corridorCurrent = { corridors: [...currentPreset.corridors!, newCorridor], idealRanges: {}, activeMetricKeys: [], metricAlertLevels: {} };
+		// Danach, im selben Hub (ohne Reload): Orte-Edit. Liest dieselbe, durch den
+		// Toggle bereits aufgefrischte currentPreset-Baseline.
 		currentPreset = await queue.enqueue(async () => {
-			const payload = flushPendingCorridorSave(currentPreset, corridorCurrent, lastPersistedCorridorSnapshot);
-			assert.ok(payload);
-			const result = await simulatedPut(payload.body);
-			lastPersistedCorridorSnapshot = corridorCurrent;
-			return result;
+			const payload = buildComparePresetPartialPayload(currentPreset.id, {
+				location_ids: [...currentPreset.location_ids, 'c']
+			});
+			return simulatedPut(payload.body as ComparePreset);
 		});
 
 		assert.strictEqual(
 			serverPreset.schedule,
 			'manual',
-			'F004-Regression: der vorherige Kebab-Toggle darf vom nachfolgenden Hub-Idealwerte-Edit NICHT rueckgaengig gemacht werden'
+			'F004-Regression: der vorherige Kebab-Toggle darf vom nachfolgenden Hub-Orte-Edit NICHT rueckgaengig gemacht werden'
 		);
-		assert.deepStrictEqual(currentPreset.corridors!.map((c) => c.metric), ['snow_depth_cm', 'wind_gust']);
+		assert.deepStrictEqual(currentPreset.location_ids, ['a', 'b', 'c']);
 	});
 });
