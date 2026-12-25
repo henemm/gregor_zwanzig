@@ -1128,8 +1128,11 @@ def _render_overview_table(
         )
         for m in visible
     )
+    # Issue #3907: Mindestbreite nach Ortszahl (1 Ort: keine, passt aufs Handy).
+    n = len(locations)
+    min_w = f"min-width:{140 + 130 * n}px;" if n >= 2 else ""
     table = (
-        f'<table cellspacing="0" cellpadding="0" style="width:100%;min-width:760px;'
+        f'<table data-gz="uebersicht" cellspacing="0" cellpadding="0" style="width:100%;{min_w}'
         f'border-collapse:collapse;font-family:{FONT_DATA};'
         f'font-variant-numeric:tabular-nums;">'
         f'<thead>{header_row}</thead><tbody>{rows}</tbody></table>'
@@ -2128,7 +2131,8 @@ def render_compare_html(
     overview_head = (
         t("vergleich.abschnitt.uebersicht", lang),
         tn("vergleich.uebersicht.titel", len(locations), lang),
-        t("vergleich.uebersicht.scrollen", lang),
+        # #3907: bei einem Ort gibt es nichts zu scrollen.
+        t("vergleich.uebersicht.scrollen", lang) if len(locations) >= 2 else "",
     )
     overview_html = (
         f'<div style="padding:6px 24px 0;">'

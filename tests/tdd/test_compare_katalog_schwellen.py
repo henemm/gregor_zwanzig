@@ -109,7 +109,7 @@ def _result(**overrides) -> ComparisonResult:
 
 
 def _overview_row_html(html: str, label_substr: str) -> str:
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
         label_match = re.search(r"<td[^>]*>(.*?)</td>", row_html, re.S)

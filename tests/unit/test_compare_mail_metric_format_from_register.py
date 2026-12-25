@@ -96,7 +96,7 @@ _TAGS = re.compile(r"<[^>]+>")
 def _overview_rows(html: str) -> list[tuple[str, list[str]]]:
     """(Label, [Wertzellen-Text ohne Tags]) je Zeile der Uebersichtstabelle,
     in Dokumentreihenfolge."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     rows = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
@@ -112,7 +112,7 @@ def _overview_rows(html: str) -> list[tuple[str, list[str]]]:
 def _overview_rows_raw(html: str) -> list[tuple[str, list[str]]]:
     """Wie `_overview_rows`, aber OHNE Tag-Strip -- fuer Zellen, deren
     Markup selbst Teil der Zusicherung ist (Warn-Zelle, AC-5)."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     rows = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):

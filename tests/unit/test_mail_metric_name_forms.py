@@ -161,7 +161,7 @@ _TAGS = re.compile(r"<[^>]+>")
 
 def _html_overview_labels(html: str) -> list[str]:
     """Erste Spalte (Beschriftung) jeder Zeile der Uebersichtstabelle."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     labels = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):

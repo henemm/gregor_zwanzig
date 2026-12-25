@@ -11,6 +11,7 @@ Bounding-Box der Zellen gegen die Viewport-Breite.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import re
 
 import pytest
@@ -27,8 +28,9 @@ def _result_mit(n: int):
     orte = list(res.locations)
     while len(orte) < n:
         extra = copy.deepcopy(orte[len(orte) % 3])
-        extra.location.id = f"golden-extra-{len(orte)}"
-        extra.location.name = f"Ort{len(orte)}"
+        # Location ist frozen: Kopie mit neuer Kennung/Name statt Zuweisung.
+        extra.location = dataclasses.replace(
+            extra.location, id=f"golden-extra-{len(orte)}", name=f"Ort{len(orte)}")
         orte.append(extra)
     res.locations = orte[:n]
     return res
