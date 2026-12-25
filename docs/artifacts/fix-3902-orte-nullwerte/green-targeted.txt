@@ -171,3 +171,36 @@ SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:647: GZ_TELEGRAM_LIVE=
 SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:890: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
 SKIPPED [2] tests/tdd/test_issue_1107_compare_sections.py: Validator-Config-Awareness (email_spec_validator.py hourly_enabled-Kwarg) ausgelagert nach Issue #1150 -- Validator-Dateien werden nie im selben Workflow geaendert, dessen Ergebnis sie pruefen sollen (Praezedenz #1110/#1108), siehe Spec Known Limitations.
 6171 passed, 7 skipped, 1 xpassed, 425 warnings in 137.95s (0:02:17)
+
+=== Fix-Loop 1 (Adversary F001/F002) ===
+Mutations-Gegenprobe: helpers.py 'not total'->'total == 0' und comparison_engine.py '.get("snow_new_cm")'->'.get("snow_new_cm", 0)':
+FAILED tests/test_3902_orte_nullwerte.py::test_f001_sonne_pille_fehlt_ohne_grundlage
+FAILED tests/test_3902_orte_nullwerte.py::test_f001_trip_mail_ohne_sonne_pille
+FAILED tests/test_3902_orte_nullwerte.py::test_f002_engine_ohne_neuschnee_schluessel_ohne_wert
+--- uv run pytest tests/test_3902_orte_nullwerte.py -q (Original) ---
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_bei_leerer_liste
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_ohne_jede_grundlage
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_engine_sonne_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_mail_ohne_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_telegram_ohne_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[sms]
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[premium]
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_dni_pfad_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_bewoelkungs_pfad_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_dauernebel_bleibt_null
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_orte_engine_mit_grundlage_echter_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_vorbedingung_22_5_mm_schneefall
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_orte_engine_neuschnee_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_fetch_forecast_neuschnee_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_orte_kanaele_ohne_null_neuschnee
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_echter_neuschnee_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_summarize_points_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_orte_ausblick_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_orte_tageswert_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_trip_segment_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_trip_etappe_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac5_trip_ohne_jede_grundlage_kein_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac5_trip_luecke_zaehlt_nicht_als_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_f001_sonne_pille_fehlt_ohne_grundlage
+PASSED tests/test_3902_orte_nullwerte.py::test_f001_trip_mail_ohne_sonne_pille
+PASSED tests/test_3902_orte_nullwerte.py::test_f002_engine_ohne_neuschnee_schluessel_ohne_wert

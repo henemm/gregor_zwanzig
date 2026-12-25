@@ -384,3 +384,60 @@ def test_ac5_trip_luecke_zaehlt_nicht_als_sonne():
     sms, tg, mail = tageswerte(mit_luecke)
     assert tg and mail, "Vorbedingung: Sonnen-Tageswert in Telegram und Mail"
     assert (sms, tg, mail) == tageswerte(dni_null)
+
+
+# ---------------------------------------------------------------------------
+# Fix-Loop 1 (Adversary F001/F002): Zusicherung dort, wo sie wirkt
+# ---------------------------------------------------------------------------
+
+
+def _segmente_ohne_grundlage():
+    leer = {"dni_wm2": None, "cloud_total_pct": None}
+    segs = []
+    for sid, km, st in F.SEGMENTE:
+        s = F.segment("ruhig", sid, km, st)
+        data = [dataclasses.replace(d, **leer) for d in s.timeseries.data]
+        segs.append(dataclasses.replace(s, timeseries=dataclasses.replace(s.timeseries, data=data)))
+    return segs
+
+
+def test_f001_sonne_pille_fehlt_ohne_grundlage():
+    """F001: ``calculate_sunny_hours`` -> None; die Sonne-Pille entfaellt (wie bei 0),
+    statt ``None`` als Wert zu formatieren."""
+    from app.ampel import resolve_ampel
+    from output.renderers.email.helpers import build_metrics_summary_pills
+
+    pills = build_metrics_summary_pills(
+        _segmente_ohne_grundlage(), ["sunshine", "temperature"], tz=F.TZ,
+        ampel=resolve_ampel(None))
+    sonne = [t for t, _ in pills if t.startswith("Sonne")]
+    assert not sonne, f"Sonne-Pille ohne Datengrundlage: {sonne}"
+
+
+def test_f001_trip_mail_ohne_sonne_pille():
+    """F001 ueber den echten Trip-Mail-Weg: keine "Sonne …h"-Pille im HTML."""
+    rep = _trip_report(lambda d: True)
+    sichtbar = _sichtbar(rep.email_html)
+    assert not re.search(r"Sonne\s+(None|–|-)?\s?h\b", sichtbar), (
+        f"Trip-Mail zeigt Sonne-Pille ohne Grundlage: {sichtbar[:800]}")
+
+
+def test_f002_engine_ohne_neuschnee_schluessel_ohne_wert():
+    """F002: Rohergebnis der Datenschicht ganz OHNE Schluessel ``snow_new_cm``
+    (echte Funktion an der Netzgrenze, die den Schluessel entfernt): die Engine
+    uebernimmt "ohne Wert", keine Vorgabe 0."""
+    import services.comparison_engine as ce
+
+    original = ce.fetch_forecast_for_location
+
+    def ohne_schluessel(*args, **kwargs):
+        roh = original(*args, **kwargs)
+        roh.pop("snow_new_cm", None)
+        return roh
+
+    ce.fetch_forecast_for_location = ohne_schluessel
+    try:
+        lr = _orte_lauf(_om_punkte()).locations[0]
+    finally:
+        ce.fetch_forecast_for_location = original
+    assert lr.snow_new_cm is None, f"Neuschnee {lr.snow_new_cm!r} ohne Schluessel"
