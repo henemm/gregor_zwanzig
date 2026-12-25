@@ -94,6 +94,13 @@ _ALARM_AB_NIE = {("*", "uv_index"), ("wintersport", "fresh_snow"),
                  *((tid, "snow_depth") for tid in _GRENZEN if tid not in _SCHNEEHOEHE),
                  *((tid, "temperature_night") for tid in ("wintersport", "radtour", "wassersport"))}
 _PROFIL = {"summer_trekking": "alpen-trekking"}  # Orts-Vergleich ``profil`` -> Vorlage
+# #3954: Puffer (Hysterese) je Metrik und Nachkommastellen der Anzeige, abgeschrieben aus
+# ``ampel_alarm.AMPEL_FELDER`` bzw. ``metric_catalog.get_decimals`` (sonst 0).
+_PUFFER = {"temperature": 1, "temperature_night": 1, "fresh_snow": 1, "uv_index": 1, "wind": 3,
+           "gust": 3, "precipitation": 0.5, "visibility": 100, "freezing_level": 50,
+           "snowfall_limit": 50, "snow_depth": 2}
+_STELLEN = {"precipitation": 1, "visibility": 1}
+_FOLGE = ("green", "yellow", "orange", "red")
 # Kopfzeilen-Label (de/en) -> (Metrik, Seite); "Niedersch"/"Precip" = Kurzform vor #2868.
 _LABELS = {
     "Böen": ("gust", "oben"), "Gusts": ("gust", "oben"),
@@ -172,6 +179,8 @@ _PAAR_ENDE = re.compile(r":\s(\S+) → (\S+)$")
 _TRIP_BETREFF = re.compile(r"^\[[^\]]*\]\s*\W*(Segment|Etappe|Stage|Ziel|Destination|km\s*\d)")
 # Kopfzaehlung: "N Aenderungen" zaehlt alle Ereignisse, "N ueber Schwelle" nur einen Teil.
 _ANZAHL_ALLE = re.compile(r"\b(\d+) (?:Änderungen seit dem Briefing|changes since the briefing)")
+# #3954: Seite der Einzel-Karte "Temp" steht im Alarm-Satz (Tagestief/Tageshoechst).
+_TEMP_SEITE = re.compile(r"\b(Tagestief|Tageshöchst|Daily low|Daily high)\b")
 _ANZAHL_TEIL = re.compile(r"\b(\d+) (?:über Schwelle|Werte über der Alarm-Schwelle|over threshold"
                           r"|values above the alert threshold)")
 
@@ -195,14 +204,21 @@ def _ereignis(satz: str, paar) -> dict:
     return {"satz": satz.strip(), "paar": tuple(paar), "kopf": False, "zeilen": [], "notiz": None}
 
 
+def _temp_seite(text: str):
+    treffer = _TEMP_SEITE.search(text)
+    return treffer[1] if treffer else None
+
+
 def _html_ereignisse(text: str, lang: str) -> list[dict]:
     evs: list[dict] = []
+    seite = _temp_seite(_html.unescape(text))
     for tab in re.finditer(r"<table\b([^>]*)>(.*?)</table>", text, re.S):
         kopf = re.search(r'<td align="left"[^>]*>(.*?)</td><td align="right"[^>]*>(.*?)</td>',
                          tab[2], re.S)
         if kopf:
             links, rechts = _html.unescape(kopf[1]), _html.unescape(kopf[2])
-            if not (_einzel_ampel(evs, links, rechts, lang) or _weiche(evs, links, rechts, lang)):
+            if not (_einzel_ampel(evs, links, rechts, lang, seite)
+                    or _weiche(evs, links, rechts, lang)):
                 evs.append(_ereignis(links, rechts.split(" → ")))
             continue
         if "margin:4px 0 8px" not in tab[1] or not evs:
@@ -226,10 +242,12 @@ def _weiche(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
     return bool(treffer) and _ds.anhaengen(evs[-1] if evs else None, treffer[1], links, rechts)
 
 
-def _einzel_ampel(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
+def _einzel_ampel(evs: list[dict], links: str, rechts: str, lang: str,
+                  temp_seite: str | None = None) -> bool:
     """#3944: Einzel-Karte eines Farb-Alarms (EIN Ereignis): ``Label · Einheit`` /
     ``alt ↑|↓ neu``, dann ``Änderung Δ`` / ``farbe → farbe``, dann ``Wo & wann``. Die
-    Farbzeile macht die vorige Karte zum Ampel-Ereignis; True = Zeile verbraucht."""
+    Farbzeile macht die vorige Karte zum Ampel-Ereignis; True = Zeile verbraucht.
+    #3954: die Karte "Temp" nimmt die Seite aus dem Alarm-Satz (``temp_seite``)."""
     ev, wort = evs[-1] if evs else None, _ds.WORTE[lang]
     if ev is None:
         return False
@@ -240,6 +258,8 @@ def _einzel_ampel(evs: list[dict], links: str, rechts: str, lang: str) -> bool:
             and set(farben) <= set(_FARBEN[lang])):
         return False
     label, _, einheit = ev["satz"].partition(" · ")
+    if label == "Temp" and temp_seite:
+        label = temp_seite
     werte = _PFEILWERTE.fullmatch(ev.get("rechts") or " → ".join(ev["paar"]))
     if label not in _LABELS or " · " in einheit or not werte:
         return False
@@ -256,13 +276,15 @@ def _sonderzeile(ev: dict, text: str) -> None:
 
 def _text_ereignisse(text: str, lang: str) -> list[dict]:
     evs: list[dict] = []
+    seite = _temp_seite(text)
     for zeile in (z.strip() for z in text.splitlines()):
         zeile_m, paar = _ZEILE.match(zeile), _PAAR_ENDE.search(zeile)
         if zeile_m and evs:
             evs[-1]["zeilen"].append((zeile_m[1], zeile_m[2].split(" → ")))
         elif evs and (zeile in _KOPF_STUNDEN or _NOTIZ.match(zeile)):
             _sonderzeile(evs[-1], zeile)
-        elif ": " in zeile and not zeile_m and _einzel_ampel(evs, *zeile.split(": ", 1), lang):
+        elif ": " in zeile and not zeile_m and _einzel_ampel(evs, *zeile.split(": ", 1), lang,
+                                                                   seite):
             continue
         elif paar and not zeile_m and {paar[1], paar[2]} <= set(_FARBEN[lang]):
             evs.append(_ereignis(zeile[:paar.start()], (paar[1], paar[2])))
@@ -316,38 +338,110 @@ def _grenzen(konfig: dict, mid: str, kontext: str):
     return tid, unten, oben
 
 
-def _bezuege(konfig: dict, kontext: str, werte: tuple, unten, oben) -> list[float]:
+def _bezuege(konfig: dict, kontext: str, werte: tuple, unten, oben,
+             puffer: float = 0) -> list[float]:
     """#3944: moegliche Bezugshoehen einer relativen Grenze. Trip: hoechster Wegpunkt je
     Etappe (die Mail nennt die Etappe nicht sicher, eine muss passen). Vergleich: die
     Einstellung traegt nur ``location_ids``, darum jeder Bezug, an dem eine der beiden
-    Farben kippt -- gemeldet wird nur ein Farbpaar, das es bei KEINER Hoehe gibt."""
+    Farben kippt (#3954: auch an Schwelle ± Puffer) -- gemeldet wird nur ein Farbpaar,
+    das es bei KEINER Hoehe gibt."""
     if kontext != "vergleich":
         hoehen = [[w["elevation_m"] for w in s.get("waypoints") or []
                    if w.get("elevation_m") is not None] for s in konfig.get("stages") or []]
         return [max(h) for h in hoehen if h]
-    kipp = [w - g for w in werte for g in (*unten, *oben) if g is not None]
+    kipp = [w - g - q for w in werte for g in (*unten, *oben) if g is not None
+            for q in (-puffer, 0, puffer)]
     return [b + d for b in kipp for d in (-0.5, 0, 0.5)]
 
 
 def _soll_farben(konfig: dict, mid: str, seite: str, kontext: str, werte: tuple, ist: tuple):
-    """(Vorlage, Soll-Farbpaar); bei relativen Grenzen das zum Ist passende, sofern moeglich."""
+    """(Vorlage, Soll-Farbpaar): das Ist, wenn das Produkt es fuer ein Rohwertpaar im
+    Rundungsbereich der Anzeige liefert (#3954), sonst das Paar der angezeigten Werte;
+    bei relativen Grenzen je moeglichem Bezug (``_bezuege``)."""
     tid, unten, oben = _grenzen(konfig, mid, kontext)
-    if mid not in _RELATIV:
-        return tid, tuple(_stufe(w, unten, oben, seite) for w in werte)
-    paare = [tuple(_stufe(w - b, unten, oben, seite) for w in werte)
-             for b in _bezuege(konfig, kontext, werte, unten, oben)]
-    return tid, ist if ist in paare else (paare[0] if paare else None)
-
-
-def _stufe(wert: float, unten, oben, seite: str) -> str:
-    if seite == "beide":
-        folge = ("green", "yellow", "orange", "red")
-        return max((_stufe(wert, unten, oben, s) for s in ("oben", "unten")), key=folge.index)
-    if seite == "oben":
-        treffer = [f for f, g in zip(("red", "orange", "yellow"), oben[::-1]) if g is not None and wert >= g]
+    if mid in _RELATIV:
+        grenzen = [tuple(tuple(None if g is None else g + b for g in s) for s in (unten, oben))
+                   for b in _bezuege(konfig, kontext, werte, unten, oben, _PUFFER[mid])]
     else:
-        treffer = [f for f, g in zip(("red", "orange", "yellow"), unten) if g is not None and wert < g]
-    return treffer[0] if treffer else "green"
+        grenzen = [(unten, oben)]
+    if not grenzen:
+        return tid, None
+    if any(ist in _moegliche_paare(werte, u, o, seite, mid) for u, o in grenzen):
+        return tid, ist
+    return tid, _produkt_paar(*werte, *grenzen[0], seite, mid)
+
+
+def _schwellen(unten, oben, seite: str) -> dict:
+    """Rang (1 gelb .. 3 rot) -> Schwelle einer Seite; ``unten`` steht rot/orange/gelb."""
+    folge = oben if seite == "oben" else unten[::-1]
+    return {r: float(g) for r, g in enumerate(folge, start=1) if g is not None}
+
+
+def _roh_rang(wert: float, tab: dict, seite: str) -> int:
+    """Rohrang ohne Puffer: oben ``>=``, unten ``<`` (``severity_from_thresholds``)."""
+    return max((r for r, s in tab.items() if (wert >= s if seite == "oben" else wert < s)),
+               default=0)
+
+
+def _puffer(tab: dict, mid: str) -> dict:
+    """Wirksamer Puffer je Rang: hoechstens die Haelfte des kleinsten Schwellenabstands."""
+    p = _PUFFER.get(mid, 0)
+    return {r: min([p] + [abs(s - v) / 2 for q, v in tab.items() if q != r])
+            for r, s in tab.items()}
+
+
+def _rang_hyst(wert: float, tab: dict, seite: str, mid: str, ref: int) -> int:
+    """Rang des Neuwerts relativ zum Bezugsrang wie ``ampel_alarm._rang_hyst``: hoeher
+    erst jenseits Schwelle + Puffer, beim Rueckgang haelt jede Stufe bis Schwelle − Puffer
+    ("unten" gespiegelt)."""
+    roh = _roh_rang(wert, tab, seite)
+    if _PUFFER.get(mid, 0) <= 0 or roh == ref:
+        return roh
+    oben, pu = seite == "oben", _puffer(tab, mid)
+    if roh > ref:
+        stufen = [r for r in range(roh, ref, -1) if r in tab
+                  and (wert >= tab[r] + pu[r] if oben else wert <= tab[r] - pu[r])]
+        return stufen[0] if stufen else ref
+    stufen = [r for r in range(ref, roh, -1) if r in tab
+              and (wert >= tab[r] - pu[r] if oben else wert <= tab[r] + pu[r])]
+    return stufen[0] if stufen else roh
+
+
+def _produkt_paar(ref: float, neu: float, unten, oben, seite: str, mid: str) -> tuple:
+    """Farbpaar wie ``ampel_alarm._bewertung``. Seite "beide": jede Seite mit Grenzen
+    eigens; "bis" von der schlechteren (Farbe, Bezugsfarbe, Verschlechterung), "von" von
+    der Seite mit der schaerfsten Bezugsfarbe."""
+    seiten = []
+    for s in ("oben", "unten") if seite == "beide" else (seite,):
+        tab = _schwellen(unten, oben, s)
+        if tab or seite != "beide":
+            rang_ref = _roh_rang(ref, tab, s)
+            seiten.append((_rang_hyst(neu, tab, s, mid, rang_ref), rang_ref,
+                           ref - neu if s == "unten" else neu - ref))
+    if not seiten:
+        return "green", "green"
+    bis = max(range(len(seiten)), key=lambda i: seiten[i])
+    von = max(range(len(seiten)), key=lambda i: (seiten[i][1], i == bis))
+    return _FOLGE[seiten[von][1]], _FOLGE[seiten[bis][0]]
+
+
+def _kandidaten(d: float, mid: str, unten, oben) -> list[float]:
+    """Rohwerte, die als ``d`` angezeigt werden: Enden des Rundungsbereichs (± halbe letzte
+    Stelle) und darin die Knickstellen Schwelle, Schwelle ± Puffer, je ± eps."""
+    halb = 0.5 * 10 ** -_STELLEN.get(mid, 0)
+    eps = halb / 1000
+    knicke = {d - halb, d, d + halb}
+    for s in ("oben", "unten"):
+        tab = _schwellen(unten, oben, s)
+        pu = _puffer(tab, mid)
+        knicke |= {k + e for r, g in tab.items() for k in (g - pu[r], g, g + pu[r])
+                   for e in (-eps, 0, eps)}
+    return [k for k in knicke if d - halb <= k <= d + halb]
+
+
+def _moegliche_paare(werte: tuple, unten, oben, seite: str, mid: str) -> set:
+    refs, neus = (_kandidaten(w, mid, unten, oben) for w in werte)
+    return {_produkt_paar(r, n, unten, oben, seite, mid) for r in refs for n in neus}
 
 
 def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig: dict,
@@ -384,7 +478,9 @@ def _alarm_ab(konfig: dict, mid: str, kontext: str):
 def _trip_eintraege(konfig: dict) -> list[dict]:
     """Grundauswahl ``display_config.metrics`` als Eintraege; ohne Liste der
     Standard des Ladepfads (``_TRIP_STANDARD`` bzw. ``_TRIP_OHNE_DC``). Ein Altbestand mit
-    ``weather_config`` statt ``display_config`` ist nicht nachgebildet (bekannte Grenze)."""
+    ``weather_config`` statt ``display_config`` ist nicht nachgebildet (bekannte Grenze).
+    #3954: Eintraege ohne gueltige ``metric_id`` verwirft der Lader
+    (``_gueltige_metrik_eintraege``); bleibt keiner, ist die Liste leer (alles aktiv)."""
     dc = konfig.get("display_config")
     if "display_config" not in konfig or (isinstance(dc, dict) and set(dc) == {"placements"}
                                           and isinstance(dc["placements"], dict)):
@@ -395,11 +491,15 @@ def _trip_eintraege(konfig: dict) -> list[dict]:
         # Der Registerstandard bekommt keine abgeleitete Nacht (#3945, gemessen am Ladepfad).
         return [{"metric_id": m} for m in _TRIP_STANDARD] + [
             {"metric_id": "temperature_night", "enabled": False}]
-    return [m if isinstance(m, dict) else {"metric_id": m} for m in roh]
+    eintraege = [m if isinstance(m, dict) else {"metric_id": m} for m in roh
+                 if isinstance(m, (dict, str))]
+    return [m for m in eintraege if isinstance(m.get("metric_id"), str) and m["metric_id"]]
 
 
 def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
     eintraege = _trip_eintraege(konfig)
+    if not eintraege:
+        return True  # nur ungueltige Eintraege: der Lader laedt eine leere Liste (#3954)
 
     def an(cid: str):
         e = next((m for m in eintraege if m.get("metric_id") == cid), None)
@@ -408,7 +508,9 @@ def _trip_aktiv(konfig: dict, mid: str, seite: str) -> bool:
             m.get("metric_id") == "temperature_cold" and not m.get("enabled", True) for m in eintraege):
         return False  # verbindlich abgewaehlt (nicht waehlbare Richtungs-ID)
     if mid == "temperature_night" and all(m.get("metric_id") != mid for m in eintraege):
-        return an("temperature")  # der Ladepfad leitet die Nacht aus der Temperatur ab
+        # Der Ladepfad leitet die Nacht ab: an, wenn ein Temperatur-Eintrag an ist (#3954).
+        return any(m.get("metric_id") == "temperature" and bool(m.get("enabled", True))
+                   for m in eintraege)
     return any(an(cid) for cid in _TRIP_AKTIV[(mid, seite)])
 
 
@@ -452,13 +554,23 @@ def _minuten(hhmm: str) -> int:
     return int(hhmm[:2]) * 60 + int(hhmm[3:])
 
 
+def _unordnung(zeiten: list[str]) -> bool:
+    """#3954: keine Doppelten, hoechstens ein Ruecksprung, und der nur ueber Mitternacht
+    (zurueck um mindestens 12 h, danach bleibt die Reihe vor der ersten Zeit)."""
+    m = [_minuten(z) for z in zeiten]
+    rueck = [i for i in range(1, len(m)) if m[i] < m[i - 1]]
+    if len(set(m)) != len(m) or len(rueck) > 1:
+        return True
+    return bool(rueck) and (m[rueck[0] - 1] - m[rueck[0]] < 720 or m[-1] >= m[0])
+
+
 def _struktur_fehler(ev: dict, label: str):
     zeiten = [z for z, _ in ev["zeilen"]]
-    schritte = {_minuten(b) - _minuten(a) for a, b in zip(zeiten, zeiten[1:])}
+    schritte = {(_minuten(b) - _minuten(a)) % 1440 for a, b in zip(zeiten, zeiten[1:])}
     fehler = []
     if len(zeiten) > MAX_ZEILEN:
         fehler.append(f"{label}: {len(zeiten)} Stundenzeilen, höchstens {MAX_ZEILEN}")
-    if zeiten != sorted(set(zeiten)):
+    if _unordnung(zeiten):
         fehler.append(f"{label}: Stundenzeilen nicht zeitlich aufsteigend ({', '.join(zeiten)})")
     if ev["notiz"] is None and len(zeiten) == MAX_ZEILEN and len(schritte) > 1:
         fehler.append(f"{label}: Kappungs-Hinweiszeile fehlt (gekappte Zeilen {zeiten[0]}–{zeiten[-1]})")
