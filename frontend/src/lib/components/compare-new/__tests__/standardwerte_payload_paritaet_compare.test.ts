@@ -24,8 +24,12 @@
 // sind. Name/Orte reisen ueber `stateOverride` (#3198: kein Profil mehr im Anlegen); ein bereits geaenderter Wertebereich
 // (AC-8) steht im Feldsatz des Editors, bevor der Schritt Wetter betreten wird.
 //
-// Netzgrenze: `globalThis.fetch`. GET /api/compare/metrics = LIVE-Katalog aus dem
-// Python-Kern (Muster compareMetricCatalogParity.test.ts).
+// Netzgrenze: `globalThis.fetch`. Katalog, Vorlagen und Ampel-Aufloesung = echte Antworten des
+// Python-Kerns (wetterTabDaten.ts).
+//
+// #3976: der Vorbelegungs-Effekt schreibt keine Auswahl mehr (`activeMetricKeys` bleibt null); der
+// Speicherauftrag traegt ausdruecklich die Auswahl der Vorlage. Gleichheit mit dem echten Reiter:
+// orte_anlegen_vorlage_3976.test.ts.
 //
 // Mutationen, die rot werden muessen (Spec): „Profil-Rueckfall 'wandern' statt
 // Prefill-Profil", „Vorbelegung uebersprungen" (AC-7), „Vorbelegung immer
@@ -36,10 +40,8 @@
 
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { neuerFeldsatz } from '../../shared/__tests__/compareFeldsatzPruefstand.ts';
+import { vorlagenAuswahlVergleich, wetterLadeAntwort } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import { MATCH_MEDIA, VERTRAG_FEHLT_EDITOR } from '../../shared/__tests__/compareNeuEditorPruefstand.ts';
 import { effekteVon, type Knoten } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
 import {
@@ -53,17 +55,6 @@ import {
 } from '../../shared/__tests__/standardwerteEditorPruefstand.ts';
 import { buildNewComparePresetPayload } from '../../compare/compareEditorSave.ts';
 
-const HIER = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HIER, ...Array(6).fill('..'));
-const PY =
-	'import sys, json\n' +
-	"sys.path.insert(0, 'src')\n" +
-	'from output.renderers.compare_metric_catalog import get_compare_metric_catalog\n' +
-	"print(json.dumps({'metrics': get_compare_metric_catalog()}))\n";
-const KATALOG = JSON.parse(
-	execFileSync('uv', ['run', 'python3', '-c', PY], { cwd: REPO_ROOT, encoding: 'utf-8' }).trim()
-);
-
 const presetPosts: Knoten[] = [];
 let originalFetch: typeof globalThis.fetch;
 before(() => {
@@ -74,8 +65,8 @@ before(() => {
 			presetPosts.push(JSON.parse(String(init?.body)) as Knoten);
 			return new Response(JSON.stringify({ id: 'cmp-std' }), { status: 201, headers: { 'content-type': 'application/json' } });
 		}
-		const body = url.includes('/api/compare/metrics') ? JSON.stringify(KATALOG) : '[]';
-		return new Response(body, { status: 200, headers: { 'content-type': 'application/json' } });
+		const antwort = await wetterLadeAntwort(url, init?.body ? JSON.parse(String(init.body)) : undefined);
+		return new Response(JSON.stringify(antwort ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
 	}) as typeof globalThis.fetch;
 });
 after(() => {
@@ -104,6 +95,9 @@ function alsKoerper(w: Wertebereiche): Knoten {
 	return wertebereicheImKoerper(buildNewComparePresetPayload({ ...neuerFeldsatz(), ...klon(w) } as never));
 }
 
+/** #3976: wie `alsKoerper`, dazu die Auswahl der Vorlage „Allgemein“ (der Reiter hat nichts gemeldet). */
+const mitVorlagenAuswahl = (w: Wertebereiche): Knoten => ({ ...alsKoerper(w), active_metrics: vorlagenAuswahlVergleich('allgemein') });
+
 /** Der ECHTE Vorbelegungs-Effekt des Anlege-Editors (AST-Auswahl ueber die importierte Funktion). */
 function vorbelegungsEffekt(e: { ast: Knoten; quelle: string; u: Knoten }): () => void {
 	const effekte = effekteVon(e.ast, e.quelle, e.u, 'vergleichVorbelegung');
@@ -129,6 +123,7 @@ async function nachReiterBesuch(): Promise<Wertebereiche> {
 	await ruhe();
 	const w = auszug(e.u.wiz as Knoten);
 	assert.ok(Array.isArray(w.corridors) && (w.corridors as unknown[]).length > 0, 'Messaufbau kaputt: Schritt-Besuch hat nichts vorbelegt');
+	assert.equal(w.activeMetricKeys, null, '#3976: Vorbelegung schreibt eine Auswahl');
 	return w;
 }
 
@@ -182,7 +177,7 @@ describe('AC-7: Standardwerte == unveraenderter Wertebereiche-Besuch (vorbelegt,
 		const ref = await nachReiterBesuch();
 		const { gesendet } = await nachStandardwerteKlick({});
 		assert.equal(gesendet.length, 1, `erwartet genau ein Speichern, gesehen ${gesendet.length}`);
-		assert.deepEqual(gesendet[0], alsKoerper(ref));
+		assert.deepEqual(gesendet[0], mitVorlagenAuswahl(ref));
 	});
 
 	// #3198 (S4b-3): eine Rest-Saat `activityProfile` erreicht die Anlege-Kette nicht mehr.
@@ -190,7 +185,7 @@ describe('AC-7: Standardwerte == unveraenderter Wertebereiche-Besuch (vorbelegt,
 		const ref = await nachReiterBesuch();
 		const { gesendet } = await nachStandardwerteKlick({ activityProfile: 'wandern' });
 		assert.equal(gesendet.length, 1);
-		assert.deepEqual(gesendet[0], alsKoerper(ref));
+		assert.deepEqual(gesendet[0], mitVorlagenAuswahl(ref));
 	});
 
 	test('nicht leer: der Standardwerte-Weg speichert Wertebereiche', async () => {
@@ -214,7 +209,7 @@ describe('AC-8: besuchter, geaenderter Wertebereich bleibt erhalten', () => {
 		};
 		const { gesendet } = await nachStandardwerteKlick({}, { metriken: true, ideals: true }, nutzer);
 		assert.equal(gesendet.length, 1);
-		assert.deepEqual(gesendet[0], alsKoerper(nutzer), 'Profil-Vorbelegung hat die Nutzerwerte ueberschrieben');
+		assert.deepEqual(gesendet[0], mitVorlagenAuswahl(nutzer), 'Profil-Vorbelegung hat die Nutzerwerte ueberschrieben');
 	});
 });
 

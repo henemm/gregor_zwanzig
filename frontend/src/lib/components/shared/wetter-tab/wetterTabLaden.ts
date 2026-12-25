@@ -11,11 +11,13 @@
 
 import type { Ampel, MetricPreset } from '../../../types.ts';
 import { eintragAusAbo, eintragAusVorlage, loeseAmpelnAuf, type Aufgeloest, type AufloesungClient } from './ampelAufloesung.ts';
-import { aktiveMetriken, eigenschaftenAusKatalog, grundauswahlNoetig, vorlagenAusTemplates } from './ampelModell.ts';
+import { aktiveMetriken, altSchluesselAusKatalog, eigenschaftenAusKatalog, grundauswahlNoetig, vorlagenAusTemplates } from './ampelModell.ts';
 import type { Grundauswahl, Kontext, MetrikEigenschaften, VorlagenAmpeln } from './ampelModell.ts';
 import { tabellenPfad } from './wasStehtWoSpeicherung.ts';
 import type { MessageKey } from '../../../i18n/index.ts';
-import type { AboSicht } from './wetterZustand.ts';
+import { standAusAbo, type AboSicht } from './wetterZustand.ts';
+import { vergleichNutzlast, type SchreibClient } from './wetterTabSpeicherung.ts';
+import type { CompareSelectionEntry } from '../weather-metrics-tab/compareMetricSelection.ts';
 
 /** Der Teil von `api`, den der Lader braucht. */
 export interface LeseClient extends AufloesungClient {
@@ -147,4 +149,27 @@ export async function ladeGrundauswahl(
 	if (!abo || !grundauswahlNoetig(kind, abo.display_config, { alsVorlage })) return undefined;
 	const antwort = await client.get<{ grundauswahl?: Grundauswahl | null } | null>(tabellenPfad(kind, String(abo.id ?? '')));
 	return antwort?.grundauswahl ?? null;
+}
+
+/** #3976: Nutzlast neuer Orte ohne gemeldeten Stand des Reiters — derselbe Weg wie sein unveraenderter
+ *  Erstbesuch (laden, Vorlage lesen, Nutzlast bauen). Scheitert ein Abruf oder fehlt der Vergleichs-Katalog,
+ *  wirft sie: ohne Auswahl im Speicherauftrag gaelten sonst still alle Groessen. */
+export async function vergleichVorlagenNutzlast(
+	client: SchreibClient,
+	abo: AboSicht,
+	ladeKatalog: () => Promise<CompareSelectionEntry[]>
+): Promise<ReturnType<typeof vergleichNutzlast>> {
+	const [daten, katalog] = await Promise.all([ladeWetterDaten(client, 'vergleich', abo), ladeKatalog()]);
+	const altSchluessel = altSchluesselAusKatalog(katalog);
+	const stand = standAusAbo('vergleich', abo, daten.aufgeloest, altSchluessel, { eig: daten.eig, alsVorlage: true });
+	const nutzlast = vergleichNutzlast({
+		client,
+		stand: () => stand,
+		vorlagen: () => daten.vorlagen,
+		abo: () => abo,
+		aggregationFuer: (id) => katalog.find((e) => e.metric_id === id)?.aggregation ?? 'max',
+		altSchluessel
+	});
+	if (!katalog.length || !nutzlast.display_config.active_metrics) throw new Error('Vergleichs-Katalog fehlt (#3976)'); // i18n-log
+	return nutzlast;
 }

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { baueDiff } from '../alarme-tab/alertMetricChannels.ts';
 import { buildNewComparePresetPayload, compareFeldsatzStandard } from '../../compare/compareEditorSave.ts';
 import { umgebungFuer, type Knoten } from './svelteInstanzPruefstand.ts';
+import { vergleichsKatalogFetch, wetterLadeAntwort } from '../wetter-tab/__tests__/wetterTabDaten.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const TRIPNEW = join(HIER, '..', '..', 'trip-new', 'TripNewEditor.svelte');
@@ -24,12 +25,21 @@ const untrack = (fn: () => unknown) => fn();
 // Bedienstelle mehr; zugesichert bleibt, dass die echten Editor-Speicherwege das Feld nicht erfinden.
 test('#3962 AC-5 Anlegen (Trip und Orte): der Speicherauftrag traegt keine Kanalwahl je Wettergroesse', async () => {
 	const gepostet: Knoten[] = [];
-	const api = { post: async (_u: string, b: Knoten) => (gepostet.push(JSON.parse(JSON.stringify(b))), { id: 'n' }) };
-	const trip = await umgebungFuer(TRIPNEW, { untrack, stateOverride: undefined, api });
-	trip.u.ready = true;
-	assert.strictEqual(await trip.u.buildAndSave(), 'n', `Trip nicht gespeichert: ${trip.u.saveError}`);
-	const orte = await umgebungFuer(ANLEGE, { untrack, wiz: { ...compareFeldsatzStandard(), name: 'Neu', pickedIds: ['a', 'b'] }, api, goto: async () => {} });
-	await (orte.u.speichereNeuenVergleich as () => Promise<void>)();
+	// #3976: das Orte-Anlegen laedt vor dem Speichern die Auswahl der Vorlage (echte Antworten des Python-Kerns).
+	const api = {
+		get: (u: string) => wetterLadeAntwort(u),
+		post: async (u: string, b: Knoten) => (await wetterLadeAntwort(u, b)) ?? (gepostet.push(JSON.parse(JSON.stringify(b))), { id: 'n' })
+	};
+	const netzZurueck = vergleichsKatalogFetch();
+	try {
+		const trip = await umgebungFuer(TRIPNEW, { untrack, stateOverride: undefined, api });
+		trip.u.ready = true;
+		assert.strictEqual(await trip.u.buildAndSave(), 'n', `Trip nicht gespeichert: ${trip.u.saveError}`);
+		const orte = await umgebungFuer(ANLEGE, { untrack, wiz: { ...compareFeldsatzStandard(), name: 'Neu', pickedIds: ['a', 'b'] }, api, goto: async () => {} });
+		await (orte.u.speichereNeuenVergleich as () => Promise<void>)();
+	} finally {
+		netzZurueck();
+	}
 	assert.strictEqual(gepostet.length, 2, 'Messaufbau: je ein POST fuer Trip und Orte');
 	for (const p of gepostet) assert.ok(!('alert_metric_channels' in p), `alert_metric_channels im Anlege-POST: ${JSON.stringify(p.alert_metric_channels)}`);
 });

@@ -28,7 +28,6 @@ import {
 	type ProfileKey,
 	type RouteMetricDef
 } from './corridorEditorState.ts';
-import { materializeActiveMetricKeys } from '../weather-metrics-tab/compareMetricOrder.ts';
 
 // ── Trip ─────────────────────────────────────────────────────────────────────
 
@@ -106,7 +105,8 @@ export interface VergleichVorbelegungQuelle {
 export interface VergleichVorbelegung {
 	corridors: Corridor[];
 	idealRanges: Record<string, IdealRange>;
-	activeMetricKeys: string[];
+	/** Nie eingestellt (`null`) bleibt `null` (#3976): die Auswahl kommt aus der Vorlage. */
+	activeMetricKeys: string[] | null;
 	metricAlertLevels: Record<string, SensLevel>;
 }
 
@@ -124,9 +124,10 @@ export function vergleichVorbelegung(wiz: VergleichVorbelegungQuelle, defs: Comp
 	const profileKey = wiz.activityProfile ? (toCompareProfile(wiz.activityProfile) as ProfileKey) : 'ALLGEMEIN';
 	const rows = buildComparePrefillRows(profileKey, defs);
 	if (rows.length === 0) return null;
-	return buildCompareCorridorSavePayload(rows, [], {
+	const nutzlast = buildCompareCorridorSavePayload(rows, [], {
 		idealRanges: { ...(wiz.idealRanges ?? {}) },
-		activeMetricKeys: [...materializeActiveMetricKeys(wiz.activeMetricKeys ?? null)],
+		activeMetricKeys: [...(wiz.activeMetricKeys ?? [])],
 		metricAlertLevels: { ...((wiz.metricAlertLevels ?? {}) as Record<string, SensLevel | undefined>) }
 	}, []);
+	return { ...nutzlast, activeMetricKeys: wiz.activeMetricKeys ? nutzlast.activeMetricKeys : null };
 }

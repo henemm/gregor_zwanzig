@@ -1235,6 +1235,9 @@ Editor-Muster (PO-Invariante, CLAUDE.md „Trip/Ortsvergleich-Code-Teilung“):
   Etappen mit GPX; Vergleich = Name + mindestens 1 Ort (#3587, ADR-0107 Nr. 1); jeweils erst, wenn der Metrik-Katalog
   geladen ist. Vorbelegung: `ergaenzeStandardwerteReportConfig` (`trip-new/tripNewLogic.ts`)
   bzw. `belegeWertebereicheVor` (`compare-new/CompareNewEditor.svelte`).
+  Größen neuer Orte (#3976, 2026-12-25): ohne Besuch des Reiters Wetter sendet der Knopf ausdrücklich
+  die Auswahl der Vorlage (`vergleichVorlagenNutzlast`, `shared/wetter-tab/wetterTabLaden.ts`); scheitert
+  das Laden, wird nichts angelegt. Eine Kopie ohne gespeicherte Auswahl behält „alle Größen“.
 - **Hilfeseite `/hilfe` (#2521 S3):** Abschnitte Briefing, Alarme, vier Kanäle
   (E-Mail/Telegram/SMS/Premium-SMS) und Antwort-Befehle; nur eingeloggt. Erreichbar über
   Sidebar, Konto-Sheet und Startklar-Checkliste. Die Befehlsliste wird durch

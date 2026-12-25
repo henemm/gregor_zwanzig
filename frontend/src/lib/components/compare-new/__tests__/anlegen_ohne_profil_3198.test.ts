@@ -27,7 +27,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { umgebungFuer, ohneTypen, werte, type Knoten } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
-import { aufgeloestVon, aufloesungPost, live, REPO } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
+import { aufgeloestVon, aufloesungPost, live, REPO, vorlagenAuswahlVergleich } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
 import { STANDARD_VORLAGE } from '../../shared/wetter-tab/ampelModell.ts';
@@ -105,7 +105,9 @@ async function editor(opts: { stateOverride?: Knoten; vorlage?: Knoten | null; v
 		locations: ORTE,
 		metrikKatalog: KATALOG,
 		api: {
+			get: LIVE_API.get, // #3976: ohne Wetter-Besuch laedt der Editor vor dem Speichern die Auswahl der Vorlage
 			post: async (url: string, payload: Knoten) => {
+				if (url === '/api/ampel/aufloesung') return LIVE_API.post(url, payload);
 				gesendet.push({ url, payload });
 				return { id: 'neu-3198' };
 			}
@@ -177,6 +179,7 @@ describe('AC-3: ohne Wetter-Besuch gilt die angezeigte Vorlage „Allgemein“ (
 		const p = await speichern(ed);
 		assert.equal(p.profil, 'allgemein', `profil im POST: ${JSON.stringify(p.profil)}`);
 		assert.equal(vorlageImPost(p), 'allgemein', `POST ohne ampel.template — der Server faellt auf das Profil zurueck: ${JSON.stringify((p.display_config as Knoten)?.ampel)}`);
+		assert.deepEqual((p.display_config as Knoten).active_metrics, vorlagenAuswahlVergleich('allgemein'), '#3976: Auswahl der Vorlage fehlt im POST');
 	});
 
 	test('Server-Aufloesung (Python template_id_for) der gesendeten Nutzlast ergibt „allgemein“', async () => {
