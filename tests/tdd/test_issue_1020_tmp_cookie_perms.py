@@ -9,7 +9,7 @@ Spec: docs/specs/modules/fix_1020_tmp_cookie_perms.md
 
 RED-Erwartung:
   - test_ac1_state_file_not_world_readable: schlaegt fehl, weil der reale
-    Login-Flow aus test_702_alerts_mobile_parity._ensure_session_state() die
+    Login-Flow aus test_issue_727_trips_null_safety die
     Datei aktuell mit Modus 664 (Gruppe+Andere lesbar) schreibt.
 
 Kein Mock: Es wird ein echter Playwright-Login gegen Staging durchgefuehrt (ueber

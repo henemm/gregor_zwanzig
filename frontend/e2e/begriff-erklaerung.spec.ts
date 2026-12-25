@@ -1,36 +1,20 @@
 // E2E — Issue #2521 Scheibe S1 (Spec docs/specs/modules/begriff_erklaerung_infobox.md):
-// Begriff-Erklaerung (ⓘ-Sprechblase) und Infobox „Kannst du ueberspringen —
-// Standard: …“ in den Anlege-Reitern von /trips/new und /compare/new.
+// Infobox „Kannst du ueberspringen — Standard: …“ in den Anlege-Reitern von /trips/new und /compare/new.
 //
 //   AC-1..AC-5  Infobox je Reiter (Trip + Ortsvergleich), Pflichtreiter ohne
 //   AC-7        Infobox bleibt, kein Schliessen-Knopf, nichts gespeichert/gesendet
-//   AC-8        ⓘ Wertebereiche — Desktop UND Mobil (CorridorEditor / CorridorEditorMobile)
-//   AC-9        ⓘ Dringlichkeits-Schwelle (sichtbares Label), Trip UND Ortsvergleich
-//   AC-10       (kein Browserfall, s. u.; Kernfall am Baustein)
-//   AC-11       ⓘ Cooldown, Hinweistext bleibt
-//   AC-12       Esc und Klick daneben schliessen, Fokus zurueck auf dem ⓘ
-//   AC-13       Tastatur (Enter, Leertaste) ohne Mauszeiger; sprechender Name
-//   AC-16       keine Konsolenfehler beim Durchlauf aller Reiter und Oeffnen/Schliessen
+//   AC-8..AC-11 Wertebereiche, Dringlichkeit und Cooldown sind im Reiter bedienbar, ohne verwaistes ⓘ
+//   AC-16       keine Konsolenfehler beim Durchlauf aller Reiter
 //
 // #3332 (feat_3332_zustellung_anlegen_trip.md): im Trip-Anlegen ist der Schritt Zustellung der Reiter
 // Zustellung wie im Hub (ohne Infobox, ohne ⓘ); Dringlichkeit und Cooldown stehen dort.
 // #3333 (feat_3333_zustellung_anlegen_orte.md AC-1/AC-10/AC-12): ebenso im Ortsvergleich-Anlegen.
-// #3962 (feat-3962-anlegen-ohne-alarme-baustein.md AC-1/AC-2): der alte Alarme-Block samt Infobox ist aus beiden
-// Anlegeseiten entfernt; der Schritt Zustellung trägt keine Infobox mehr, im Trip-Anlegen bleibt die des
-// Reiters Wegpunkte. Die ⓘ Dringlichkeits-Schwelle und ⓘ Cooldown
-// (AlertChannelPicker, AlertCooldownCard) sind damit in keiner Anlegeseite mehr gemountet (Known Limitation
-// der Spec, Hub-Paritaet). Geprueft wird deshalb in beiden Anlegeseiten: Felder im Reiter Zustellung
-// bedienbar, kein verwaistes ⓘ. Die frueheren Sprechblasen-Faelle (Tastatur, Klick daneben, Tippflaeche)
-// haben kein Bauteil mehr auf einer Seite und entfallen.
+// #3962: der alte Alarme-Block samt Infobox ist aus beiden Anlegeseiten entfernt; im Trip-Anlegen bleibt die
+// Infobox des Reiters Wegpunkte. #3969: die ⓘ-Sprechblase ist mit dem alten Alarme-Baustein geloescht;
+// geprueft wird nur noch, dass kein ⓘ verwaist stehen bleibt.
 //
-// Warum im Browser: das Popover-Portal, die Fokus-Rueckgabe und `onOpenChange`
-// laufen im SSR-Harness nie (Kernsuite = svelte/server). Die Texte selbst sind
-// im Katalogtest als Literale gepinnt; hier stehen sie als Literale aus
-// src/lib/components/shared/__tests__/infoboxTexte.ts (nicht aus dem Katalog).
-//
-// Regeln: keine Uhr-Wartezeiten, keine uebersprungenen Faelle, kein Mauszeiger-Schweben. Das ⓘ wird
-// ueber `getByRole('button', { name })` (aria-label) gefunden, der Fokus mit
-// `toBeFocused` geprueft.
+// Die Texte stehen hier als Literale aus src/lib/components/shared/__tests__/infoboxTexte.ts (nicht aus dem
+// Katalog). Regeln: keine Uhr-Wartezeiten, keine uebersprungenen Faelle, kein Mauszeiger-Schweben.
 //
 // Messaufbau /compare/new: der Durchlauf bis zu den Reitern laeuft im
 // Desktop-Viewport (Orte waehlen in der Bibliothek); fuer die Mobil-Faelle wird
@@ -44,13 +28,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test';
 import * as path from 'node:path';
 import { cleanupTracked, createTestLocation, tippeDatum } from './helpers';
 import { ZT, angezeigteZeit, cooldownFeld } from './s3b2795-zustellung.helpers';
-import {
-	ARIA_WORT,
-	INFO_TEXTE,
-	TIP_TEXTE,
-	type Begriff,
-	type Kontext
-} from '../src/lib/components/shared/__tests__/infoboxTexte.ts';
+import { INFO_TEXTE, type Kontext } from '../src/lib/components/shared/__tests__/infoboxTexte.ts';
 
 const DESKTOP = { width: 1280, height: 900 };
 const MOBILE = { width: 390, height: 844 };
@@ -210,12 +188,9 @@ async function pruefeInfobox(page: Page, reiter: string, kontext: Kontext): Prom
 	await expect(box.locator('input, a, [role="button"]')).toHaveCount(0);
 }
 
-function iiKnopf(page: Page, begriff: Begriff): Locator {
-	return page.getByRole('button', { name: new RegExp('^Erklärung: ' + ARIA_WORT[begriff].source) });
-}
-
-function sprechblase(page: Page, begriff: Begriff): Locator {
-	return page.getByText(TIP_TEXTE[`tip.${begriff}`]);
+/** Alle ⓘ-Knöpfe der geloeschten Sprechblase (aria-label „Erklärung: …“). */
+function iiKnoepfe(page: Page): Locator {
+	return page.getByRole('button', { name: /^Erklärung: / });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -349,8 +324,7 @@ for (const mobil of [false, true]) {
 		const reiter = page.locator('[data-testid="wetter-tab"]:visible');
 		await expect(reiter).toHaveCount(1);
 		await expect(reiter.getByTestId('wetter-tab-laden')).toHaveCount(0, { timeout: 15_000 });
-		await expect(iiKnopf(page, 'wertebereiche'), 'ⓘ Wertebereiche sichtbar, obwohl der CorridorEditor unsichtbar ist').toHaveCount(0);
-		await expect(sprechblase(page, 'wertebereiche')).toBeHidden();
+		await expect(iiKnoepfe(page), 'verwaistes ⓘ im Schritt Wetter').toHaveCount(0);
 		const knopf = reiter.locator('[data-testid^="wetter-grenzen-aendern-"]').first();
 		await expect(knopf).toBeVisible();
 		await knopf.click();
@@ -384,8 +358,7 @@ for (const mobil of [false, true]) {
 		await expect(zt).toHaveCount(1);
 		await expect(zt.getByTestId(ZT.tabelle)).toBeVisible({ timeout: 15_000 });
 		await expect(page.locator('[data-testid="alert-channel-picker"]:visible'), 'alte Schwellen-Auswahl noch im Anlegen').toHaveCount(0);
-		await expect(iiKnopf(page, 'kanal_schwelle'), 'verwaistes ⓘ Dringlichkeits-Schwelle').toHaveCount(0);
-		await expect(iiKnopf(page, 'cooldown'), 'verwaistes ⓘ Cooldown').toHaveCount(0);
+		await expect(iiKnoepfe(page), 'verwaistes ⓘ im Schritt Zustellung').toHaveCount(0);
 		// Dringlichkeit: Spalte der Kanal-Tabelle (E-Mail-Alarm ist im Anlegen an).
 		await expect(zt.getByTestId(ZT.dringlichkeit('email'))).toBeVisible();
 		// Cooldown: im Aufklapper „Anpassen“, Startwert 120 Minuten, bedienbar.
@@ -406,39 +379,20 @@ for (const mobil of [false, true]) {
 	});
 }
 
-// AC-10 hat hier bewusst KEINEN Browserfall: `cape` ist seit #1585 `selectable=False`
-// (metric_catalog.py), die Alarm-Zeilen im Anlege-Flow werden aus dem waehlbaren Katalog
-// abgeleitet (deriveActiveAlertMetricsForTrip) -- die CAPE-Zeile ist in /trips/new und
-// /compare/new nicht erreichbar. Ein Fall hier waere dauerhaft rot. AC-10 ist am Baustein
-// bewacht: begriff_erklaerung_an_den_vier_begriffen.test.ts (SSR von AlertMetricLevelRow).
-
 // ─────────────────────────────────────────────────────────────────────────────
 // AC-16 — keine Konsolenfehler (Frontend-Browser-Gate), Desktop und Mobil
 // ─────────────────────────────────────────────────────────────────────────────
 for (const mobil of [false, true]) {
 	const ansicht = mobil ? 'Mobil' : 'Desktop';
 
-	test(`AC-16 /trips/new (${ansicht}): alle Reiter, Sprechblasen öffnen und schließen — keine Konsolenfehler`, async ({ page }) => {
+	test(`AC-16 /trips/new (${ansicht}): alle Reiter, Cooldown bedienen — keine Konsolenfehler`, async ({ page }) => {
 		const fehler = konsolenFehler(page);
-		let geoeffnet = 0;
 		await tripBis(page, mobil, 'wegpunkte');
 		for (const reiter of TRIP_KETTE) {
 			await wechsleTripReiter(page, mobil, reiter);
-			for (const begriff of ['wertebereiche', 'kanal_schwelle', 'cooldown'] as Begriff[]) {
-				const knopf = iiKnopf(page, begriff);
-				if ((await knopf.count()) === 1) {
-					await knopf.click();
-					await expect(sprechblase(page, begriff)).toBeVisible();
-					await page.keyboard.press('Escape');
-					await expect(sprechblase(page, begriff)).toBeHidden();
-					geoeffnet += 1;
-				}
-			}
+			await expect(iiKnoepfe(page), `verwaistes ⓘ im Schritt ${reiter}`).toHaveCount(0);
 		}
-		// #2794 Teil 3 (§6 d): ⓘ Wertebereiche entfällt im Schritt Wetter. #3332 (AC-1/AC-9): Schwelle und
-		// Cooldown stehen im Reiter Zustellung (Hub-Paritaet, ohne ⓘ) — im Trip-Anlegen gibt es kein ⓘ mehr.
-		// Statt der Sprechblasen wird der Reiter Zustellung bedient (Aufklapper „Anpassen“, Cooldown).
-		expect(geoeffnet, 'ⓘ im Trip-Anlegen sichtbar, obwohl Schwelle/Cooldown im Reiter Zustellung stehen (#3332)').toBe(0);
+		// Der Reiter Zustellung wird bedient (Aufklapper „Anpassen“, Cooldown).
 		const zt = page.locator('[data-testid="zustellung-tab"]:visible');
 		await expect(zt.getByTestId(ZT.tabelle)).toBeVisible({ timeout: 15_000 });
 		const cd = await cooldownFeld(zt);
@@ -447,28 +401,15 @@ for (const mobil of [false, true]) {
 		expect(fehler, `Konsolenfehler: ${fehler.join(' | ')}`).toEqual([]);
 	});
 
-	test(`AC-16 /compare/new (${ansicht}): alle Reiter, Sprechblasen öffnen und schließen — keine Konsolenfehler`, async ({ page }) => {
+	test(`AC-16 /compare/new (${ansicht}): alle Reiter, Cooldown bedienen — keine Konsolenfehler`, async ({ page }) => {
 		const fehler = konsolenFehler(page);
-		let geoeffnet = 0;
 		await vergleichBis(page, false, 'zustellung');
 		if (mobil) await page.setViewportSize(MOBILE);
 		for (const reiter of VERGLEICH_KETTE) {
 			await vergleichTab(page, mobil, reiter).click();
-			for (const begriff of ['wertebereiche', 'kanal_schwelle', 'cooldown'] as Begriff[]) {
-				const knopf = iiKnopf(page, begriff);
-				if ((await knopf.count()) === 1) {
-					await knopf.click();
-					await expect(sprechblase(page, begriff)).toBeVisible();
-					await page.keyboard.press('Escape');
-					await expect(sprechblase(page, begriff)).toBeHidden();
-					geoeffnet += 1;
-				}
-			}
+			await expect(iiKnoepfe(page), `verwaistes ⓘ im Schritt ${reiter}`).toHaveCount(0);
 		}
-		// #2794 Teil 3 (§6 d): ⓘ Wertebereiche entfällt im Schritt Wetter. #3333 (AC-1/AC-10): Schwelle und
-		// Cooldown stehen im Reiter Zustellung (Hub-Paritaet, ohne ⓘ) — wie im Trip-Anlegen gibt es kein ⓘ mehr.
-		// Statt der Sprechblasen wird der Reiter Zustellung bedient (Aufklapper „Anpassen“, Cooldown).
-		expect(geoeffnet, 'ⓘ im Ortsvergleich-Anlegen sichtbar, obwohl Schwelle/Cooldown im Reiter Zustellung stehen (#3333)').toBe(0);
+		// Der Reiter Zustellung wird bedient (Aufklapper „Anpassen“, Cooldown).
 		const zt = page.locator('[data-testid="zustellung-tab"]:visible');
 		await expect(zt.getByTestId(ZT.tabelle)).toBeVisible({ timeout: 15_000 });
 		const cd = await cooldownFeld(zt);
@@ -477,9 +418,3 @@ for (const mobil of [false, true]) {
 		expect(fehler, `Konsolenfehler: ${fehler.join(' | ')}`).toEqual([]);
 	});
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// AC-14 (Browser-Teil) — Tippflaeche des ⓘ: entfallen mit #3333. Nach #3332 (Trip) und #3333 (Ortsvergleich)
-// mountet keine Seite mehr ein ⓘ Cooldown oder ⓘ Dringlichkeits-Schwelle (der Reiter Alarme blendet beide
-// Abschnitte im Anlegen aus, der Hub nutzt den Reiter Zustellung ohne ⓘ).
-// ─────────────────────────────────────────────────────────────────────────────

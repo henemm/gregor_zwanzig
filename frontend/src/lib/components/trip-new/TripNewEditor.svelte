@@ -1171,7 +1171,7 @@
 		</div>
 
 			<!-- Sticky-Footer (geteilter Baustein; BottomNav ist auf Anlege-Seiten ausgeblendet):
-			     Weiter-Aktion des Schritts, im letzten Schritt Alarme „Speichern" —
+			     Weiter-Aktion des Schritts, im letzten Schritt Zustellung „Speichern" —
 			     gleich gebaut wie cm-mobile-cta im Vergleich (#2347 S4, AN-9). -->
 			<EditorStickyFooter context="route" navClearance={false} testid="tn-mobile-footer">
 				{#if !ready}

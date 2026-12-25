@@ -320,13 +320,7 @@ describe('AC-10 / AC-15 (Quelltext-Scan, doc-compliance-test): kein Alt-Literal,
 // ── AC-11 ───────────────────────────────────────────────────────────────────────
 
 describe('AC-11: wertebereicheTabId entfaellt — eine Kennung fuer beide kinds', () => {
-	test('weder Export im Modul noch Verwendung im Quelltext', async () => {
-		const mod = (await import('../alarme-tab/alarmeTabSections.ts')) as Knoten;
-		assert.equal('wertebereicheTabId' in mod, false);
-		// doc-compliance-test
-		assert.ok(!readFileSync(datei('lib/components/shared/alarme-tab/alarmeTabSections.ts'), 'utf-8').includes('wertebereicheTabId'));
-	});
-
+	// Das Modul alarmeTabSections.ts, aus dem wertebereicheTabId kam, ist mit #3969 geloescht.
 	// #2794 S3a: die Wertebereiche liegen in beiden kinds im selben Reiter `wetter`; die Alt-Kennung
 	// 'wertebereiche' loest in beiden kinds gleich dorthin auf.
 	test("die gemeinsame Tabelle fuehrt 'wertebereiche' in beiden kinds auf denselben Reiter wetter", () => {

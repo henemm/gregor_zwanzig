@@ -535,11 +535,6 @@ const BESTAND: string[] = [
 	'lib/components/LocationForm.svelte',
 	'lib/components/account/PremiumSmsLinkCard.svelte',
 	'lib/components/account/SpracheAuswahl.svelte',
-	'lib/components/alerts-tab/AlertCooldownCard.svelte',
-	'lib/components/alerts-tab/AlertMetricChannelsBlock.svelte',
-	'lib/components/alerts-tab/AlertMetricLevelRow.svelte',
-	'lib/components/alerts-tab/AlertMetricLevelTable.svelte',
-	'lib/components/alerts-tab/AlertQuietHoursCard.svelte',
 	'lib/components/compare-new/CompareNewEditor.svelte',
 	'lib/components/compare/CompareDetail.svelte',
 	'lib/components/compare/CompareTabs.svelte',
@@ -567,15 +562,11 @@ const BESTAND: string[] = [
 	'lib/components/mobile/StageCardM.svelte',
 	'lib/components/mobile/SubscriptionActionSheet.svelte',
 	'lib/components/mobile/Toast.svelte',
-	'lib/components/shared/AlarmeTab.svelte',
-	'lib/components/shared/AlertChannelPicker.svelte',
 	'lib/components/shared/AppFooter.svelte',
 	'lib/components/shared/BriefingHistory.svelte',
-	'lib/components/shared/ChannelToggle.svelte',
 	'lib/components/shared/EditorStickyFooter.svelte',
 	'lib/components/shared/OfflineSperre.svelte',
 	'lib/components/shared/StandardwerteSpeichernKnopf.svelte',
-	'lib/components/shared/TelegramKurzstilToggle.svelte',
 	'lib/components/shared/anlege-rahmen/AnlegeFortschritt.svelte',
 	'lib/components/shared/anlege-rahmen/AnlegeRahmen.svelte',
 	'lib/components/shared/anlege-rahmen/AnlegeReiter.svelte',
@@ -633,9 +624,6 @@ const BESTAND: string[] = [
 	'lib/components/ui/input/input.svelte',
 	'lib/components/ui/label/label.svelte',
 	'lib/components/ui/pill/Pill.svelte',
-	'lib/components/ui/popover/popover-content.svelte',
-	'lib/components/ui/popover/popover-trigger.svelte',
-	'lib/components/ui/popover/popover.svelte',
 	'lib/components/ui/segmented/Segmented.svelte',
 	'lib/components/ui/select/Select.svelte',
 	'lib/components/ui/sidebar/BottomNav.svelte',
@@ -702,7 +690,9 @@ const BESTAND: string[] = [
 // #3458: alerts-tab/AlertPreviewCard.svelte geloescht (Alarm-Vorschau-Oberflaeche) (155 → 154).
 // #3774: zwei tote trip-detail-Etappenkomponenten geloescht (eine Risiko→Pille-Quelle) (154 → 152).
 // #3815: Wetter-Dialog der Orte-Liste (WeatherConfigDialog) geloescht (152 → 151).
-const BESTAND_OBERGRENZE = 151;
+// #3969: alter Alarme-Baustein geloescht (AlarmeTab, AlertChannelPicker, ChannelToggle, TelegramKurzstilToggle,
+// fuenf Dateien aus alerts-tab/, drei aus ui/popover/) (151 → 139).
+const BESTAND_OBERGRENZE = 139;
 
 /** Token-Verstöße je Baustein-Datei (Ist-Stand 2026-11-10, ADR-0112). Darf nur sinken. */
 const AUSNAHMEN: Ausnahmen = {
@@ -714,7 +704,6 @@ const AUSNAHMEN: Ausnahmen = {
 	'lib/components/atoms/Stat.svelte': { n: 17, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/atoms/Switch.svelte': { n: 9, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/AlertRow.svelte': { n: 9, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
-	'lib/components/molecules/BegriffErklaerung.svelte': { n: 9, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/BriefingScheduleRow.svelte': { n: 6, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/BriefingTimelineRow.svelte': { n: 11, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/ChannelChip.svelte': { n: 7, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },

@@ -101,7 +101,8 @@ _TRIPS_DIR = _REPO_ROOT / "data" / "users" / "default" / "trips"
 _STAGING_DIALER_FILES = (
     "tests/tdd/test_674_aktivitaetstyp_fahrrad.py",
     "tests/tdd/test_701_alerts_metrik_sync.py",
-    "tests/tdd/test_702_alerts_mobile_parity.py",
+    # #3969: test_702_alerts_mobile_parity.py und test_issue_846_alert_preset_e2e.py
+    # entfernt (alter Alarme-Baustein geloescht).
     "tests/tdd/test_794_mobile_metric_label.py",
     "tests/tdd/test_bug_691_autosave_trip_new.py",
     "tests/tdd/test_bundle_d_785_yesterday_toggle.py",
@@ -118,7 +119,6 @@ _STAGING_DIALER_FILES = (
     "tests/tdd/test_issue_692_telegram_disabled_unconfigured.py",
     "tests/tdd/test_issue_727_trips_null_safety.py",
     "tests/tdd/test_issue_830_radar_alert_validator.py",
-    "tests/tdd/test_issue_846_alert_preset_e2e.py",
     "tests/tdd/test_prod_selftest_564.py",
     "tests/tdd/test_prod_selftest_730.py",
     "tests/tdd/test_ssr_cache_headers.py",

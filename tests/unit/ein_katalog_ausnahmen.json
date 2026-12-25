@@ -12,13 +12,6 @@
     "api/routers/compare.py": {
       "SCHWELLE": 1
     },
-    "frontend/src/lib/components/alerts-tab/alarmAbAnzeige.ts": {
-      "FRONTEND_LISTE": 3
-    },
-    "frontend/src/lib/components/alerts-tab/alertMetricTable.ts": {
-      "FRONTEND_LISTE": 3,
-      "FRONTEND_VERZWEIGUNG": 2
-    },
     "frontend/src/lib/components/molecules/AlertRow.svelte": {
       "FRONTEND_LISTE": 2
     },
@@ -43,9 +36,6 @@
     },
     "frontend/src/lib/types.ts": {
       "FRONTEND_LISTE": 1
-    },
-    "frontend/src/lib/utils/alertMetricLabels.ts": {
-      "FRONTEND_LISTE": 2
     },
     "frontend/src/lib/utils/weatherUtils.ts": {
       "FRONTEND_SCHWELLE": 2
@@ -213,5 +203,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 373
+  "hoechststand": 363
 }

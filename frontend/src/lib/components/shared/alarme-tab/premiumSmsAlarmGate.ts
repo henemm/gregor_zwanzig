@@ -8,9 +8,8 @@
 // richtig. Im Alarmpfad gilt (berichtigt #1895 S3b2): auch dort prueft der
 // Versand die Rueckadresse (`_premium_sms_output()` →
 // `PremiumSmsRecipient.for_user` → `check_reply_address`) und verwirft bei
-// fehlender oder veralteter Adresse. Die Frische wird im Alarme-Reiter aber
-// als Hinweis gezeigt (`kanaeleOhneEmpfaenger`, AlertMetricChannelsBlock),
-// nicht als Sperre — die Auswahl bleibt bedienbar (D2).
+// fehlender oder veralteter Adresse. Die Frische ist hier
+// keine Sperre — die Auswahl bleibt bedienbar (D2).
 //
 // Einziger Eingang ist deshalb `premium_sms_allowed` (Tarif-Gate,
 // model.PremiumSmsAllowed / user_tier.py:33). Die Funktion nimmt genau EIN

@@ -103,7 +103,7 @@ async function editor(opts: { stateOverride?: Knoten; vorlage?: Knoten | null; v
 		vorlage: opts.vorlage ?? null,
 		vorlageId,
 		locations: ORTE,
-		alarmeCatalog: KATALOG,
+		metrikKatalog: KATALOG,
 		api: {
 			post: async (url: string, payload: Knoten) => {
 				gesendet.push({ url, payload });

@@ -4,7 +4,7 @@
 // Nur die volle Form wird sprachabhaengig (ADR-0104 Klasse 2); Kurzform (`col_label`)
 // und Kuerzel (`sms_code`) laufen NIE hier durch (ADR-0042).
 // Spec: docs/specs/modules/i18n_f5_wertebereiche_tab_2654.md
-import { trFor, type Lang, type MessageKey } from './index.ts';
+import type { Lang } from './index.ts';
 
 export type MetricLabelFields = {
 	label: string;
@@ -26,19 +26,4 @@ export function metricLabel(def: MetricLabelFields, lang: Lang): string {
 export function metricAlertLabel(def: MetricLabelFields, lang: Lang): string {
 	if (lang === 'en' && gesetzt(def.alert_label_en)) return def.alert_label_en;
 	return def.alert_label ?? '';
-}
-
-// Annahme A1 der Spec: `aggregation_label` liefert das Backend nur deutsch; die
-// Auswertung wird ueber ihre Kennung auf den Katalog abgebildet.
-const AUSWERTUNG: Record<string, MessageKey> = {
-	min: 'wertebereiche.auswertung.min',
-	max: 'wertebereiche.auswertung.max',
-	avg: 'wertebereiche.auswertung.avg',
-	sum: 'wertebereiche.auswertung.sum'
-};
-
-/** Beschriftung einer Auswertung (min/max/avg/sum) in `lang`; unbekannt: `fallback`. */
-export function metricAggregationLabel(aggregation: string | undefined, fallback: string | undefined, lang: Lang): string {
-	const k = aggregation ? AUSWERTUNG[aggregation] : undefined;
-	return k ? trFor(lang, k) : (fallback ?? '');
 }

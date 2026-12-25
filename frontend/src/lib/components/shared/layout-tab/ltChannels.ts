@@ -5,8 +5,8 @@
 // Budget-Modell ist von einer einzigen Spaltenzahl je Kanal auf eine
 // EINHEIT je Kanal umgestellt (LtLimit) — SMS hat kein Spalten-Raster,
 // sondern eine Zeichengrenze, und diese Zahl unterscheidet sich je
-// Ausgabeweg (Trip 160 / Vergleich 153 / Alarm 140 — Letzterer lebt in
-// AlertChannelPicker.svelte, ausserhalb dieses Moduls). Telegram bleibt
+// Ausgabeweg (Trip 160 / Vergleich 153 / Alarm 140 — Letzterer lebt
+// ausserhalb dieses Moduls). Telegram bleibt
 // EINE Spaltenzahl (7, aus CHANNEL_COL_BUDGET.telegram — trip-detail/
 // metricsEditor.ts), Email bleibt unbegrenzt.
 //

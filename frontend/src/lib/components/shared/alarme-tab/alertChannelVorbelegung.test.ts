@@ -21,7 +21,6 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveAlertChannelThresholds, resolveChannelThreshold } from './alertChannelState.ts';
 import { initialCreateTripAlarmState } from '../../trip-new/tripNewLogic.ts';
-import { alarmePropsAus, type AlarmeZustandsQuelle } from '../../compare/alarmePropsAus.ts';
 import {
 	dringlichkeitVon,
 	dringlichkeitZelle,
@@ -86,27 +85,6 @@ describe('T9 / AC-6: resolveAlertChannelThresholds() liefert die Vorbelegung je 
 		assert.deepEqual(initialCreateTripAlarmState().channelThresholds, ERWARTET);
 	});
 
-	test('Neuanlage Orts-Vergleich: erste Stufenwahl schreibt die Vorbelegung der uebrigen Kanaele (ein Code)', () => {
-		const wiz: AlarmeZustandsQuelle = {};
-		alarmePropsAus(wiz).onThresholdChange('email', 'HIGH');
-		assert.deepEqual(
-			wiz.channelThresholds,
-			{ ...ERWARTET, email: 'HIGH' },
-			'die nicht gewaehlten Kanaele muessen dieselben Startwerte tragen wie beim Trip'
-		);
-	});
-
-	test('Fix-Loop F004: unbekannter Bestandswert bleibt bei einer anderen Stufenwahl erhalten (kein stiller Wertverlust)', () => {
-		const wiz: AlarmeZustandsQuelle = { channelThresholds: { sms: 'ZUKUNFT' } };
-		alarmePropsAus(wiz).onThresholdChange('email', 'HIGH');
-		assert.deepEqual(wiz.channelThresholds, { email: 'HIGH', telegram: 'LOW', sms: 'ZUKUNFT', premium_sms: 'HIGH' });
-	});
-
-	test('Orts-Vergleich mit Bestand {sms: LOW}: eine andere Stufenwahl laesst das gesetzte LOW stehen', () => {
-		const wiz: AlarmeZustandsQuelle = { channelThresholds: { sms: 'LOW' } };
-		alarmePropsAus(wiz).onThresholdChange('telegram', 'MODERATE');
-		assert.deepEqual(wiz.channelThresholds, { email: 'LOW', telegram: 'MODERATE', sms: 'LOW', premium_sms: 'HIGH' });
-	});
 });
 
 // ── T10: Zustellung-Modell und Speichern ─────────────────────────────────────

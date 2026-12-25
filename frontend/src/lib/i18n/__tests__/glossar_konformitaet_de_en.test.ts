@@ -96,13 +96,11 @@ describe('AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form', (
 		assert.ok(geprueft > 30, `Messaufbau: nur ${geprueft} Texte mit Produktbegriff gefunden`);
 		assert.deepEqual(alle, []);
 	});
-	test('Hilfe, Begriffserklaerungen und Infoboxen: Beispiele aus der Spec', () => {
+	test('Hilfe und Infoboxen: Beispiele aus der Spec', () => {
 		const en = { ...lade('en', 'hilfe.json'), ...lade('en', 'bausteine.json') };
-		assert.match(en['tip.wertebereiche'], /target range/i);
 		assert.match(en['info.wertebereiche.route'], /target ranges/i);
 		assert.match(en['hilfe.befehle.heute.text'], /stage/i);
 		assert.match(en['hilfe.briefing.morgens'], /locations subscription/i);
-		assert.match(en['info.alarme.route'], /alerts/i);
 		assert.match(en['hilfe.briefing.abends'], /Delivery/);
 	});
 	test('Gegenprobe: falsche Uebersetzung und Ausnahme werden erkannt', () => {

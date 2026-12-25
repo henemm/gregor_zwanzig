@@ -363,11 +363,10 @@ All molecules export from the barrel `$lib/components/molecules/index.ts`.
 import { ConfirmDialog, DetailRow, ChannelRow, AlertRow, Stat } from '$lib/components/molecules';
 ```
 
-### BegriffErklaerung und Infobox (#2521 S1, 2026-10-12)
+### Infobox (#2521 S1, 2026-10-12)
 
-- `molecules/BegriffErklaerung.svelte`: ⓘ-Knopf mit Sprechblase (bits-ui-Popover unter `ui/popover/`); erklärt Wertebereiche, Kanal-Schwelle („Dringlichkeits-Schwelle"), CAPE und Cooldown. Texte `tip.*` in `frontend/src/lib/i18n/messages/de.json`.
-- `molecules/Infobox.svelte` (`<aside>`): immer sichtbar, nicht wegklickbar, „Kannst du überspringen — Standard: …" (Texte `info.*`). Nur auf den Anlege-Seiten `/trips/new` und `/compare/new` über Prop `showInfobox`; Schlüsselauswahl über `shared/infoboxKeys.ts`. Bearbeiten-Hubs zeigen nur die ⓘ, keine Infobox.
-- Eingebunden in die geteilten Reiter-Organismen (AlarmeTab, VersandTab, WeatherMetricsTab; CorridorEditor inkl. Mobile seit #2794 S3a Teil-PR 4a entfernt) — Trip und Ortsvergleich nutzen denselben Code.
+- `molecules/Infobox.svelte` (`<aside>`): immer sichtbar, nicht wegklickbar, „Kannst du überspringen — Standard: …" (Texte `info.*`). Nur auf den Anlege-Seiten `/trips/new` und `/compare/new` über Prop `showInfobox`; Schlüsselauswahl über `shared/infoboxKeys.ts`. Bearbeiten-Hubs zeigen keine Infobox. Die ⓘ-Sprechblase `BegriffErklaerung` (samt `ui/popover/` und Texten `tip.*`) ist mit #3969 gelöscht.
+- Sichtbar gemountet ist seit #3962 nur noch die Infobox des Reiters Wegpunkte in `/trips/new`.
 - SSR-Testharness `frontend/test-svelte-ssr-hooks.mjs` kompiliert zusätzlich `node_modules/**/*.svelte.js` (bits-ui-Runen).
 
 ### Bereichskopf (#3006, 2026-11-17)
@@ -735,7 +734,7 @@ derselbe geteilte `CorridorEditor.svelte` — mit Prop `createMode` (Default
 `false`), der den Selbst-Speicher-PUT abschaltet; Änderungen flossen
 über den Rückruf `onCorridorsChange` in `CreateTripState.corridors` und mit dem
 einen `POST /api/trips` in den neuen Trip. Gleiches `createMode`-Muster nutzen
-dort bereits `WeatherMetricsTab` und `AlarmeTab` (S1, #2426). Details:
+dort `WeatherMetricsTab` und bis #3962 der alte `AlarmeTab` (S1, #2426; gelöscht mit #3969). Details:
 `docs/specs/modules/fix_2277_s2a_wertebereiche_trip_anlegen.md`.
 
 Reiter „Zustellung" (S3b Teilschritt 1b, #2795, 2026-11-13, neu gebaut): `shared/zustellung-tab/ZustellungTab.svelte`
@@ -806,8 +805,10 @@ von Trip-Editor und Trip-Detail-Ansicht:
 `alert-rules-editor/` (`AlertRulesEditor`, `AlertRuleRow`, `alertChannels`, `alertRuleDefaults`) und
 `edit/TripEditView.svelte` sind mit #2277 S3 gelöscht; `/trips/[id]/edit` leitet nur noch um.
 Mit #1895 S4 (2026-11-05) sind auch `alerts-tab/{AlertsTab,AlertCard,AlertMetricTable,AlertMetricRow,AlertPresetSelector}.svelte`,
-`trip-detail/AlertsPreviewCard.svelte` und `DELTA_ONLY_METRICS` gelöscht; `alerts-tab/alertMetricTable.ts` hält nur noch
-die Metrik-Defaults/Schwellen-Helfer. Alarme bedient der geteilte `AlarmeTab`.
+`trip-detail/AlertsPreviewCard.svelte` und `DELTA_ONLY_METRICS` gelöscht. Mit #3969 ist auch der letzte Rest des alten
+Alarme-Bausteins weg (`shared/AlarmeTab.svelte`, `AlertChannelPicker`, `AlertMetric*`, Cooldown-/Ruhezeit-Karte,
+`alertMetricTable.ts`). Alarme bedienen die Reiter Wetter („Alarm ab“ je Metrik) und Zustellung (Kanäle, Dringlichkeit,
+Stille Stunden, Cooldown); `shared/alarme-tab/` hält nur noch Logikmodule der Speicherwege.
 
 ## Compare Components (`compare/`)
 

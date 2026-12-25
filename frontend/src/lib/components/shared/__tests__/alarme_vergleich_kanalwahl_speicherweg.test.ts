@@ -1,5 +1,5 @@
 // TDD RED — #1895 S3b1, Speicherweg Ortsvergleich (AC-42, 47, 55, 56, 57). Feldname überall
-// `alertMetricChannels` (AlarmSnapshot, Hydration, alarmePropsAus, CompareEditorEdits,
+// `alertMetricChannels` (AlarmSnapshot, Hydration, CompareEditorEdits,
 // NewComparePresetFields); Diff-Basis von baueAlarmNutzlast = preset.alert_metric_channels.
 // AC-56: Rollback setzt seit dem Snapshot neue Einträge explizit auf null (Go-Merge je Schlüssel).
 // AC-57 ist heute GRÜN — bewusst als Mutations-Fixture für die Nachbar-Schreiber.
@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import type { ComparePreset } from '../../../types.ts';
 import { alarmSnapshotAus, baueAlarmNutzlast, erstelleAlarmeVergleichSpeicherung, flushPendingAlarmSave } from '../alarmeVergleichSpeicherung.ts';
 import { hydrateAlarmFieldsFromPreset } from '../../compare/compareHubHydration.ts';
-import { alarmePropsAus } from '../../compare/alarmePropsAus.ts';
 import { buildComparePresetSavePayload, buildNewComparePresetPayload } from '../../compare/compareEditorSave.ts';
 import { baueWertebereichNutzlast, corridorSnapshotAus } from '../wetter-tab/wertebereicheVergleichSpeicherung.ts';
 import { goMerge } from './goMergeServerPruefstand.ts';
@@ -33,14 +32,10 @@ function zustand(p: ComparePreset, amc?: Record<string, unknown>): Record<string
 }
 const amcVon = (body: unknown) => (body as Record<string, unknown>).alert_metric_channels;
 
-test('AC-55: Hydration aus dem Preset und Wertprop über alarmePropsAus', () => {
+test('AC-55: Hydration aus dem Preset', () => {
 	const p = preset({ gust: TG, snowfall_limit: MAIL });
 	const z = zustand(p);
 	assert.deepStrictEqual(z.alertMetricChannels, { gust: TG, snowfall_limit: MAIL });
-	const props = alarmePropsAus(z) as Record<string, unknown>;
-	assert.deepStrictEqual(props.alertMetricChannels, { gust: TG, snowfall_limit: MAIL });
-	(props.onAlarmFeldSetzen as (f: string, w: unknown) => void)('alertMetricChannels', { gust: null });
-	assert.deepStrictEqual(z.alertMetricChannels, { gust: null }, 'Änderung über onAlarmFeldSetzen');
 });
 
 test('AC-47/AC-42: Alarm-PUT sendet nur den Diff; snowfall_limit bleibt nach dem Merge erhalten', () => {

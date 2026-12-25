@@ -1,23 +1,8 @@
-// TDD RED — Issue #2293 Scheibe S2 (AC-9), Epic #1374/#2345 — löst #2448
-// (stille Kopplung "Alarm-Premium-SMS-Klick schaltet Briefing-Premium-SMS
-// mit ein") auf.
-//
-// Spec: docs/specs/modules/feat_2293_s2_compare_alarm_kanaele.md AC-9,
-//   Implementation Details Abschnitt 5, Mutations-Gegenprobe (f).
-//
-// Vor dieser Scheibe schrieb `alarmePropsAus.ts::onChannelToggle` fuer den
-// Kanal `premium_sms` NUR `wiz.sendPremiumSms = !wiz.sendPremiumSms` — genau
-// das Feld, das `hydrateVersandFieldsFromPreset`/`VersandSnapshot`
-// (versandVergleichSpeicherung.ts) als BRIEFING-Opt-in lesen. Ein reiner
-// Alarm-Kanal-Klick im Alarme-Reiter aenderte damit unsichtbar den
-// kostenpflichtigen Premium-SMS-BRIEFING-Versand mit.
-//
-// RED-Grund heute (gemessen): `alarmePropsAus(wiz).onChannelToggle('premium_sms')`
-// mutiert `wiz.sendPremiumSms` (alarmePropsAus.ts:100) — der erste Test unten
-// erwartet, dass dieses Feld dadurch UNVERAENDERT bleibt, und faellt am
-// heutigen Stand durch.
-//
-// Pfadregel #1409: Pruefling relativ zu DIESER Datei aufgeloest.
+// Issue #2293 Scheibe S2 (AC-9, #2448): der Alarm-Speicherweg traegt nie das Briefing-Feld
+// `send_premium_sms`. Der Schalter-Teil (alarmePropsAus::onChannelToggle) ist mit dem alten
+// Alarme-Baustein entfallen (#3969); die Trennung im Reiter Zustellung prueft
+// zustellung-tab/__tests__/zustellungSpeicherung.test.ts (Feld-Besitz je Teil).
+// Spec: docs/specs/modules/feat_2293_s2_compare_alarm_kanaele.md AC-9
 //
 // Ausfuehrung:
 //   cd frontend && node --import ./test-lib-loader.mjs --experimental-strip-types \
@@ -25,49 +10,8 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { alarmePropsAus } from '../../compare/alarmePropsAus.ts';
 import { baueAlarmNutzlast, type AlarmSnapshot } from '../alarmeVergleichSpeicherung.ts';
 import type { ComparePreset } from '../../../types.ts';
-
-describe('AC-9: Premium-SMS-Alarm-Toggle aendert NICHT das Briefing-Feld send_premium_sms', () => {
-	test('onChannelToggle("premium_sms") laesst wiz.sendPremiumSms (Briefing-Feld) unangetastet', () => {
-		const wiz: Record<string, unknown> = {
-			sendTelegram: true,
-			sendSms: false,
-			// Briefing-Premium-SMS ist AUS — der Nutzer hat es NIE ueber den
-			// Versand-Reiter bestellt.
-			sendPremiumSms: false
-		};
-		const props = alarmePropsAus(wiz as never);
-		props.onChannelToggle('premium_sms');
-
-		assert.strictEqual(
-			wiz.sendPremiumSms,
-			false,
-			'AC-9: ein Klick auf den Premium-SMS-ALARM-Kanal im Alarme-Reiter darf das ' +
-				'Briefing-Feld send_premium_sms NICHT veraendern — sonst bestellt ein reiner ' +
-				'Alarm-Kanal-Klick unsichtbar ein kostenpflichtiges Premium-SMS-Briefing (#2448).'
-		);
-	});
-
-	test('onChannelToggle("premium_sms") bei bereits AN gesetztem Briefing-Feld laesst es AN', () => {
-		const wiz: Record<string, unknown> = {
-			sendTelegram: true,
-			sendSms: false,
-			// Briefing-Premium-SMS ist bewusst AN (echter Versand-Schalter-Klick).
-			sendPremiumSms: true
-		};
-		const props = alarmePropsAus(wiz as never);
-		props.onChannelToggle('premium_sms');
-
-		assert.strictEqual(
-			wiz.sendPremiumSms,
-			true,
-			'AC-9 (Gegenrichtung): ein Alarm-Kanal-Klick darf ein bewusst gesetztes ' +
-				'Briefing-Opt-in ebenfalls nicht aendern — die Entkopplung gilt in BEIDE Richtungen.'
-		);
-	});
-});
 
 function _preset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 	return {

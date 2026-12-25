@@ -74,8 +74,8 @@
 		 * Ebene). Orte/Wertebereiche/Versand/Aktiv-Status treiben ihn weiterhin
 		 * manuell (setSaving/setSaved/setError/markPristine), NICHT via
 		 * schedule() — die Netzwerk-Serialisierung bleibt bei hubPutQueue.
-		 * Ausnahme seit Issue #2276 S2: der Alarme-Reiter (`AlarmeTab`) speichert
-		 * selbst ueber saveController.schedule() (analog dem Trip-Zweig), s.
+		 * Ausnahme seit Issue #2276 S2: die Alarm-Felder (Reiter Zustellung) speichern
+		 * ueber saveController.schedule() (analog dem Trip-Zweig), s.
 		 * shared/alarmeVergleichSpeicherung.ts. */
 		saveController?: SaveStatus;
 	}

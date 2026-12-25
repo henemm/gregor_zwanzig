@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { metricLabel, metricAlertLabel, metricAggregationLabel } from '../metricLabel.ts';
+import { metricLabel, metricAlertLabel } from '../metricLabel.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 
@@ -78,17 +78,5 @@ describe('metricAlertLabel — Alarm-Kurzform nach Sprache', () => {
 	test('beides fehlt: leer (Aufrufer entscheidet ueber den Rueckfall)', () => {
 		assert.equal(metricAlertLabel({ label: 'Böen' }, 'en'), '');
 		assert.equal(metricAlertLabel({ label: 'Böen' }, 'de'), '');
-	});
-});
-
-describe('metricAggregationLabel — Auswertung ueber die Kennung (Annahme A1)', () => {
-	test('bekannte Kennungen je Sprache', () => {
-		assert.deepEqual(['min', 'max', 'avg', 'sum'].map((a) => metricAggregationLabel(a, 'x', 'de')), ['Minimum', 'Maximum', 'Mittel', 'Summe']);
-		assert.deepEqual(['min', 'max', 'avg', 'sum'].map((a) => metricAggregationLabel(a, 'x', 'en')), ['Minimum', 'Maximum', 'Average', 'Total']);
-	});
-	test('unbekannte oder fehlende Kennung: die mitgelieferte Beschriftung', () => {
-		assert.equal(metricAggregationLabel('p90', 'P90', 'en'), 'P90');
-		assert.equal(metricAggregationLabel(undefined, 'Mittel', 'en'), 'Mittel');
-		assert.equal(metricAggregationLabel(undefined, undefined, 'en'), '');
 	});
 });

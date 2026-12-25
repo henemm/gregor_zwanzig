@@ -185,39 +185,8 @@ const ZAEHLBEFEHL =
  * Nachtrag.
  */
 const EINGEFROREN: readonly string[] = [
-	// S6c: von 18 AlarmeTab-Eintraegen bleiben genau diese VIER (Schicksals-
-	// Tabelle der Spec). Ihre Zeilennummern verschieben sich durch den Umbau —
-	// /50 misst die neuen und traegt sie HIER ein (Bedingungstext woertlich
-	// daneben, damit am Inhalt geprueft werden kann, nicht an der Position):
-	//   :256  `context === 'vergleich'` — Ableitung `unalertableSelectedMetricNames`
-	//         (FACHLICH: route liefert strukturell immer `[]`, #1435 AC-7)
-	//   :514  `{#if context === 'vergleich' && unalertableSelectedMetricNames.length > 0}`
-	//         (Anzeige-Zwilling der fachlichen Zusicherung aus :256)
-	//   :533  `{#if context === 'vergleich'}` — Kurzstil-Schalter
-	//         (DARSTELLUNG: im Trip steht derselbe Schalter im Versand-Reiter, #1260 S5)
-	//   :566  `{#if context === 'vergleich'}` — Beispielwarnung
-	//         (FACHLICH: Ort- statt Etappen-Subjekt, zwei verschiedene Komponenten)
-	// 🔴 Issue #2293 Scheibe S2: `AlarmeTab.svelte:256` verschob sich auf `:250`
-	// (netto -6 Zeilen VOR dieser Stelle: drei entfallene Props + drei
-	// entfallene Destrukturierungs-Zeilen sendTelegram/sendSms/sendPremiumSms,
-	// s. Implementation Details Abschnitt 3) — die drei ANDEREN AlarmeTab-
-	// Eintraege bleiben auf ihrer Zeile (ein kompensierender Kommentarblock
-	// gleicht die Zeilenzahl VOR ihnen wieder aus, Datei bleibt bei 631 Zeilen).
-	// 🔴 Issue #2656 (F7, i18n): +9/+8/+7/+7 Zeilen durch Katalog-Importe, die
-	// $locale-Lesung und die Schluesseltabelle ZONEN_BEZUG; Bedingungen unveraendert
-	// (Inhalt in BLEIBT_MIT_INHALT gefesselt, nachgemessen).
-	// 🔴 Issue #1895 S3b1 (AC-58): +8/+31/+31/+31 Zeilen durch Block-Import, Props,
-	// Zustand (d3) und die Einbettung des Blocks unter der Tabelle; keine neue Weiche, nachgemessen.
-	// 🔴 Issue #1895 S3b2 (AC-74): +1/+3/+3/+3 Zeilen durch den Typ-Import ConnectionProfile und
-	// die zwei Block-Props profil/schwellen; keine neue Weiche, nachgemessen.
-	// 🔴 Issue #3399 S1: +4 Zeilen je Eintrag durch Lader-Import, Prop vorlageIdOverride und die
-	// Vorlagen-ID-Verdrahtung (aboVorlageId.svelte.ts); keine neue Weiche, nachgemessen.
-	// 🔴 Issue #3458: -2 Zeilen je Eintrag (Importe AlertPreviewCard und vergleichAlarmRegeln entfallen);
-	// die Weiche der Beispielwarnung (`:608`, AlertPreviewCard kind="vergleich"/"route") ist mit dem
-	// Abschnitt 'sample' ENTFERNT. Bedingungen der drei uebrigen unveraendert, nachgemessen.
-	'AlarmeTab.svelte:270',
-	'AlarmeTab.svelte:555',
-	'AlarmeTab.svelte:573',
+	// #3969: die drei letzten AlarmeTab-Eintraege (`:270`, `:555`, `:573`) entfallen mit der
+	// geloeschten Datei.
 	// S6e: alle DREI VersandTab-Eintraege bleiben (0 gestrichen) — sie sind
 	// Wirkort-/Darstellungs-Weichen, kein `wiz`-Symptom. Ihre Zeilennummern
 	// verschoben sich durch die elf neuen Prop-Zeilen im Skript-Teil; die neuen
@@ -268,8 +237,7 @@ const EINGEFROREN: readonly string[] = [
 	// dem Modul nach wetter-tab/ um (Zeile unveraendert, nur der Pfad). Soll 48 → 26.
 	'wetter-tab/corridorEditorState.ts:331',
 	// #3385: `versand-tab/VTSchedulePlan.svelte:72` mit der Waise geloescht (Soll 13 → 10).
-	'alarme-tab/alarmeTabSections.ts:27',
-	'alarme-tab/alarmeTabSections.ts:38',
+	// #3969: `alarme-tab/alarmeTabSections.ts:27/:38` mit der Datei geloescht (Soll 7 → 2).
 	// #3276: -5 (Durchreicher hourly_/outlook_* und Import entfernt), Weiche unveraendert.
 	// #3298: -1 (Durchreicher outlookEnabled entfernt), Weiche unveraendert.
 	'wetter-tab/wertebereicheVergleichSpeicherung.ts:203',
@@ -300,65 +268,12 @@ const EINGEFROREN: readonly string[] = [
 // `…SpeicherungAktiv`-Weichen) mit den toten Exporten gelöscht — 2 ENTFERNTE Verzweigungen. Soll 10 → 8.
 // #3458: AlarmeTab-Weiche der Beispielwarnung (AlertPreviewCard) mit dem Abschnitt 'sample' entfernt —
 // 1 ENTFERNTE Verzweigung. Soll 8 → 7.
-const EINGEFROREN_SOLL_ANZAHL = 7;
+// #3969: AlarmeTab.svelte (3) und alarmeTabSections.ts (2) geloescht — 5 ENTFERNTE Verzweigungen. Soll 7 → 2.
+const EINGEFROREN_SOLL_ANZAHL = 2;
 
-/**
- * S6c: die vier ueberlebenden AlarmeTab-Eintraege, GEGEN IHREN INHALT gefesselt.
- *
- * Warum das noetig ist: in S6c verschieben sich ihre Zeilennummern zwangslaeufig
- * (Design-Entscheidung 1 der Spec), die Liste oben wird also nachgefuehrt. Ohne
- * diese Fesselung waere der billigste Weg zu Gruen, einfach die vier Nummern
- * einzutragen, die der Zaehlbefehl gerade ausgibt — dann bewachte die Ratsche
- * nur noch sich selbst. Geprueft wird deshalb: an der eingetragenen Zeile steht
- * WOERTLICH diese Bedingung, und im Fenster darunter steht der Baustein, zu dem
- * sie gehoert. Ein auf eine fremde Verzweigung gesetzter Eintrag faellt damit
- * auf, auch wenn die Mengen stimmen.
- */
-const BLEIBT_MIT_INHALT: readonly { eintrag: string; zeile: string; folgt: string }[] = [
-	{
-		eintrag: 'AlarmeTab.svelte:270',
-		zeile: "context === 'vergleich'",
-		folgt: 'deriveUnalertableSelectedMetricNames('
-	},
-	{
-		eintrag: 'AlarmeTab.svelte:555',
-		zeile: "{#if context === 'vergleich' && unalertableSelectedMetricNames.length > 0}",
-		folgt: 'alarme-unalertable-metrics-hint'
-	},
-	{
-		eintrag: 'AlarmeTab.svelte:573',
-		zeile: "{#if context === 'vergleich'}",
-		folgt: 'TelegramKurzstilToggle'
-	},
-	// #3458: Eintrag `AlarmeTab.svelte:608` (Beispielwarnung, `AlertPreviewCard kind="vergleich"`)
-	// entfaellt mit dem Abschnitt 'sample' (Vorschau-Karte entfernt, ersetzt durch Test-Alarm #3441).
-	// S6e (Issue #2276): die drei VersandTab-Eintraege — gemessen am Quelltext
-	// NACH dem Wertprop-Umbau. Der Wirkort-Guard im Effekt (:348) traegt seinen
-	// Text veraendert weiter (`!wiz` faellt weg, `!vergleichSpeicherung` bleibt);
-	// die beiden Markup-Weichen sind byte-identisch, nur nach unten gerutscht.
-	// Die `folgt`-Anker unterscheiden die beiden Markup-Zweige bewusst an der
-	// E-Mail-Kanalquelle (`send_email` = Trip-$state gegen `sendEmail` =
-	// Wertprop): der Rahmen darunter (`versand-tab`-Div, `VTBriefingChannels`)
-	// ist in beiden Zweigen gleich und taugte als Anker nicht — ein vertauschtes
-	// Paar faende dort seinen Anker und die Fesselung waere wertlos.
-	// S6g (Issue #2276): die fuenf ueberlebenden WeatherMetricsTab-Eintraege —
-	// gemessen am Quelltext NACH dem Wertprop-Umbau. Alle fuenf tragen ihren
-	// Bedingungstext byte-identisch weiter (Spec Design-Entscheidung 8), nur
-	// ihre Position verschob sich nach unten (die zehn neuen Wertprop-Zeilen +
-	// neun Rueckruf-Zeilen im Script-Teil liegen oberhalb).
-	// Bug #2454 Fix-Loop 1: alle fuenf Eintraege um 17 Zeilen nach oben
-	// verschoben (computeInitialBuckets()-Auslagerung), der letzte Eintrag um
-	// zusaetzliche 14 Zeilen durch die toggleGlobalMetric()-Auslagerung (31
-	// insgesamt). Text in allen fuenf Faellen unveraendert.
-	// Issue #1721: alle fuenf um 13 bzw. 28 Zeilen verschoben (Schalter-State,
-	// Snapshot, Handler), Text unveraendert; dazu der neue Schalter-Zweig :2042.
-	// #3047 N1-N3: die vier Script-Eintraege um 5 verschoben (Importe), Text unveraendert.
-	// #3097: Wertprop `hourlyMetricFormats` + Rueckruf oberhalb, +3 (Script) / +7 / +9
-	// (Markup, Bruecke und Stundenverlauf-Mount); Bedingungen unveraendert, nachgemessen.
-];
-
-/** Wie viele Zeilen unter dem Zweig nach dem zugehoerigen Baustein gesucht wird. */
-const FENSTER = 8;
+// #3969: die Inhalts-Fesselung `BLEIBT_MIT_INHALT` (zuletzt drei AlarmeTab-Eintraege) entfaellt mit
+// ihrem letzten Eintrag. Die beiden verbliebenen Eintraege gelten nach dem positionsbasierten
+// Vertrag oben (verschobene Zeilennummer = Befund, kein Nachtrag).
 
 /** Reines Mengen-Delta in BEIDEN Richtungen. Bewusst als eigene Funktion, weil
  *  AC-3 verlangt, dass ein FEHLENDER Soll-Eintrag den Waechter genauso rot
@@ -407,12 +322,12 @@ function messeIstListe(): string[] {
 describe('AC-2: eingefrorene HERKUNFT-Zweig-Liste deckt sich mit dem Ist-Stand', () => {
 	test('Messflaeche ist ueberhaupt erreichbar (Schutz gegen falsches cwd)', () => {
 		assert.ok(
-			existsSync(join(SHARED, 'AlarmeTab.svelte')),
+			existsSync(join(SHARED, 'wetter-tab', 'corridorEditorState.ts')),
 			`SHARED zeigt nicht auf frontend/src/lib/components/shared (aufgeloest: ${SHARED})`
 		);
 	});
 
-	test('die eingefrorene Soll-Liste ist unversehrt (46 Eintraege, keine Duplikate)', () => {
+	test('die eingefrorene Soll-Liste ist unversehrt (Anzahl laut EINGEFROREN_SOLL_ANZAHL, keine Duplikate)', () => {
 		assert.strictEqual(
 			EINGEFROREN.length,
 			EINGEFROREN_SOLL_ANZAHL,
@@ -441,43 +356,6 @@ describe('AC-2: eingefrorene HERKUNFT-Zweig-Liste deckt sich mit dem Ist-Stand',
 				'  eine VERSCHOBENE Zeilennummer ist ein Befund, kein Nachtrag.'
 		);
 	});
-});
-
-describe('S6c/S6d/S6e/S6g: jeder gefesselte Eintrag zeigt auf seine eigene Bedingung', () => {
-	for (const { eintrag, zeile, folgt } of BLEIBT_MIT_INHALT) {
-		test(`${eintrag} traegt weiterhin \`${zeile}\``, () => {
-			assert.ok(
-				EINGEFROREN.includes(eintrag),
-				`Messaufbau kaputt: \`${eintrag}\` steht nicht mehr in EINGEFROREN. Diese ` +
-					'Eintraege BLEIBEN (S6c: AlarmeTab, S6d: die beiden Corridor-Bausteine, ' +
-					'S6e: VersandTab) — wer ' +
-					'einen davon streicht, entfernt eine fachliche oder darstellerische ' +
-					'Verzweigung, keine HERKUNFT-Weiche.'
-			);
-			const [datei, nr] = eintrag.split(':');
-			const zeilen = readFileSync(join(SHARED, datei), 'utf-8').split('\n');
-			const index = Number(nr) - 1;
-			assert.ok(
-				index >= 0 && index < zeilen.length,
-				`Ratsche verletzt: ${eintrag} zeigt hinter das Dateiende (${zeilen.length} Zeilen).`
-			);
-			assert.strictEqual(
-				zeilen[index].trim(),
-				zeile,
-				`Ratsche verletzt: an ${eintrag} steht eine ANDERE Bedingung als die eingefrorene. ` +
-					'Wurde die Liste nach einer Zeilenverschiebung nur „nachgezogen", zeigt der ' +
-					'Eintrag jetzt auf eine fremde Verzweigung — die Mengen stimmen dann, die ' +
-					'Aussage nicht mehr. Nachfuehren heisst: die Zeile suchen, die DIESE Bedingung ' +
-					'traegt.'
-			);
-			const fenster = zeilen.slice(index + 1, index + 1 + FENSTER).join('\n');
-			assert.ok(
-				fenster.includes(folgt),
-				`Ratsche verletzt: unter ${eintrag} steht kein \`${folgt}\` mehr. Der Eintrag ` +
-					'gehoert damit nicht mehr zu dem Baustein, fuer den er eingefroren wurde.'
-			);
-		});
-	}
 });
 
 describe('AC-3: Rueckdreh-Gegenprobe — ein fehlender Soll-Eintrag macht rot', () => {

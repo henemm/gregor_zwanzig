@@ -10,7 +10,7 @@
 //       („HH:MM:SS“, nur rastergültige Zeiten — eine rasterfremde Zeit lässt den vorhandenen Wert stehen),
 //       send_email/telegram/sms/premium_sms; alle übrigen Felder (Tagesfenster, Mail-Inhalt, Karte) bleiben.
 //     alarm: channels (vier Kanäle), channelThresholds (vier Kanäle), quietFrom/quietTo (aus = undefined),
-//       cooldownMinutes; officialWarningsEnabled, metricLevels, metricChannels bleiben.
+//       cooldownMinutes; officialWarningsEnabled bleibt.
 //   stand === undefined (Reiter nie bedient): Ausgabe gleich Eingabe.
 // Der POST entsteht danach wie heute über buildCreateTripPayload (dort geprüft: genau die Felder im Körper).
 //
@@ -36,7 +36,7 @@ function mitZustellung(rc: J, alarm: J, stand: J): { reportConfig: J; alarm: J }
 const RC = { day_window_start_hour: 4, day_window_end_hour: 19, email_format: 'compact', show_stability: true, morning_time: '07:00:00' };
 const START: ZustellungStand = standAusTrip({ id: '__new__', name: 'x', stages: [], report_config: undefined } as J);
 function alarm0(): J {
-	return { ...T.initialCreateTripAlarmState(), metricLevels: { wind: 'HIGH' } };
+	return { ...T.initialCreateTripAlarmState() };
 }
 function bedient(): ZustellungStand {
 	return {
@@ -100,7 +100,7 @@ describe('#3332 Test 2 (AC-2, AC-3): mitZustellung mischt den Stand in report_co
 		assert.equal(reportConfig.enabled, true);
 	});
 
-	test('Alarm-Kanäle, Dringlichkeit, Stille, Cooldown in den Alarm-Zustand; Metrik-Stufen und Warnungen bleiben', () => {
+	test('Alarm-Kanäle, Dringlichkeit, Stille, Cooldown in den Alarm-Zustand; Warnungen bleiben', () => {
 		const a0 = alarm0();
 		const { alarm } = mitZustellung(klon(RC), a0, bedient());
 		assert.equal(alarm.channels.email, false, 'Alarm-Kanal E-Mail (aus stand.alarme, nicht aus stand.briefing)');
@@ -112,7 +112,6 @@ describe('#3332 Test 2 (AC-2, AC-3): mitZustellung mischt den Stand in report_co
 		assert.equal(alarm.quietFrom, '22:30');
 		assert.equal(alarm.quietTo, '06:15');
 		assert.equal(alarm.cooldownMinutes, 45);
-		assert.deepEqual(alarm.metricLevels, { wind: 'HIGH' });
 		assert.equal(alarm.officialWarningsEnabled, a0.officialWarningsEnabled);
 	});
 

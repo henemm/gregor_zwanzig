@@ -3098,7 +3098,7 @@
       "kontext": "orte",
       "format": "editor",
       "pruefung": "editor_zeigt_an",
-      "test": "frontend/src/lib/components/compare-new/__tests__/p11_neuanlage_amtliche_warnungen.test.ts::p11 Vergleich anlegen: Reiter Wetter und Zustellung zeigen „an\"",
+      "test": "frontend/src/lib/components/compare-new/__tests__/p11_neuanlage_amtliche_warnungen.test.ts::p11 Vergleich anlegen: Reiter Wetter zeigt „an\", Alarm-Feld steht auf an",
       "ac": "Nachtrag Runde 7 Warnungen Neuanlage",
       "befund": "p11-1",
       "status": "gruen",

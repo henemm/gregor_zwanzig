@@ -3,9 +3,5 @@
 	"wertebereiche.gewitter_stufe.kein": "None",
 	"wertebereiche.gewitter_stufe.leicht": "Light",
 	"wertebereiche.gewitter_stufe.mittel": "Moderate",
-	"wertebereiche.gewitter_stufe.hoch": "High",
-	"wertebereiche.auswertung.min": "Minimum",
-	"wertebereiche.auswertung.max": "Maximum",
-	"wertebereiche.auswertung.avg": "Average",
-	"wertebereiche.auswertung.sum": "Total"
+	"wertebereiche.gewitter_stufe.hoch": "High"
 }

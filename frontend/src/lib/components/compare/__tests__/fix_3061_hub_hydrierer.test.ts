@@ -25,14 +25,12 @@ import { parse } from 'svelte/compiler';
 
 import type { ComparePreset } from '../../../types.ts';
 import { hydrateAlarmFieldsFromPreset } from '../compareHubHydration.ts';
-import { alarmePropsAus } from '../alarmePropsAus.ts';
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 import { materializeActiveMetricKeys } from '../../shared/weather-metrics-tab/compareMetricOrder.ts';
 import {
 	hydrateLayoutFieldsFromPreset,
 	hydrateWeatherMetricsFromPreset
 } from '../../shared/weather-metrics-tab/weatherMetricsCompareSave.ts';
-import { deriveActiveAlertMetricsFromCatalog } from '../../shared/alarme-tab/activeAlertMetricsFromCatalog.ts';
 import { getCompareDefaultOrder, loadCompareMetricCatalog } from '../../shared/wetter-tab/compareMetricCatalogLoader.ts';
 import { endpointFetch } from '../../shared/wetter-tab/__tests__/compareDefaultOrder2989Daten.ts';
 import {
@@ -50,7 +48,6 @@ const FIXTURE = resolve(FRONTEND, '..', 'tests', 'fixtures', 'einstellung_gleich
 
 register(pathToFileURL(join(FRONTEND, 'test-svelte-ssr-hooks.mjs')).href, pathToFileURL(FRONTEND + '/').href);
 const { render } = await import('svelte/server');
-const AlarmeTab = (await import(pathToFileURL(join(SHARED, 'AlarmeTab.svelte')).href)).default;
 const { locale } = await import(pathToFileURL(join(FRONTEND, 'src/lib/i18n/index.ts')).href);
 locale.set('de');
 
@@ -67,10 +64,6 @@ assert.ok(STANDARD.length > 0, 'Messaufbau: Standardfolge nicht geladen');
 
 const DATEN = JSON.parse(readFileSync(FIXTURE, 'utf-8'));
 const KATALOG = toCompareSelectionEntries(DATEN.kataloge.orte_api_compare_metrics);
-// Die aufgezeichnete Katalog-Antwort in editor_standard.json ist auf die Ausblick-Felder
-// gekuerzt; fuer die Alarm-Tabelle traegt hier die Boeen-Zeile ihr Register-Feld
-// `alertMetric` (Wert wie GET /api/compare/metrics, #1435 E1a-1).
-const ALARM_KATALOG = KATALOG.map((e) => (e.metric === 'gust_max_kmh' ? { ...e, alertMetric: 'wind_gust' } : e));
 const DEFAULT_SPALTEN =['temperature', 'precipitation', 'rain_probability', 'wind', 'gust', 'thunder'];
 
 
@@ -131,10 +124,10 @@ describe('#3061 Hub-Hydrierer behalten „nie eingestellt"', () => {
 
 // Issue #3276: „Ausblick im Editor = Mail" fuer den Ortsvergleich entfaellt mit der Bedienflaeche
 // (AC-1/AC-2 dieses Blocks pruefen den entfernten Ausblick-Block). Bestehen bleibt die
-// Reiter-Reihenfolge-Unabhaengigkeit der Hydrierer samt Alarm-Tabelle (AC-3).
+// Reiter-Reihenfolge-Unabhaengigkeit der Hydrierer (AC-3).
 describe('#3061 Hydrier-Reihenfolge (Ausblick-Block entfernt, #3276)', () => {
 	for (const [name, p] of [['Altbestand', ALTBESTAND], ['Vollauswahl', VOLLAUSWAHL]] as const) {
-		test(`AC-3: ${name} -- Reiter-Reihenfolge aendert die Grundauswahl nicht, Alarm-Tabelle hat Metriken`, async () => {
+		test(`AC-3: ${name} -- Reiter-Reihenfolge aendert die Grundauswahl nicht`, async () => {
 			const alarmZuerst: Record<string, unknown> = {};
 			alarmHydrierer(alarmZuerst, p());
 			await wetterHydrierer(alarmZuerst, p());
@@ -142,58 +135,12 @@ describe('#3061 Hydrier-Reihenfolge (Ausblick-Block entfernt, #3276)', () => {
 			await wetterHydrierer(wetterZuerst, p());
 			alarmHydrierer(wetterZuerst, p());
 			assert.deepEqual(alarmZuerst.activeMetricKeys, wetterZuerst.activeMetricKeys);
-			// #1320: die Empfindlichkeits-Tabelle materialisiert selbst.
-			for (const s of [alarmZuerst, wetterZuerst]) {
-				const zeilen = deriveActiveAlertMetricsFromCatalog(
-					materializeActiveMetricKeys((s.activeMetricKeys as string[] | null | undefined) ?? null),
-					ALARM_KATALOG as never
-				);
-				assert.ok(zeilen.length > 0, 'Alarm-Empfindlichkeits-Tabelle zeigt keine Metriken (#1320)');
-			}
 		});
 	}
 });
 
-// Adversary F001 (Fix-Loop): der AC-3-Test oben materialisiert selbst. Hier wird die
-// Empfindlichkeits-Tabelle dort gemessen, wo sie WIRKT: am serverseitig gerenderten
-// AlarmeTab (context="vergleich", Prop-Buendel des echten `alarmePropsAus` aus dem vom
-// echten Hub-Hydrierer befuellten Zustand). Der Beispiel-Alarm des Hubs ist entfernt (#3458).
-describe('#3061 AC-3 am Wirkort: Altbestand (activeMetricKeys=null) zeigt Alarm-Metriken', () => {
-	function renderAlarmeTab(wizardState: Record<string, unknown>): string {
-		return render(AlarmeTab as never, {
-			props: {
-				context: 'vergleich',
-				...alarmePropsAus(wizardState as never),
-				catalog: ALARM_KATALOG,
-				profileOverride: { premium_sms_allowed: false }
-			}
-		} as never).body;
-	}
-
-	test('AlarmeTab rendert fuer Altbestand die Tabelle mit Metrik-Zeilen, nicht „keine Metriken"', () => {
-		const s: Record<string, unknown> = {};
-		alarmHydrierer(s, ALTBESTAND());
-		assert.equal(s.activeMetricKeys, null, 'Messaufbau: Altbestand muss null tragen');
-		const html = renderAlarmeTab(s);
-		assert.ok(!html.includes('data-testid="alarme-no-metrics"'), 'Alarme-Reiter meldet „keine Metriken" (#1320)');
-		assert.ok(
-			!html.includes('data-testid="alarme-only-unalertable-hint"'),
-			'Alarme-Reiter meldet nur nicht alarmfaehige Groessen statt der Tabelle (#1320)'
-		);
-		assert.ok(html.includes('data-testid="alert-metric-level-table"'), 'Empfindlichkeits-Tabelle fehlt (#1320)');
-		const zeilen = [...html.matchAll(/data-testid="alert-metric-row-([a-z_]+)"/g)].map((m) => m[1]);
-		assert.deepEqual(zeilen, ['wind_gust'], `Tabellenzeilen ${JSON.stringify(zeilen)} statt der Vorgabemenge`);
-	});
-
-	test('AlarmeTab nennt fuer Altbestand die gewaehlten, nicht alarmfaehigen Groessen (dieselbe Materialisierung)', () => {
-		const s: Record<string, unknown> = {};
-		alarmHydrierer(s, ALTBESTAND());
-		const html = renderAlarmeTab(s);
-		const m = /data-testid="alarme-unalertable-metrics-hint"[^>]*>([\s\S]*?)<\/p>/.exec(html);
-		assert.ok(m, 'Hinweis auf nicht alarmfaehige Groessen der Vorgabemenge fehlt');
-		assert.ok(m![1].includes('Sonnenstunden'), `Hinweis nennt nicht die Vorgabemenge: ${m![1]}`);
-	});
-
+// #3969: die Faelle am gerenderten AlarmeTab sind mit ihm entfallen.
+describe('#3458: Hub ohne Beispiel-Alarm', () => {
 	// #3458: der Fall „Hub: Beispiel-Alarm (beispielAlarmRegeln an ZustellungTab) hat fuer Altbestand
 	// Regeln" entfaellt mit der Prop — der Beispiel-Alarm (Vorschau) ist aus dem Reiter Zustellung
 	// entfernt (ersetzt durch den Test-Alarm #3441). Die Hydrierer-Faelle oben bleiben.

@@ -492,7 +492,7 @@ export interface CompareFeldsatz {
 	// Issue #1745 A / #2293 S2: Premium-SMS-Briefing-Opt-in (Default AUS).
 	sendPremiumSms: boolean;
 	// Issue #2293 S2: Alarm-Kanal-Bestand; `undefined` = nie umgeschaltet
-	// (alarmePropsAus faellt dann auf den Neuanlage-Default zurueck).
+	// (der Reiter Zustellung faellt dann auf den Neuanlage-Default zurueck).
 	channels: AlertChannelState | undefined;
 	officialAlertsEnabled: boolean; // Issue #1040
 	radarAlertEnabled: boolean; // Issue #1041 Slice 2

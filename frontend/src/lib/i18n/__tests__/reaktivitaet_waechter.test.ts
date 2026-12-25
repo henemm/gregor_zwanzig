@@ -65,12 +65,6 @@ const BEREICHE: Record<string, string[]> = {
 		'routes/trips/[id]/',
 		'routes/trips/new/'
 	],
-	'F7 #2656 Alarme-Reiter, Alarm-Kanal-Picker, alerts-tab': [
-		'lib/components/shared/AlarmeTab.svelte',
-		'lib/components/shared/AlertChannelPicker.svelte',
-		'lib/components/shared/TelegramKurzstilToggle.svelte',
-		'lib/components/alerts-tab/'
-	],
 	'F10 #2659 Ortsvergleich-Hub, Anlegen, Orte, transponierte Uebersicht': [
 		'lib/components/compare/',
 		'lib/components/compare-new/',
@@ -192,22 +186,6 @@ describe('Bestand: Sprachwechsel ohne Neuladen erreicht jede Anzeige', () => {
 		// #3020 R2: OutputLayoutEditor geloescht (2 → 1), es bleibt die GPX-Seite.
 		assert.equal(dateien.length, 1, 'Messaufbau: GPX-Seite wird gescannt');
 		assert.equal(gezaehlt, 0);
-	});
-
-	test('Messaufbau F7: ohne die $locale-Lesung waeren zwei Ableitungen/Ausdruecke gemeldet', () => {
-		// AlarmeTab: Premium-SMS-Sperre (derived) und Gruppen-Ueberschrift (markup).
-		// #2793 S2b: der Richtwert-Hinweis der AlertMetricLevelRow (CAPE-title an
-		// der Δ-Schwellwert-Zelle) entfaellt mit der nur lesbaren Tabelle (3 -> 2).
-		const { dateien } = scanneEintraege(SRC, BEREICHE['F7 #2656 Alarme-Reiter, Alarm-Kanal-Picker, alerts-tab']);
-		// #1895 S4: die fuenf toten alerts-tab-Bausteine (AlertsTab, AlertCard,
-		// AlertMetricTable/-Row, AlertPresetSelector) sind entfernt (13 -> 8 Dateien).
-		assert.ok(dateien.length >= 8, `Messaufbau: nur ${dateien.length} Dateien`);
-		let gezaehlt = 0;
-		for (const rel of dateien) {
-			const q = (readFileSync(join(SRC, rel), 'utf8') as string).replace(/\(void \$locale, /g, '(');
-			gezaehlt += scanneKomponente(q, join(SRC, rel), SRC, rel).length;
-		}
-		assert.equal(gezaehlt, 2);
 	});
 
 	test('jede Ausnahme trifft noch einen Fund (keine toten Eintraege)', () => {

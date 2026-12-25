@@ -4,8 +4,7 @@
 // bekommen Warnungen im Briefing UND als Alarm; beide Felder reisen ausdruecklich `true`.
 //
 // Gemessen dort, wo es wirkt: Standard-Feldsatz des Anlege-Editors (CompareNewEditor startet
-// damit) -> Reiter Wetter (`standAusAbo`), Schritt Zustellung (`alarmePropsAus`, Wertprop des
-// AlarmeTab) und der echte POST-Rumpf (`buildNewComparePresetPayload`).
+// damit) -> Reiter Wetter (`standAusAbo`), Alarm-Feld des Feldsatzes und der echte POST-Rumpf (`buildNewComparePresetPayload`).
 // Trip-Pendant: trip-new/__tests__/fixloop3_c3_amtliche_warnungen_ein_eigentuemer.test.ts.
 //
 //   cd frontend && npm test -- src/lib/components/compare-new/__tests__/p11_neuanlage_amtliche_warnungen.test.ts
@@ -14,12 +13,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildNewComparePresetPayload, compareFeldsatzStandard } from '../../compare/compareEditorSave.ts';
-import { alarmePropsAus } from '../../compare/alarmePropsAus.ts';
 import { amtlicheWarnungenAn } from '../../shared/wetter-tab/amtlicheWarnungen.ts';
 import { standAusAbo, type AboSicht } from '../../shared/wetter-tab/wetterZustand.ts';
 import { aufgeloestVon } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 
-test('p11 Vergleich anlegen: Reiter Wetter und Zustellung zeigen „an"', () => {
+test('p11 Vergleich anlegen: Reiter Wetter zeigt „an", Alarm-Feld steht auf an', () => {
 	const wiz = compareFeldsatzStandard();
 	const abo = {
 		id: 'cmp-neu', profil: 'wandern', display_config: {},
@@ -27,7 +25,7 @@ test('p11 Vergleich anlegen: Reiter Wetter und Zustellung zeigen „an"', () => 
 		official_warnings: { enabled: wiz.officialWarningsEnabled }
 	} as unknown as AboSicht;
 	assert.equal(standAusAbo('vergleich', abo, aufgeloestVon(abo)).warnungenAn, true, 'Reiter Wetter');
-	assert.equal(alarmePropsAus(wiz).officialWarningsEnabled, true, 'Schalter im Schritt Zustellung zeigt „aus"');
+	assert.equal(wiz.officialWarningsEnabled, true, 'Alarm-Feld des Standard-Feldsatzes steht auf „aus"');
 });
 
 test('p11 Vergleich anlegen: POST traegt beide Warn-Felder ausdruecklich true', () => {

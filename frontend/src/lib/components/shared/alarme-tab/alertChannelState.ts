@@ -1,12 +1,11 @@
-// Issue #1258 Scheibe S2 — geteilter Alarme-Organism (ungewired).
-// Pure-Function-Kern fuer AlertChannelPicker.svelte: Neuanlage-Default
-// (Telegram/E-Mail an, SMS aus, NUR bei Neuanlage), Anzeige-Reihenfolge und
-// Warnhinweis bei null aktiven Kanaelen (AC-11).
+// Issue #1258 Scheibe S2 — reine Regeln der Alarm-Kanaele fuer Reiter Zustellung,
+// Anlegen und Speicherwege: Neuanlage-Default (Telegram/E-Mail an, SMS aus, NUR bei
+// Neuanlage) und Kanal-Schwellen. Die Kanal-Auswahl des alten Alarme-Bausteins ist
+// mit #3969 geloescht.
 //
-// Design: claude-code-handoff/current/jsx/corridor-editor.jsx:469-489
 // Spec: docs/specs/modules/issue_1258_alarme_tab_official_warnings.md (AC-11)
 
-import { tr, type MessageKey } from '../../../i18n/index.ts';
+import type { MessageKey } from '../../../i18n/index.ts';
 
 export interface AlertChannelState {
 	telegram: boolean;
@@ -17,11 +16,7 @@ export interface AlertChannelState {
 	premium_sms: boolean;
 }
 
-// Anzeige-Reihenfolge lt. Design (corridor-editor.jsx:487-489).
-// Issue #1745 A (D5): premium_sms steht DIREKT unter sms und VOR email —
-// identisch zur Anordnung im Versand-Reiter (ein SMS-Block).
-export const ALERT_CHANNEL_ORDER = ['telegram', 'sms', 'premium_sms', 'email'] as const;
-export type ChannelKind = (typeof ALERT_CHANNEL_ORDER)[number];
+export type ChannelKind = keyof AlertChannelState;
 
 // Neuanlage-Default — gilt NUR ohne uebergebenen Bestands-State (Neuanlage,
 // AC-11). Mit Bestand wird der Bestand uebernommen, fehlende Keys werden false
@@ -37,7 +32,7 @@ const NEW_ENTITY_DEFAULT: AlertChannelState = {
 	premium_sms: false
 };
 
-// Eine Quelle fuer Anzeige (Alarme-Reiter) UND Speicherung (Create-Rueckfall
+// Eine Quelle fuer Anzeige (Reiter Zustellung) UND Speicherung (Create-Rueckfall
 // Trip/Ortsvergleich): liefert immer eine Kopie des Neuanlage-Defaults.
 export function newEntityAlertChannelDefault(): AlertChannelState {
 	return { ...NEW_ENTITY_DEFAULT };
@@ -75,16 +70,6 @@ export function resolveAlertChannels(
 	};
 }
 
-/** Issue #2656 (F7): Katalogschluessel des Warnhinweises „kein Kanal" (Anzeige ueber $t). */
-export const NO_CHANNEL_WARNING_KEY: MessageKey = 'alarme.kanaele.kein_kanal';
-
-// Issue #1745 A (Landmine 4): premium_sms zaehlt hier MIT — ein Trip/Preset mit
-// AUSSCHLIESSLICH Premium-SMS zeigte sonst faelschlich "kein Kanal", waehrend
-// das Backend den Alarm sehr wohl zustellt (_effective_alert_channels, #1701).
-export function channelWarningNeeded(state: AlertChannelState): boolean {
-	return !state.telegram && !state.sms && !state.email && !state.premium_sms;
-}
-
 // ─────────────────────────────────────────────────────────────────────────
 // Issue #1461 S3b-2a — Kanal-Schwelle (ab welcher Dringlichkeit ein Kanal
 // eine Alarm-Meldung erreicht). Geschwister-Zustand zu AlertChannelState,
@@ -103,26 +88,11 @@ export interface AlertChannelThresholdState {
 	premium_sms: ChannelThreshold;
 }
 
-export const CHANNEL_THRESHOLD_LEVELS: ChannelThreshold[] = ['LOW', 'MODERATE', 'HIGH'];
-
 /** Issue #2656 (F7): Katalogschluessel je Stufe; die Anzeige im Markup ueber `$t`. */
 export const CHANNEL_THRESHOLD_KEYS: Record<ChannelThreshold, MessageKey> = {
 	LOW: 'alarme.kanaele.stufe.low',
 	MODERATE: 'alarme.kanaele.stufe.moderate',
 	HIGH: 'alarme.kanaele.stufe.high'
-};
-
-/** Stufen-Namen in der aktuellen Sprache (Lesezugriff je Aufruf, tr). */
-export const CHANNEL_THRESHOLD_LABELS: Record<ChannelThreshold, string> = {
-	get LOW() {
-		return tr(CHANNEL_THRESHOLD_KEYS.LOW);
-	},
-	get MODERATE() {
-		return tr(CHANNEL_THRESHOLD_KEYS.MODERATE);
-	},
-	get HIGH() {
-		return tr(CHANNEL_THRESHOLD_KEYS.HIGH);
-	}
 };
 
 // Issue #2801 (ADR-0131, PO 2026-11-28; loest den Einzelwert 'LOW' aus
@@ -153,18 +123,4 @@ export function resolveAlertChannelThresholds(
 		email: resolveChannelThreshold(existing?.email, 'email'),
 		premium_sms: resolveChannelThreshold(existing?.premium_sms, 'premium_sms')
 	};
-}
-
-// Adversary F003: die eigentliche Aenderungs-Logik hinter einem Klick auf
-// eine Stufe (AlertChannelPicker.svelte -> AlarmeTab.svelte
-// handleThresholdChange) liegt HIER als reine, direkt testbare Funktion,
-// statt nur inline im Svelte-Handler zu stehen — node:test kann Svelte-
-// Komponenten nicht mounten (ADR-0020), eine reine Funktion aber echt mit
-// Ein-/Ausgabewerten pruefen ("kann diese Einstellung aendern", AC-10).
-export function applyThresholdChange(
-	state: AlertChannelThresholdState,
-	kind: ChannelKind,
-	level: ChannelThreshold
-): AlertChannelThresholdState {
-	return { ...state, [kind]: level };
 }

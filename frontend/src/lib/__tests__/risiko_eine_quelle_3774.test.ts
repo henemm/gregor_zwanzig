@@ -82,9 +82,7 @@ const FREMDE_AMPEL_MODELLE = new Set([
 	// Wetter-Ampel: Rangfolge der Bänder und Alarm-ab-Stufe je Metrik.
 	'lib/components/shared/wetter-tab/ampelModell.ts',
 	// „Was steht wo"-Karte: Farbe je Band → Katalogschlüssel wetter.farbe.*.
-	'lib/components/shared/wetter-tab/wasStehtWoAnsicht.ts',
-	// Alarm-Reiter: Alarm-ab-Stufe je Metrik → Katalogschlüssel alarme.alarm_ab.stufe.*.
-	'lib/components/alerts-tab/AlertMetricLevelRow.svelte'
+	'lib/components/shared/wetter-tab/wasStehtWoAnsicht.ts'
 ]);
 const BEZUG = /[Rr]isk|Risiko|[Pp]ill/;
 

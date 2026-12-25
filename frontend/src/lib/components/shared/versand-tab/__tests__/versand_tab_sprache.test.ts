@@ -219,11 +219,11 @@ describe('Anker: jeder F6-Katalogwert ist als festes de/en-Literal verankert', (
 		});
 	}
 
-	test('statischer Gegencheck: Anker-Tabelle == Schluessel von versand.json + telegram_kurzstil.* (de und en)', () => {
+	test('statischer Gegencheck: Anker-Tabelle == Schluessel von versand.json (de und en)', () => {
 		const MSG = path.join(FRONTEND, 'src', 'lib', 'i18n', 'messages');
 		for (const lang of ['de', 'en']) {
 			const lade = (d: string) => Object.keys(JSON.parse(readFileSync(path.join(MSG, lang, d), 'utf-8')));
-			const schluessel = [...lade('versand.json'), ...lade('bausteine.json').filter((k) => k.startsWith('telegram_kurzstil.'))];
+			const schluessel = lade('versand.json');
 			assert.deepEqual([...schluessel].sort(), F6_ANKER.map(([k]) => k).sort(), `${lang}: Schluessel ohne Anker oder Anker ohne Schluessel`);
 		}
 		assert.equal(new Set(F6_ANKER.map(([k]) => k)).size, F6_ANKER.length, 'doppelte Anker');

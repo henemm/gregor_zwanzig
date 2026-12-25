@@ -1,13 +1,12 @@
 // TDD RED — Issue #3458 (S5b-2, Scheibe #2797): Alarm-Vorschau-Oberfläche entfernen.
-// Spec docs/specs/modules/fix_3458_alarm_vorschau_entfernen.md — AC-1, AC-2, AC-3, AC-4, AC-7 (Kern-Schicht).
+// Spec docs/specs/modules/fix_3458_alarm_vorschau_entfernen.md — AC-1, AC-2, AC-4, AC-7 (Kern-Schicht).
 //
 // Die Vorschau (Abschnitt „Beispiel-Alarm“ am Ende des Reiters Zustellung, Abschnitt „Beispiel-Warnung“
 // im Reiter Alarme, Knopf „Vorschau laden“) ist durch den Test-Alarm im Menü „Test schicken ▾“ (#3441)
 // ersetzt (PO-Entscheidung A14). Gemessen am ECHTEN serverseitigen Render (svelte/server) von
 //   shared/zustellung-tab/ZustellungTab.svelte (Hub, Trip und Orte),
 //   trip-new/TripNewEditor.svelte und compare-new/CompareNewEditor.svelte (Anlegen, Reiter Zustellung),
-//   shared/AlarmeTab.svelte (Anlegen, beide Kontexte),
-// an der Abschnittsliste alarmeTabSections, am Katalog DE/EN (Daten) und an den Exporten von api.ts
+// am Katalog DE/EN (Daten) und an den Exporten von api.ts
 // (dynamischer Import, kein Dateitext). Kein Mock.
 //
 // RED heute: BeispielAlarm/AlertPreviewCard sind eingebunden, 'sample' wird angehängt, Katalog trägt
@@ -22,8 +21,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FRONTEND, lade, renderKomponente, renderTrip, renderVergleichNeu, innen, sichtbarerText, tagsMitTestid } from './infoboxSsr.ts';
-import { alarmeTabSections } from '../alarme-tab/alarmeTabSections.ts';
-import { alarmePropsAus } from '../../compare/alarmePropsAus.ts';
 import * as modell from '../../molecules/testSchickenModell.ts';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -80,38 +77,7 @@ describe('#3458 AC-2 — Reiter Zustellung im Anlegen ohne Vorschau', () => {
 	}
 });
 
-describe('#3458 AC-3 — Reiter Alarme ohne Abschnitt „Beispiel-Warnung“', () => {
-	const ERWARTET = {
-		route: ['official-warnings', 'metric-levels', 'channels', 'cooldown', 'quiet-hours'],
-		vergleich: ['official-warnings', 'radar', 'metric-levels', 'channels', 'cooldown', 'quiet-hours']
-	} as const;
-	const OHNE_ZUSTELLUNG = { route: ['official-warnings', 'metric-levels'], vergleich: ['official-warnings', 'radar', 'metric-levels'] } as const;
-
-	for (const context of ['route', 'vergleich'] as const) {
-		test(`${context}: alarmeTabSections ohne 'sample', übrige Abschnitte in bisheriger Reihenfolge`, () => {
-			assert.deepEqual(alarmeTabSections(context), [...ERWARTET[context]]);
-			assert.deepEqual(alarmeTabSections(context, true), [...OHNE_ZUSTELLUNG[context]]);
-		});
-
-		test(`${context} (createMode): gerenderter Reiter ohne Beispiel-Warnung und Vorschau-Karte`, async () => {
-			const AlarmeTab = await lade('shared/AlarmeTab.svelte');
-			const wiz: Json = {
-				officialWarningsEnabled: true, radarAlertEnabled: false, activeMetricKeys: null, metricAlertLevels: {},
-				sendTelegram: true, sendSms: false, sendPremiumSms: false, channelThresholds: {}, telegramStyle: 'rich',
-				alertCooldownMinutes: 30, alertQuietFrom: '22:00', alertQuietTo: '07:00'
-			};
-			const props = context === 'route'
-				? { context, trip: { ...TRIP, id: '__new__', display_config: {} }, createMode: true, activeMetrics: [], metricLevels: {}, profileOverride: { premium_sms_allowed: true } }
-				: { context, ...alarmePropsAus(wiz), createMode: true, catalog: [], profileOverride: { premium_sms_allowed: true } };
-			const h = ohneKommentare(renderKomponente(AlarmeTab, props));
-			const ids = [...h.matchAll(/data-testid="alarme-section-([a-z-]+)"/g)].map((m) => m[1]);
-			assert.ok(ids.includes('official-warnings') && ids.includes('metric-levels'), `Messaufbau: Abschnitte fehlen ${JSON.stringify(ids)}`);
-			assert.ok(!ids.includes('sample'), `Abschnitt „sample“ noch gerendert: ${JSON.stringify(ids)}`);
-			assert.equal(anzahl(h, 'data-testid="alert-preview-card"'), 0, 'Vorschau-Karte im Reiter Alarme');
-			assert.ok(!sichtbarerText(h).includes('Beispiel-Warnung'), 'Text „Beispiel-Warnung“ im Reiter Alarme');
-		});
-	}
-});
+// AC-3 (Reiter Alarme ohne Beispiel-Warnung) ist mit dem alten AlarmeTab entfallen (#3969).
 
 describe('#3458 AC-7 — Katalog DE/EN ohne Vorschau-Schlüssel', () => {
 	for (const sprache of ['de', 'en'] as const) {

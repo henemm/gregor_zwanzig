@@ -121,9 +121,9 @@
 
 	// Register-Katalog der Auswahl (geteilter Promise-Cache): `wetterAbo` uebersetzt damit die Auswahl einer
 	// Vorlage ins Speicherformat. Scheitert der Abruf, bleibt er leer.
-	let alarmeCatalog = $state<CompareSelectionEntry[]>([]);
+	let metrikKatalog = $state<CompareSelectionEntry[]>([]);
 	onMount(() => {
-		void loadCompareSelectionEntries().then((k) => (alarmeCatalog = k), () => {});
+		void loadCompareSelectionEntries().then((k) => (metrikKatalog = k), () => {});
 	});
 
 	// ── Reiter Wetter im Anlegen (Issue #2794 S3a Teil-PR 3, AC-38) ─────────────
@@ -149,7 +149,7 @@
 			...(wetterAuswahl
 				? { active_metrics: wetterAuswahl }
 				: wiz.activeMetricKeys
-					? { active_metrics: toStoredActiveMetrics(wiz.activeMetricKeys, alarmeCatalog) }
+					? { active_metrics: toStoredActiveMetrics(wiz.activeMetricKeys, metrikKatalog) }
 					: {}),
 			ampel: wetterAmpel ?? { template: wiz.vorlageId }
 		},
@@ -592,7 +592,7 @@
 	</div>
 
 	<!-- Sticky-Footer (geteilter Baustein): Weiter-Aktion des Reiters, im letzten
-	     Schritt Alarme „Briefing aktivieren" (#1743; Mobile-Shell S2). -->
+	     Schritt Zustellung „Briefing aktivieren" (#1743; Mobile-Shell S2). -->
 	<EditorStickyFooter context="vergleich" testid="cm-mobile-cta" navClearance={false}>
 			{#if !canActivateNow}
 				<div style="display: flex; justify-content: center; margin-bottom: 8px;">

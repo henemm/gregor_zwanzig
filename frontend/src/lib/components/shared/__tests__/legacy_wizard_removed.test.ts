@@ -1,9 +1,8 @@
 // Dead-Code-Abbau Scheibe 2 (Issue #1215 + #1201)
 // Spec: docs/specs/modules/rework_1215_dead_code_scheibe2.md
 //
-// Beweist: alter Trip-Wizard + NewLocationWizard sind entfernt, die zwei
-// aktiv genutzten Bausteine (ChannelToggle, wizardHelpers) leben in shared/,
-// alle Importer zeigen auf den neuen Pfad, und die lebenden Nachbarn
+// Beweist: alter Trip-Wizard + NewLocationWizard sind entfernt, der
+// aktiv genutzte Baustein wizardHelpers lebt in shared/, und die lebenden Nachbarn
 // (helpers.ts, /trips/new, PresetHeader-Eintrag für Scheibe 3) sind intakt.
 // Datei-Existenz-/Inhalts-Checks folgen dem etablierten Muster der
 // Struktur-Tests (vgl. issue_462.test.ts, ehem. issue_518-Cleanup-Test).
@@ -24,57 +23,17 @@ const read = (p: string) => readFileSync(p, 'utf-8');
 
 // ── AC-1: Umzug nach shared/ ────────────────────────────────────────────────
 
-test('AC-1: ChannelToggle.svelte + wizardHelpers.ts (+Test) liegen in shared/', () => {
-	for (const f of ['ChannelToggle.svelte', 'wizardHelpers.ts']) {
-		assert.ok(
-			existsSync(join(COMPONENTS, 'shared', f)),
-			`shared/${f} fehlt — Umzugsgut aus trip-wizard/ (AC-1)`
-		);
-	}
+test('AC-1: wizardHelpers.ts (+Test) liegt in shared/', () => {
+	// ChannelToggle.svelte zog ebenfalls nach shared/ um und ist mit seinem letzten
+	// Importer (AlarmeTab) entfallen (#3969).
+	assert.ok(
+		existsSync(join(COMPONENTS, 'shared', 'wizardHelpers.ts')),
+		'shared/wizardHelpers.ts fehlt — Umzugsgut aus trip-wizard/ (AC-1)'
+	);
 	assert.ok(
 		existsSync(join(COMPONENTS, 'shared', '__tests__', 'wizardHelpers.test.ts')),
 		'shared/__tests__/wizardHelpers.test.ts fehlt — Test zieht mit um (AC-1)'
 	);
-});
-
-// Issue #1232 Scheibe 1: ChannelToggle-Nutzung (Amtliche-Warnungen-Toggles) ist
-// von alerts-tab/AlertsTab.svelte in shared/VersandTab.svelte umgezogen —
-// AlertsTab blieb reine Metrik-Level-Konfiguration (mit #1895 S4 als toter Code
-// entfernt). Importer-Liste angepasst,
-// Kernaussage (3 Verbraucher importieren aus shared/) bleibt bestehen.
-//
-// Issue #1232 Scheibe 2b (2026-07-12): Step5Versand.svelte wurde gelöscht
-// (ersetzt durch VersandTab context="vergleich" + die neue
-// CompareInhaltSection.svelte, die den ChannelToggle-Konsum übernimmt).
-// Der frühere maskPhone-Check auf Step5Versand prüfte einen bereits toten,
-// nie aufgerufenen Import — entfällt ersatzlos mit der Datei.
-//
-// Issue #1258 Scheibe S3 (D5): die Alert-Zustellungs-Sektion (inkl.
-// ChannelToggle-Konsum für die amtliche-Warnungen-Toggles) zog atomar aus
-// shared/VersandTab.svelte in shared/AlarmeTab.svelte um — VersandTab
-// importiert ChannelToggle seither nicht mehr, AlarmeTab übernimmt diesen
-// Importer-Slot.
-//
-// Issue #1258 Scheibe S4 (E5): CompareAlarmSection.svelte wurde durch den
-// geteilten AlarmeTab (context="vergleich") abgelöst und gelöscht — aus der
-// Importer-Liste entfernt, die verbleibenden 2 Importer sind unverändert.
-test('AC-1: alle 2 Importer nutzen den neuen shared/-Pfad, kein trip-wizard-Import mehr', () => {
-	const importers = [
-	// Issue #1360: CompareInhaltSection.svelte ist geloescht (Spec
-	// compare_layout_tab_dissolution Punkt 7) — Eintrag entfernt.
-		join(COMPONENTS, 'shared', 'AlarmeTab.svelte'),
-	];
-	for (const p of importers) {
-		const src = read(p);
-		assert.ok(
-			src.includes('$lib/components/shared/ChannelToggle.svelte'),
-			`${p} importiert ChannelToggle nicht aus shared/ (AC-1)`
-		);
-		assert.ok(
-			!src.includes('trip-wizard'),
-			`${p} referenziert noch trip-wizard (AC-1/AC-2)`
-		);
-	}
 });
 
 // ── AC-2/AC-3: Löschungen ───────────────────────────────────────────────────

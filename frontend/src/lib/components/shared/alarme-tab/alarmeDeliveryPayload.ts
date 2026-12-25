@@ -1,8 +1,8 @@
-// Issue #1258 Scheibe S2 — geteilter Alarme-Organism (ungewired).
+// Issue #1258 Scheibe S2 — Payload der Alarm-Zustellungsfelder.
 // Konsolidierte PUT-Payload fuer die Alarm-Zustellungsfelder (amtliche
 // Warnungen-Inhalt, amtliche-Warnungen-Trigger scharf via official_warnings,
-// Cooldown, Stille Stunden) — EIN Objekt fuer den einen $effect in
-// AlarmeTab.svelte (AC-12), analog versand-tab/alertDeliveryPayload.ts:34-42.
+// Cooldown, Stille Stunden) — EIN Objekt (AC-12); Aufrufer ist
+// das Trip-Anlegen (tripNewLogic.ts; der alte AlarmeTab ist gelöscht, #3969).
 //
 // official_warnings sendet bewusst NUR "enabled", KEIN "sources" — der
 // Server-RMW-Handler behaelt ein vorhandenes sources[] sonst nicht (S1-F002,
@@ -25,13 +25,12 @@
 //
 // Adversary Fix-Loop 1, F001 (S3): AlarmeScheduleTab.svelte hatte zwei
 // EIGENE saveController.schedule()-Aufrufer (Kanal-Toggle, Metrik-Level-
-// Aenderung) neben dem EINEN $effect in AlarmeTab.svelte — alle drei teilen
+// Aenderung) neben dem EINEN $effect in AlarmeTab.svelte (gelöscht, #3969) — alle drei teilten
 // sich denselben Ein-Slot-Debounce (saveStatusStore.svelte.ts:67-72), zwei
 // Aenderungen aus verschiedenen Quellen im 700ms-Fenster verwerfen die
 // erste Payload still. Fix: Kanaele (`channels`) und Metrik-Level
 // (`metricLevels`) sind jetzt Teil DIESER EINEN konsolidierten Payload —
-// AlarmeScheduleTab.svelte hat KEINE eigene Schreibquelle mehr (s.
-// AlarmeTab.svelte route-$effect).
+// es gibt KEINE zweite Schreibquelle mehr.
 //
 // `channels` ist PFLICHT (kein stiller Default, Laufzeit-Guard analog
 // officialWarningsEnabled: alle drei Kanal-Werte muessen echte booleans
@@ -74,8 +73,7 @@ export interface AlarmeDeliveryState {
 	// Issue #1461 S3b-2a: optional wie `metricLevels` (additiv) -- NUR wenn
 	// gesetzt, wird `alert_channel_thresholds` gesendet. So bleibt jeder
 	// bestehende Aufrufer, der dieses Feld (noch) nicht kennt, bit-identisch
-	// (kein stiller Zusatzkey in seiner Payload). AlarmeTab.svelte (route)
-	// setzt es immer.
+	// (kein stiller Zusatzkey in seiner Payload).
 	channelThresholds?: AlarmeChannelThresholdsState;
 	metricLevels?: Record<string, string> | undefined;
 	// Issue #1895 S3b1: Diff der Kanäle je Wettergröße (baueDiff), Top-Level nur wenn nicht leer.
@@ -117,7 +115,7 @@ export function buildAlarmeDeliveryPayload(state: AlarmeDeliveryState): object {
 		}
 	};
 	// Issue #1461 S3b-2a: nur gesetzt, wenn der Aufrufer die Kanal-Schwellen
-	// kennt (AlarmeTab.svelte route) -- alle drei Kanaele explizit (Muster
+	// kennt -- alle drei Kanaele explizit (Muster
 	// alert_channels), der Go-Handler haelt Bestandswerte fuer Kanaele, die
 	// HIER fehlen, ueber den Feld-Level-Merge selbst (AC-7).
 	if (state.channelThresholds !== undefined) {

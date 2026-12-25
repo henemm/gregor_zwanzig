@@ -24,8 +24,7 @@ import {
 	type CreateTripState,
 	type TabId,
 } from '../tripNewLogic.ts';
-// TDD RED — Issue #2277 Scheibe S1: initialCreateTripAlarmState()/applyAlarm*()
-// existieren in tripNewLogic.ts noch nicht. Namespace-Import statt Named-Import
+// Issue #2277 Scheibe S1: initialCreateTripAlarmState(). Namespace-Import statt Named-Import
 // (Muster docs/reference/gates_und_ratschen.md-Lehre "Import ueber Namespace"):
 // ein Named-Import eines nicht existierenden Exports scheitert beim Modul-Linking
 // und reisst ALLE Tests dieser Datei mit — auch die laengst gruenen oben. Ueber
@@ -245,7 +244,6 @@ describe('AC-7: buildCreateTripPayload — vollständiger POST-Payload, kein Dat
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Issue #2277 Scheibe S1 — Alarm-Schatten-State fuer /trips/new
-// (createMode-Ersatz fuer den Selbst-Speicherpfad von AlarmeTab.svelte)
 // ═══════════════════════════════════════════════════════════════════════════
 
 describe('initialCreateTripAlarmState — Startwert des Alarm-Schatten-States', () => {
@@ -257,55 +255,29 @@ describe('initialCreateTripAlarmState — Startwert des Alarm-Schatten-States', 
 		assert.equal(s.officialWarningsEnabled, true);
 	});
 
-	test('channels/channelThresholds kommen aus denselben geteilten Default-Funktionen wie AlarmeTab.svelte', () => {
+	test('channels/channelThresholds kommen aus denselben geteilten Default-Funktionen wie der Reiter Zustellung', () => {
 		const s = tripNewLogicNs.initialCreateTripAlarmState!();
 		assert.deepEqual(s.channels, resolveAlertChannels(undefined));
 		assert.deepEqual(s.channelThresholds, resolveAlertChannelThresholds(undefined));
 	});
 
-	test('metricLevels startet leer, Cooldown/Stille-Stunden sind nicht gesetzt', () => {
+	test('Cooldown/Stille-Stunden sind nicht gesetzt', () => {
 		const s = tripNewLogicNs.initialCreateTripAlarmState!();
-		assert.deepEqual(s.metricLevels, {});
 		assert.equal(s.cooldownMinutes, undefined);
 		assert.equal(s.quietFrom, undefined);
 		assert.equal(s.quietTo, undefined);
 	});
 });
 
-describe('applyAlarmChannelToggle/applyAlarmThresholdChange/applyAlarmMetricLevelChange — reine Delta-Funktionen', () => {
-	test('applyAlarmChannelToggle kehrt genau den einen genannten Kanal um', () => {
-		const s0 = tripNewLogicNs.initialCreateTripAlarmState!();
-		const s1 = tripNewLogicNs.applyAlarmChannelToggle!(s0, 'premium_sms');
-		assert.equal(s1.channels.premium_sms, !s0.channels.premium_sms);
-		assert.equal(s1.channels.telegram, s0.channels.telegram);
-		assert.equal(s1.channels.sms, s0.channels.sms);
-		assert.equal(s1.channels.email, s0.channels.email);
-	});
-
-	test('applyAlarmThresholdChange setzt den gespeicherten WERT ("HIGH"), nicht das Label ("hoch")', () => {
-		// Memory reference_alarm_schalter_zwei_bauarten_hinter_aehnlichen_testids:
-		// "hoch" ist nur CHANNEL_THRESHOLD_LABELS — der gespeicherte Wert ist 'HIGH'.
-		const s0 = tripNewLogicNs.initialCreateTripAlarmState!();
-		const s1 = tripNewLogicNs.applyAlarmThresholdChange!(s0, 'sms', 'HIGH');
-		assert.equal(s1.channelThresholds.sms, 'HIGH');
-		assert.equal(s1.channelThresholds.telegram, s0.channelThresholds.telegram);
-	});
-
-	test('applyAlarmMetricLevelChange setzt die Stufe NUR der genannten Metrik', () => {
-		const s0 = tripNewLogicNs.initialCreateTripAlarmState!();
-		const s1 = tripNewLogicNs.applyAlarmMetricLevelChange!(s0, 'wind_gust', 'sensibel');
-		assert.deepEqual(s1.metricLevels, { wind_gust: 'sensibel' });
-	});
-});
-
-describe('AC-5: vollständiger Anlege-Durchlauf — Rundreise ohne Verlust über die DREI echten Lesewege', () => {
-	// Premium-SMS an, eine Metrik-Stufe gesetzt, eine Kanal-Schwelle auf "hoch"
-	// (Wert 'HIGH') — ausschließlich über die drei reinen Reducer-Funktionen.
+describe('AC-5: vollständiger Anlege-Durchlauf — Rundreise ohne Verlust über die echten Lesewege', () => {
+	// Premium-SMS an, eine Kanal-Schwelle auf "hoch" (Wert 'HIGH').
 	function gebauterPayload() {
-		let alarm = tripNewLogicNs.initialCreateTripAlarmState!();
-		alarm = tripNewLogicNs.applyAlarmChannelToggle!(alarm, 'premium_sms');
-		alarm = tripNewLogicNs.applyAlarmThresholdChange!(alarm, 'sms', 'HIGH');
-		alarm = tripNewLogicNs.applyAlarmMetricLevelChange!(alarm, 'wind_gust', 'sensibel');
+		const start = tripNewLogicNs.initialCreateTripAlarmState!();
+		const alarm = {
+			...start,
+			channels: { ...start.channels, premium_sms: true },
+			channelThresholds: { ...start.channelThresholds, sms: 'HIGH' as const }
+		};
 		const payload = buildCreateTripPayload({ ...baseTripState(), alarm } as CreateTripState);
 		return { payload, alarm };
 	}
@@ -316,19 +288,16 @@ describe('AC-5: vollständiger Anlege-Durchlauf — Rundreise ohne Verlust über
 		assert.deepEqual(kanaele, alarm.channels);
 	});
 
+	test('#3969: display_config.metric_alert_levels reist weiter als leeres Objekt', () => {
+		const { payload } = gebauterPayload();
+		assert.deepEqual((payload.display_config as Record<string, unknown> | undefined)?.metric_alert_levels, {});
+	});
+
 	test('Kanal-Schwellen: trip.alert_channel_thresholds.sms === "HIGH"', () => {
 		const { payload } = gebauterPayload();
 		assert.equal(
 			(payload.alert_channel_thresholds as Record<string, string> | undefined)?.sms,
 			'HIGH'
-		);
-	});
-
-	test('Metrik-Level: trip.display_config.metric_alert_levels trägt die gesetzte Stufe', () => {
-		const { payload } = gebauterPayload();
-		assert.deepEqual(
-			(payload.display_config as Record<string, unknown> | undefined)?.metric_alert_levels,
-			{ wind_gust: 'sensibel' }
 		);
 	});
 
