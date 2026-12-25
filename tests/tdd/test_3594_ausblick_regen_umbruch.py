@@ -195,12 +195,12 @@ def test_ac6_keine_zeile_ueber_56_zeichen(zeilen, lang):
 def test_ac7_kurze_zeilen_ohne_regen_unter_schwelle_byte_gleich():
     stages = [_stage("Mo", regen=0.0), _stage("Di", regen=1.8, stunde=13)]
     assert _orte_zeilen(stages, "de") == [
-        "Mo  2/9°C  R–  12  ⚡–",
-        "Di  2/9°C  R1.8 · 13 Uhr  12  ⚡–",
+        "Mo  2/9°C  R–  W12  ⚡–",
+        "Di  2/9°C  R1.8 · 13 Uhr  W12  ⚡–",
     ]
     assert _orte_zeilen(stages, "en") == [
-        "Mo  2/9°C  R–  12  ⚡–",
-        "Di  2/9°C  R1.8 · 13:00  12  ⚡–",
+        "Mo  2/9°C  R–  W12  ⚡–",
+        "Di  2/9°C  R1.8 · 13:00  W12  ⚡–",
     ]
 
 

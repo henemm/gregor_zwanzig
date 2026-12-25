@@ -931,7 +931,9 @@ def _outlook_lines(
         pt, wt = tok["precip_token"], tok["wind_token"]
         # #3594: Regenzelle immer mit ``R`` (R1.8@13 / R1.6 / R–), kein ``mm``.
         precip_part = f"R{pt}" if pt != "-" else f"R{tok['precip_plain']}"
-        wind_part = f"W{wt}" if wt != "-" else tok["wind_str"]
+        # #3784: Windzelle wie Regen -- immer `W`, ohne Richtungskuerzel
+        # (SMS-Schreibweise `W40@13`); unter der Schwelle der Rohwert.
+        wind_part = f"W{wt}" if wt != "-" else f"W{tok['wind_plain']}"
         # Issue #1653: Tag/Nacht getrennt statt 24h-Peak -- Fall B zeigte
         # bisher nur das staerkere Nachtgewitter, das Tagesgewitter kam nie
         # durch.

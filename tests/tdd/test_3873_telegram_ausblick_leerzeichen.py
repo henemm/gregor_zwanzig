@@ -71,7 +71,7 @@ def test_ac3_umbruch_rechnet_mit_dem_leerzeichen():
     zeilen = _zeilen("de", temp_lo=-12.0, temp_hi=-10.0, precip_mm=131.0,
                      hourly_precip=_hv((11, 12.0), (14, 119.0)))
     assert zeilen == ["Fr 30.10.  -12.0/-10.0°C",
-                      "R12.0 · 11 Uhr (119.0 · 14 Uhr)  NW20.0  ⚡–"], zeilen
+                      "R12.0 · 11 Uhr (119.0 · 14 Uhr)  W20  ⚡–"], zeilen
 
 
 def test_etappen_vermerk_bleibt_unveraendert():
