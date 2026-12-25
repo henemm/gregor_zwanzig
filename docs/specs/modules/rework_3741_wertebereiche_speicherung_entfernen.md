@@ -135,7 +135,7 @@ sein letzter Produktions-Aufrufer war die hier entfernte Speicherung. Datei samt
 - **AC-6:** Given die HERKUNFT-Ratsche `context_herkunft_zweige_eingefroren.test.ts`, When der Eintrag `wertebereicheVergleichSpeicherung.ts:203` gestrichen und `EINGEFROREN_SOLL_ANZAHL` auf 1 gesetzt ist, Then stimmen Ratsche, Endbilanz-Spec und die Tests `ac2_endbilanz_deckt_alle_47_ab` und `endbilanz_summenzeile_stimmt` überein und sind grün.
 - **AC-7:** Given jede umgebaute Testdatei, When ein Fall entfällt, Then ist im Commit belegt, welcher lebende Test dasselbe Verhalten prüft, oder der Fall ist auf den lebenden Speicherweg umgestellt (keine ersatzlose Streichung eines Lebenden).
 - **AC-8:** Given der Frontend-Testlauf, `svelte-check`, Lint und Build, When sie nach dem Rückbau laufen, Then sind alle grün, und es sind keine Waisen-Dateien oder ungenutzte Importe entstanden.
-- **AC-9:** Given die Staging-Umgebung nach dem Deploy, When ein Wertebereich im Orte-Hub geändert und der Reiter gewechselt wird, Then bleibt die Änderung gespeichert (Reiterwechsel-Flush wirkt weiter) und es ändert sich nichts Sichtbares.
+- **AC-9 (nachgelagert):** Given die Staging-Umgebung nach dem Deploy, When ein Wertebereich im Orte-Hub geändert und der Reiter gewechselt wird, Then bleibt die Änderung gespeichert (Reiterwechsel-Flush wirkt weiter) und es ändert sich nichts Sichtbares.
 
 ## Test Plan
 
