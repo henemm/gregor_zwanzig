@@ -5,6 +5,7 @@ created: 2026-12-25
 updated: 2026-12-25
 status: draft
 version: "1.0"
+supersedes: []
 workflow: telegram-wind-einheitlich
 tags: [telegram, ausblick, renderer, "#3784"]
 ---
