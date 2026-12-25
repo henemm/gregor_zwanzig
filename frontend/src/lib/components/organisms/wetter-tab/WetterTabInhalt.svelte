@@ -96,16 +96,26 @@
 		vergleich: (a) => onCompareUpdate?.(a as ComparePreset)
 	};
 
+	/** #3725: Zahl der „Vorlage uebernehmen/zuruecksetzen“-Vorgaenge; erkennt eine Uebernahme waehrend eines Speicherns. */
+	let uebernahmen = 0;
+
 	function optionen(): SpeicherOptionen {
+		// Der Stand, aus dem die Nutzlast gebaut wird, wird erst beim Senden gelesen: der Zaehler wird dort gemerkt.
+		let bezug: number | undefined;
 		return {
 			client: api,
-			stand: () => stand!,
+			stand: () => {
+				bezug ??= uebernahmen; // erste Lesung = Aufbau der Nutzlast; der Trip-Teil liest spaeter noch einmal
+				return stand!;
+			},
 			vorlagen: () => daten!.vorlagen,
 			abo,
 			saveController,
 			enqueueHubWrite,
 			uebernehmen: (a, gesendet) => {
 				uebernahme[context](a);
+				// #3725: erfolgreich gespeichert (dieser Rueckruf laeuft nie im Anlegen): die Vorlagen-Folge ist geschrieben.
+				if (stand && bezug !== undefined && uebernahmen === bezug) stand = Z.ohneFolgeKennzeichen(stand);
 				karte?.nachFremdemSpeichern(gesendet);
 			},
 			placements: () => karte?.placementsZumMitspeichern(),
@@ -245,6 +255,7 @@
 		hinzu = name(id);
 	}
 	function vorlageSetzen(neu: Z.WetterStand): void {
+		uebernahmen++;
 		offen = null;
 		entwurf = null;
 		fehler = [];
