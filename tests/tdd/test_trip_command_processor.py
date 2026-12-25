@@ -284,7 +284,7 @@ class TestStartdatum:
         msg = _make_msg("### startdatum: not-a-date")
         result = p.process(msg)
         assert result.success is False
-        assert "ungueltig" in result.confirmation_body.lower() or "gueltig" in result.confirmation_body.lower()
+        assert "gültig" in result.confirmation_body.lower()
 
     def test_missing_value_returns_error(self):
         _save_test_trip()

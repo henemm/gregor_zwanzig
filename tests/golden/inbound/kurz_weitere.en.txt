@@ -43,7 +43,7 @@ UV no data
 15  12°C    18km/h   0.4mm  mid
 16  12°C    18km/h   0.4mm  mid
 ----- report_typ -----
-[[Golden Trip] Ungueltiger Report-Typ]
+[[Golden Trip] Ungültiger Report-Typ]
 
 Report-Typ 'abends' unbekannt. Erlaubt: morning, evening
 ----- hilfe_vergleich -----

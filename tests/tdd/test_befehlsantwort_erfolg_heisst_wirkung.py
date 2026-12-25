@@ -387,7 +387,7 @@ _ERNEUT = ("erneut", "again")
 #: ebenfalls "erneut", aber nie diesen Satz und stets "STATUS" -- ohne diese
 #: Schaerfung bliebe die Mutation "lokale Sperrbehandlung entfernen" unsichtbar,
 #: weil der zentrale Fang sie als Fehlerantwort tarnen wuerde.
-_SPERRE = ("gerade geaendert", "being changed right now")
+_SPERRE = ("gerade geändert", "gerade geaendert", "being changed right now")
 
 
 def _sperrtext(text: str) -> None:
@@ -398,7 +398,7 @@ def _sperrtext(text: str) -> None:
 
 #: AC-5/AC-8: die Antwort sagt explizit, dass der Befehl NICHT ausgefuehrt
 #: wurde -- der Nutzer soll es nicht aus "wird gerade geaendert" erschliessen.
-_NICHT_AUSGEFUEHRT = {False: "nicht ausgefuehrt", True: "not executed"}
+_NICHT_AUSGEFUEHRT = {False: "nicht ausgeführt", True: "not executed"}
 
 
 def _englisch_am_kanal(kanal: str) -> bool:

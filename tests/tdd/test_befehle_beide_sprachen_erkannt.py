@@ -104,7 +104,7 @@ _WORTE = {"de": {"ruhetag": "RESTDAY 2", "abbruch": "CANCEL", "kuerzel": "CODES"
 _ANTWORT = {
     ("ruhetag", "de"): "Ruhetag eingetragen: +2 Tage.",
     ("ruhetag", "en"): "Rest day added: +2 days.",
-    ("abbruch", "de"): "Reports fuer 'Golden Trip' deaktiviert.",
+    ("abbruch", "de"): "Reports für 'Golden Trip' deaktiviert.",
     ("abbruch", "en"): "Briefings for 'Golden Trip' turned off.",
     ("kuerzel", "de"): "Wetter: T Temperatur",
     ("kuerzel", "en"): "Weather: T temp",

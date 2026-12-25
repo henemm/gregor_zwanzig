@@ -83,7 +83,7 @@ ANKER: dict[str, tuple[str, str]] = {
         "Locations subscription '{preset_id}' has no locations configured."),
     "api.fehler.vergleich_orte_geloescht": (
         "Orte-Abo '{preset_id}' verweist auf gelöschte Orte. Ersetze die Orte im "
-        "Orte-Abo. (Orte {location_ids} nicht aufloesbar)",
+        "Orte-Abo. (Orte {location_ids} nicht auflösbar)",
         "Locations subscription '{preset_id}' points to deleted locations. Replace the locations "
         "in the subscription. (Locations {location_ids} not resolvable)"),
     "api.fehler.vergleich_datum_ungueltig": (
@@ -93,10 +93,10 @@ ANKER: dict[str, tuple[str, str]] = {
         "Body muss genau einen von 'changes', 'onsets' oder 'official' enthalten",
         "Body must contain exactly one of 'changes', 'onsets' or 'official'"),
     "api.fehler.vergleich_orte_fremd": (
-        "Orte {orte} gehoeren nicht zu diesem Orte-Abo",
+        "Orte {orte} gehören nicht zu diesem Orte-Abo",
         "Locations {orte} do not belong to this locations subscription"),
     "api.fehler.vergleich_keine_warnung": (
-        "Keine amtliche Warnung fuer die Orte dieses Orte-Abos",
+        "Keine amtliche Warnung für die Orte dieses Orte-Abos",
         "No official warning for the locations of this locations subscription"),
     "api.fehler.gpx_nur_gpx": (
         "Nur .gpx Dateien erlaubt, nicht '{filename}'",

@@ -286,7 +286,7 @@ def test_ac5_ruhetag_ohne_zukuenftige_etappe_meldet_nichts_zu_verschieben():
 
     GIVEN eine Korsika-Trip mit NUR der heutigen Etappe (Ortstag 21.08.),
     WHEN  ``### ruhetag`` um 00:30 Ortszeit im Mismatch-Fenster kommt,
-    THEN  meldet die Antwort "Keine zukuenftigen Etappen zum Verschieben"
+    THEN  meldet die Antwort "Keine zukünftigen Etappen zum Verschieben"
           (success=False) und die Etappe bleibt auf dem 21.08. Vor dem Fix galt
           sie als verschiebbar und wanderte auf den 22.08.
     """
@@ -302,7 +302,7 @@ def test_ac5_ruhetag_ohne_zukuenftige_etappe_meldet_nichts_zu_verschieben():
         "AC-5: die heutige Etappe wurde als zukuenftig behandelt — "
         f"{ergebnis.confirmation_body!r}"
     )
-    assert "Keine zukuenftigen Etappen zum Verschieben" in ergebnis.confirmation_body, (
+    assert "Keine zukünftigen Etappen zum Verschieben" in ergebnis.confirmation_body, (
         f"AC-5: unerwarteter Text — {ergebnis.confirmation_body!r}"
     )
     assert danach.stages[0].date == D21, (
