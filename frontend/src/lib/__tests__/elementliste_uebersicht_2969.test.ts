@@ -150,7 +150,8 @@ const ALT_ANZAHL = ALT_ANZAHL_3251 + 184 - 180 + 174;
 // #3438 (Ganzseite Wetter, 28.11.; Mockup geändert): +32 IDs, keine entfallen, kein Inhalt geändert, 62 nur ordnung —
 // 16 Stift-Knöpfe im Kopf („Name bearbeiten“, „Region bearbeiten“, trip/orte × 4 Zustände) und 16 Chips „Nicht im
 // Briefing“ (trip +3, orte +5, je Zustand normal/luecken: Liste vollständig in Katalog-Reihenfolge). Diff je ID geprüft.
-const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
+// #3988 (25.12.): +8 IDs, Zeilen Grünbereich und Alarm-Satz von Nullgrad-/Schneefallgrenze (je normal/luecken).
+const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32 + 8;
 // #3441 (Test-Alarm): im Abschnitt test-menue tragen die 16 Zeilen „Test-Alarm“ und ihr Untertitel (alle Kontexte
 // und Zustände) jetzt i18n_key, text_en und luecke false. Keine ID neu oder entfallen, Anzahl gleich, sonst byte-gleich.
 // #3241 (Metrik-Zeile EN, 28.11.; vorher a227cb93…0d75c1): im Abschnitt metriken tragen 12 Zeilen („mm · Summe“,
@@ -179,11 +180,13 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // Schlüssel gleichen Wortlauts, 18 bekommen erstmals einen (wetter.hinweis.*), 8 („Sichtweite“, „Nullgradgrenze“)
 // kommen aus dem Metriknamen-Schnappschuss, 2 („Maximum“) aus wetter.hinweis.uv_index (EN „maximum“ wie live).
 // Keine ID neu oder entfallen, Reihenfolge, Lücken (44) und Mockup-Hash gleich (Diff je ID geprüft).
-const ALT_SHA = 'cab9f0816b08f08bff9732eeeb6bfaad93a68806ab9c9ab7d241d4e27cb1ad2e';
+// #3988 (25.12.; vorher cab9f081…cb1ad2e, Mockup-Hash vorher fe3d80aa…f142eb4): Einheit „m rel.“ bei Nullgrad- und
+// Schneefallgrenze (#3947) im Mockup nachgezogen: 4 Untertitel geändert, 8 Zeilen neu, keine entfallen (Diff je ID geprüft).
+const ALT_SHA = 'c30e48ddc38ce0e87ee83e3a8391ac32c4489b599f90d639fc9c2d3dec05991b';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
 // #3642: vier Metrikzeilen ohne „(Gehzeit)“ (vorher 74379dab…d502dceb).
-const MOCKUP_HASH = 'sha256:fe3d80aa60ffe7d13c4a5f203ce8437bb25ec3952bbc9cd35d2f58d22f142eb4';
+const MOCKUP_HASH = 'sha256:0b7f5033a1f0ff8b68f897734a774b1063dfcc267552aa0d3357ad3eabc7e77e';
 
 test('AC-1: 16 Übersicht-Einträge (Trip/Orte × 4 Zustände × Titel/Satz), Abschnitt abschnittskopf, DE/EN aus dem Katalog', () => {
 	const e = uebersicht();
