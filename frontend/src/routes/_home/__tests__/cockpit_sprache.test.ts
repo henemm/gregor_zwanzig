@@ -158,7 +158,7 @@ describe('Englische Anker (feste Literale aus Spec und Glossar)', () => {
 	test('Cockpit Trip: Next delivery, Overview, Open trip, Plural changes/change, multi-day trip', () => {
 		const s = sichtbarerText(enNachDe('cockpit_trip'));
 		for (const a of ['Next delivery', 'Open trip →', 'Channels', 'Quick actions', 'Live · Day 2 of 3', '2 changes', '1 change',
-			'1 completed multi-day trip', '2 stages', '1 location comparison running alongside'])
+			'1 completed multi-day trip', '2 stages', '1 locations subscription running alongside'])
 			exakt(s, a);
 		assert.match(s, /Overview · Thu/);
 		assert.equal(trFor('en', 'home.cockpit.eyebrow'), 'Overview · {datum}');

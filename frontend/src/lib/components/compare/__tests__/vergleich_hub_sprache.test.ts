@@ -387,8 +387,8 @@ describe('AC-4: zwei Nutzer, zwei Sprachen, eigener Vergleich, sprachunabhaengig
 		assert.equal(b.lang, 'de');
 		assert.equal(a.fremd?.status, 404, 'A liest den Vergleich von B');
 		assert.equal(b.fremd?.status, 404, 'B liest den Vergleich von A');
-		assert.equal(a.fremd?.body?.message, 'Location comparison not found');
-		assert.equal(b.fremd?.body?.message, 'Orts-Vergleich nicht gefunden');
+		assert.equal(a.fremd?.body?.message, 'Locations subscription not found');
+		assert.equal(b.fremd?.body?.message, 'Orte-Abo nicht gefunden');
 		hat(a.seite, 'Anna Tirol');
 		hat(a.seite, 'Runs automatically');
 		hat(a.seite, 'Overview');

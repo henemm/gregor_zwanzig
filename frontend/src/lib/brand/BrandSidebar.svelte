@@ -16,7 +16,7 @@
 	const NAV_ITEMS = [
 		{ id: 'home', label: 'Startseite', icon: 'home' },
 		{ id: 'trips', label: 'Meine Trips', icon: 'trip' },
-		{ id: 'compare', label: 'Orts-Vergleich', icon: 'compare' },
+		{ id: 'compare', label: 'Orte', icon: 'compare' },
 		{ id: 'archive', label: 'Archiv', icon: 'archive' }
 	] as const;
 
