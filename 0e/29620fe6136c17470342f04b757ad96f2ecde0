@@ -1,0 +1,89 @@
+{
+  "verified_commit": "0e29620fe6136c17470342f04b757ad96f2ecde0",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/new:AC-1",
+      "evidence": "s3a2794-teil4a-mandanten auf Staging (DE, alle F\u00e4lle gr\u00fcn): Trip durchgeklickt, mit Standardwerten und mobil angelegt, corridors leer, keine Empfindlichkeiten, Ampel beider Wege gleich; EN: beide Wege mit eigener Pr\u00fcfspec, 19 Gr\u00f6\u00dfen, keine Altwerte",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/new:AC-2",
+      "evidence": "Orte durchgeklickt und mit Standardwerten angelegt (DE und EN): corridors leer, kein ideal_ranges/metric_alert_levels, Ampel gleich",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/new:AC-3",
+      "evidence": "Gr\u00f6\u00dfe gust entfernt, Schritt verlassen und wieder betreten, gespeichert: 7 statt 8 Gr\u00f6\u00dfen, gust fehlt, nichts hinzugekommen",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/new:AC-4",
+      "evidence": "/api/metrics angehalten: Knopf Standardwerte gesperrt; nach Freigabe des Katalogs frei. Ohne Wettergr\u00f6\u00dfen ebenfalls frei",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/compare/new?from=:AC-5",
+      "evidence": "Kopie einer Quelle mit Altwerten: corridors, ideal_ranges, metric_alert_levels und Auswahl gleich der Quelle",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips und /compare:AC-6",
+      "evidence": "Bestand mit Altwerten im Reiter Wetter ge\u00e4ndert (gust entfernt), gespeichert: alle drei Altfelder unver\u00e4ndert, Trip und Orte",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/api/trips, /api/compare/presets:AC-7",
+      "evidence": "Zwei Konten legen je Trip und Orte an: jeder sieht nur eigene Eintr\u00e4ge (403/404 fremd, Listen getrennt), alle ohne Altwerte",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    }
+  ],
+  "verified_at": "2026-12-25T14:07:21.626035+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: 7/7 ACs gr\u00fcn",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3964-alarm-mail-pruefer-alarm-ab": {
+      "verdict": "VERIFIED: 7/7 ACs gr\u00fcn",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T14:07:21.626035+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
