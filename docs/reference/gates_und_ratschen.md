@@ -682,7 +682,9 @@ fünf `WeatherMetricsTab.svelte`-Einträge gestrichen** — sie wurden von `:545
 unverändert an Position, ohne neue Fesselung (alter, positionsbasierter Vertrag, wie bei
 `versandVergleichSpeicherung.ts:221` in S6e) (beide Einträge mit #3389 entfernt, zusammen mit
 den toten `…SpeicherungAktiv`-Exporten; die Ratsche führte danach 8 Einträge; seit #3969,
-Löschung von `AlarmeTab.svelte`, noch 2, `BLEIBT_MIT_INHALT` entfiel dabei als leer)) aller produktiven
+Löschung von `AlarmeTab.svelte`, noch 2, `BLEIBT_MIT_INHALT` entfiel dabei als leer; seit #3741, Löschung
+der toten Wertebereiche-Speicherung samt Weiche `wertebereicheVergleichSpeicherung.ts:203`, noch 1
+(`EINGEFROREN_SOLL_ANZAHL = 1`))) aller produktiven
 `context ===`/`context !==`-Verzweigungen unter `shared/` und vergleicht sie zur Testlaufzeit
 gegen den eingefrorenen Zählbefehl (`grep -rn 'context ===\|context !=='`, ohne Tests und
 Kommentare). Die Liste ist **nicht** aus dem Verzeichnis abgeleitet, sondern als Array im

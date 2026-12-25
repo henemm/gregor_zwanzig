@@ -725,8 +725,10 @@ S3b, ADR-0109; Kennungen/Umleitung: `navigation.md`). **Stand seit #2794 S3a
 Teil-PR 4a:** Der frühere geteilte `shared/corridor-editor/CorridorEditor.svelte`
 (samt Mobile-Variante, HorizonChip(s), MetricCheckbox, MetricGroup,
 MetricsEditorContextBar, `corridorPropsAus`) ist entfernt; die Logikmodule
-`corridorEditorState.ts`, `compareMetricCatalogLoader.ts`,
-`wertebereicheVergleichSpeicherung.ts` liegen unverändert in `shared/wetter-tab/`.
+`corridorEditorState.ts`, `compareMetricCatalogLoader.ts` liegen unverändert in
+`shared/wetter-tab/`; `wertebereicheVergleichSpeicherung.ts` enthält seit #3741 nur noch den
+Reiterwechsel-Guard `sichereSelbstSpeichererVorReiterwechsel` (Aufrufer `CompareTabs.svelte`) — die
+frühere Wertebereiche-Speicherung ist entfernt, gespeichert wird über `wetterTabSpeicherung.ts`.
 Beim Anlegen (Trip und Orts-Briefing) werden seit #3982 keine Wertebereiche mehr
 vorbelegt; Bewertung entsteht allein als Ampel im Schritt Wetter.
 *Historisch (vor 4a):* Gemountet wurde darin
