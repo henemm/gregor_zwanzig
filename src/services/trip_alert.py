@@ -147,7 +147,9 @@ def _as_aware_utc(value: Optional[datetime]) -> Optional[datetime]:
 
 
 def _change_to_capture_dict(change: WeatherChange) -> dict:
-    """Rohe Aenderungswerte im ChangePayload-Schema (#1948, AC-1/AC-9)."""
+    """Rohe Aenderungswerte im ChangePayload-Schema (#1948, AC-1/AC-9).
+
+    #2875: Ampel-Felder (art, stufe_von, stufe_bis) unveraendert uebernommen."""
     return {
         "metric": change.metric,
         "old_value": change.old_value,
@@ -157,6 +159,9 @@ def _change_to_capture_dict(change: WeatherChange) -> dict:
         "severity": change.severity.value,
         "direction": change.direction,
         "segment_id": change.segment_id,
+        "art": change.art,
+        "stufe_von": change.stufe_von,
+        "stufe_bis": change.stufe_bis,
     }
 
 
