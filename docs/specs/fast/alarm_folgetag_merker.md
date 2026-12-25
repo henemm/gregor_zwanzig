@@ -3,6 +3,7 @@ entity_id: alarm_folgetag_merker
 type: fast
 created: 2026-12-25
 status: implemented
+supersedes: []
 ---
 
 # Mini-Spec: Alarm-Merker gilt nur für den Etappentag, für den er gemeldet wurde

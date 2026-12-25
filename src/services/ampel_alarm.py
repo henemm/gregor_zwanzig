@@ -29,6 +29,7 @@ from enum import Enum
 from typing import Optional
 
 from app.models import AlertMetric, ChangeSeverity, ThunderLevel, WeatherChange
+from utils.timezone import local_dt
 
 RANG = {"green": 0, "yellow": 1, "orange": 2, "red": 3}
 _ALARM_AB_RANG = {"yellow": 1, "orange": 2, "red": 3}  # "never" -> kein Rang
@@ -252,7 +253,7 @@ def _merker_tag(eintrag: dict, zone) -> Optional[str]:
     if eintrag.get("stage_date"):
         return str(eintrag["stage_date"])
     try:
-        return datetime.fromisoformat(eintrag["reported_at"]).astimezone(zone or timezone.utc).date().isoformat()
+        return local_dt(datetime.fromisoformat(eintrag["reported_at"]), zone or timezone.utc).date().isoformat()
     except (KeyError, TypeError, ValueError):
         return None
 
