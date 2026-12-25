@@ -7,7 +7,7 @@ Datum: 2026-12-25 22:05
 - [x] **AC-2:** Given dieselbe Etappe in UTC−7 mit Regen 5 mm am Ortsvortag um 18 Uhr und trockenem Etappentag, When `trend_zeile` die Ausblickzeile baut, Then enthält `hourly_precip` für 18 Uhr keinen Wert größer 0 aus dem Vortag. — Beleg: Wirkort: `trend_zeile` ist der echte Aufrufpfad der Tests
 - [x] **AC-3:** Given eine Etappe in Europe/Vienna (östlich von UTC) mit identischer Zeitreihe vor und nach dem Fix, When `trend_zeile` die Ausblickzeile baut, Then sind alle Felder der Zeile wertgleich zum Stand vor dem Fix. — Beleg: Wirkort: `trend_zeile` ist der echte Aufrufpfad der Tests
 - [x] **AC-4:** Given ein Gewitter am Etappentag selbst um 15 Uhr Ortszeit in UTC−7, When `trend_zeile` die Ausblickzeile baut, Then bleibt das Gewitter um 15 Uhr in `hourly_thunder` erhalten (Filter entfernt nur fremde Ortstage). — Beleg: Wirkort: `trend_zeile` ist der echte Aufrufpfad der Tests
-- [ ] **AC-5:** Given der Fix ist auf Staging, When ein Trip-Briefing für einen Trip in einer Zone westlich von UTC zugestellt wird, Then meldet die Ausblickzeile nur Stunden des Etappentags und `briefing_mail_validator.py` endet mit Exit 0 (nachgelagert).
+- [ ] **AC-5 (nachgelagert):** Given der Fix ist auf Staging, When ein Trip-Briefing für einen Trip in einer Zone westlich von UTC zugestellt wird, Then meldet die Ausblickzeile nur Stunden des Etappentags und `briefing_mail_validator.py` endet mit Exit 0 (nachgelagert). — NACHGELAGERT
 
 ## Dialog
 
@@ -19,8 +19,48 @@ Datum: 2026-12-25 22:05
 **Adversary:** Wirkort: `trend_zeile` ist der echte Aufrufpfad der Tests (kein Mock, SegmentWeatherData konstruiert); die Wirkung auf die Zeile (hourly_thunder, hourly_precip, Gewitter-Zelle) wird am Ergebnis geprueft, nicht nur an der Hilfsfunktion. AC-3 Wien: Referenz ist build_outlook_row ungefiltert, wertgleich geprueft. Nachweis-Luecken: F001 Bezugstag-Quelle (Beginn erstes vs. Ende letztes Segment) ist mit Ein-Segment-Etappen am selben Ortstag nicht unterscheidbar, Mutation ueberlebt; F002 fail-soft-Zweig (Segment ohne start_time, leere Liste) hat keinen Test. Beide Luecken sind Testschwaechen, Produktionscode verhaelt sich nach Sonde spec-konform. AC-5 ist nachgelagert (Staging, briefing_mail_validator), hier nicht beweisbar.
 **Implementierer:** (offen)
 
+### Runde 3 (Nachpruefung F001/F002)
+**Adversary:** Nach Ergaenzung von 4 Tests: 8 passed. Mutation (c) letztes Segment/end_time -> test_f001_zwei_segmente_ueber_ortsmitternacht_bezug_ist_erster_beginn rot; (c2) end_time des ersten Segments -> derselbe Test rot; fail-soft durch direkten Zugriff -> test_f002_ohne_segment_bleibt_reihe_ungefiltert rot; leere Liste ungeschuetzt -> test_f002_leere_segmentliste_kein_fehler rot. Original per diff identisch, git diff --stat -- src leer. F001 und F002 behoben.
+**Implementierer:** Tests ergaenzt, App-Code unveraendert.
+
 ## Herkunft der Vorbedingungen
 
 <!-- vom Prüfer auszufüllen, siehe `precondition_origins.py` -->
 
 ## Verdict
+**VERIFIED** - AC-1 bis AC-4 bewiesen, F001/F002 in Runde 3 geschlossen (Mutationen rot), AC-5 nachgelagert.
+
+## Code-Referenzen
+
+Code reference: src/services/trip_report_scheduler.py:433 (`_nur_etappentag`, Filter auf Ortstag des Etappenbeginns)
+Code reference: src/services/trip_report_scheduler.py:468 (Aufruf in `trend_zeile`)
+
+## Geprüfte Dateien
+
+- sha256:b04855a30e02d5e61b07b70f6e35d75c554f3abc9b0238e12c2c0a6fac443f47  src/services/trip_report_scheduler.py
+
+## Prüfbasis
+
+- base: 6529b7417f11489ad3b99a04dcd1eeaa3f77a600
+- blob:5928dbf2301a4eaddb32d84b1fd72b3183a8abe4  src/services/trip_report_scheduler.py
+- fp:19a3d7191a0c02040e8bf0ba3ca42604a7873e9b09dcc3acbb9469cc96e9e0fb  src/services/trip_report_scheduler.py
+
+## Geprüfte Dateien
+
+- sha256:b04855a30e02d5e61b07b70f6e35d75c554f3abc9b0238e12c2c0a6fac443f47  src/services/trip_report_scheduler.py
+
+## Prüfbasis
+
+- base: 6529b7417f11489ad3b99a04dcd1eeaa3f77a600
+- blob:5928dbf2301a4eaddb32d84b1fd72b3183a8abe4  src/services/trip_report_scheduler.py
+- fp:19a3d7191a0c02040e8bf0ba3ca42604a7873e9b09dcc3acbb9469cc96e9e0fb  src/services/trip_report_scheduler.py
+
+## Geprüfte Dateien
+
+- sha256:b04855a30e02d5e61b07b70f6e35d75c554f3abc9b0238e12c2c0a6fac443f47  src/services/trip_report_scheduler.py
+
+## Prüfbasis
+
+- base: 5bded1dbd8b35437a76440ae4a7b6e1e44e94e0e
+- blob:5928dbf2301a4eaddb32d84b1fd72b3183a8abe4  src/services/trip_report_scheduler.py
+- fp:19a3d7191a0c02040e8bf0ba3ca42604a7873e9b09dcc3acbb9469cc96e9e0fb  src/services/trip_report_scheduler.py

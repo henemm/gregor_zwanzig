@@ -3,6 +3,7 @@ entity_id: fix_3918_ausblick_utc_west
 type: fast
 created: 2026-12-25
 status: draft
+supersedes: []
 ---
 
 # Mini-Spec: Trip-Ausblick westlich von UTC auf den Ortstag der Etappe begrenzen
@@ -55,7 +56,7 @@ Temperatur-Extrema (`build_day_window_points`, segmentgefenstert).
 - **AC-2:** Given dieselbe Etappe in UTC−7 mit Regen 5 mm am Ortsvortag um 18 Uhr und trockenem Etappentag, When `trend_zeile` die Ausblickzeile baut, Then enthält `hourly_precip` für 18 Uhr keinen Wert größer 0 aus dem Vortag.
 - **AC-3:** Given eine Etappe in Europe/Vienna (östlich von UTC) mit identischer Zeitreihe vor und nach dem Fix, When `trend_zeile` die Ausblickzeile baut, Then sind alle Felder der Zeile wertgleich zum Stand vor dem Fix.
 - **AC-4:** Given ein Gewitter am Etappentag selbst um 15 Uhr Ortszeit in UTC−7, When `trend_zeile` die Ausblickzeile baut, Then bleibt das Gewitter um 15 Uhr in `hourly_thunder` erhalten (Filter entfernt nur fremde Ortstage).
-- **AC-5:** Given der Fix ist auf Staging, When ein Trip-Briefing für einen Trip in einer Zone westlich von UTC zugestellt wird, Then meldet die Ausblickzeile nur Stunden des Etappentags und `briefing_mail_validator.py` endet mit Exit 0 (nachgelagert).
+- **AC-5 (nachgelagert):** Given der Fix ist auf Staging, When ein Trip-Briefing für einen Trip in einer Zone westlich von UTC zugestellt wird, Then meldet die Ausblickzeile nur Stunden des Etappentags und `briefing_mail_validator.py` endet mit Exit 0 (nachgelagert).
 
 ## Test Plan
 
