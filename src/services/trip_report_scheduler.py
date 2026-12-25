@@ -430,6 +430,19 @@ def _gewitter_ausgefallen(sw) -> bool:
         getattr(dp, "thunder_gap", False) for dp in getattr(reihe, "data", None) or ())
 
 
+def _nur_etappentag(points: list, seg_weather: list, tz) -> list:
+    """#3918: nur Punkte des Ortskalendertags der Etappe (Ortsdatum des Beginns
+    des ersten Segments in ``tz``). Der Abruf laeuft tageweise in UTC und reicht
+    westlich von UTC in Ortsvor- und Ortsfolgetag; der Ausblick kennt je Punkt
+    nur die Ortsstunde. Ohne Segment-Startzeit ungefiltert (fail-soft)."""
+    beginn = getattr(getattr(seg_weather[0], "segment", None), "start_time", None) \
+        if seg_weather else None
+    if beginn is None:
+        return points
+    tag = local_dt(beginn, tz).date()
+    return [dp for dp in points if local_dt(dp.ts, tz).date() == tag]
+
+
 def trend_zeile(
     stage_trip, agg, seg_weather: list, weekday: str, tz, *,
     report_type: str, lang: Lang = "de", bezug_m: Optional[float] = None,
@@ -452,10 +465,10 @@ def trend_zeile(
     # wie die Gewitter-Vorschau (#1651).
     from app.day_window import resolve_configured_window
 
-    _flat_points = [
+    _flat_points = _nur_etappentag([
         dp for sw in seg_weather if sw.timeseries is not None
         for dp in sw.timeseries.data
-    ]
+    ], seg_weather, tz)
     dc = getattr(stage_trip, "display_config", None)
     _rc = getattr(stage_trip, "report_config", None)
     _win_start, _win_end = resolve_configured_window(
