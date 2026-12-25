@@ -1381,18 +1381,16 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.de.txt": {
-   "sha256": "1d00609ae0e38c651a7967a0f1b644ec6f133337785037e8b08d5c71d22d67c8",
+   "sha256": "a469793a1224b1c7ff83cd3329e59b23cdfb7f62024a9d30640dddf9a159f81b",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-25",
+   "beleg": "#3784"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "e75218a7b56a45c5fe21a8e5823fde50f7885464fcf881e42b177981a956ee69",
+   "sha256": "79f318ae63cde95fe8adcd46b6306bb591839e95be48f010a5ad816590918a15",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3712",
-   "notiz": "Trip-Telegram erste Nachricht mit Achtung-Block, Auf einen Blick mit Einheiten, aufklappbare Datenhinweise, Ausblick als pre; PO-Ja 04.12.2026 auf Vorschauseite (Inhalt im Issue-Kommentar)"
+   "datum": "2026-12-25",
+   "beleg": "#3784"
   },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",

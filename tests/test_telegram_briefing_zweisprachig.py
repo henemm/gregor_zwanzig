@@ -241,7 +241,7 @@ def _stage(d: date) -> dict:
 def test_ac8_ausblick_datum_aus_i18n_kern(lang, kopf, datum):
     zeilen = _outlook_lines([_stage(date(2025, 10, 30))], lang=lang, ampel=AMPEL_ALLGEMEIN)
     assert zeilen[0] == kopf
-    assert zeilen[1] == f"{datum}  5.0/15.0°C  R–  NW20.0  ⚡–"
+    assert zeilen[1] == f"{datum}  5.0/15.0°C  R–  W20  ⚡–"
 
 
 def test_ac8_ausblick_in_der_englischen_briefing_bubble():

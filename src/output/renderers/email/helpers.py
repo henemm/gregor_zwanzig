@@ -1057,6 +1057,8 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
     wk = stage.get("wind_kmh", 0) or 0
     wd = stage.get("wind_dir", "") or ""
     wind_str = f"{wd}{wk}" if wd else f"{wk}"
+    # #3784: Rohwert ohne Richtung (Telegram-Ausblick schreibt `W{wert}`).
+    wind_plain = f"{wk:g}"
 
     # Thunder
     thunder = (stage.get("thunder", "NONE") or "NONE").upper()
@@ -1165,6 +1167,7 @@ def format_trend_tokens(stage: dict, *, lang: Lang = "de", ampel: dict) -> dict:
         "precip_str": precip_str,
         "precip_plain": precip_plain,
         "wind_str": wind_str,
+        "wind_plain": wind_plain,
         "thunder_word": t_data["word"],
         "thunder_plain": t_data["plain"],
         # Issue #640: @-time tokens (single source of truth)
