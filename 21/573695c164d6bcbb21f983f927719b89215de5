@@ -1,0 +1,61 @@
+{
+  "verified_commit": "21573695c164d6bcbb21f983f927719b89215de5",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/trips/new, /compare/new, /trips/<id>, /compare/<id>",
+      "evidence": "Playwright gegen Staging 21573695c: 16 Durchlaeufe Anlegen und Bearbeiten (Trip/Orte, de/en, 1280/390 px, hell/dunkel), Reiter Wetter und Zustellung: keine rohen Textschluessel oder Platzhalter, html lang passend, keine Konsolenfehler, kein alarme-tab. Bilder stichprobenweise angesehen (5 von 64).",
+      "workflow": "refactor-3969-alarme-baustein-loeschen"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/trips/<id>?tab=zustellung, /compare/<id>?tab=zustellung",
+      "evidence": "Zwei frische Pruefkonten (de, en), je Trip und Orte: Alarm Telegram und Premium-SMS, Dringlichkeit, Stille Stunden, Alarm ab Boeen geklickt, gespeichert, neu geladen, per API bestaetigt; fremdes Objekt lesen/schreiben 403/404, eigener Stand unveraendert. Einschraenkung: Telegram und Premium-SMS galten nur durch ergaenzte Profil-Lesung im Browser als verbunden.",
+      "workflow": "refactor-3969-alarme-baustein-loeschen"
+    },
+    {
+      "ac": "Zusatz",
+      "status": "PASS",
+      "url": "/trips/new, /compare/new",
+      "evidence": "In #3969 geaenderte Staging-Specs: feat-1745-a 2/2 und kanal-je-wettergroesse-block 5/5 gruen.",
+      "workflow": "refactor-3969-alarme-baustein-loeschen"
+    }
+  ],
+  "verified_at": "2026-12-25T04:33:52.856700+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-5 und AC-6 auf Staging gemessen, de und en",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "refactor-3969-alarme-baustein-loeschen": {
+      "verdict": "VERIFIED: AC-5 und AC-6 auf Staging gemessen, de und en",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T04:33:52.856700+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
