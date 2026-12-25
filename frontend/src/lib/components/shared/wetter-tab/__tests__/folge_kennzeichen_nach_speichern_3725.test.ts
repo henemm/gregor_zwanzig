@@ -187,6 +187,8 @@ describe('#3725 AC-6: Anlege-Modus lässt folgeNeu gesetzt', () => {
 });
 
 describe('#3725 AC-8: „Zurücksetzen“ schreibt die Vorlagen-Folge (Dauertest für F002)', () => {
+	// Ein echter Klick ist im Pruefstand nicht moeglich (Instanz-Skript ohne DOM, VorlageKarte wird nicht gerendert). `zuruecksetzen()`
+	// wertet den Rueckruf `onZuruecksetzen` aus, den WetterTabInhalt.svelte dem Knopf der VorlageKarte WIRKLICH uebergibt.
 	test('route: Knopf „Zurücksetzen“ sendet einen PUT mit der Vorlagen-Folge', async () => {
 		const { r, speichern } = await reiter('route');
 		const vorlage = nurAlte(Z.mitVorlage(r.u.stand, r.u.stand.vorlageId, VORLAGEN, 'route', {}).auswahl);

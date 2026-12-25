@@ -114,8 +114,8 @@
 			enqueueHubWrite,
 			uebernehmen: (a, gesendet) => {
 				uebernahme[context](a);
-				// #3725: erfolgreich gespeichert (Anlegen speichert nicht): die Vorlagen-Folge ist geschrieben.
-				if (!createMode && stand && bezug !== undefined && uebernahmen === bezug) stand = Z.ohneFolgeKennzeichen(stand);
+				// #3725: erfolgreich gespeichert (dieser Rueckruf laeuft nie im Anlegen): die Vorlagen-Folge ist geschrieben.
+				if (stand && bezug !== undefined && uebernahmen === bezug) stand = Z.ohneFolgeKennzeichen(stand);
 				karte?.nachFremdemSpeichern(gesendet);
 			},
 			placements: () => karte?.placementsZumMitspeichern(),

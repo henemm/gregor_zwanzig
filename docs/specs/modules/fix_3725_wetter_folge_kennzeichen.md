@@ -6,6 +6,7 @@ updated: 2026-12-25
 status: draft
 version: "1.0"
 workflow: wetter-folge-kennzeichen-3725
+supersedes: []
 tags: [frontend, wetter-reiter, vorlage, nebenbefund-3368]
 ---
 
@@ -99,6 +100,8 @@ Neue Datei `frontend/src/lib/components/shared/wetter-tab/__tests__/folge_kennze
 
 - Heute schreibt kein Pfad `order` außerhalb des Reiters; das Risiko ist latent, die Änderung ist Vorsorge ohne sichtbare Wirkung für Nutzer.
 - Ein „Zurücksetzen“ auf dieselbe Vorlage ohne Änderung der Signatur löst kein Speichern aus; das Kennzeichen bleibt dann bis zum nächsten Speichern stehen (bestehendes Verhalten, nicht Gegenstand).
+- Bei 412 mit erfolgreichem Neuladen ersetzt `neuGeladen` den Stand ohnehin vollständig aus dem Server-Abo; das Löschen des Kennzeichens ist dort folgenlos.
+- Im Anlege-Modus läuft der Rückruf `uebernehmen` nie (der Anlege-Speicherer ruft nur `anlegen`), daher gibt es dort keinen eigenen Schutz; AC-6 sichert das Verhalten ab.
 
 ## Changelog
 
