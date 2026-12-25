@@ -81,6 +81,23 @@ UNGUELTIG = {
     "art_ohne_stufe_bis": {"art": "sprung", "stufe_von": "orange"},
     "stufen_ohne_art": {"stufe_von": "yellow", "stufe_bis": "orange"},
     "stufe_ohne_art": {"stufe_bis": "orange"},
+    # Gegenprobe F001: eng benachbarte, plausibel klingende Werte (Mengen nicht aufweichen).
+    "art_x": {"art": "x", "stufe_von": "yellow", "stufe_bis": "orange"},
+    "art_warnung": {"art": "warnung", "stufe_von": "yellow", "stufe_bis": "orange"},
+    "art_umlaut": {"art": "verschärfung", "stufe_von": "yellow", "stufe_bis": "orange"},
+    "stufe_von_never": {"art": "verschaerfung", "stufe_von": "never", "stufe_bis": "orange"},
+    "stufe_bis_never": {"art": "entwarnung", "stufe_von": "orange", "stufe_bis": "never"},
+    "stufe_leer": {"art": "sprung", "stufe_von": "", "stufe_bis": "orange"},
+}
+
+# Gegenprobe F002: Werte, die keine Zeichenkette sind.
+NICHT_TEXT = {
+    "art_liste": {"art": [], "stufe_von": "yellow", "stufe_bis": "orange"},
+    "art_objekt": {"art": {}, "stufe_von": "yellow", "stufe_bis": "orange"},
+    "stufe_von_liste": {"art": "verschaerfung", "stufe_von": [], "stufe_bis": "orange"},
+    "stufe_bis_objekt": {"art": "verschaerfung", "stufe_von": "yellow", "stufe_bis": {}},
+    "stufe_zahl": {"art": "verschaerfung", "stufe_von": 1, "stufe_bis": "orange"},
+    "stufe_ohne_art_liste": {"stufe_von": ["yellow"]},
 }
 
 
@@ -358,3 +375,28 @@ def test_fremder_nutzer_bekommt_404_auch_mit_ampel_feldern(client, nutzer, weg, 
     fremd = _post(client, weg, b, body, entity)
     assert fremd.status_code == 404, f"{weg}: {fremd.status_code} {fremd.text[:300]}"
     assert "Geheim" not in fremd.text, fremd.text
+
+
+@pytest.mark.parametrize("weg", ["trip", "route", "vergleich"])
+@pytest.mark.parametrize("fall", list(NICHT_TEXT))
+def test_nicht_text_ampel_felder_liefern_422_nie_500(client, nutzer, weg, fall):
+    """AC-5 (Gegenprobe F002) GIVEN eine Art oder Stufe, die keine Zeichenkette ist /
+    WHEN eine der drei Vorschau-Routen / THEN 422, nie 500. Trip und ``kind=route``
+    weist schon das Eingabemodell (``str | None``) mit seiner Standard-422 ab;
+    ``kind=vergleich`` (freier Koerper) liefert ``ampel_feld_ungueltig`` statt
+    ``alarm_body_ungueltig`` in Kontosprache."""
+    entity = VERGLEICH_ID if weg == "vergleich" else TRIP_ID
+    antworten = {lang: _post(client, weg, uid, _ungueltig_body(weg, NICHT_TEXT[fall]), entity)
+                 for lang, uid in nutzer.items()}
+    for lang, resp in antworten.items():
+        assert resp.status_code == 422, f"[{lang}] {weg}/{fall}: {resp.status_code} {resp.text[:300]}"
+        if weg != "vergleich":
+            continue
+        data = resp.json()
+        assert data.get("code") == "ampel_feld_ungueltig", f"[{lang}] {weg}/{fall}: {data!r}"
+        detail = data.get("detail")
+        assert isinstance(detail, str) and detail.strip(), data
+        for token in ("verschaerfung", "sprung", "entwarnung", "green", "yellow", "orange", "red"):
+            assert token in detail, f"[{lang}] erlaubter Wert {token!r} fehlt im Text: {detail!r}"
+    if weg == "vergleich":
+        assert antworten["de"].json()["detail"] != antworten["en"].json()["detail"]

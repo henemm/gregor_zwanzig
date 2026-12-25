@@ -92,10 +92,13 @@ def validate_ampel_fields(art: Any, stufe_von: Any, stufe_bis: Any) -> None:
     ``art``. Verstoss -> ``ValueError`` mit Code ``ampel_feld_ungueltig``."""
     if art is None and stufe_von is None and stufe_bis is None:
         return
-    if art not in AMPEL_ARTEN or stufe_von not in RANG or stufe_bis not in RANG:
+    werte = (art, stufe_von, stufe_bis)
+    gueltig = all(isinstance(w, str) for w in werte) and (
+        art in AMPEL_ARTEN and stufe_von in RANG and stufe_bis in RANG)
+    if not gueltig:  # Nicht-Text (Liste, Objekt, Zahl) ist ungueltig, nie TypeError
         raise fehler_mit_code(
             ValueError, "ampel_feld_ungueltig",
-            art=art, stufe_von=stufe_von, stufe_bis=stufe_bis,
+            **{k: "—" if w is None else w for k, w in zip(("art", "stufe_von", "stufe_bis"), werte)},
             arten=", ".join(AMPEL_ARTEN), stufen=", ".join(RANG),
         )
 
