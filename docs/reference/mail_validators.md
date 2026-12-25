@@ -1142,7 +1142,9 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
   fehlt ⇒ aus dem Betreff (`[Name] Segment|Etappe|Stage|Ziel|km …` = Trip, sonst Vergleich).
 - **Vier Prüfgruppen**, je HTML- und Textteil:
   1. **Struktur:** je Ereignis Kopfzeile; Stundenzeilen `HH:MM | alt → neu` höchstens 6,
-     zeitlich aufsteigend; bei Kappung (6 Zeilen mit ungleichen Abständen) die Hinweiszeile
+     zeitlich aufsteigend (seit 2026-12-25, #3954: ein Rücksprung über Mitternacht, z. B.
+     `23:00 → 00:00`, ist erlaubt, Schrittweiten rechnen modulo 24 h; mehr als ein Rücksprung,
+     eine doppelte Uhrzeit oder ein Rückgang um weniger als 12 h bleibt Unordnung); bei Kappung (6 Zeilen mit ungleichen Abständen) die Hinweiszeile
      „betroffen HH:MM–HH:MM“; Überschrift „Stunden (vorher → jetzt)“ genau dann, wenn eine
      Zeile einen Vorher-Wert trägt.
   2. **Form je Metrik:** Trip wie der Versandpfad (`_alert_format_modes`): Einfach gibt es an
@@ -1166,6 +1168,11 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      Farbwörter im Satz müssen zum Paar passen (auch „weiter rot,“ beim Sprung und
      „Entwarnung …: von orange auf grün“). Zahlen mit Tausenderzeichen je Sprache
      („5.000 m“ / „5,000 m“). Gewitter (Stufe) wird nicht gefärbt geprüft.
+     Seit 2026-12-25 (#3954): Ein Farbpaar gilt, wenn das nachgebildete Produkt es für einen
+     Rohwert im Rundungsbereich des angezeigten Werts liefern kann (Puffer/Hysterese je Metrik,
+     Tabelle `_PUFFER`; Nachkommastellen `_STELLEN`); keine pauschale Toleranz. Die Einzel-Karte
+     mit Label „Temp“/„Temp · °C“ (DE/EN) zählt wie Tagestief bzw. Tageshöchst; die Seite steht
+     im Alarm-Satz, nicht in der Pfeilrichtung.
   4. **Ereignis-Menge (gemessen am Versandpfad, `ampel_alarm.alarmfaehige_felder`):** ein
      Ereignis gibt es nur zu einer Metrik, deren **„Alarm ab“ nicht „nie“** ist
      (`ampel.metrics[mid].alarm_ab` vor Vorlage; Vorlage überall orange, UV-Index nie,
@@ -1178,6 +1185,9 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
      jede Metrik, sonst nur die gewählten Schlüssel (`gust_max_kmh`, `precip_sum_mm`,
      `temp_min_c` … oder `{metric_id, aggregation}`).
      `alert_rules` und `metric_alert_levels` schalten **keine** Ampel-Metrik ein oder aus.
+     Seit 2026-12-25 (#3954): Ungültige Einträge in `display_config.metrics` (z. B. ohne gültige
+     `metric_id`) verwirft der Prüfer wie der Lader (`_gueltige_metrik_eintraege`); bleibt nichts
+     übrig, ist die Liste leer.
      HTML- und Textteil tragen dieselben Ereignisse (Satz, Farbpaar, Stunden); „N Änderungen
      seit dem Briefing“ (Betreff, HTML, Text) nennt genau ihre Zahl, „N über Schwelle“ bzw.
      „N Werte über der Alarm-Schwelle“ höchstens sie; eine Mail ohne Ereignis besteht nie.
