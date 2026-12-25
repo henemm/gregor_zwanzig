@@ -30,6 +30,7 @@ from services.validator_render_service import (
     render_alert_preview,
     render_compare_email_preview,
     render_sms_fidelity_preview,
+    validate_ampel_fields,
     validate_change_severity,
 )
 
@@ -133,6 +134,10 @@ class ChangePayload(BaseModel):
     severity: str  # "minor" | "moderate" | "major"
     direction: str  # "increase" | "decrease" | "above" | "below"
     segment_id: str
+    # Issue #2875: Ampel-Farbwechsel wie im Versand (additiv, None = Delta-Alarm).
+    art: str | None = None  # "verschaerfung" | "sprung" | "entwarnung"
+    stufe_von: str | None = None  # "green" | "yellow" | "orange" | "red"
+    stufe_bis: str | None = None
 
 
 class SegmentTimePayload(BaseModel):
@@ -278,6 +283,7 @@ def alert_preview(
     if body.changes:
         _validate_change_metrics(body.changes, user_id)
         _validate_change_severity(body.changes, user_id)
+        _validate_change_ampel(body.changes, user_id)
         _validate_onset_shift(body.changes, user_id)
         _validate_change_segment_ids(trip_obj, body.changes, user_id, bezugstag)
         if not body.segment_times:
@@ -386,6 +392,15 @@ def _validate_change_metrics(changes: "list[ChangePayload]", user_id: str) -> No
     for c in changes:
         if c.metric not in known:
             raise api_fehler(422, "metrik_unbekannt", user_id, metric=c.metric)
+
+
+def _validate_change_ampel(changes: "list[ChangePayload]", user_id: str) -> None:
+    """Issue #2875: Ampel-Felder pruefen -- dieselbe Funktion wie im Compare-Zweig."""
+    for c in changes:
+        try:
+            validate_ampel_fields(c.art, c.stufe_von, c.stufe_bis)
+        except ValueError as e:
+            raise api_fehler_aus(e, 422, user_id)
 
 
 def _validate_change_severity(changes: "list[ChangePayload]", user_id: str) -> None:

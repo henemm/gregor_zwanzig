@@ -15,6 +15,7 @@
   "api.fehler.metrik_unbekannt": "Unknown metric '{metric}' in changes",
   "api.fehler.alarm_body_ungueltig": "Invalid alert body: {grund}",
   "api.fehler.schwere_unbekannt": "Unknown severity '{severity}' in changes, allowed values: {erlaubt}",
+  "api.fehler.ampel_feld_ungueltig": "Invalid traffic-light fields in changes (art '{art}', stufe_von '{stufe_von}', stufe_bis '{stufe_bis}'): art must be one of {arten} and needs stufe_von and stufe_bis from {stufen}, levels without art are not allowed",
   "api.fehler.zeitstempel_ohne_zone": "Timestamp '{timestamp}' in nowcast_frames is not an ISO timestamp with time zone",
   "api.fehler.onset_tagesbezug_unvollstaendig": "Day offset without weekday abbreviation: {feld} is missing",
   "api.fehler.onset_shift_null": "Onset shift of '{metric}' is {sekunden} s, below the smallest reporting threshold of {grenze} s",

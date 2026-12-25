@@ -41,6 +41,7 @@ from output.renderers.sms_trip import SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY
 from output.tokens.builder import build_token_line
 from output.tokens.dto import DailyForecast, HourlyValue, MetricSpec, NormalizedForecast
 from output.tokens.render import render_line_with_survivors
+from services.ampel_alarm import RANG  # Issue #2875: Stufen der Ampel
 from services.fehler_code import fehler_mit_code  # Issue #2219
 from services.rain_extent import RainZone  # Issue #2051 S2b
 from utils.timezone import local_fmt, to_utc, tz_for_coords
@@ -78,6 +79,27 @@ def validate_change_severity(severity: Any) -> None:
         raise fehler_mit_code(
             ValueError, "schwere_unbekannt",
             severity=severity, erlaubt=", ".join(SCHWERE_ERLAUBT),
+        )
+
+
+AMPEL_ARTEN = ("verschaerfung", "sprung", "entwarnung")
+
+
+def validate_ampel_fields(art: Any, stufe_von: Any, stufe_bis: Any) -> None:
+    """Issue #2875: EINE Pruefung der Ampel-Felder fuer Trip- und Compare-Zweig.
+    Alle drei leer = Delta-Alarm wie bisher. Sonst: ``art`` aus ``AMPEL_ARTEN``
+    und beide Stufen aus ``RANG`` (green/yellow/orange/red), keine Stufe ohne
+    ``art``. Verstoss -> ``ValueError`` mit Code ``ampel_feld_ungueltig``."""
+    if art is None and stufe_von is None and stufe_bis is None:
+        return
+    werte = (art, stufe_von, stufe_bis)
+    gueltig = all(isinstance(w, str) for w in werte) and (
+        art in AMPEL_ARTEN and stufe_von in RANG and stufe_bis in RANG)
+    if not gueltig:  # Nicht-Text (Liste, Objekt, Zahl) ist ungueltig, nie TypeError
+        raise fehler_mit_code(
+            ValueError, "ampel_feld_ungueltig",
+            **{k: "—" if w is None else w for k, w in zip(("art", "stufe_von", "stufe_bis"), werte)},
+            arten=", ".join(AMPEL_ARTEN), stufen=", ".join(RANG),
         )
 
 
@@ -228,6 +250,9 @@ def render_alert_preview(
                 severity=ChangeSeverity(c.severity),
                 direction=c.direction,
                 segment_id=c.segment_id,
+                stufe_von=c.stufe_von,  # Issue #2875: Ampel-Felder wie im Versand
+                stufe_bis=c.stufe_bis,
+                art=c.art,
             )
             for c in body.changes
         ]

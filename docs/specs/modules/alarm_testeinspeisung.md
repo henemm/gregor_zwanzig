@@ -355,3 +355,4 @@ jq -nc --argjson nf "$(jq -c '.payload' "$CAPTURE")" '{nowcast_frames: $nf}' | \
 ## Changelog
 
 - 2026-08-18: Initial spec created (Scheibe S2 aus #1948, Tech-Lead-Design-Entscheide 2026-08-18).
+- 2026-12-25: Issue #2875: `ChangePayload` nimmt additiv die optionalen Ampel-Felder `art`, `stufe_von`, `stufe_bis` an (Trip- und Vergleich-Zweig). Gesetzt, rendert die Vorschau Ampel-Satz und SMS-Farbpaar wie der Versand; ungültige Angaben ⇒ `422 ampel_feld_ungueltig`. Details: `docs/reference/api_contract.md` Section 22.5, Spec `docs/specs/fast/alarm-vorschau-ampelfelder.md`.
