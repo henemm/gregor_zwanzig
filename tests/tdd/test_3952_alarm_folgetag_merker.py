@@ -113,3 +113,33 @@ def test_ac5_ohne_etappentag_gilt_der_merker_unveraendert():
                        "reported_at": "2020-01-01T10:00:00+00:00"}}
     assert _bezug(feld, alt, "Ziel", zustand) == {"unten": (-4.0, None)}
     assert _bezug(feld, alt, "Ziel", zustand, "2026-07-21") == alt
+
+
+def _bezug_mit(eintrag: dict, tag: str = "2026-07-21", zone=None):
+    from services.ampel_alarm import _bezug
+
+    feld = type("F", (), {"field": "temp_night_min_c"})()
+    return _bezug(feld, {"unten": (-1.0, None)}, "Ziel", {NACHT: eintrag}, tag, zone)
+
+
+def test_merker_desselben_tages_ist_bezug():
+    """Mutationsfund F001: der Merker vom selben Etappentag gilt als Bezug."""
+    erwartet = {"unten": (-4.0, None)}
+    assert _bezug_mit({"last_reported_value": -4.0, "stage_date": "2026-07-21"}) == erwartet
+
+
+def test_altmerker_ortsdatum_zaehlt_in_der_zone():
+    """Mutationsfund F002: 23:30 UTC ist in Ortszeit (UTC+2) schon der Folgetag."""
+    from zoneinfo import ZoneInfo
+
+    eintrag = {"last_reported_value": -4.0, "reported_at": "2026-07-20T23:30:00+00:00"}
+    zone = ZoneInfo("Europe/Berlin")
+    assert _bezug_mit(eintrag, "2026-07-21", zone) == {"unten": (-4.0, None)}
+    assert _bezug_mit(eintrag, "2026-07-20", zone) == {"unten": (-1.0, None)}
+
+
+def test_altmerker_mit_unlesbarem_zeitstempel_gilt_wie_bisher():
+    """Mutationsfund F002: kaputtes ``reported_at`` fuehrt nicht zum Absturz."""
+    erwartet = {"unten": (-4.0, None)}
+    assert _bezug_mit({"last_reported_value": -4.0, "reported_at": "kein-datum"}) == erwartet
+    assert _bezug_mit({"last_reported_value": -4.0, "reported_at": None}) == erwartet
