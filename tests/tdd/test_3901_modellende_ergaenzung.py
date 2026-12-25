@@ -42,7 +42,7 @@ BASIS = {
     "cloud_cover_mid": 20, "cloud_cover_high": 30, "wind_speed_10m": 12.0,
     "wind_direction_10m": 200, "wind_gusts_10m": 25.0, "precipitation": 0.4,
     "weather_code": 61, "visibility": 9000.0, "precipitation_probability": 35, "cape": 10.0,
-    "freezing_level_height": 1500.0, "uv_index": 1.0, "direct_normal_irradiance": 300.0,
+    "freezing_level_height": 1500.0, "snowfall_height": 1200.0, "uv_index": 1.0, "direct_normal_irradiance": 300.0,
     "is_day": 1,
 }
 VERSATZ = {AROME: 0, METNO: 0, ICON: 3, ECMWF: 6}
