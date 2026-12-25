@@ -1,0 +1,47 @@
+{
+  "verified_commit": "6529b7417f11489ad3b99a04dcd1eeaa3f77a600",
+  "findings": [
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/ (Orte-Hub)",
+      "evidence": "Staging 6529b7417: Grenze im Reiter Wetter \u00e4ndern, zu Zustellung wechseln -> gespeichert, nach Neuladen unver\u00e4ndert; spec-run abnahme-3741 DE und EN je 1 passed",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-25T20:46:18.160902+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-9 #3741 auf Staging 6529b7417 gemessen, DE und EN je 1 passed",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-9 #3741 auf Staging 6529b7417 gemessen, DE und EN je 1 passed",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T20:46:18.160902+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
