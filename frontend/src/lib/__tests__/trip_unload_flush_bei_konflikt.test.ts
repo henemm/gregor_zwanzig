@@ -11,7 +11,7 @@
 //       bestehende Zusicherung: apiKeepaliveSkipsIfMatch.test.ts (AC-6 aus S3).
 //
 // Wo die Zusicherung wirkt: der Entlade-Flush laeuft durch den echten Controller
-// (`flush({ keepalive: true })`) und den echten Alarme-Reiter; gelesen wird der
+// (`flush({ keepalive: true })`) und den echten Reiter Zustellung; gelesen wird der
 // Server-Stand im Ersatz-Server.
 //
 // Ausfuehren:
@@ -62,17 +62,17 @@ describe('AC-7: offener Konflikt — der Unload-Flush traegt If-Match und wird a
 		assert.equal(JSON.stringify(stand()), vorher, 'der Server darf nichts geschrieben haben');
 	});
 
-	test('ueber den echten Controller + Alarme-Reiter: Konflikt, dann Seite verlassen ⇒ Fremdaenderung bleibt', async () => {
+	test('ueber den echten Controller + Reiter Zustellung (Dringlichkeit, dann Alarm-Kanal): Konflikt, dann Seite verlassen ⇒ Fremdaenderung bleibt', async () => {
 		server.foreignWrite(P.TRIP_ID, { display_config: { metrics: FREMDE_METRIKEN } });
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt offen');
 		const alt = puts()[0].ifMatch;
 
 		// Nutzer aendert weiter und laedt die Seite neu: beforeNavigate/willUnload → flush({keepalive:true})
-		alarme.kanalUmschalten('sms');
+		zustellung.alarmKanalUmschalten('sms');
 		assert.equal(a.ctl.hasPending, true, 'Messaufbau: eine Aenderung steht aus');
 		await a.ctl.flush({ keepalive: true });
 
@@ -99,8 +99,8 @@ describe('Ohne Konflikt bleibt der Unload-Flush wie heute (Regressionswaechter)'
 
 	test('ueber den Controller ohne Konflikt: letzte Aenderung wird beim Verlassen geschrieben', async () => {
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.kanalUmschalten('sms');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.alarmKanalUmschalten('sms');
 		await a.ctl.flush({ keepalive: true });
 		const flush = puts().at(-1)!;
 		assert.equal(flush.keepalive, true);

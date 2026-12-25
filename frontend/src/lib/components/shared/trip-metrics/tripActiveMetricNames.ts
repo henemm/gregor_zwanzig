@@ -7,7 +7,7 @@
 // (CLAUDE.md, "möglichst viel Code zwischen Trip und Ortsvergleich teilen")
 // verlangt, dass die Namensauflösung als geteilter Baustein angelegt wird,
 // auch wenn heute nur der Trip-Kontext sie aufruft (AC-9). Analoge Bauart:
-// shared/alarme-tab/activeAlertMetricsFromCatalog.ts (E1a-2).
+// shared/alarme-tab/activeAlertMetricsFromCatalog.ts (E1a-2; gelöscht, #3969).
 //
 // AC-8-Ratsche: keine lokale Metrik-ID→Name-Tabelle, keine hartkodierte
 // Standard-Metrik-Liste — jeder Name kommt ausschließlich aus dem

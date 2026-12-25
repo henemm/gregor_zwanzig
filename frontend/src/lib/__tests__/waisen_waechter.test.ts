@@ -34,9 +34,10 @@
 // Aufrufer macht ihn rot (Mini-Fall „leere Liste, erfundene Waise“). F001 (aus #3384): der Kopfkommentar
 // nennt die exakte Gleichheit, wie pruefeRatsche sie prüft (doc-compliance-Zusicherung unten).
 //
-// #3962: Der alte Alarme-Baustein ist aus den Anlege-Editoren ausgebaut; seine 19 Dateien sind dadurch
-// Waisen und vorübergehend gelistet, OBERGRENZE_WAISEN sichtbar von 0 auf 19 erhöht. Die Löschung folgt
-// in #3969, danach ist die Liste wieder leer und die Obergrenze 0.
+// #3962/#3969 (Spec docs/specs/modules/rework_3969_alarme_baustein_loeschen.md, AC-1): der alte Alarme-Baustein
+// verlor mit #3962 seinen letzten Aufrufer (19 Waisen, vorübergehend gelistet). Mit #3969 ist die Liste
+// wieder leer, OBERGRENZE_WAISEN 0. RED vor der Löschung #3969: die 19 Dateien existieren noch und stehen
+// bewusst nicht mehr in BEKANNTE_WAISEN.
 //
 // Ausführen (aus frontend/):
 //   npm test -- src/lib/__tests__/waisen_waechter.test.ts
@@ -60,34 +61,15 @@ export const BEKANNTE_WAISEN: string[] = [
 	// S4 #3384 gelöscht (19 Einträge, Lösch-Nachweis trip_pfad_altfeld_loeschnachweis_3297.test.ts)
 	// S1 #3383 gelöscht (14 Einträge, Lösch-Nachweis trip_pfad_altfeld_loeschnachweis_3297.test.ts)
 	// S3 #3385 gelöscht (7 Einträge, Lösch-Nachweis trip_pfad_altfeld_loeschnachweis_3297.test.ts)
-	// Vorübergehend (#3962, alter Alarme-Baustein ohne Aufrufer): Löschung #3969, danach wieder leer.
-	'lib/components/alerts-tab/AlertCooldownCard.svelte',
-	'lib/components/alerts-tab/AlertMetricChannelsBlock.svelte',
-	'lib/components/alerts-tab/AlertMetricLevelRow.svelte',
-	'lib/components/alerts-tab/AlertMetricLevelTable.svelte',
-	'lib/components/alerts-tab/AlertQuietHoursCard.svelte',
-	'lib/components/alerts-tab/alertMetricTable.ts',
-	'lib/components/molecules/BegriffErklaerung.svelte',
-	'lib/components/shared/AlarmeTab.svelte',
-	'lib/components/shared/AlertChannelPicker.svelte',
-	'lib/components/shared/ChannelToggle.svelte',
-	'lib/components/shared/TelegramKurzstilToggle.svelte',
-	'lib/components/shared/alarme-tab/activeAlertMetricsFromCatalog.ts',
-	'lib/components/shared/alarme-tab/alarmeTabSections.ts',
-	'lib/components/shared/alarme-tab/tripAlertMetricsFromCatalog.ts',
-	'lib/components/ui/popover/index.ts',
-	'lib/components/ui/popover/popover-content.svelte',
-	'lib/components/ui/popover/popover-trigger.svelte',
-	'lib/components/ui/popover/popover.svelte',
-	'lib/utils/alertMetricLabels.ts'
+	// #3969 gelöscht (19 Einträge, alter Alarme-Baustein, Lösch-Nachweis trip_pfad_altfeld_loeschnachweis_3297.test.ts)
 ];
 
 /**
  * Feste Obergrenze (Literal, Muster BESTAND_OBERGRENZE): 56 Waisen − 15 gelöscht (#3366 S2) − lib/index.ts = 40;
  * − 14 gelöscht (#3383 S1) = 26; − 19 gelöscht (#3384 S4) = 7; − 7 gelöscht (#3385 S3) = 0;
- * + 19 vorübergehend (#3962, alter Alarme-Baustein) = 19; Löschung #3969, danach wieder 0.
+ * + 19 vorübergehend (#3962, alter Alarme-Baustein) = 19; − 19 gelöscht (#3969) = 0.
  */
-export const OBERGRENZE_WAISEN = 19;
+export const OBERGRENZE_WAISEN = 0;
 
 const istTest = (rel: string) => /(^|\/)__tests__\//.test(rel) || /\.(test|spec)\.(ts|js|mjs)$/.test(rel);
 const ENDUNGEN = ['.svelte', '.ts', '.js', '.mjs', '.svelte.ts', '.svelte.js'];
@@ -220,15 +202,15 @@ export function pruefeRatsche(
 	return fehler;
 }
 
-describe('#3366 AC-1/AC-8, #3383 AC-3, #3384 AC-2/AC-3, #3385 AC-2, #3962: Waisen-Wächter gegen den echten Baum', () => {
-	test('#3962: Waisenmenge (ohne AUSNAHMEN) ist exakt BEKANNTE_WAISEN (19 bis zur Löschung #3969), OBERGRENZE_WAISEN 19', () => {
+describe('#3366 AC-1/AC-8, #3383 AC-3, #3384 AC-2/AC-3, #3385 AC-2, #3969 AC-1: Waisen-Wächter gegen den echten Baum', () => {
+	test('#3969: Waisenmenge (ohne AUSNAHMEN) ist exakt BEKANNTE_WAISEN (leer), OBERGRENZE_WAISEN 0', () => {
 		const fehler = pruefeRatsche(SRC, findeWaisen(SRC), BEKANNTE_WAISEN, AUSNAHMEN, OBERGRENZE_WAISEN);
 		assert.deepEqual(fehler, [], fehler.join('\n'));
 	});
 
-	test('#3962 (F001 aus #3383): OBERGRENZE_WAISEN ist das Literal 19 und gleicht exakt der Listenlänge', () => {
-		assert.equal(OBERGRENZE_WAISEN, 19);
-		assert.equal(BEKANNTE_WAISEN.length, 19);
+	test('#3969 (F001 aus #3383): OBERGRENZE_WAISEN ist das Literal 0 und gleicht exakt der Listenlänge', () => {
+		assert.equal(OBERGRENZE_WAISEN, 0);
+		assert.equal(BEKANNTE_WAISEN.length, 0);
 		assert.equal(OBERGRENZE_WAISEN, BEKANNTE_WAISEN.length);
 	});
 });

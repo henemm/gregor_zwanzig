@@ -13,7 +13,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { de } from '../../../../i18n/messages/de/index.ts';
 import { en } from '../../../../i18n/messages/en/index.ts';
-import { vorlageNameKey, vorlageAnzeigename } from '../vorlageName.ts';
+import { aboVorlagenName, vorlageNameKey, vorlageAnzeigename } from '../vorlageName.ts';
 
 // Systemvorlagen laut Server (src/app/metric_catalog.py WEATHER_TEMPLATES):
 // id → [heutiges deutsches Server-Label, englischer Name laut Spec AC-1]
@@ -92,4 +92,20 @@ describe('Test 5 / AC-4: eigene Vorlage behaelt den Nutzernamen', () => {
 			assert.equal(vorlageAnzeigename(lang, 'eigen-7f3a', 'Mein Wochenende'), 'Mein Wochenende');
 		}
 	});
+});
+
+// #3969 AC-4: Rangfolge der Vorlage (wie Python), vorher nur im Test der gelöschten Alarm-Tabelle geprüft.
+// Gemessen am Namen, den Übersicht und Listenkarte der Orts-Vergleiche zeigen.
+describe('#3969 AC-4: Name der wirksamen Vorlage eines Orts-Vergleichs', () => {
+	const abo = (template: string | undefined, profil: string | null) => ({ profil, display_config: template ? { ampel: { template } } : {} });
+	const FAELLE: [string, ReturnType<typeof abo>, string][] = [
+		['eigene Vorlage schlägt das Profil', abo('skitouren', 'wandern'), 'Skitouren'],
+		['ohne Vorlage gilt das Profil, Schreibweise egal', abo(undefined, ' SKITOUREN '), 'Skitouren'],
+		['Altprofil summer_trekking ist Alpen-Trekking', abo(undefined, 'summer_trekking'), 'Alpen-Trekking'],
+		['weder Vorlage noch Profil: Allgemein', abo(undefined, null), 'Allgemein'],
+		['unbekannte Vorlage: Allgemein, nicht das Profil', abo('gibtsnicht', 'wandern'), 'Allgemein']
+	];
+	for (const [name, eingabe, soll] of FAELLE) {
+		test(name, () => assert.equal(aboVorlagenName('de', eingabe), soll));
+	}
 });

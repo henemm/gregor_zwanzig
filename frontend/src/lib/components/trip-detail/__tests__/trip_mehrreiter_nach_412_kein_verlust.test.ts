@@ -12,8 +12,8 @@
 // ueber `setSaving()` verlassen (Anzeige verschwindet).
 //
 // Wo die Zusicherung wirkt: gelesen wird der SERVER-STAND im Ersatz-Server
-// (Go-Merge) NACH dem Zusammenspiel zweier echter Reiter (Alarme, Wetter-
-// Metriken/Wertebereiche) ueber EINEN gemeinsamen Controller — nicht die Form
+// (Go-Merge) NACH dem Zusammenspiel zweier echter Reiter (Zustellung, Wetter,
+// Etappen; #3969: vorher der Alarme-Baustein) ueber EINEN gemeinsamen Controller — nicht die Form
 // einer Nutzlast. Die Reiter laufen mit ihren echten Instanz-Skripten.
 //
 // Ausfuehren:
@@ -51,10 +51,11 @@ afterEach(() => server.restore());
 const puts = () => server.calls.filter((c) => c.method === 'PUT');
 const metrikenAufServer = () => (server.stand(P.TRIP_ID).display_config as Record<string, unknown>).metrics;
 
-/** Reiter A: Alarm-Empfindlichkeit speichern ⇒ 412 ⇒ Konflikt. */
-async function konfliktInReiterA(a: P.Aufbau): Promise<void> {
-	const alarme = await P.alarmeReiter(a);
-	alarme.empfindlichkeitAendern('wind', 'sensibel');
+/** Reiter A speichert eine Alarm-Einstellung ⇒ 412 ⇒ Konflikt. A ist Zustellung (Dringlichkeit) oder, wo B selbst
+ *  Zustellung ist oder `display_config` geprueft wird, Wetter („Alarm ab“): A und B bleiben zwei verschiedene Reiter. */
+async function konfliktInReiterA(a: P.Aufbau, reiter: 'zustellung' | 'wetter' = 'zustellung'): Promise<void> {
+	if (reiter === 'zustellung') (await P.zustellungReiter(a)).dringlichkeitAendern('sms', 'LOW');
+	else (await P.wetterReiter(a)).alarmAb('wind', 'red');
 	await P.fertig(a.ctl);
 	assert.equal(puts().length, 1, 'Messaufbau: Reiter A hat genau einen PUT abgesetzt');
 	assert.equal(puts()[0].status, 412, 'Vorbedingung: der Server lehnt den veralteten Stand ab');
@@ -89,13 +90,13 @@ describe('W1 / AC-1: Fremdaenderung ueberlebt ein Speichern aus Reiter B nach de
 	});
 
 	// #3020 R1: B schreibt SELBST `metrics` — die Fremdaenderung ist am lebenden Reiter Wetter unmittelbar bedroht.
-	for (const [weg, schreiben] of [
-		['Wetter', async (a: P.Aufbau) => (await P.wetterReiter(a)).abwaehlen('wind')],
-		['Zustellung', async (a: P.Aufbau) => (await P.zustellungReiter(a)).aendern({ morgenZeit: '08:00' })]
+	for (const [weg, reiterA, schreiben] of [
+		['Wetter', 'zustellung', async (a: P.Aufbau) => (await P.wetterReiter(a)).abwaehlen('wind')],
+		['Zustellung', 'wetter', async (a: P.Aufbau) => (await P.zustellungReiter(a)).aendern({ morgenZeit: '08:00' })]
 	] as const)
-		test(`B = ${weg}: Server-metrics bleibt die Fremdaenderung, B-PUT traegt If-Match und bekommt 412`, async () => {
+		test(`A = ${reiterA}, B = ${weg}: Server-metrics bleibt die Fremdaenderung, B-PUT traegt If-Match und bekommt 412`, async () => {
 			const a = P.neuerAufbau();
-			await konfliktInReiterA(a);
+			await konfliktInReiterA(a, reiterA);
 			const ifMatchA = puts()[0].ifMatch;
 			const vorher = server.stand(P.TRIP_ID);
 			await schreiben(a);
@@ -112,11 +113,11 @@ describe('W1 / AC-1: Fremdaenderung ueberlebt ein Speichern aus Reiter B nach de
 	// #2794 S3a Teil-PR 4a (AC-31): „B = Wertebereiche" entfaellt — der CorridorEditor (Schreiber
 	// von `corridors`) ist entfernt; die Grenzen schreibt der Reiter Wetter.
 
-	test('B = Alarme (derselbe Reiter noch einmal): auch das aendert nichts am Server', async () => {
+	test('B = Zustellung (derselbe Reiter noch einmal, Alarm-Kanal): auch das aendert nichts am Server', async () => {
 		const a = P.neuerAufbau();
 		await konfliktInReiterA(a);
-		const alarme = await P.alarmeReiter(a);
-		alarme.kanalUmschalten('sms');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.alarmKanalUmschalten('sms');
 		await P.fertig(a.ctl);
 
 		assert.deepEqual(metrikenAufServer(), FREMDE_METRIKEN);
@@ -126,7 +127,8 @@ describe('W1 / AC-1: Fremdaenderung ueberlebt ein Speichern aus Reiter B nach de
 
 	test('Server-Stand nach dem Konflikt: weder A noch B haben etwas geschrieben', async () => {
 		const a = P.neuerAufbau();
-		await konfliktInReiterA(a);
+		const vorher = server.stand(P.TRIP_ID);
+		await konfliktInReiterA(a, 'wetter');
 		const b = await P.tempoReiter(a);
 		await b.aendern(TEMPO_B);
 		assert.deepEqual(server.stand(P.TRIP_ID).tempo, P.vollerTrip().tempo, 'B hat trotz Konflikt geschrieben');
@@ -138,6 +140,7 @@ describe('W1 / AC-1: Fremdaenderung ueberlebt ein Speichern aus Reiter B nach de
 			{ ...seed, metrics: FREMDE_METRIKEN },
 			'auf dem Server darf nur die Fremdaenderung stehen: weder die abgelehnte Alarm-Aenderung von A noch ein Rueckschreiben durch B'
 		);
+		assert.deepEqual(server.stand(P.TRIP_ID), vorher, 'auch ausserhalb von display_config wurde nichts geschrieben');
 	});
 });
 

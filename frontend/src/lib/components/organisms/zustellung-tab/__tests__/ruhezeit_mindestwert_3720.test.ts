@@ -1,6 +1,6 @@
 // Issue #3720 (AC-5): Ruhezeit-Feld nimmt nur Werte ab 15 Minuten an — Reiter Zustellung (Trip UND
-// Ortsvergleich, EIN Baustein StilleStunden.svelte) und die Karte im Alarme-Reiter beim Anlegen
-// (AlertCooldownCard.svelte).
+// Ortsvergleich, EIN Baustein StilleStunden.svelte). Die Karte des alten Alarme-Reiters ist
+// geloescht (#3969).
 // Spec: docs/specs/modules/fix_3720_ruhezeit_mindestwert.md (Implementation Details §3, AC-5).
 //
 // Verhaltenstest, kein Quelltext-Muster: die ECHTEN Instanz-Skripte werden ueber den Pruefstand
@@ -11,7 +11,7 @@
 // `frontend/src/lib/components/shared/zustellung-tab/zustellungModell.ts`:
 //   export const MIN_RUHEZEIT_MINUTEN = 15;
 //   export function ruhezeitGueltig(n: number): boolean   // ganze Zahl >= MIN_RUHEZEIT_MINUTEN
-// StilleStunden.svelte (cooldownEingabe, cooldownUebernehmen) und AlertCooldownCard.svelte nutzen sie.
+// StilleStunden.svelte (cooldownEingabe, cooldownUebernehmen) nutzt sie.
 //
 //   cd frontend && npm test -- src/lib/components/organisms/zustellung-tab/__tests__/ruhezeit_mindestwert_3720.test.ts
 
@@ -20,11 +20,10 @@ import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ohneTypen, umgebungFuer, werte, type Knoten } from '../../../shared/__tests__/svelteInstanzPruefstand.ts';
+import { umgebungFuer, type Knoten } from '../../../shared/__tests__/svelteInstanzPruefstand.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const STILLE = resolve(HIER, '../StilleStunden.svelte');
-const KARTE = resolve(HIER, '../../../alerts-tab/AlertCooldownCard.svelte');
 const MODELL = resolve(HIER, '../../../shared/zustellung-tab/zustellungModell.ts');
 
 const GESPEICHERT = 30;
@@ -77,95 +76,6 @@ describe('#3720 AC-5: StilleStunden (Reiter Zustellung, Trip und Ortsvergleich)'
 			assert.equal(gemeldet[0].cooldown, Number(wert));
 		});
 	}
-});
-
-/** Handler eines `<input>` der Karte (`oninput`/`onchange`/`onblur`) gegen die Umgebung `u` auswerten. */
-function eingabeHandler(ast: Knoten, quelle: string, u: Knoten): Array<(e: Knoten) => void> {
-	const handler: Array<(e: Knoten) => void> = [];
-	function lauf(n: unknown): void {
-		if (n === null || typeof n !== 'object') return;
-		if (Array.isArray(n)) return n.forEach(lauf);
-		const k = n as Knoten;
-		if (k.type === 'RegularElement' && k.name === 'input') {
-			for (const a of (k.attributes ?? []) as Knoten[]) {
-				if (a.type !== 'Attribute' || !['oninput', 'onchange', 'onblur'].includes(a.name)) continue;
-				if (a.value?.type !== 'ExpressionTag') continue;
-				handler.push(werte(ohneTypen(quelle, a.value.expression), u) as (e: Knoten) => void);
-			}
-		}
-		for (const key of Object.keys(k)) if (key !== 'parent' && key !== 'loc') lauf(k[key]);
-	}
-	lauf(ast.fragment);
-	return handler;
-}
-
-async function karte(start: number | undefined) {
-	const { ast, quelle, u } = await umgebungFuer(KARTE, { cooldown_minutes: start }, { jsAlsTs: true });
-	const handler = eingabeHandler(ast, quelle, u);
-	assert.ok(handler.length >= 1, 'Messaufbau: Eingabe-Handler des Ruhezeit-Felds gefunden');
-	/** Tippen und Verlassen: alle Feld-Handler mit demselben Wert. */
-	const tippe = (wert: string) => {
-		const { ereignis } = feld(wert);
-		for (const h of handler) h(ereignis);
-	};
-	return { u, tippe };
-}
-
-describe('#3720 AC-5: AlertCooldownCard (Alarme-Reiter beim Anlegen)', () => {
-	for (const wert of ['14', '0', '5']) {
-		test(`wert_${wert}_wird_nicht_uebernommen`, async () => {
-			const { u, tippe } = await karte(undefined);
-			tippe(wert);
-			assert.equal(u.cooldown_minutes, undefined, `„${wert}“ darf nicht in cooldown_minutes landen (leer = Standard)`);
-		});
-
-		test(`wert_${wert}_ueberschreibt_vorherigen_gueltigen_wert_nicht`, async () => {
-			const { u, tippe } = await karte(undefined);
-			tippe('30');
-			tippe(wert);
-			assert.notEqual(u.cooldown_minutes, Number(wert), `„${wert}“ darf nicht in cooldown_minutes landen`);
-		});
-	}
-
-	// [Regressionsschutz] heute gruen.
-	test('wert_15_wird_uebernommen', async () => {
-		const { u, tippe } = await karte(undefined);
-		tippe('15');
-		assert.equal(u.cooldown_minutes, 15);
-	});
-
-	test('leer_bleibt_undefined', async () => {
-		const { u, tippe } = await karte(undefined);
-		tippe('');
-		assert.equal(u.cooldown_minutes, undefined);
-	});
-
-	// Adversary F002: Ruecksetzung beim Verlassen des Feldes (cooldownUebernehmen). Gleiche
-	// Technik wie bei StilleStunden: die echten Handler aus dem Instanz-Skript mit EINEM Feld.
-	async function karteHandler(start: number | undefined) {
-		const { u } = await karte(start);
-		assert.equal(typeof u.cooldownEingabe, 'function', 'Messaufbau: cooldownEingabe aus dem echten Skript');
-		assert.equal(typeof u.cooldownUebernehmen, 'function', 'Messaufbau: cooldownUebernehmen aus dem echten Skript');
-		return u;
-	}
-
-	test('verlassen_mit_5_setzt_auf_uebernommenen_wert_30_zurueck', async () => {
-		const u = await karteHandler(GESPEICHERT);
-		const { feld: f, ereignis } = feld('5');
-		u.cooldownEingabe(ereignis);
-		u.cooldownUebernehmen(ereignis);
-		assert.equal(f.value, String(GESPEICHERT), `Feld springt beim Verlassen auf ${GESPEICHERT} zurueck`);
-		assert.equal(u.cooldown_minutes, GESPEICHERT, `cooldown_minutes bleibt ${GESPEICHERT}`);
-	});
-
-	test('verlassen_mit_5_bei_leerem_ausgangswert_leert_das_feld', async () => {
-		const u = await karteHandler(undefined);
-		const { feld: f, ereignis } = feld('5');
-		u.cooldownEingabe(ereignis);
-		u.cooldownUebernehmen(ereignis);
-		assert.equal(f.value, '', 'Feld wird beim Verlassen wieder leer (= Standard)');
-		assert.equal(u.cooldown_minutes, undefined, 'cooldown_minutes bleibt undefined');
-	});
 });
 
 describe('#3720: Mindestwert einmal im Modell (zustellungModell.ts)', () => {

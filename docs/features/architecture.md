@@ -900,7 +900,7 @@ frontend/
 │   │   │   ├── atoms/             # Atom-Schicht (Atomic Design Level 1, Epic #371)
 │   │   │   │   └── *.svelte       # Token-basierte UI-Primitive (Button, Label, Badge, etc.)
 │   │   │   ├── molecules/         # Molecule-Schicht (Atomic Design Level 2, Epic #372)
-│   │   │   │   └── *.svelte       # Combinations of atoms (FieldGroup, StatCard, BegriffErklaerung, Infobox, etc.)
+│   │   │   │   └── *.svelte       # Combinations of atoms (FieldGroup, StatCard, Infobox, etc.)
 │   │   │   ├── organisms/         # Organism-Schicht (Atomic Design Level 3, Epic #471)
 │   │   │   │   ├── index.ts       # Barrel re-export (19 Organisms — Datei lesen, nicht raten)
 │   │   │   │   └── organisms.test.ts  # Source-inspection tests (no ui/ imports)
@@ -923,7 +923,7 @@ frontend/
 │   │   │   ├── mobile/            # Mobile-only components
 │   │   │   ├── edit/              # Form & edit views
 │   │   │   ├── briefings-tab/     # Briefings configuration
-│   │   │   ├── alerts-tab/        # Alerts configuration
+│   │   │   ├── alerts-tab/        # „Alarm ab“-Anzeigelogik (alarmAbAnzeige.ts; Oberfläche entfiel mit #3969)
 │   │   │   └── utils/             # Helpers (cn(), type utilities)
 │   │   ├── types.ts               # Shared TypeScript types
 │   │   └── stores/                # Svelte Stores (auth, theme, etc.)

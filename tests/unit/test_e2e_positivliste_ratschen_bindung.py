@@ -179,21 +179,23 @@ def test_kein_spec_schreibt_in_den_versionierten_baum():
 def test_filter_c_kriterium_ist_geeicht():
     """AC-5/AC-7 Gegenprobe: die Messung unterscheidet richtig von falsch.
 
-    GIVEN 20 korrekte `../`-Pfade im Korpus (gemessen 2026-08-14: 24; nachgemessen
+    GIVEN 17 korrekte `../`-Pfade im Korpus (gemessen 2026-08-14: 24; nachgemessen
           2026-11-12: 23, nach Löschung von fix-1350t3 (#2794 S3a Teil-PR 4a);
           nachgemessen 2026-12-01: 20, 3 der 23 lagen in der mit #3079
-          gelöschten #1350-Staging-Spec des Vergleichs)
+          gelöschten #1350-Staging-Spec des Vergleichs;
+          nachgemessen 2026-12-25: 17, 3 der 20 lagen in den mit #3969
+          geloeschten Klickpfaden AC-8/AC-10/AC-14 der Spec feat-1745-a)
           plus die sonst
           ungemessene Annahme, ein fehlendes `../` schreibe versioniert
     WHEN beides gemessen wird
-    THEN faellt keiner der 20 durch (ein Kriterium, das auch die korrekten
+    THEN faellt keiner der 17 durch (ein Kriterium, das auch die korrekten
          verwirft, macht die Ratsche unbenutzbar), und Git fuehrt unter
          `frontend/docs/artifacts/` wirklich Dateien -- die Praemisse haelt.
     """
     korrekt = [t for t in _schreibpfade() if t[2].startswith("../")]
-    # Nachgemessen 2026-12-01: 20 (23 minus 3 Pfade der mit #3079 geloeschten
-    # #1350-Staging-Spec; Praezedenz 2026-11-12 fix-1350t3: 24 -> 23).
-    assert len(korrekt) >= 20, f"nur {len(korrekt)} korrekte Pfade als Gegenprobe"
+    # Nachgemessen 2026-12-25: 17 (20 minus 3 Bildschirmfotos der mit #3969 geloeschten
+    # Klickpfade in feat-1745-a; Praezedenz #3079: 23 -> 20, fix-1350t3: 24 -> 23).
+    assert len(korrekt) >= 17, f"nur {len(korrekt)} korrekte Pfade als Gegenprobe"
     assert not [f"{d}:{n} {p}" for d, n, p in korrekt
                 if _im_versionierten_baum(p)[0]], "korrekter Pfad falsch verworfen"
     assert _git("ls-files", "frontend/docs/artifacts").stdout.strip(), (

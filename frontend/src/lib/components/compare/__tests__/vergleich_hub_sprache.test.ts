@@ -288,16 +288,16 @@ describe('AC-3: Orte-Reiter, Orte-Schritt, Neuer Ort englisch; Nutzlast nur Ort-
 	});
 });
 
-describe('AC-7: Groessennamen im Alarme-Reiter des Vergleichs (Register-Ergaenzung)', () => {
-	test('mitRegisterNamen + registerAusKatalog: unalertable Groessen englisch, ohne label_en deutsch', async () => {
+describe('AC-7: Groessennamen im Vergleich (Register-Ergaenzung)', () => {
+	test('mitRegisterNamen + registerAusKatalog: Groessen englisch, ohne label_en deutsch', async () => {
 		const L = await import(pathToFileURL(path.join(P.KOMP, 'shared/wetter-tab/compareMetricCatalogLoader.ts')).href);
-		const A = await import(pathToFileURL(path.join(P.KOMP, 'shared/alarme-tab/activeAlertMetricsFromCatalog.ts')).href);
 		const register = L.registerAusKatalog({ a: [P.REGISTER.temperature, P.REGISTER.cloud_total], b: [P.REGISTER.sunshine], kaputt: null });
 		assert.deepEqual(Object.keys(register).sort(), ['cloud_total', 'sunshine', 'temperature']);
 		const katalog = L.mitRegisterNamen(P.VERGLEICHS_KATALOG, register);
-		const keys = ['cloud_avg_pct', 'sunny_hours_h'];
-		assert.deepEqual(A.deriveUnalertableSelectedMetricNames(keys, katalog, 'en'), ['Bewölkung', 'Sunshine hours']);
-		assert.deepEqual(A.deriveUnalertableSelectedMetricNames(keys, katalog, 'de'), ['Bewölkung', 'Sonnenstunden']);
+		const { metricLabel } = await import(pathToFileURL(path.join(P.KOMP, '../i18n/metricLabel.ts')).href);
+		const name = (metric: string, lang: string) => metricLabel(katalog.find((e: { metric: string }) => e.metric === metric), lang);
+		assert.deepEqual(['cloud_avg_pct', 'sunny_hours_h'].map((m) => name(m, 'en')), ['Bewölkung', 'Sunshine hours']);
+		assert.deepEqual(['cloud_avg_pct', 'sunny_hours_h'].map((m) => name(m, 'de')), ['Bewölkung', 'Sonnenstunden']);
 		// Daten bleiben: Kennungen und deutscher Name unveraendert, nur label_en ergaenzt.
 		assert.deepEqual(katalog.map((e: { metric: string; label: string }) => [e.metric, e.label]), P.VERGLEICHS_KATALOG.map((e) => [e.metric, e.label]));
 	});

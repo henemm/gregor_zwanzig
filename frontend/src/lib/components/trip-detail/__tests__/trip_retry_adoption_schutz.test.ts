@@ -45,8 +45,8 @@ describe('F203: Eingabe waehrend der Wiederholung ⇒ kein Neuaufbau ueber die E
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
 		const seite = await P.tripSeite(a, server);
-		const alarme = await P.alarmeReiter(P.neuerAufbau(seite.trip(), a.ctl));
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(P.neuerAufbau(seite.trip(), a.ctl));
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: 412');
 		const etappen = await P.etappenReiter(P.neuerAufbau(seite.trip(), a.ctl));
@@ -63,8 +63,7 @@ describe('F203: Eingabe waehrend der Wiederholung ⇒ kein Neuaufbau ueber die E
 		assert.equal(seite.inst.u.uebernommeneFassung, 0, 'KEIN Neuaufbau der Reiter ueber die ausstehende Eingabe');
 
 		await P.fertig(a.ctl);
-		const dc = stand().display_config as Record<string, unknown>;
-		assert.equal((dc.metric_alert_levels as Record<string, unknown>).wind, 'sensibel', 'die Eingabe aus der Wiederholung steht auf dem Server');
+		assert.equal((stand().alert_channel_thresholds as Record<string, unknown>).sms, 'LOW', 'die Eingabe aus der Wiederholung steht auf dem Server');
 		assert.deepEqual(stand().stages, neueEtappen, 'und die waehrenddessen gemachte auch');
 		assert.equal(a.ctl.state, 'idle');
 	});
@@ -99,8 +98,8 @@ describe('F203: Eingabe waehrend der Wiederholung ⇒ kein Neuaufbau ueber die E
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
 		const seite = await P.tripSeite(a, server);
-		const alarme = await P.alarmeReiter(P.neuerAufbau(seite.trip(), a.ctl));
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(P.neuerAufbau(seite.trip(), a.ctl));
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		await a.ctl.retryConflict();
 		assert.equal(seite.inst.u.uebernommeneFassung, 1);
@@ -111,8 +110,8 @@ describe('F206: Pausieren/Archivieren bei offenem Konflikt zeigt den neuen Statu
 	async function konfliktUndSeite() {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt offen');
 		return { a, seite: await P.tripSeite(a, server) };

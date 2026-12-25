@@ -19,10 +19,6 @@ export const INFO_TEXTE: Record<string, string> = {
 		'Kannst du überspringen — Standard: keine Wertebereiche, im Briefing wird nichts hervorgehoben.',
 	'info.wertebereiche.vergleich':
 		'Kannst du überspringen — Standard: die Wertebereiche werden aus dem Aktivitätsprofil vorbelegt.',
-	'info.alarme.route':
-		'Kannst du überspringen — Standard: Alarme per E-Mail und Telegram, Dringlichkeits-Schwelle „gering“, amtliche Warnungen an. Telegram wirkt erst nach der Verknüpfung.',
-	'info.alarme.vergleich':
-		'Kannst du überspringen — Standard: Alarme per E-Mail und Telegram, Dringlichkeits-Schwelle „gering“, amtliche Warnungen an. Telegram wirkt erst nach der Verknüpfung.',
 	'info.versand.route':
 		'Kannst du überspringen — Standard: E-Mail, Morgen-Briefing um 07:00 Uhr und Abend-Briefing um 18:00 Uhr.',
 	'info.versand.vergleich':
@@ -30,45 +26,22 @@ export const INFO_TEXTE: Record<string, string> = {
 	'info.wegpunkte.route': 'Kannst du überspringen — Standard: keine zusätzlichen Wegpunkte.'
 };
 
-export const TIP_TEXTE: Record<string, string> = {
-	'tip.wertebereiche':
-		'Ein Wertebereich legt für eine Metrik fest, welche Werte als passend gelten. Werte im Bereich werden im Briefing hervorgehoben.',
-	'tip.kanal_schwelle':
-		'Die Dringlichkeits-Schwelle legt je Kanal fest, ab welcher Stufe (gering, mittel, hoch) eine Meldung über diesen Kanal kommt.',
-	'tip.cape':
-		'CAPE (Gewitterenergie) misst in J/kg, wie viel Energie in der Luft für Gewitter steckt. Der Schwellwert ist ein Richtwert und wird je Wettermodell und Gebiet umgerechnet.',
-	'tip.cooldown': 'Der Cooldown ist der Mindestabstand in Minuten zwischen zwei Meldungen derselben Metrik.'
-};
-
-/** Begriffe, zu denen ein `tip.aria.<begriff>`-Schluessel gehoert. */
-export const BEGRIFFE = ['wertebereiche', 'kanal_schwelle', 'cape', 'cooldown'] as const;
-export type Begriff = (typeof BEGRIFFE)[number];
-
-/** Wort, das der Knopfname (`tip.aria.<begriff>`) nennen muss. */
-export const ARIA_WORT: Record<Begriff, RegExp> = {
-	wertebereiche: /Wertebereich/,
-	kanal_schwelle: /Dringlichkeits-Schwelle/,
-	cape: /CAPE/,
-	cooldown: /Cooldown/
-};
-
 /** Die Infobox-Schluessel je Kontext (Pflichtreiter bewusst nicht dabei). Seit #1743 ist
  *  `versand` kein Reiter mehr, sondern ein ABSCHNITT im Reiter Wetter-Metriken — der Schluessel
  *  bleibt; in welchem Reiter er steht, sagt `REITER_DES_ABSCHNITTS`. */
 export const REITER_MIT_INFOBOX: Record<Kontext, string[]> = {
-	route: ['wetter-metriken', 'wertebereiche', 'alarme', 'versand', 'wegpunkte'],
-	vergleich: ['wetter-metriken', 'wertebereiche', 'alarme', 'versand']
+	route: ['wetter-metriken', 'wertebereiche', 'versand', 'wegpunkte'],
+	vergleich: ['wetter-metriken', 'wertebereiche', 'versand']
 };
 
 /** Issue #1743 (AC-19/AC-22): der Reiter, in dem der Infobox-Schluessel beim Anlegen offen ist.
  *  Der Typ `InfoboxAbschnitt` (nach der Umbenennung) wird hier bewusst referenziert — svelte-check
  *  bewacht damit die Umbenennung (AC-22). */
 // Issue #2794 S3a (Spec feat_2794_s3a_teil2_leiste.md AC-6): die Infobox-Schluessel bleiben, die
-// Anlege-Schritte heissen jetzt Wetter (Metriken, Wertebereiche) und Zustellung (Versand, Alarme).
+// Anlege-Schritte heissen jetzt Wetter (Metriken, Wertebereiche) und Zustellung (Versand).
 export const REITER_DES_ABSCHNITTS: Record<InfoboxAbschnitt, string> = {
 	'wetter-metriken': 'wetter',
 	wertebereiche: 'wetter',
-	alarme: 'zustellung',
 	versand: 'zustellung',
 	wegpunkte: 'wegpunkte',
 	wetter: 'wetter',

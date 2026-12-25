@@ -18,7 +18,6 @@
 import { test, describe, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ampelModell, FRONTEND, live, wetterKatalog, type Json } from './wetterTabDaten.ts';
@@ -226,8 +225,7 @@ describe('AC-5: „9 von 13 Metriken … 3 können keinen auslösen“', () => {
 
 // ── AC-4: ein Name überall ────────────────────────────────────────────────────
 
-describe('AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen', () => {
-	const de = (bereich: string) => JSON.parse(readFileSync(join(FRONTEND, 'src/lib/i18n/messages/de', `${bereich}.json`), 'utf8'));
+describe('AC-4: ein Name überall — der Katalogname', () => {
 	const NAMEN: Record<string, string> = {
 		temperature_night: 'Tiefsttemperatur Nacht',
 		wind_chill_night: 'Gefühlte Tiefsttemperatur Nacht',
@@ -239,7 +237,5 @@ describe('AC-4: Wertebereiche und Alarme-Seite nutzen den Katalognamen', () => {
 	});
 	// #3383 S1: die Symbolzeilen-Schluessel (wertebereiche.symbolzeile.*) entfielen mit der Waise
 	// wertebereicheAnzeige.ts; der Name kommt live aus dem Katalog /api/metrics (Test oben).
-	test('Alarme-Seite zeigt denselben Namen', () => {
-		assert.equal(de('alarme')['alarme.metrik.humidity'], NAMEN.humidity);
-	});
+	// #3969: ebenso die Alarme-Seite (alarme.metrik.*), geloescht mit dem alten Alarme-Baustein.
 });

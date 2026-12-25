@@ -28,8 +28,8 @@ from app.models import AlertMetric
 from services.compare_alert import _aktive_alarm_katalog_ids
 from services.weather_change_detection import _ALERT_METRIC_TO_CATALOG_ID
 
-# Ziel-Vokabular, woertlich gespiegelt aus
-# frontend/src/lib/components/alerts-tab/alertMetricTable.ts:202-216
+# Ziel-Vokabular der alarmfaehigen Metriken (die Frontend-Kopie in alerts-tab/
+# ist mit #3969 geloescht).
 # (kein automatisierter Cross-Language-Waechter, s. Spec Known Limitations).
 ALERTABLE_METRICS: tuple[str, ...] = (
     "wind_gust", "precipitation_sum", "thunder_level", "temperature_min",

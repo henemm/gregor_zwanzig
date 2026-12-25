@@ -83,7 +83,7 @@ export interface AlarmHydrationTarget {
 	channels?: AlertChannelState;
 	// Issue #1320: activeMetricKeys wird sonst nur von den Hydrations-Effekten
 	// der Tabs "wetter-metriken"/"idealwerte" befuellt — fehlt Alarme als
-	// Erst-Tab (Deep-Link), zeigt AlarmeTab.svelte faelschlich "keine Metriken".
+	// Erst-Tab (Deep-Link), zeigte AlarmeTab.svelte (gelöscht, #3969) faelschlich "keine Metriken".
 	// Issue #1366 F002: `string[] | null`, damit `wizardState` (jetzt nullable)
 	// strukturell zuweisbar bleibt -- hydrateAlarmFieldsFromPreset schreibt hier
 	// ohnehin immer einen konkreten Wert (Zeile unten), nie `null`.
@@ -280,7 +280,7 @@ export function rollbackAlarmSnapshot(
 
 /**
  * Issue #2276 S6c: Bruecke zwischen den WERTPROPS des Alarme-Organismus und
- * diesem (unveraenderten) Speicherweg. Seit S6c haelt `AlarmeTab` keine
+ * diesem (unveraenderten) Speicherweg. Seit S6c haelt der Organismus keine
  * Wizard-Referenz mehr — es reicht seine Props herein, und HIER, an genau
  * einer Stelle, treffen die beiden Namensraeume aufeinander.
  *

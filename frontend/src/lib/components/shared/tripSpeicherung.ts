@@ -3,8 +3,8 @@
 // Entladen) an den PUT durchreichen, statt sie zu verschlucken.
 // Spec: docs/specs/modules/speicherung_beim_neuladen.md § Baustein 1
 //
-// Genutzt von CorridorEditor/CorridorEditorMobile, AlarmeTab (Trip-Kontext) und
-// WeatherMetricsTab. BEWUSST svelte-frei (kein `$app/*`, keine Runen) — sonst
+// Genutzt von den Reitern Etappen, Wetter und Zustellung sowie den Hub-Koepfen (Trip und
+// Vergleich). BEWUSST svelte-frei (kein `$app/*`, keine Runen) — sonst
 // unter node:test nicht ladbar.
 //
 // Wichtig fuer das Entladen: vor dem `put`-Aufruf darf NICHTS abgewartet werden,

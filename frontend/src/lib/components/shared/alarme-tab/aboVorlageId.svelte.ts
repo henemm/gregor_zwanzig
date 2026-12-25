@@ -1,5 +1,5 @@
-// Issue #3399 S1 Fix-Loop 1 (Adversary F001): Verdrahtung „Abo -> Lader -> Vorlagen-ID" des
-// Alarme-Reiters als Runen-Modul, damit sie in der echten Svelte-Client-Laufzeit pruefbar ist
+// Issue #3399 S1 Fix-Loop 1 (Adversary F001): Verdrahtung „Abo -> Lader -> Vorlagen-ID"
+// (heute HubUebersicht) als Runen-Modul, damit sie in der echten Svelte-Client-Laufzeit pruefbar ist
 // (__tests__/abo_vorlage_id_laufzeit_3399.test.ts; Muster versand-tab/naechstesBriefingLader.svelte.ts).
 //
 // Regeln: geladen wird je Abo-Eintrag, solange kein Wert von aussen kommt (`extern`, auch null);

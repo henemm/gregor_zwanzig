@@ -28,7 +28,6 @@ const KOMP = join(HIER, '..', '..');
 const STELLEN: Array<[string, string, string, number]> = [
 	// Teil-PR 3 (AC-38): der Reiter Wetter speichert ueber EINEN eigenen Owner (Trip und Orts-Briefing).
 	['shared/wetter-tab/wetterTabSpeicherung.ts', 'saveController.schedule', 'wetter-ampel', 2],
-	['shared/AlarmeTab.svelte', 'baueTripSpeicherung', 'alarme', 1],
 	// #2795 S3b (AC-33): der Reiter Zustellung hat EINEN Speicherer mit zwei Nutzlast-Teilen.
 	['shared/zustellung-tab/zustellungSpeicherung.ts', 'saveController.schedule', 'versand', 1],
 	['shared/zustellung-tab/zustellungSpeicherung.ts', 'saveController.schedule', 'alarme', 1]

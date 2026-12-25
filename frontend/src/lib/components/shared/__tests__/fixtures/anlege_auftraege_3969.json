@@ -1,0 +1,315 @@
+{
+	"trip_ohne_aenderung": {
+		"id": "<id>",
+		"name": "Neu-3969",
+		"stages": [
+			{
+				"id": "<id>",
+				"name": "Eins",
+				"date": "2027-07-01",
+				"waypoints": []
+			},
+			{
+				"id": "<id>",
+				"name": "Zwei",
+				"date": "2027-07-02",
+				"waypoints": []
+			}
+		],
+		"tempo": {
+			"fortbewegung": "fuss",
+			"grundtempo_kmh": 4
+		},
+		"display_config": {
+			"channels": {
+				"email": true,
+				"telegram": true,
+				"sms": false
+			},
+			"metrics": [
+				{
+					"metric_id": "wind",
+					"enabled": true,
+					"bucket": "primary",
+					"order": 0
+				}
+			],
+			"ampel": {
+				"template": "allgemein",
+				"metrics": {
+					"wind": {
+						"upper": {
+							"yellow": 40,
+							"red": 60
+						}
+					}
+				}
+			},
+			"metric_alert_levels": {}
+		},
+		"report_config": {
+			"day_window_start_hour": 5,
+			"day_window_end_hour": 20,
+			"telegram_style": "rich",
+			"enabled": true,
+			"morning_enabled": true,
+			"evening_enabled": true,
+			"morning_time": "07:00:00",
+			"evening_time": "18:00:00",
+			"send_email": true,
+			"send_telegram": false,
+			"send_sms": false,
+			"send_premium_sms": false,
+			"email_format": "full",
+			"show_stage_stats": true,
+			"show_yesterday_comparison": true,
+			"show_compact_summary": true,
+			"wind_exposition_min_elevation_m": null,
+			"show_quick_take_tags": true,
+			"show_stability": true,
+			"show_highlights": true,
+			"daily_summary_metrics": [
+				"precipitation",
+				"wind",
+				"visibility",
+				"thunder"
+			],
+			"show_metrics_summary": false
+		},
+		"corridors": [],
+		"official_alerts_enabled": true,
+		"official_warnings": {
+			"enabled": true
+		},
+		"alert_cooldown_minutes": null,
+		"alert_quiet_from": null,
+		"alert_quiet_to": null,
+		"alert_channels": {
+			"email": true,
+			"telegram": true,
+			"sms": false,
+			"premium_sms": false
+		},
+		"alert_channel_thresholds": {
+			"email": "LOW",
+			"telegram": "LOW",
+			"sms": "MODERATE",
+			"premium_sms": "HIGH"
+		}
+	},
+	"trip_mit_aenderung": {
+		"id": "<id>",
+		"name": "Neu-3969",
+		"stages": [
+			{
+				"id": "<id>",
+				"name": "Eins",
+				"date": "2027-07-01",
+				"waypoints": []
+			},
+			{
+				"id": "<id>",
+				"name": "Zwei",
+				"date": "2027-07-02",
+				"waypoints": []
+			}
+		],
+		"tempo": {
+			"fortbewegung": "fuss",
+			"grundtempo_kmh": 4
+		},
+		"display_config": {
+			"channels": {
+				"email": true,
+				"telegram": true,
+				"sms": false
+			},
+			"metrics": [
+				{
+					"metric_id": "wind",
+					"enabled": true,
+					"bucket": "primary",
+					"order": 0
+				}
+			],
+			"ampel": {
+				"template": "allgemein",
+				"metrics": {
+					"wind": {
+						"upper": {
+							"yellow": 40,
+							"red": 60
+						}
+					}
+				}
+			},
+			"metric_alert_levels": {}
+		},
+		"report_config": {
+			"day_window_start_hour": 5,
+			"day_window_end_hour": 20,
+			"morning_enabled": true,
+			"evening_enabled": true,
+			"enabled": true,
+			"morning_time": "07:00:00",
+			"evening_time": "18:00:00",
+			"send_email": true,
+			"send_telegram": false,
+			"send_sms": false,
+			"send_premium_sms": false,
+			"telegram_style": "rich",
+			"email_format": "full",
+			"show_stage_stats": true,
+			"show_yesterday_comparison": true,
+			"show_compact_summary": true,
+			"wind_exposition_min_elevation_m": null,
+			"show_quick_take_tags": true,
+			"show_stability": true,
+			"show_highlights": true,
+			"daily_summary_metrics": [
+				"precipitation",
+				"wind",
+				"visibility",
+				"thunder"
+			],
+			"show_metrics_summary": false
+		},
+		"corridors": [],
+		"official_alerts_enabled": false,
+		"official_warnings": {
+			"enabled": false
+		},
+		"alert_cooldown_minutes": 45,
+		"alert_quiet_from": "21:15",
+		"alert_quiet_to": "07:45",
+		"alert_channels": {
+			"email": false,
+			"telegram": false,
+			"sms": true,
+			"premium_sms": true
+		},
+		"alert_channel_thresholds": {
+			"email": "MODERATE",
+			"telegram": "HIGH",
+			"sms": "LOW",
+			"premium_sms": "MODERATE"
+		}
+	},
+	"orte_ohne_aenderung": {
+		"name": "Neu-3969",
+		"location_ids": [
+			"loc-a",
+			"loc-b"
+		],
+		"profil": "allgemein",
+		"schedule": "daily",
+		"official_alerts_enabled": true,
+		"radar_alert_enabled": true,
+		"hourly_enabled": true,
+		"official_alert_triggers_enabled": true,
+		"send_email": true,
+		"send_telegram": false,
+		"send_sms": false,
+		"send_premium_sms": false,
+		"alert_channels": {
+			"telegram": true,
+			"sms": false,
+			"email": true,
+			"premium_sms": false
+		},
+		"official_warnings": {
+			"enabled": true
+		},
+		"morning_enabled": true,
+		"morning_time": "07:00:00",
+		"evening_enabled": false,
+		"evening_time": "18:00:00",
+		"day_window_start_hour": 5,
+		"day_window_end_hour": 20,
+		"empfaenger": [],
+		"corridors": [],
+		"display_config": {
+			"region": "",
+			"ampel": {
+				"template": "allgemein",
+				"metrics": {
+					"wind": {
+						"upper": {
+							"yellow": 40,
+							"red": 60
+						}
+					}
+				}
+			},
+			"active_metrics": [
+				{
+					"metric_id": "wind",
+					"aggregation": "max"
+				}
+			]
+		}
+	},
+	"orte_mit_aenderung": {
+		"name": "Neu-3969",
+		"location_ids": [
+			"loc-a",
+			"loc-b"
+		],
+		"profil": "allgemein",
+		"schedule": "daily",
+		"official_alerts_enabled": false,
+		"radar_alert_enabled": true,
+		"hourly_enabled": true,
+		"official_alert_triggers_enabled": true,
+		"send_email": true,
+		"send_telegram": false,
+		"send_sms": false,
+		"send_premium_sms": false,
+		"alert_channels": {
+			"email": false,
+			"telegram": false,
+			"sms": true,
+			"premium_sms": true
+		},
+		"official_warnings": {
+			"enabled": false
+		},
+		"morning_enabled": true,
+		"morning_time": "07:00:00",
+		"evening_enabled": false,
+		"evening_time": "18:00:00",
+		"day_window_start_hour": 5,
+		"day_window_end_hour": 20,
+		"alert_cooldown_minutes": 45,
+		"alert_quiet_from": "21:15",
+		"alert_quiet_to": "07:45",
+		"empfaenger": [],
+		"alert_channel_thresholds": {
+			"email": "MODERATE",
+			"telegram": "HIGH",
+			"sms": "LOW",
+			"premium_sms": "MODERATE"
+		},
+		"corridors": [],
+		"display_config": {
+			"region": "",
+			"ampel": {
+				"template": "allgemein",
+				"metrics": {
+					"wind": {
+						"upper": {
+							"yellow": 40,
+							"red": 60
+						}
+					}
+				}
+			},
+			"active_metrics": [
+				{
+					"metric_id": "wind",
+					"aggregation": "max"
+				}
+			]
+		}
+	}
+}

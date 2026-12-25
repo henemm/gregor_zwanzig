@@ -251,7 +251,7 @@ for (const kind of HUB_KINDS) {
 	// #2792 S1c-3: die Zahlenfelder im Reiter Wertebereiche sind gesperrt (nicht
 	// fokussierbar). Die Zusicherung „Fokussieren/Verlassen ohne Wertänderung
 	// speichert nicht" wird deshalb am weiterhin bearbeitbaren Zahlenfeld
-	// „Cooldown" im Reiter Alarme geprüft (geteilter AlarmeTab, beide kinds) —
+	// „Cooldown" im Reiter Zustellung geprüft (beide kinds) —
 	// dort löst ein blur() mit Änderung sehr wohl einen PUT aus (AW-4).
 	test(`SC-3 (${kind}): Zahlenfeld (Alarm-Cooldown) fokussieren/verlassen ohne Änderung ⇒ Chip unverändert, null PUTs`, async ({
 		page

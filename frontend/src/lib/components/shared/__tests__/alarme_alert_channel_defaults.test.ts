@@ -1,27 +1,8 @@
-// TDD RED — Issue #1258 Scheibe S2: geteilter Alarme-Organism (ungewired).
-// AC-11: AlertChannelPicker-Logik — Design-Default (Telegram/SMS an, E-Mail
-// aus) NUR ohne übergebenen Bestands-State; mit Bestand wird der Bestand
-// übernommen (kein stiller Kanal-Wechsel); Warnhinweis bei 0 aktiven Kanälen.
-//
-// Spec: docs/specs/modules/issue_1258_alarme_tab_official_warnings.md (AC-11)
-// Design: claude-code-handoff/current/jsx/corridor-editor.jsx:469-489
-//
-// `alertChannelState.ts` existiert noch NICHT — Import schlägt heute fehl
-// (RED), bis Phase 6 das Modul unter
-// frontend/src/lib/components/shared/alarme-tab/alertChannelState.ts anlegt.
-//
-// ─────────────────────────────────────────────────────────────────────────────
-// TDD RED — Issue #1745 Scheibe A: Premium-SMS als VIERTER Alarm-Kanal.
-// Spec: docs/specs/modules/fix_1745_a_alarm_kanal_premium_sms_ui.md
-//   (AC-1 Reihenfolge, AC-2 Neuanlage-Default, AC-3 Bestandserkennung,
-//    AC-4 Warnhinweis)
-//
-// Die BESTEHENDEN deepEqual-Erwartungen dieser Datei werden mitgezogen (Spec
-// „Test-Dateien", R4 im Kontextdokument): sie prüfen die vollständige Form des
-// Kanal-Zustands, und diese Form bekommt ein viertes Feld. Sie laufen deshalb
-// ab jetzt ROT, bis `alertChannelState.ts` den vierten Kanal kennt — das ist
-// der Beweis, dass sie etwas bewachen, kein Kollateralschaden.
-// ─────────────────────────────────────────────────────────────────────────────
+// Issue #1258 AC-11 / #1745 AC-2, AC-3: Vorbelegung und Bestandserkennung der vier Alarm-Kanaele
+// (`resolveAlertChannels`). Reihenfolge und Warnhinweis des alten AlertChannelPicker sind mit ihm
+// entfallen (#3969).
+// Spec: docs/specs/modules/issue_1258_alarme_tab_official_warnings.md (AC-11),
+//       docs/specs/modules/fix_1745_a_alarm_kanal_premium_sms_ui.md
 //
 // Ausführen:
 //   cd frontend && node --import ./test-lib-loader.mjs --experimental-strip-types --test \
@@ -30,30 +11,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import {
-	ALERT_CHANNEL_ORDER,
-	NO_CHANNEL_WARNING_KEY,
-	channelWarningNeeded,
-	resolveAlertChannels
-} from '../alarme-tab/alertChannelState.ts';
-import { trFor } from '../../../i18n/index.ts';
-
-// #1745 AC-1 (Teil a, reine Reihenfolge-Zusicherung). Ersetzt die frühere
-// Drei-Kanal-Fassung dieses Tests (#1258 AC-11) — dieselbe Zusicherung, um den
-// vierten Kanal erweitert.
-// Sollwert (Spec D5, nach RED-Phase korrigiert): premium_sms steht DIREKT
-// unter sms, VOR email — identisch zur Anordnung im Versand-Reiter.
-test('#1745 AC-1: alert_channel_order_hat_vier_kanaele_premium_sms_direkt_nach_sms', () => {
-	assert.deepEqual(ALERT_CHANNEL_ORDER, ['telegram', 'sms', 'premium_sms', 'email']);
-	// Der Picker rendert per {#each ALERT_CHANNEL_ORDER} — die Position IN
-	// dieser Liste ist die Position in der Oberfläche. Premium-SMS steht nach
-	// SMS (AC-1 Prüfort: „…-premium_sms nach …-sms").
-	const order = [...ALERT_CHANNEL_ORDER] as string[];
-	assert.ok(
-		order.indexOf('premium_sms') > order.indexOf('sms'),
-		`premium_sms muss NACH sms stehen, Reihenfolge ist: ${JSON.stringify(order)}`
-	);
-});
+import { resolveAlertChannels } from '../alarme-tab/alertChannelState.ts';
 
 test('#1258 AC-11 / #1745 AC-2: resolveAlertChannels(undefined) liefert Neuanlage-Default TG/E-Mail an, SMS aus (#2518)', () => {
 	const state = resolveAlertChannels(undefined);
@@ -160,51 +118,4 @@ test('#1258 AC-11/F001 (#1745): resolveAlertChannels({premium_sms: undefined}) l
 		resolveAlertChannels({ premium_sms: undefined } as Record<string, boolean | undefined>),
 		{ telegram: true, sms: false, email: true, premium_sms: false }
 	);
-});
-
-test('#1258 AC-11: channelWarningNeeded ist true genau dann, wenn ALLE Kanäle aus sind', () => {
-	assert.equal(
-		channelWarningNeeded({ telegram: false, sms: false, email: false, premium_sms: false }),
-		true
-	);
-	assert.equal(
-		channelWarningNeeded({ telegram: true, sms: false, email: false, premium_sms: false }),
-		false
-	);
-	assert.equal(
-		channelWarningNeeded({ telegram: false, sms: false, email: true, premium_sms: false }),
-		false
-	);
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// #1745 AC-4 — Warnhinweis bei ausschliesslich aktivem Premium-SMS
-// (Landmine 4: channelWarningNeeded() prüft heute nur drei Felder).
-// ROT HEUTE: liefert `true` — die Oberfläche behauptet „kein Kanal, Alerts gehen
-// nirgends hin", während das Backend den Alarm sehr wohl per Premium-SMS
-// zustellen würde (_effective_alert_channels kennt den Kanal seit #1701).
-// Mutation (Spec): channelWarningNeeded() bleibt bei der Drei-Felder-Prüfung.
-// ─────────────────────────────────────────────────────────────────────────────
-test('#1745 AC-4: warnhinweis_bleibt_aus_bei_nur_premium_sms', () => {
-	assert.equal(
-		channelWarningNeeded({
-			telegram: false,
-			sms: false,
-			email: false,
-			premium_sms: true
-		}),
-		false,
-		'Bei aktivem Premium-SMS darf der Hinweis „kein Kanal — Alerts gehen nirgends hin" NICHT ' +
-			'erscheinen: der Alarm wird zugestellt, die Oberfläche behauptete sonst das Gegenteil.'
-	);
-});
-
-// #2656 (F7): der Text steht im Katalog; deutsch unveraendert der Design-Text.
-test('#1258 AC-11: NO_CHANNEL_WARNING hat den exakten Design-Text', () => {
-	assert.equal(trFor('de', NO_CHANNEL_WARNING_KEY), 'kein Kanal — Alerts gehen nirgends hin');
-});
-
-test('#1258 AC-11: Default-State selbst löst den Warnhinweis nicht aus (TG/SMS an)', () => {
-	const state = resolveAlertChannels(undefined);
-	assert.equal(channelWarningNeeded(state), false);
 });

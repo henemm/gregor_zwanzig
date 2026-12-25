@@ -709,6 +709,105 @@ describe('#3389 AC-1/AC-2/AC-3/AC-6: tote Exporte gelöscht, Exportmenge genau d
 	});
 });
 
+// #3969 (Spec rework_3969_alarme_baustein_loeschen.md, AC-1): der alte Alarme-Baustein samt allem, was nur er
+// benutzte (19 Dateien, seit #3962 ohne Aufrufer), ist gelöscht. RED vor der Löschung: alle 19 existieren und
+// verweisen aufeinander, Tests und Prüfstände importieren sie. Verweis-Scan über frontend/src UND
+// frontend/e2e inklusive Tests, je auf den aufgelösten Modulpfad (`index` und `popover` sind als Basisname
+// nicht eindeutig): import/export … from, Seiteneffekt-Import, import(…), new URL(…, import.meta.url).
+const GELOESCHT_3969 = [
+	'lib/components/alerts-tab/AlertCooldownCard.svelte',
+	'lib/components/alerts-tab/AlertMetricChannelsBlock.svelte',
+	'lib/components/alerts-tab/AlertMetricLevelRow.svelte',
+	'lib/components/alerts-tab/AlertMetricLevelTable.svelte',
+	'lib/components/alerts-tab/AlertQuietHoursCard.svelte',
+	'lib/components/alerts-tab/alertMetricTable.ts',
+	'lib/components/molecules/BegriffErklaerung.svelte',
+	'lib/components/shared/AlarmeTab.svelte',
+	'lib/components/shared/AlertChannelPicker.svelte',
+	'lib/components/shared/ChannelToggle.svelte',
+	'lib/components/shared/TelegramKurzstilToggle.svelte',
+	'lib/components/shared/alarme-tab/activeAlertMetricsFromCatalog.ts',
+	'lib/components/shared/alarme-tab/alarmeTabSections.ts',
+	'lib/components/shared/alarme-tab/tripAlertMetricsFromCatalog.ts',
+	'lib/components/ui/popover/index.ts',
+	'lib/components/ui/popover/popover-content.svelte',
+	'lib/components/ui/popover/popover-trigger.svelte',
+	'lib/components/ui/popover/popover.svelte',
+	'lib/utils/alertMetricLabels.ts'
+];
+
+/** Lebende Nachbarn in denselben Ordnern: Zustellung, Wetter und das Anlegen benutzen sie weiter. */
+const ERHALTEN_3969 = [
+	'lib/components/alerts-tab/alarmAbAnzeige.ts',
+	'lib/components/shared/alarme-tab/aboVorlageId.svelte.ts',
+	'lib/components/shared/alarme-tab/alarmeDeliveryPayload.ts',
+	'lib/components/shared/alarme-tab/alertChannelState.ts',
+	'lib/components/shared/alarme-tab/alertMetricChannels.ts',
+	'lib/components/shared/alarme-tab/premiumSmsAlarmGate.ts',
+	'lib/components/shared/alarme-tab/tripChannelReconstruction.ts',
+	'lib/components/shared/zustellung-tab/ZustellungTab.svelte'
+];
+
+/** Verweise (`datei -> gelöschte Datei`) eines Quelltexts auf die #3969-Löschliste, Kommentare ausgenommen. */
+function verweise3969(rel: string, text: string): string[] {
+	const ziele = new Map<string, string>();
+	for (const g of GELOESCHT_3969) for (const z of importZiele(g)) ziele.set(z, g);
+	const muster = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\bnew URL\(\s*)['"`]([^'"`]+)['"`]/g;
+	const funde: string[] = [];
+	for (const m of ohneKommentare(text).matchAll(muster)) {
+		const z = modulZiel(m[1], rel);
+		if (z !== null && ziele.has(z)) funde.push(`${rel} -> ${ziele.get(z)}`);
+	}
+	return funde;
+}
+
+describe('#3969 AC-1: alter Alarme-Baustein gelöscht, kein Verweis mehr, lebende Nachbarn erhalten', () => {
+	test('Löschliste #3969 hat genau 19 Einträge ohne Doppelte', () => {
+		assert.equal(GELOESCHT_3969.length, 19);
+		assert.equal(new Set(GELOESCHT_3969).size, 19);
+	});
+
+	for (const rel of GELOESCHT_3969) {
+		test(`gelöscht (#3969): ${rel}`, () => {
+			assert.equal(existsSync(pfad(rel)), false, `${rel} existiert noch`);
+		});
+	}
+
+	test('Verweis-Scan frontend/src und frontend/e2e: nichts importiert oder lädt eine in #3969 gelöschte Datei', () => {
+		const funde = scanDateien3385()
+			.filter((rel) => rel !== SCAN_3385_AUSNAHME)
+			.flatMap((rel) => verweise3969(rel, readFileSync(pfad(rel), 'utf8')));
+		assert.deepEqual(funde, [], `Verweise auf die in #3969 gelöschten Dateien:\n${funde.join('\n')}`);
+	});
+
+	for (const rel of ERHALTEN_3969) {
+		test(`erhalten (Regressionsschutz, heute grün): ${rel}`, () => {
+			assert.equal(existsSync(pfad(rel)), true, `${rel} wurde mitgelöscht, wird aber noch gebraucht`);
+		});
+	}
+
+	test('Selbstnachweis: jede Verweisart wird gemeldet, Kommentar, Nachbar und Namensvetter nicht', () => {
+		const von = 'lib/components/shared/mini.ts';
+		const quelle = [
+			"import AlarmeTab from './AlarmeTab.svelte';",
+			"export { Popover } from '$lib/components/ui/popover';",
+			"import '../ui/popover/index.js';",
+			"const m = await import('./alarme-tab/alarmeTabSections.ts');",
+			"const u = new URL('../../utils/alertMetricLabels.ts', import.meta.url);",
+			"// import X from './ChannelToggle.svelte';",
+			"import { KANAELE } from './zustellung-tab/zustellungModell.ts';",
+			"import { popover } from './popover';"
+		].join('\n');
+		assert.deepEqual(verweise3969(von, quelle), [
+			`${von} -> lib/components/shared/AlarmeTab.svelte`,
+			`${von} -> lib/components/ui/popover/index.ts`,
+			`${von} -> lib/components/ui/popover/index.ts`,
+			`${von} -> lib/components/shared/alarme-tab/alarmeTabSections.ts`,
+			`${von} -> lib/utils/alertMetricLabels.ts`
+		]);
+	});
+});
+
 describe('#3297 AC-8: show_outlook und multi_day_trend_reports aus dem Frontend-Produktionscode', () => {
 	test('keine Produktionsdatei unter frontend/src nennt einen der beiden Schlüssel', () => {
 		const funde: string[] = [];

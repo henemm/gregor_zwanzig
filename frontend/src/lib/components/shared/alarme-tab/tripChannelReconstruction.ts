@@ -1,5 +1,5 @@
 // Issue #1258 Scheibe S3 — Trip-Integration des geteilten Alarme-Tabs.
-// AC-15: Beim erstmaligen Öffnen des Alarme-Tabs muss der AlertChannelPicker
+// AC-15: Beim erstmaligen Öffnen muss die Alarm-Kanalwahl (heute Reiter Zustellung)
 // den aus dem heutigen Ist-Zustand rekonstruierten Kanal-Status zeigen, NICHT
 // den Neuanlage-Default (kein stiller Kanal-Wechsel für Bestandstrips).
 //

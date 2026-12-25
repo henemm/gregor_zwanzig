@@ -3,7 +3,7 @@
 // Server ⊕ ausstehende Nutzlasten). Kein Stempelwechsel, kein Neuaufbau offener Reiter.
 //
 // Gemessen ueber die ECHTE Trip-Seite und die ECHTEN Reiter-Skripte (alle sieben
-// Schreibwege: Alarme, Zustellung, Wetter (Grundauswahl + nur Tagesfenster),
+// Schreibwege: Zustellung (Alarm-Teil, Briefing-Teil), Wetter (Grundauswahl + nur Tagesfenster),
 // Kopf, Tempo, Etappen); Pruefling ist der abgelehnte PUT-Rumpf — der Seitenstand
 // muss genau diese Felder tragen.
 //
@@ -141,17 +141,16 @@ describe('jeder Schreiber: 412 ⇒ `trip` der Seite traegt die abgelehnte Nutzla
 });
 
 describe('Fortschreiben ist lokal: kein Stempelwechsel, kein Neuaufbau, kein Fremdstand', () => {
-	test('Alarme: Stempel bleibt, Reiter werden nicht neu aufgebaut, Fremdaenderung steht NICHT im Seitenstand', async () => {
+	test('Zustellung (Dringlichkeit): Stempel bleibt, Reiter werden nicht neu aufgebaut, Fremdaenderung steht NICHT im Seitenstand', async () => {
 		const { a, seite, neu } = await seiteMit();
 		const stempel = getKnownEtag(P.TRIP_ID);
-		const alarme = await P.alarmeReiter(neu());
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(neu());
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(getKnownEtag(P.TRIP_ID), stempel, 'der Stempel wird beim Fortschreiben NICHT gewechselt');
 		assert.equal(seite.inst.u.uebernommeneFassung, 0, 'kein Neuaufbau');
 		assert.notEqual(seite.trip().name, 'Fremder Name', 'kein stilles Ersetzen durch den Serverstand (AC-9)');
-		const lv = (seite.trip().display_config as Rec).metric_alert_levels as Rec;
-		assert.equal(lv.wind, 'sensibel');
+		assert.equal((seite.trip().alert_channel_thresholds as Rec).sms, 'LOW');
 	});
 });

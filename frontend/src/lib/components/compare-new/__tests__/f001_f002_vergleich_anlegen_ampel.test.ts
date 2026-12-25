@@ -78,7 +78,7 @@ async function editor() {
 		stateOverride: undefined,
 		vorlage: null,
 		locations: [],
-		alarmeCatalog: KATALOG, // Stand nach onMount (Register-Katalog)
+		metrikKatalog: KATALOG, // Stand nach onMount (Register-Katalog)
 		api: {
 			post: async (url: string, payload: Knoten) => {
 				gesendet.push({ url, payload });
@@ -272,7 +272,7 @@ describe('#3962 AC-4 (Orte): Warnungen aus, Radar an und „Alarm ab" ueberleben
 });
 
 // #3962 (F004): den Groessen-Katalog lud frueher die Hydrierung des alten Alarme-Blocks, jetzt ein eigener
-// onMount-Rueckruf des Editors. Er wird hier ECHT ausgefuehrt (kein gesaeter alarmeCatalog): ohne ihn reisen
+// onMount-Rueckruf des Editors. Er wird hier ECHT ausgefuehrt (kein gesaeter metrikKatalog): ohne ihn reisen
 // die Vergleichs-Schluessel (z. B. temp_max_c) unuebersetzt in den Reiter Wetter.
 describe('#3962: Auswahl einer Vorlage kommt uebersetzt im Reiter Wetter und im Speicherauftrag an', () => {
 	test('Vorlage mit zwei Groessen: wetterAbo im Speicherformat, Reiter Wetter zeigt genau sie, POST traegt genau sie', async () => {

@@ -14,10 +14,11 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { de } from '../messages/de/index.ts';
+import { en } from '../messages/en/index.ts';
 import { tr, trFor, type MessageKey } from '../index.ts';
 import { F5_ANKER } from '../../components/shared/weather-metrics-tab/__tests__/f5KatalogAnker.ts';
 import { F9_ANKER } from '../../components/trip-detail/__tests__/f9KatalogAnker.ts';
-import { F7_ANKER } from '../../components/alerts-tab/__tests__/f7KatalogAnker.ts';
+import { F7_ANKER } from './alarmeKatalogAnker.ts';
 import { F10_ANKER } from '../../components/compare/__tests__/f10KatalogAnker.ts';
 import { F12_ANKER } from '../../components/__tests__/f12KatalogAnker.ts';
 import ZUSTELLUNG_DE from '../messages/de/zustellung.json' with { type: 'json' };
@@ -156,7 +157,7 @@ const NEU_IN_F4 = [
 	'nav.nicht_gespeichert', 'nav.speichere', 'nav.nochmal_speichern', 'nav.konflikt', 'nav.speicherfehler',
 	'nav.speicherfehler_mit'
 ];
-/** #2655 (F6) Versand-Reiter: versand.json und telegram_kurzstil.checkbox (bausteine.json). */
+/** #2655 (F6) Versand-Reiter: versand.json (telegram_kurzstil.checkbox entfallen mit #3969). */
 // #3385: versand.kanaele.*, versand.kanal.*, versand.briefing.*, versand.zeitplan.*,
 // versand.laufzeit.* und versand.naechstes.titel entfallen mit den geloeschten Bausteinen.
 const NEU_IN_F6 = [
@@ -171,8 +172,7 @@ const NEU_IN_F6 = [
 	'versand.naechstes.grund.none', 'versand.naechstes.uebersprungen', 'versand.naechstes.nachgeholt',
 	'versand.wochentag.0', 'versand.wochentag.1', 'versand.wochentag.2', 'versand.wochentag.3',
 	'versand.wochentag.4', 'versand.wochentag.5', 'versand.wochentag.6', 'versand.ziel.unbekannt',
-	'versand.ziel.keine_adresse', 'versand.ziel.unbestaetigt', 'versand.ziel.geht_an',
-	'telegram_kurzstil.checkbox'
+	'versand.ziel.keine_adresse', 'versand.ziel.unbestaetigt', 'versand.ziel.geht_an'
 ];
 /** #2654 (F5) Wertebereiche-Reiter: alle Schluessel von wertebereiche.json (feste Anker-Tabelle). */
 const NEU_IN_F5 = F5_ANKER.map(([k]) => k);
@@ -215,7 +215,7 @@ const NEU_IN_F8 = [
 ];
 /** #2658 (F9) Trip-Flaechen: neue Schluessel aktionen.*, trip.*, vergleich.anlegen.* (feste Anker-Tabelle). */
 const NEU_IN_F9 = F9_ANKER.map(([k]) => k);
-/** #2656 (F7) Alarme-Reiter und alerts-tab/: alle Schluessel von alarme.json (feste Anker-Tabelle). */
+/** #2656 (F7): alle Schluessel von alarme.json (feste Anker-Tabelle). */
 const NEU_IN_F7 = F7_ANKER.map(([k]) => k);
 /** #2659 (F10) Ortsvergleich-Flaechen: vergleich.* und aktionen.uebersicht.* (feste Anker-Tabelle). */
 const NEU_IN_F10 = F10_ANKER.map(([k]) => k);
@@ -725,17 +725,10 @@ const GEAENDERT: Record<string, string> = {
 		'Morgens kommt ein Briefing mit dem Wetter für die Etappe des Tages bzw. für dein Orte-Abo (Standard: 07:00 Uhr).',
 	'onboarding.willkommen.text':
 		'Gregor schickt dir morgens und abends ein Briefing zu deinen Trips und Orte-Abos und meldet Alarme, wenn sich das Wetter ändert. Du kannst einen Trip oder ein Orte-Abo anlegen und vorab eine Testmail an deine bestätigte Adresse senden.',
-	'telegram_kurzstil.hinweis_aktiv':
-		'Telegram bekommt denselben kurzen Ein-Zeilen-Text wie SMS, ohne Knöpfe. Inhalt und Werte folgen der SMS-Auswahl im Reiter Zustellung; die Telegram-Auswahl gilt nur für das ausführliche Telegram.',
 	'hilfe.briefing.abends':
 		'Abends kommt ein Briefing mit dem Wetter für die Etappe des nächsten Tages (Standard beim Trip: 18:00 Uhr). Die Zeiten stehen im Reiter Zustellung deines Trips bzw. Orte-Abos.',
 	'hilfe.alarme.text':
 		'Zwischen den Briefings meldet Gregor einen Alarm, wenn sich das Wetter für deine Strecke relevant ändert, etwa bei Gewitter, Starkregen oder Sturm. Welche Stufe über welchen Kanal kommt, legt die Dringlichkeits-Schwelle im Reiter Zustellung fest.',
-	// #3047 Runde 7 (PO 2026-11-16 „Amtliche Warnungen Neuanlage“, loest #1258 AC-4 ab): Vorgabe an.
-	'info.alarme.route':
-		'Kannst du überspringen — Standard: Alarme per E-Mail und Telegram, Dringlichkeits-Schwelle „gering“, amtliche Warnungen an. Telegram wirkt erst nach der Verknüpfung.',
-	'info.alarme.vergleich':
-		'Kannst du überspringen — Standard: Alarme per E-Mail und Telegram, Dringlichkeits-Schwelle „gering“, amtliche Warnungen an. Telegram wirkt erst nach der Verknüpfung.',
 	// #3319 AC-1 (loest #2520 AC-6 ab): alle vier Kanaele sind verfuegbar (ADR-0095, ADR-0049).
 	'start.meta.description':
 		'Gregor Zwanzig liefert eine hyperlokale Wettervorhersage für deine Etappenpunkte und Orte – als Briefing per E-Mail, Telegram, SMS oder Premium-SMS (Garmin inReach), plus Alarme.',
@@ -747,6 +740,30 @@ const GEAENDERT: Record<string, string> = {
 };
 const soll = (k: string): string => GEAENDERT[k] ?? GOLDEN[k];
 
+/**
+ * Entfallene Bestandsschluessel: ihr letzter Verwender ist geloescht. Der Golden-Fixture
+ * bleibt unveraendert; jeder Eintrag muss dort stehen und im Katalog (de und en) fehlen.
+ * #3969: alter Alarme-Baustein samt ⓘ-Erklaerung (tip.*), Infobox `alarme` und Kurzstil-Schalter.
+ */
+const ENTFALLEN: readonly string[] = [
+	'info.alarme.route', 'info.alarme.vergleich',
+	'tip.wertebereiche', 'tip.kanal_schwelle', 'tip.cape', 'tip.cooldown',
+	'tip.aria.wertebereiche', 'tip.aria.kanal_schwelle', 'tip.aria.cape', 'tip.aria.cooldown',
+	'telegram_kurzstil.hinweis_aktiv', 'telegram_kurzstil.hinweis_inaktiv'
+];
+const BESTAND = Object.keys(GOLDEN).filter((k) => !ENTFALLEN.includes(k));
+
+test('#3969: jeder entfallene Schluessel steht im Golden und fehlt im Katalog (de und en)', () => {
+	assert.equal(new Set(ENTFALLEN).size, ENTFALLEN.length, 'doppelter Eintrag');
+	for (const k of ENTFALLEN) {
+		assert.ok(k in GOLDEN, `${k} ist kein Bestandsschluessel`);
+		assert.ok(!(k in de), `${k} steht noch im deutschen Katalog`);
+		assert.ok(!(k in en), `${k} steht noch im englischen Katalog`);
+		assert.ok(!(k in GEAENDERT), `${k} ist entfallen und kann nicht geaendert sein`);
+	}
+	assert.equal(BESTAND.length, 100);
+});
+
 test('AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert', () => {
 	for (const [k, v] of Object.entries(GEAENDERT)) {
 		assert.ok(k in GOLDEN, `${k} ist kein Bestandsschluessel`);
@@ -754,9 +771,9 @@ test('AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit a
 	}
 });
 
-test('AC-5: jeder Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte', () => {
+test('AC-5: jeder nicht entfallene Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte', () => {
 	const karte = de as Record<string, string>;
-	const abweichend = Object.keys(GOLDEN).filter((k) => karte[k] !== soll(k));
+	const abweichend = BESTAND.filter((k) => karte[k] !== soll(k));
 	assert.deepEqual(abweichend, []);
 });
 
@@ -766,7 +783,7 @@ test('AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel di
 });
 
 test('AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert', () => {
-	for (const k of Object.keys(GOLDEN)) {
+	for (const k of BESTAND) {
 		const v = soll(k);
 		assert.equal(trFor('de', k as MessageKey), v, k);
 		assert.equal(trFor(undefined, k as MessageKey), v, k);

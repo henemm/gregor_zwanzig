@@ -1,8 +1,8 @@
 """
 TDD-RED: Fix Alert Bundle — #958/#959/#933/#921/#980/#981/#982/#986
 
-Spec: docs/specs/modules/fix_alert_bundle_958ff.md (15 ACs, AC-5/6/7 sind Frontend
-und liegen in frontend/e2e/alert-bundle-958ff.spec.ts).
+Spec: docs/specs/modules/fix_alert_bundle_958ff.md (15 ACs, AC-5/6/7 waren Frontend;
+ihr E2E-Test entfiel mit dem alten Alarme-Baustein, #3969).
 
 Ein Test pro Backend-AC. Jeder Docstring zitiert Given/When/Then aus der Spec.
 KEINE Mocks — echte Renderer-/Modell-/Loader-/Service-Aufrufe.

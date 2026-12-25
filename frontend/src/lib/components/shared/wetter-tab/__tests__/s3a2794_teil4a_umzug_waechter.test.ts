@@ -103,7 +103,7 @@ describe('AC-31 entfernte Oberflaechen sind weg, Zustellungs-Bausteine bleiben',
 	});
 
 	for (const bleibt of [
-		'shared/AlarmeTab.svelte',
+		// shared/AlarmeTab.svelte: ohne Einbauort, entfernt (#3969).
 		'shared/alarme-tab',
 		// trip-detail/AlarmeScheduleTab.svelte: toter Container, entfernt (#3047 Runde 7, p11).
 		'shared/weather-metrics-tab',

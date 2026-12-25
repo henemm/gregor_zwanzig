@@ -119,8 +119,8 @@ export interface CorridorRowState {
 // Issue #1311 (C1, #1293-Wurzelfix): Namensraum-Bruecke Katalog-Metrik-ID
 // (GET /api/metrics, z.B. "gust","precipitation","temperature","thunder",
 // "snowfall_limit") -> ROUTE_METRIC_DEFS.metric (AlertMetric-Werte, z.B.
-// "wind_gust"). NICHT identisch mit alertMetricTable.ts::CATALOG_TO_ALERT_METRICS
-// (dessen Ausgabe ist auf die 13 Delta-Alarm-Metriken gefiltert und fuehrt
+// "wind_gust"). NICHT identisch mit CATALOG_TO_ALERT_METRICS aus alertMetricTable.ts
+// (gelöscht, #3969; dessen Ausgabe war auf die 13 Delta-Alarm-Metriken gefiltert und fuehrte
 // "snow_line" seit #959 nicht mehr) — eine eigene, kleine Mapping-Konstante
 // verhindert, dass der Korridor "Schneefallgrenze" nach diesem Fix nie mehr
 // im Pool erscheinen kann.

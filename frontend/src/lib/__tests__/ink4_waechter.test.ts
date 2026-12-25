@@ -49,12 +49,12 @@ const AUSNAHMEN: Record<string, number> = {
 	// #2879: Lesetext der Listen, Uebersicht und Etappen auf --g-ink-3 — Rest sind Chevron-Icons.
 	'lib/components/organisms/ListTableRow.svelte': 1,
 	'lib/components/compare/LocationNewModal.svelte': 7,
-	'lib/components/shared/AlertChannelPicker.svelte': 1,
 	'lib/components/shared/dnd/DragHandle.svelte': 1,
 	'lib/components/shared/hub-uebersicht/HubUebersicht.svelte': 1,
 	'lib/components/mobile/StageCardM.svelte': 1,
 	'lib/components/mobile/Sheet.svelte': 1,
 	'lib/components/molecules/BriefingTimelineRow.svelte': 1
+	// #3969: shared/AlertChannelPicker (1) mit der Datei geloescht.
 	// #3020 R2: organisms/MetricOffShelf (2) und organisms/PresetRail (1) mit den Dateien geloescht.
 };
 

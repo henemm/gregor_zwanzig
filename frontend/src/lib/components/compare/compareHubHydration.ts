@@ -78,7 +78,7 @@ export function hydrateHubFieldsFromPreset(
  * `corridors` (H4: der Idealwerte-Tab braucht bereits geladene Korridore,
  * falls er NACH Alarme als zweiter Tab geoeffnet wird).
  *
- * Fallbacks 1:1 analog `AlarmeTab.svelte:80-90` bzw. Trip-Pipeline
+ * Fallbacks 1:1 analog `AlarmeTab.svelte` (gelöscht, #3969) bzw. Trip-Pipeline
  * (trip_alert.py): `officialWarningsEnabled` faellt auf
  * `official_alert_triggers_enabled !== false` zurueck, wenn `official_warnings`
  * fehlt (Legacy-Kompatibilitaet).
@@ -118,7 +118,7 @@ export function hydrateAlarmFieldsFromPreset(
 	// Issue #3061: fehlendes `active_metrics` bleibt `null` („nie eingestellt",
 	// identisch zum Wetter-Metriken-Hydrierer, sonst haengt der Ausblick von der
 	// Reiter-Reihenfolge ab). Die Empfindlichkeits-Tabelle materialisiert selbst
-	// (AlarmeTab / CompareTabs `materializeActiveMetricKeys(... ?? null)`).
+	// (CompareTabs `materializeActiveMetricKeys(... ?? null)`).
 	state.activeMetricKeys = hydrateWeatherMetricsFromPreset(preset, catalog);
 	// Issue #1260: Kurzstil-Toggle aus display_config.telegram_style hydrieren,
 	// Default "rich" (analog CompareEditor). Ohne diese Zeile bliebe der Toggle

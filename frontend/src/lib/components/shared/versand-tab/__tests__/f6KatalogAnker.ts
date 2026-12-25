@@ -1,5 +1,5 @@
 // Issue #2655 (i18n F6) — feste Literal-Anker fuer JEDEN Katalogwert des Pakets
-// (versand.* und telegram_kurzstil.*): Schluessel -> de | en, Platzhalter als
+// (versand.*; telegram_kurzstil.* entfallen mit #3969): Schluessel -> de | en, Platzhalter als
 // <name> eingesetzt. Die deutschen Literale sind gegen den Wortlaut in
 // origin/main (Quelltexte VOR der Umstellung, Commit 96cfde332) abgeglichen:
 // VTBriefingChannels/VTSchedulePlan/VTLaufzeit*/VTNextBriefing.svelte,
@@ -54,13 +54,5 @@ export const F6_ANKER: [schluessel: string, de: string, en: string][] = [
 	['versand.ziel.unbekannt', 'Versandziel unbekannt — das Konto-Profil ist nicht verfügbar; es wird nichts gesendet.', 'Delivery target unknown — the account profile is not available; nothing is sent.'],
 	['versand.ziel.keine_adresse', 'Im Konto ist keine E-Mail-Adresse hinterlegt — es kann nichts gesendet werden.', 'No email address is set in the account — nothing can be sent.'],
 	['versand.ziel.unbestaetigt', 'Die Adresse <adresse> ist nicht bestätigt — es wird nichts zugestellt.', 'The address <adresse> is not confirmed — nothing is delivered.'],
-	['versand.ziel.geht_an', 'Geht an <ziele>.', 'Goes to <ziele>.'],
-	// Telegram-Kurzstil (bausteine.json, Bereich telegram_kurzstil.*)
-	['telegram_kurzstil.checkbox', 'Telegram im SMS-Kurzstil', 'Telegram in SMS compact style'],
-	[
-		'telegram_kurzstil.hinweis_aktiv',
-		'Telegram bekommt denselben kurzen Ein-Zeilen-Text wie SMS, ohne Knöpfe. Inhalt und Werte folgen der SMS-Auswahl im Reiter Zustellung; die Telegram-Auswahl gilt nur für das ausführliche Telegram.',
-		'Telegram gets the same short one-line text as SMS, without buttons. Content and values follow the SMS selection in the Delivery tab; the Telegram selection only applies to the detailed Telegram message.'
-	],
-	['telegram_kurzstil.hinweis_inaktiv', 'Erst aktiv, wenn Telegram als Kanal an ist.', 'Only active when Telegram is switched on as a channel.']
+	['versand.ziel.geht_an', 'Geht an <ziele>.', 'Goes to <ziele>.']
 ];

@@ -395,6 +395,22 @@ describe('Blöcke und Einstellungen je Kanal (AC-29, AC-30, AC-37)', () => {
 		const an = await karte(trip({ blocks: { ...trip().blocks, telegram_style: 'kurzform' } }), { context: 'route' });
 		assert.equal(attr(eins(an, 'data-testid="was-steht-wo-kurzstil"').auf, 'aria-disabled'), null);
 	});
+	// #3969 AC-4: der Hinweis am Kurzstil-Schalter, vorher am gelöschten TelegramKurzstilToggle geprüft (#2455).
+	for (const [context, antwort] of [['route', trip()], ['vergleich', orte(3)]] as const) {
+		test(`Kurzstil-Hinweis (${context}): Inhalt wie SMS, Telegram-Spalte ruht, gilt für Briefing und Alarme`, async () => {
+			try {
+				for (const [lang, soll] of [
+					['de', 'Telegram: Kurzstil Telegram bekommt denselben kurzen Text wie die SMS, ohne Knöpfe. Gilt für Briefing und Alarme. Die Telegram-Spalte ruht dann, es gilt die SMS-Spalte.'],
+					['en', 'Telegram: short style Telegram gets the same short text as the SMS, without buttons. Applies to briefing and alerts. The Telegram column then rests and the SMS column applies.']
+				]) {
+					locale.set(lang);
+					assert.ok(text(await karte(antwort, { context })).includes(soll), `${lang}: Hinweis fehlt am Schalter`);
+				}
+			} finally {
+				locale.set('de');
+			}
+		});
+	}
 	// #3059 (AC-13): das E-Mail-Format gehört seither auch zu Orten (Format-Schalter: was_steht_wo_karte_orte_format_3059.test.ts).
 	test('drei Orte: Stundenverlauf „je Ort“, E-Mail-Format, keine Trip-Blöcke', async () => {
 		const s = text(await karte(orte(3), { context: 'vergleich' }));

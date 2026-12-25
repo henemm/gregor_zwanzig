@@ -75,7 +75,7 @@
 	//   weather -> "Wetter-Metriken" (war: "Inhalt"), alerts -> "Wertebereiche" (war: "Alerts").
 	// Issue #1258 Scheibe S3 (D1) — Konvergenz mit dem Compare-Zielbild: Reihenfolge
 	// an … → Wertebereiche → Alarme → Versand angeglichen (war: briefings VOR alerts),
-	// neuer Tab "alarme" (geteilter AlarmeTab, context="route") zwischen
+	// neuer Tab "alarme" (geteilter AlarmeTab, gelöscht mit #3969) zwischen
 	// Wertebereiche und Versand eingefuegt.
 	// Issue #2287: Tabelle und Kennungen kommen aus der GEMEINSAMEN Reiter-Tabelle
 	// (shared/subscriptionTabs.ts) — dieselben Kennungen wie im Ortsvergleich-Hub.

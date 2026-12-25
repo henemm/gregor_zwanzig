@@ -472,7 +472,7 @@ export function metrikZeileEn(abschnitt: string, textDe: string, katalog: Katalo
 	if (abschnitt !== 'metriken') return allgemein;
 	const t = norm(textDe);
 	const r = hinweisZeileEn(t, katalog) ?? gruenOhneEinheitEn(t, katalog);
-	if (!r || (!allgemein.luecke && allgemein.text_en === r.text_en)) return allgemein;
+	if (!r || (!allgemein.luecke && allgemein.i18n_key && allgemein.text_en === r.text_en)) return allgemein;
 	return r;
 }
 

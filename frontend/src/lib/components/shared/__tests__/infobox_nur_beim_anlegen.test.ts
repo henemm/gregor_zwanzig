@@ -1,33 +1,25 @@
 // TDD RED — Issue #2521 S1 (Spec begriff_erklaerung_infobox.md): die Infobox
 // „Kannst du überspringen — Standard: …" steht NUR in den Anlege-Reitern
-// (/trips/new, /compare/new), NIE in den Bearbeiten-Hubs; die ⓘ-Erklärungen
-// stehen dagegen überall.
+// (/trips/new, /compare/new), NIE in den Bearbeiten-Hubs. Seit #3969 traegt nur noch der
+// Schritt Wegpunkte des Trip-Anlegens eine Infobox; die ⓘ-Erklärungen sind entfallen.
 //
 //   AC-1  Trip, Wetter-Metriken: Infobox mit dem freigegebenen Text
 //   AC-2  Ortsvergleich, Wetter-Metriken: Infobox mit dem Vergleichs-Text
 //   AC-3  Wertebereiche / Alarme / Versand je Kontext, Versand-Text je Kontext verschieden
 //   AC-4  Trip-Wegpunkte
 //   AC-5  Pflichtreiter (Trip: Route/Etappen, Vergleich: Vergleich/Orte) OHNE Infobox
-//   AC-6  Bearbeiten-Hub: keine Infobox, aber ⓘ
+//   AC-6  Bearbeiten-Hub: keine Infobox
 //
 // WIE GEMESSEN (Wirkort statt Baustein):
 //   * Die Anlege-Editoren werden komplett serverseitig gerendert (Test-Seam
 //     `stateOverride`), Desktop UND Mobile. TripNewEditor haelt Desktop- und
 //     Mobil-Mount je XOR hinter `isMobileViewport`; fehlt `showInfobox` an EINEM
 //     der beiden Mounts, wird der jeweilige Viewport-Fall rot.
-//   * 🔴 Im SSR laufen `onMount`/`$effect` nie. Folge fuer den Ortsvergleich:
-//     der Alarme-Reiter haengt hinter `alarmeHydrated` und ist im SSR NICHT
-//     gemountet. Dort messen: direkter Organismus-Render (mit/ohne Prop) PLUS
-//     der strukturelle Waechter am Editor (AST, `// doc-compliance-test`).
-//   * Die Organismen rendern im SSR ihren LADEZUSTAND (Katalog nicht geladen).
-//     Die Infobox muss deshalb AUSSERHALB der Lade-/Fehler-Verzweigung stehen —
-//     sonst ist sie im Browser erst nach dem Laden da und im SSR unsichtbar.
 //
 // Soll-Texte sind LITERALE (infoboxTexte.ts), nicht aus dem Katalog gelesen.
 //
 // Erwartete Selektoren (der Implementierer baut genau danach):
 //   Infobox:  <aside data-testid="infobox-<reiter>-<route|vergleich>">  (kein <button> darin)
-//   Prop an den fuenf Organismen: `showInfobox` (boolean, Default false)
 //
 // Issue #1743 (feat_1743_reiter_aufraeumen, AC-19/AC-22): „Versand" ist kein Reiter mehr, sondern
 // der Abschnitt unten im Reiter Wetter-Metriken (geteilter Baustein WetterMetrikenVersandPanel).
@@ -47,8 +39,6 @@ import { parse } from 'svelte/compiler';
 import {
 	COMPONENTS,
 	innen,
-	lade,
-	renderKomponente,
 	renderTrip,
 	renderVergleichNeu,
 	sichtbarerText,
@@ -56,13 +46,10 @@ import {
 	testids
 } from './infoboxSsr.ts';
 import { findeKomponenten, type Knoten } from './svelteInstanzPruefstand.ts';
-// Issue #2727 (AC-10/AC-22): Daten-Feldsatz statt Instanz der abgeloesten Zustandsklasse; die
-// Corridor-Rezepte brauchen keinen Context mehr (der Reiter liest nur corridorPropsAus).
-import { neuerFeldsatz } from './compareFeldsatzPruefstand.ts';
 import { INFO_TEXTE, PFLICHTREITER, REITER_DES_ABSCHNITTS, REITER_MIT_INFOBOX, type Kontext } from './infoboxTexte.ts';
 
 // Issue #2794 S3a (Spec feat_2794_s3a_teil2_leiste.md AC-6): Anlege-Schritte Wetter (Metriken,
-// Wertebereiche) und Zustellung (Versand, Alarme); die Infobox-Schluessel selbst bleiben.
+// Wertebereiche) und Zustellung (Versand); die Infobox-Schluessel selbst bleiben.
 const ALLE_FLAGS = { wtVisited: true, zuVisited: true };
 const TRIP_BASIS = { name: 'Infobox-Trip', startDate: '2026-07-01', stageNames: ['E1'], ...ALLE_FLAGS };
 const VERGLEICH_FLAGS = { metrikenVisited: true, zustellungVisited: true };
@@ -102,7 +89,7 @@ const OHNE_KORRIDOR_EDITOR = (r: string) => r !== 'wertebereiche';
 // Versand- und Wetter-Metriken-Infobox mit dem Alt-Panel; die Alarme-Infobox bleibt (im SSR nicht gemountet,
 // der Reiter Alarme wartet auf den Katalog-Abruf in onMount).
 // #3962: auch die Alarme-Infobox ist mit dem alten Alarme-Block aus beiden Anlegeseiten verschwunden.
-const TRIP_OHNE_INFOBOX = ['versand', 'wetter-metriken', 'alarme'];
+const TRIP_OHNE_INFOBOX = ['versand', 'wetter-metriken'];
 const MIT_INFOBOX_IM_TRIP_ANLEGEN = (r: string) => !TRIP_OHNE_INFOBOX.includes(r);
 
 describe('AC-1/AC-3/AC-4: /trips/new zeigt die Infobox in jedem überspringbaren Reiter', () => {
@@ -201,7 +188,7 @@ describe('AC-2/AC-3: /compare/new zeigt die Infobox (Versand), Desktop UND Mobil
 			const html = await renderVergleichNeu({ ...VERGLEICH_FLAGS, activeTab: 'zustellung', isMobileViewport: mobil });
 			assert.equal(tagsMitTestid(html, 'zustellung-tab').length, 1, 'Messaufbau: Reiter Zustellung nicht im Schritt Zustellung');
 			assert.deepEqual(testids(innen(html, 'zustellung-tab'), 'infobox-'), [], 'Reiter Zustellung trägt eine Infobox');
-			for (const reiter of ['versand', 'wetter-metriken', 'alarme'])
+			for (const reiter of ['versand', 'wetter-metriken'])
 				assert.equal(tagsMitTestid(html, `infobox-${reiter}-vergleich`).length, 0, `Infobox "${reiter}" noch im Ortsvergleich-Anlegen`);
 		});
 	}
@@ -247,113 +234,12 @@ describe('#1743 AC-22 (abgelöst durch #3332/#3333): Anlegen — keine Versand-I
 	}
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-// AC-1/AC-2/AC-3/AC-6 am Organismus: MIT `showInfobox` Infobox, OHNE nicht — ⓘ immer
-// ─────────────────────────────────────────────────────────────────────────────
-const TRIP = {
-	id: 'trip-infobox',
-	name: 'Infobox-Trip',
-	stages: [],
-	alert_rules: [],
-	display_config: {},
-	report_config: { send_email: true }
-};
-
-type Rezept = {
-	name: string;
-	datei: string;
-	kontext: Kontext;
-	reiter: string;
-	/** erwartete ⓘ-Begriffe im Organismus (leer = der Reiter hat laut Spec kein ⓘ) */
-	begriffe: string[];
-	props: () => Promise<Record<string, unknown>>;
-	context?: () => Map<string, unknown>;
-};
-
-const PROFIL = { premium_sms_allowed: false };
-
-async function propsAus(modul: string, fn: string, wiz: unknown): Promise<Record<string, unknown>> {
-	const m = await import(new URL(`${modul}.ts`, `file://${COMPONENTS}/`).href);
-	return m[fn](wiz);
-}
-
-const REZEPTE: Rezept[] = [
-	{
-		name: 'AlarmeTab (route)',
-		datei: 'shared/AlarmeTab.svelte',
-		kontext: 'route',
-		reiter: 'alarme',
-		begriffe: ['kanal_schwelle', 'cooldown'],
-		props: async () => ({
-			context: 'route',
-			trip: TRIP,
-			activeMetrics: [],
-			metricLevels: {},
-			existingChannels: { email: true, telegram: true, sms: false, premium_sms: false },
-			profileOverride: PROFIL
-		})
-	},
-	{
-		name: 'AlarmeTab (vergleich)',
-		datei: 'shared/AlarmeTab.svelte',
-		kontext: 'vergleich',
-		reiter: 'alarme',
-		begriffe: ['kanal_schwelle', 'cooldown'],
-		props: async () => ({
-			context: 'vergleich',
-			...(await propsAus('compare/alarmePropsAus', 'alarmePropsAus', neuerFeldsatz())),
-			catalog: [],
-			profileOverride: PROFIL
-		})
-	},
-	// #2794 S3a Teil-PR 4a: die drei CorridorEditor-Rezepte entfallen mit dem Korridor-Editor.
-	// #3297/#3020: die Rezepte WeatherMetricsTab und VersandTab entfallen — beide Dateien geloescht.
-];
-
-describe('AC-1/AC-2/AC-3: Organismus MIT showInfobox rendert die Infobox (auch im Lade-Zustand)', () => {
-	for (const r of REZEPTE) {
-		test(`${r.name}: genau eine Infobox "${r.reiter}" mit dem freigegebenen Text`, async () => {
-			const Komp = await lade(r.datei);
-			const html = renderKomponente(Komp, { ...(await r.props()), showInfobox: true }, r.context?.());
-			assert.equal(
-				tagsMitTestid(html, `infobox-${r.reiter}-${r.kontext}`).length,
-				1,
-				`gefunden: ${JSON.stringify(infoboxIds(html))}`
-			);
-			assert.equal(infoboxText(html, r.reiter, r.kontext), erwartet(r.reiter, r.kontext));
-		});
-	}
-});
-
-describe('AC-6: Organismus OHNE showInfobox (Bearbeiten-Hub): keine Infobox, aber die ⓘ-Erklärungen', () => {
-	for (const r of REZEPTE) {
-		test(`${r.name}: kein Infobox-Element${r.begriffe.length ? ', ⓘ ' + r.begriffe.join(' + ') + ' vorhanden' : ''}`, async () => {
-			const Komp = await lade(r.datei);
-			const html = renderKomponente(Komp, await r.props(), r.context?.());
-			assert.deepEqual(infoboxIds(html), [], 'Infobox ohne `showInfobox` gerendert (Default muss false sein)');
-			assert.equal((html.match(/<aside\b/g) ?? []).length, 0);
-			for (const b of r.begriffe) {
-				assert.ok(
-					tagsMitTestid(html, `begriff-erklaerung-${b}`).length >= 1,
-					`ⓘ "${b}" fehlt im Organismus ${r.name} (Bearbeiten-Hub zeigt die Erklärung überall)`
-				);
-			}
-			if (r.begriffe.length === 0) {
-				// Organismus ohne ⓘ: Positivkontrolle statt Leerlauf — mit Prop MUSS die Infobox kommen.
-				const mit = renderKomponente(Komp, { ...(await r.props()), showInfobox: true }, r.context?.());
-				assert.equal(
-					tagsMitTestid(mit, `infobox-${r.reiter}-${r.kontext}`).length,
-					1,
-					'Positivkontrolle: mit showInfobox fehlt die Infobox'
-				);
-			}
-		});
-	}
-});
+// Der Render-Teil „Organismus mit/ohne showInfobox“ (AC-1/AC-2/AC-3/AC-6) entfaellt mit dem letzten
+// Organismus, der die Prop kannte (AlarmeTab, #3969).
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Verdrahtung — die Anlege-Editoren mounten keinen Organismus mit `showInfobox` mehr (#3962),
-// die Hubs und die Wertprop-Bündel setzen es NIE.
+// die Hubs setzen es NIE.
 // ─────────────────────────────────────────────────────────────────────────────
 // #1743: der geteilte Panel-Baustein (Wetter-Metriken + Versand) zaehlt als Organismus-Mount.
 // #2794 S3a Teil-PR 4a: CorridorEditor/CorridorEditorMobile entfernt — ein Wiederauftauchen
@@ -419,7 +305,7 @@ describe('Verdrahtung: die Anlege-Editoren mounten keinen der abgeloesten Organi
 });
 
 // doc-compliance-test
-describe('AC-6 Verdrahtung: die Bearbeiten-Hubs und die Wertprop-Bündel setzen showInfobox NIE', () => {
+describe('AC-6 Verdrahtung: die Bearbeiten-Hubs setzen showInfobox NIE', () => {
 	// Der Trip-Hub mountet Alarme und Versand nicht in TripTabs selbst, sondern in
 	// zwei Reiter-Huellen — alle drei Dateien gehoeren zur Bearbeiten-Flaeche.
 	// #2794 S3a Teil-PR 3: die Metrik-Oberflaeche steht in beiden Hubs im Reiter Zustellung
@@ -472,18 +358,4 @@ describe('AC-6 Verdrahtung: die Bearbeiten-Hubs und die Wertprop-Bündel setzen 
 			}
 		});
 	}
-
-	// #2794 S3a Teil-PR 4a: corridorPropsAus ist mit seinem einzigen Verwender (Korridor-Editor) entfallen.
-	// #3384 S4: wetterMetrikenPropsAus und versandPropsAus sind als Waisen gelöscht; es bleibt alarmePropsAus.
-	test('alarmePropsAus liefert kein showInfobox-Feld', async () => {
-		const wiz = neuerFeldsatz();
-		for (const [modul, fn] of [['compare/alarmePropsAus', 'alarmePropsAus']] as const) {
-			const props = await propsAus(modul, fn, wiz);
-			assert.ok(Object.keys(props).length > 3, `${fn}: leeres Bündel — Messaufbau kaputt`);
-			assert.ok(
-				!('showInfobox' in props),
-				`${fn} enthält showInfobox — das Bündel speist auch den Bearbeiten-Hub`
-			);
-		}
-	});
 });

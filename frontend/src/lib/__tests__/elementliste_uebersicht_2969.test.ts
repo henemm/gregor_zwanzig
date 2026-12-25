@@ -174,7 +174,12 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32;
 // #3642: Zusatz „(Gehzeit)“ an den vier Tageswert-Metriken entfällt (vorher 7cc0b8af…49f3c9b8): 40 Zeilen
 // (Metrikliste und „Was steht wo“, trip × normal/luecken) tragen die neuen Namen; ID-Suffix wechselt mit dem Text,
 // Anzahl gleich, sonst byte-gleich.
-const ALT_SHA = 'e803e29d68b431c5f400655acc2e04bab3c65e738c017f506da789ab49f3c9b8';
+// #3969 (25.12.; vorher e803e29d…49f3c9b8): die Katalogschlüssel des gelöschten Alarme-Bausteins (alarme.*,
+// wertebereiche.auswertung.*) entfallen, Liste neu erzeugt. 112 Zeilen wechseln die Zuordnung: 84 auf den lebenden
+// Schlüssel gleichen Wortlauts, 18 bekommen erstmals einen (wetter.hinweis.*), 8 („Sichtweite“, „Nullgradgrenze“)
+// kommen aus dem Metriknamen-Schnappschuss, 2 („Maximum“) aus wetter.hinweis.uv_index (EN „maximum“ wie live).
+// Keine ID neu oder entfallen, Reihenfolge, Lücken (44) und Mockup-Hash gleich (Diff je ID geprüft).
+const ALT_SHA = 'cab9f0816b08f08bff9732eeeb6bfaad93a68806ab9c9ab7d241d4e27cb1ad2e';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
 // #3642: vier Metrikzeilen ohne „(Gehzeit)“ (vorher 74379dab…d502dceb).

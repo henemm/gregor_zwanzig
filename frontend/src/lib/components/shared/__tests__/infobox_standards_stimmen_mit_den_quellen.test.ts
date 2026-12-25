@@ -7,8 +7,8 @@
 // dass der ANGEZEIGTE Text (Katalogwert) sie nennt bzw. nicht zu Unrecht nennt:
 //   * Trip-Versand:        ladeReportZustand(null)       -> 07:00 / 18:00, E-Mail
 //   * Vergleichs-Versand:  compareFeldsatzStandard()     -> Morgen 07:00 an, Abend AUS, kein Enddatum
-//   * Alarme (beide):      alertChannelState + Anlege-Zustand -> E-Mail+Telegram an, SMS/Premium aus,
-//                          Schwelle „gering“, amtliche Warnungen an (#3047 Runde 7, loest #1258 AC-4 ab)
+//   * Alarme (beide, ohne Infobox-Text seit #3969): alertChannelState + Anlege-Zustand ->
+//                          E-Mail+Telegram an, SMS/Premium aus, Schwelle LOW, amtliche Warnungen an (#3047 Runde 7, loest #1258 AC-4 ab)
 // Aendert jemand die Vorgabe (z. B. Abend-Slot im Vergleich an), wird der Text
 // zur Luege und dieser Test rot — genau dafuer ist er da.
 //
@@ -26,7 +26,6 @@ import { de } from '../../../i18n/messages/de/index.ts';
 import { neuerFeldsatz } from './compareFeldsatzPruefstand.ts';
 import { ladeReportZustand } from '../versand-tab/reportConfigPayload.ts';
 import {
-	CHANNEL_THRESHOLD_LABELS,
 	resolveAlertChannelThresholds,
 	resolveAlertChannels
 } from '../alarme-tab/alertChannelState.ts';
@@ -65,7 +64,9 @@ describe('AC-3: Versand-Standard der Infobox = Anlege-Vorgabe der Quelle', () =>
 	});
 });
 
-describe('AC-3: Alarm-Standard der Infobox = Anlege-Vorgabe der Quelle (Trip UND Ortsvergleich)', () => {
+// Die Infobox-Texte info.alarme.* sind mit dem alten Alarme-Baustein entfallen (#3969); die
+// Anlege-Vorgabe selbst bleibt hier fuer beide Kontexte festgehalten.
+describe('AC-3: Alarm-Standard beim Anlegen (Trip UND Ortsvergleich)', () => {
 	const quellen: [string, () => { kanaele: ReturnType<typeof resolveAlertChannels>; schwellen: ReturnType<typeof resolveAlertChannelThresholds>; amtlich: boolean }][] = [
 		[
 			'route',
@@ -87,22 +88,16 @@ describe('AC-3: Alarm-Standard der Infobox = Anlege-Vorgabe der Quelle (Trip UND
 		]
 	];
 	for (const [kontext, quelle] of quellen) {
-		test(`${kontext}: Text nennt die an-Kanaele, nicht die aus-Kanaele, die Start-Schwelle und amtliche Warnungen an`, () => {
+		test(`${kontext}: E-Mail und Telegram an, SMS und Premium-SMS aus, Schwelle LOW, amtliche Warnungen an`, () => {
 			const q = quelle();
 			assert.equal(q.kanaele.email, true, 'Quelle: E-Mail ist kein Alarm-Standard mehr');
 			assert.equal(q.kanaele.telegram, true, 'Quelle: Telegram ist kein Alarm-Standard mehr');
-			assert.equal(q.kanaele.sms, false, 'Quelle: SMS ist jetzt Alarm-Standard — Text anpassen');
-			assert.equal(q.kanaele.premium_sms, false, 'Quelle: Premium-SMS ist jetzt Alarm-Standard — Text anpassen');
-			const t = text(`info.alarme.${kontext}`);
-			assert.match(t, /E-Mail/);
-			assert.match(t, /Telegram/);
-			assert.doesNotMatch(t, /SMS/, 'Text nennt SMS, obwohl SMS kein Standard ist');
+			assert.equal(q.kanaele.sms, false, 'Quelle: SMS ist jetzt Alarm-Standard');
+			assert.equal(q.kanaele.premium_sms, false, 'Quelle: Premium-SMS ist jetzt Alarm-Standard');
 			assert.equal(q.schwellen.email, 'LOW');
 			assert.equal(q.schwellen.telegram, 'LOW');
-			assert.ok(t.includes(`„${CHANNEL_THRESHOLD_LABELS[q.schwellen.email]}“`), `Text nennt die Start-Schwelle nicht: ${t}`);
 			// Umgestellt #3047 Runde 7 (PO 2026-11-16 „Amtliche Warnungen Neuanlage“, loest #1258 AC-4 ab).
-			assert.equal(q.amtlich, true, 'Quelle: amtliche Warnungen sind nicht mehr Standard an — Text anpassen');
-			assert.match(t, /amtliche Warnungen an\./);
+			assert.equal(q.amtlich, true, 'Quelle: amtliche Warnungen sind nicht mehr Standard an');
 		});
 	}
 });

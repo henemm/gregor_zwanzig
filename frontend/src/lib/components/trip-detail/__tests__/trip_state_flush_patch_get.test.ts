@@ -50,8 +50,8 @@ const ablauf = (): string[] =>
 describe('AC-8: Pausieren — Flush, PATCH, GET; trip und ETag gemeinsam aus der GET-Antwort', () => {
 	test('mit offenem Speichervorgang: erst PUT (Flush), dann PATCH /state, dann GET', async () => {
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.kanalUmschalten('sms'); // Debounce-Fenster offen: schedule() hat gespeichert-Anzeige gesetzt
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.alarmKanalUmschalten('sms'); // Debounce-Fenster offen: schedule() hat gespeichert-Anzeige gesetzt
 		assert.equal(a.ctl.hasPending, true, 'Messaufbau: ein Speichervorgang steht aus');
 		server.calls.length = 0;
 
@@ -99,8 +99,8 @@ describe('AC-8: Pausieren — Flush, PATCH, GET; trip und ETag gemeinsam aus der
 		server.calls.length = 0;
 		const etagNachPausieren = server.etagOf(P.TRIP_ID);
 
-		const alarme = await P.alarmeReiter(a);
-		alarme.kanalUmschalten('sms');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.alarmKanalUmschalten('sms');
 		await P.fertig(a.ctl);
 
 		const put = server.calls.find((c) => c.method === 'PUT')!;
@@ -134,8 +134,8 @@ describe('AC-9: offener Konflikt — nichts wird adoptiert, die Konfliktanzeige 
 	test('Pausieren bei Konflikt: Anzeige bleibt, ETag bleibt der alte, trip wird nicht still durch den Serverstand ersetzt', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name', display_config: { metrics: FREMDE_METRIKEN } });
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt offen');
 		const alt = getKnownEtag(P.TRIP_ID);
@@ -163,8 +163,8 @@ describe('AC-9: offener Konflikt — nichts wird adoptiert, die Konfliktanzeige 
 	test('Archivieren bei Konflikt: dieselbe Zusicherung', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		const alt = getKnownEtag(P.TRIP_ID);
 

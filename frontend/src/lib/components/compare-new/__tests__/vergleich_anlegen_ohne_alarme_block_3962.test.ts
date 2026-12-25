@@ -54,7 +54,7 @@ async function editorMitKatalog(isMobileViewport: boolean) {
 			window: { matchMedia: () => ({ ...MATCH_MEDIA.matchMedia(), matches: isMobileViewport }) }
 		});
 		await mountenUndWarten(e);
-		assert.ok(e.u.alarmeCatalog.length > 0, 'Messaufbau: Groessen-Katalog nicht geladen — der Test waere wertlos');
+		assert.ok(e.u.metrikKatalog.length > 0, 'Messaufbau: Groessen-Katalog nicht geladen — der Test waere wertlos');
 		derivedNeu(e);
 		return e;
 	} finally {

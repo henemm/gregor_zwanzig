@@ -36,58 +36,63 @@ afterEach(() => server.restore());
 const stand = () => server.stand(P.TRIP_ID);
 const dc = () => stand().display_config as Record<string, unknown>;
 const rc = () => stand().report_config as Record<string, unknown>;
-const levels = () => dc().metric_alert_levels as Record<string, unknown>;
+const schwellen = () => stand().alert_channel_thresholds as Record<string, unknown>;
+/** „Alarm ab“ von Wind: Anzeige im Reiter Wetter bzw. gespeicherte Abweichung auf dem Server. */
+const alarmAbWind = (ampel: unknown) => (ampel as { metrics?: Record<string, { alarm_ab?: string }> } | undefined)?.metrics?.wind?.alarm_ab;
 
 /** Aufbau fuer einen NEUEN Reiter: Trip aus der Seite, gleicher Controller (Reiterwechsel/Rueckkehr). */
 const ausSeite = (a: P.Aufbau, seite: { trip(): Record<string, unknown> }): P.Aufbau => P.neuerAufbau(seite.trip(), a.ctl);
 
 describe('F201 (Trip): Reiter verlassen und zurueckkehren nach einem Konflikt', () => {
-	test('Alarme: der zurueckgekehrte Reiter zeigt die erste Eingabe; zweite Aenderung + Nochmal speichern ⇒ BEIDE auf dem Server', async () => {
+	test('Zustellung (Alarm-Teil): der zurueckgekehrte Reiter zeigt die erste Dringlichkeit; Mindest-Ruhezeit + Nochmal speichern ⇒ BEIDE auf dem Server', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
 		const seite = await P.tripSeite(a, server);
 
-		const erster = await P.alarmeReiter(ausSeite(a, seite));
-		erster.empfindlichkeitAendern('wind', 'sensibel');
+		const erster = await P.zustellungReiter(ausSeite(a, seite));
+		erster.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: 412');
 
 		// Reiterwechsel (Etappen, #3297: vorher der geloeschte Versand-Reiter) und zurueck: der
-		// Alarme-Reiter wird NEU aus dem Seitenstand gebaut
+		// Reiter Zustellung wird NEU aus dem Seitenstand gebaut
 		await P.etappenReiter(ausSeite(a, seite));
-		const zurueck = await P.alarmeReiter(ausSeite(a, seite));
+		const zurueck = await P.zustellungReiter(ausSeite(a, seite));
 		assert.equal(
-			(zurueck.inst.u.routeMetricLevels as Record<string, unknown>).wind,
-			'sensibel',
+			zurueck.inst.u.stand.dringlichkeit.sms,
+			'LOW',
 			'der neu gemountete Reiter zeigt die ungesicherte Eingabe, nicht den Serverstand von vorher'
 		);
 
-		zurueck.empfindlichkeitAendern('precipitation', 'ruhig');
+		zurueck.mindestRuhezeitAendern(30);
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: weiter Konflikt (kein „Gespeichert")');
 
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
 		assert.equal(stand().name, 'Fremder Name', 'die Fremdaenderung bleibt');
-		assert.equal(levels().wind, 'sensibel', 'die ERSTE Eingabe ging nicht verloren');
-		assert.equal(levels().precipitation, 'ruhig', 'und die zweite steht auch auf dem Server');
+		assert.equal(schwellen().sms, 'LOW', 'die ERSTE Eingabe ging nicht verloren');
+		assert.equal(stand().alert_cooldown_minutes, 30, 'und die zweite steht auch auf dem Server');
 	});
 
-	test('Alarme ohne zweite Aenderung: Nochmal speichern schreibt genau das, was der Reiter zeigt', async () => {
+	test('Wetter („Alarm ab“) ohne zweite Aenderung: Nochmal speichern schreibt genau das, was der Reiter zeigt', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
 		const seite = await P.tripSeite(a, server);
 
-		const erster = await P.alarmeReiter(ausSeite(a, seite));
-		erster.empfindlichkeitAendern('wind', 'sensibel');
+		const erster = await P.wetterReiter(ausSeite(a, seite));
+		assert.notEqual(alarmAbWind(erster.inst.u.stand.ampel), 'red', 'Messaufbau: die Stufe ist neu');
+		erster.alarmAb('wind', 'red');
 		await P.fertig(a.ctl);
-		const zurueck = await P.alarmeReiter(ausSeite(a, seite));
-		const angezeigt = (zurueck.inst.u.routeMetricLevels as Record<string, unknown>).wind;
+		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: 412');
+		assert.notEqual(alarmAbWind(dc().ampel), 'red', 'Vorbedingung: nichts geschrieben');
+		const zurueck = await P.wetterReiter(ausSeite(a, seite));
+		const angezeigt = alarmAbWind(zurueck.inst.u.stand.ampel);
 
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
-		assert.equal(levels().wind, angezeigt, 'Server und Anzeige tragen denselben Wert (keine zwei Wahrheiten)');
-		assert.equal(angezeigt, 'sensibel');
+		assert.equal(alarmAbWind(dc().ampel), angezeigt, 'Server und Anzeige tragen denselben Wert (keine zwei Wahrheiten)');
+		assert.equal(angezeigt, 'red');
 	});
 
 	// #3020 R1: lebende Reiter Zustellung und Wetter (frueher BriefingScheduleTab bzw. WeatherMetricsTab).
@@ -139,8 +144,8 @@ describe('F201 (Trip): Reiter verlassen und zurueckkehren nach einem Konflikt', 
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
 		const seite = await P.tripSeite(a, server);
-		const erster = await P.alarmeReiter(ausSeite(a, seite));
-		erster.empfindlichkeitAendern('wind', 'sensibel');
+		const erster = await P.zustellungReiter(ausSeite(a, seite));
+		erster.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 
 		// der Retry scheitert an den PUTs (500) — nach dem GET steht `trip` auf GET ⊕ Eingabe
@@ -154,7 +159,6 @@ describe('F201 (Trip): Reiter verlassen und zurueckkehren nach einem Konflikt', 
 
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(seite.trip().name, 'Fremder Name', 'GET-Stand (Fremdaenderung)');
-		const lv = (seite.trip().display_config as Record<string, unknown>).metric_alert_levels as Record<string, unknown>;
-		assert.equal(lv.wind, 'sensibel', 'ausstehende Eingabe ueberlagert den GET-Stand');
+		assert.equal((seite.trip().alert_channel_thresholds as Record<string, unknown>).sms, 'LOW', 'ausstehende Eingabe ueberlagert den GET-Stand');
 	});
 });

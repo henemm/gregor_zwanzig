@@ -8,15 +8,11 @@ import { verwirfEtappenTempo } from '../../utils/naismith.ts';
 import {
 	resolveAlertChannels,
 	resolveAlertChannelThresholds,
-	applyThresholdChange,
 	type AlertChannelState,
 	type AlertChannelThresholdState,
-	type ChannelKind,
-	type ChannelThreshold,
 } from '../shared/alarme-tab/alertChannelState.ts';
 import { tailUnlocked, tailDone, canFinish, progressCount as kernProgressCount, type TailIds } from '../shared/anlegeLockEngine.ts';
 import { buildAlarmeDeliveryPayload } from '../shared/alarme-tab/alarmeDeliveryPayload.ts';
-import { baueDiff, type KanalMap } from '../shared/alarme-tab/alertMetricChannels.ts';
 import { anlegeKette } from '../shared/subscriptionTabs.ts';
 import { fmtDate } from '../../i18n/format.ts';
 import type { Lang } from '../../i18n/index.ts';
@@ -144,7 +140,7 @@ export interface CreateTripState {
 	weatherMetrics?: WeatherConfigMetric[];
 	channels: CreateTripChannels;
 	reportConfig?: ReportConfig;
-	// Issue #2277 S1 — Alarm-Schatten-State des geteilten AlarmeTab (createMode).
+	// Issue #2277 S1 — Alarm-Zustand des Anlegens (Quellen: Reiter Zustellung und Wetter, #3962).
 	alarm?: CreateTripAlarmState;
 	// Issue #3196 — Fortbewegung + Grundtempo aus der Tempo-Karte (ersetzt activity).
 	tempo?: Tempo;
@@ -163,8 +159,9 @@ export interface CreateTripState {
 	karte?: KarteAnlegeStand;
 }
 
-// ── Alarm-Schatten-State (Issue #2277 S1) ────────────────────────────────────
-// Gleicher Default + gleiche Deltalogik wie AlarmeTab.svelte intern (route-Zweig).
+// ── Alarm-Zustand des Anlegens (Issue #2277 S1) ──────────────────────────────
+// Kanaele, Schwellen, Stille Stunden und Ruhezeit kommen aus dem Reiter Zustellung
+// (`mitZustellung`), die amtlichen Warnungen aus dem Reiter Wetter.
 
 export interface CreateTripAlarmState {
 	officialWarningsEnabled: boolean;
@@ -173,8 +170,6 @@ export interface CreateTripAlarmState {
 	quietTo?: string;
 	channels: AlertChannelState;
 	channelThresholds: AlertChannelThresholdState;
-	metricLevels: Record<string, string>;
-	metricChannels?: KanalMap; // #1895 S3b1: Kanäle je Wettergröße
 }
 
 export function initialCreateTripAlarmState(): CreateTripAlarmState {
@@ -187,7 +182,6 @@ export function initialCreateTripAlarmState(): CreateTripAlarmState {
 		quietTo: undefined,
 		channels: resolveAlertChannels(undefined),
 		channelThresholds: resolveAlertChannelThresholds(undefined),
-		metricLevels: {},
 	};
 }
 
@@ -200,26 +194,6 @@ export function initialCreateTripAlarmState(): CreateTripAlarmState {
  */
 export function warnungenNachWetterBericht(aktuell: boolean, zuletztGemeldet: boolean | undefined, gemeldet: boolean): boolean {
 	return zuletztGemeldet !== undefined && gemeldet !== zuletztGemeldet ? gemeldet : aktuell;
-}
-
-export function applyAlarmChannelToggle(state: CreateTripAlarmState, kind: ChannelKind): CreateTripAlarmState {
-	return { ...state, channels: { ...state.channels, [kind]: !state.channels[kind] } };
-}
-
-export function applyAlarmThresholdChange(
-	state: CreateTripAlarmState,
-	kind: ChannelKind,
-	level: ChannelThreshold
-): CreateTripAlarmState {
-	return { ...state, channelThresholds: applyThresholdChange(state.channelThresholds, kind, level) };
-}
-
-export function applyAlarmMetricLevelChange(
-	state: CreateTripAlarmState,
-	metric: string,
-	level: string
-): CreateTripAlarmState {
-	return { ...state, metricLevels: { ...state.metricLevels, [metric]: level } };
 }
 
 function newId(): string {
@@ -333,8 +307,7 @@ export function buildCreateTripPayload(state: CreateTripState): Trip {
 		quietTo: alarm.quietTo,
 		channels: alarm.channels,
 		channelThresholds: alarm.channelThresholds,
-		metricLevels: alarm.metricLevels,
-		metricChannelsDiff: baueDiff({}, alarm.metricChannels), // #1895 S3b1
+		metricLevels: {}, // #3969: neue Trips tragen das Feld weiter leer
 	}) as Record<string, unknown>;
 	Object.assign(trip, alarmPayload);
 	// Neuanlage (POST): der Alarm-Teilfeld-Rumpf traegt nur `metric_alert_levels`;

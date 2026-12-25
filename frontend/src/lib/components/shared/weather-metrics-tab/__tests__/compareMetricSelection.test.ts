@@ -271,6 +271,23 @@ describe('#1373 AC-6: metric_id/aggregation werden unveraendert durchgereicht', 
 
 		assert.deepEqual(result, [{ metric: 'ohne_herkunft', label: 'Ohne Herkunft' }]);
 	});
+
+	// #3969 AC-4: vorher nur nebenbei im Test des gelöschten Alarme-Bausteins geprüft (#1435 E1a-2).
+	test('alertMetric aus dem Katalog kommt unverändert an: Name, null und fehlend bleiben unterschieden', async () => {
+		const mod: typeof import('../compareMetricSelection.ts') = await import(MODULE_SPECIFIER);
+		const result = mod.toCompareSelectionEntries({
+			metrics: [
+				{ key: 'gust_max_kmh', label: 'Böen', alertMetric: 'wind_gust' },
+				{ key: 'cloud_avg_pct', label: 'Bewölkung', alertMetric: null },
+				{ key: 'wind_max_kmh', label: 'Wind' }
+			]
+		} as unknown as Parameters<typeof mod.toCompareSelectionEntries>[0]);
+		assert.deepEqual(result, [
+			{ metric: 'gust_max_kmh', label: 'Böen', alertMetric: 'wind_gust' },
+			{ metric: 'cloud_avg_pct', label: 'Bewölkung', alertMetric: null },
+			{ metric: 'wind_max_kmh', label: 'Wind' }
+		]);
+	});
 });
 
 // ---------------------------------------------------------------------------

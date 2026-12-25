@@ -1194,7 +1194,7 @@ Dritte Kanal-Schicht neben `alert_channels`/`send_*` („je Abo") und `alert_cha
 - **`null` je Metrik:** `{"gust": null}` wird als `null` persistiert und bedeutet: die Metrik erbt (wie kein Eintrag).
 - **Top-Level-`null`:** `"alert_metric_channels": null` im PUT-Body ist auf Trip **und** Ortsvergleich ein No-Op — die gespeicherte Map bleibt unverändert (`mergeBriefingPatch` überspringt `null` nur für dieses Feld; andere Felder überschreibt `null` wie bisher).
 
-**Ergänzung S3b1 (Issue #1895 · Oberfläche, Frontend-only, 2026-11-04):** Der geteilte Block „Kanäle je Wettergröße" (`frontend/src/lib/components/alerts-tab/AlertMetricChannelsBlock.svelte`) sendet das Feld jetzt aus dem Alarme-Reiter auf allen vier Flächen (Trip-Hub, `/trips/new`, Ortsvergleich-Editor, `/compare/new`); es gibt keine API-Änderung.
+**Ergänzung S3b1 (Issue #1895 · Oberfläche, Frontend-only, 2026-11-04):** Der geteilte Block „Kanäle je Wettergröße" (`frontend/src/lib/components/alerts-tab/AlertMetricChannelsBlock.svelte`) sendet das Feld jetzt aus dem Alarme-Reiter auf allen vier Flächen (Trip-Hub, `/trips/new`, Ortsvergleich-Editor, `/compare/new`); es gibt keine API-Änderung. **Überholt:** der Block ist aus den Hubs (#2795) und dem Anlegen (#3962) entfallen und mit #3969 gelöscht; das Feld und seine Speicherwege bleiben, eine Bedienstelle gibt es derzeit nicht.
 
 **Stand 2026-11-13 (#2795 S3b Teilschritt 1b, Frontend-only):** Der Block „Kanäle je Wettergröße" ist aus der Oberfläche entfallen (Reiter Zustellung neu gebaut); das Frontend schreibt `alert_metric_channels` nicht mehr. Der Vertrag bleibt unverändert, Bestandswerte bleiben erhalten (Merge). Der neue Reiter schreibt `alert_channel_thresholds` (Dringlichkeit je Kanal), `alert_quiet_from`/`alert_quiet_to`, `alert_cooldown_minutes` (Mindestabstand) und die Kanal-Schalter über EINEN Speicherer (Owner `versand`/`alarme`), alles über die bestehenden Felder ohne Vertragsänderung.
 
@@ -4943,7 +4943,7 @@ export interface AlertRule {
 
 ### Frontend Alerts-Tab (JSX / Karten-Modell)
 
-> **Entfernt (2026-11-05, #1895 S4):** `AlertsTab.svelte` und `AlertCard.svelte` existieren nicht mehr; Alarme bedient der geteilte `AlarmeTab`. Der folgende Abschnitt beschreibt das historische Karten-Modell (#638).
+> **Entfernt (2026-11-05, #1895 S4):** `AlertsTab.svelte` und `AlertCard.svelte` existieren nicht mehr, der Nachfolger `AlarmeTab` seit #3969 ebenfalls nicht; Alarme bedienen die Reiter Wetter und Zustellung. Der folgende Abschnitt beschreibt das historische Karten-Modell (#638).
 
 **Komponente (historisch):** `AlertsTab.svelte` → `AlertCard.svelte` pro Alert
 

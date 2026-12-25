@@ -26,10 +26,5 @@ export const F5_ANKER: [schluessel: string, de: string, en: string][] = [
 	['wertebereiche.gewitter_stufe.kein', 'Kein', 'None'],
 	['wertebereiche.gewitter_stufe.leicht', 'Leicht', 'Light'],
 	['wertebereiche.gewitter_stufe.mittel', 'Mittel', 'Moderate'],
-	['wertebereiche.gewitter_stufe.hoch', 'Hoch', 'High'],
-	// Auswertungen (Kennung aggregation, Annahme A1)
-	['wertebereiche.auswertung.min', 'Minimum', 'Minimum'],
-	['wertebereiche.auswertung.max', 'Maximum', 'Maximum'],
-	['wertebereiche.auswertung.avg', 'Mittel', 'Average'],
-	['wertebereiche.auswertung.sum', 'Summe', 'Total']
+	['wertebereiche.gewitter_stufe.hoch', 'Hoch', 'High']
 ];

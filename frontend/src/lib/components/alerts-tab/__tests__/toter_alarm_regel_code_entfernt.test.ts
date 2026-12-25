@@ -3,10 +3,8 @@
 //
 // Verhaltensnachweis per echtem Import-Versuch (kein grep auf Dateiinhalt):
 //  - die sechs toten Svelte-Komponenten sind nicht mehr auflösbar
-//    (ERR_MODULE_NOT_FOUND, nicht etwa ein Compile-Fehler),
-//  - die toten Laufzeit-Exporte aus alertMetricTable.ts sind weg,
-//  - die produktiven Exporte (ALERTABLE_METRICS, METRIC_DEFAULTS,
-//    levelToThreshold, thresholdTitle) liefern weiter Werte.
+//    (ERR_MODULE_NOT_FOUND, nicht etwa ein Compile-Fehler). Die Exporte aus
+//    alertMetricTable.ts sind mit der ganzen Datei entfallen (#3969).
 // Pfadregel #1409: alles relativ zu DIESER Datei.
 //
 // Ausführung:
@@ -52,34 +50,3 @@ for (const datei of GELOESCHTE_KOMPONENTEN) {
 // nie auflösbar ist (Test bliebe auch nach der Umsetzung aus falschem Grund rot).
 // Erzwungen wird die Bereinigung über AC-5: nach Löschung der Datei schlagen
 // svelte-check und Build fehl, solange die Export-Zeile steht.
-
-const GELOESCHTE_EXPORTE = [
-	'DELTA_ONLY_METRICS',
-	'METRIC_PRESETS',
-	'ALL_ALERT_METRICS',
-	'alertRulesToRowState',
-	'rowStateToAlertRules',
-	'migrateAlertPreset',
-	'activeAlertableMetrics',
-	'deriveAlertMode',
-	'applyModeToRowState',
-];
-
-test('AC-4: tote Laufzeit-Exporte aus alertMetricTable.ts sind entfernt', async () => {
-	const mod = await import(pathToFileURL(path.join(AT, 'alertMetricTable.ts')).href);
-	const noch = GELOESCHTE_EXPORTE.filter((name) => name in mod);
-	assert.deepEqual(noch, [], `noch exportiert: ${noch.join(', ')}`);
-});
-
-test('AC-2: produktive Exporte aus alertMetricTable.ts liefern weiter Werte', async () => {
-	const mod = await import(pathToFileURL(path.join(AT, 'alertMetricTable.ts')).href);
-	assert.ok(Array.isArray(mod.ALERTABLE_METRICS) && mod.ALERTABLE_METRICS.length > 0);
-	assert.equal(typeof mod.METRIC_DEFAULTS, 'object');
-	for (const m of mod.ALERTABLE_METRICS) {
-		assert.equal(typeof mod.METRIC_DEFAULTS[m], 'number', `METRIC_DEFAULTS fehlt ${m}`);
-	}
-	assert.equal(typeof mod.levelToThreshold, 'function');
-	assert.equal(typeof mod.thresholdTitle, 'function');
-	const r = mod.levelToThreshold(mod.ALERTABLE_METRICS[0], 'standard');
-	assert.ok(r === null || typeof r === 'string', 'levelToThreshold liefert weder Text noch null');
-});

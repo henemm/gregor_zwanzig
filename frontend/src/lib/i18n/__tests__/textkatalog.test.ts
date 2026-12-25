@@ -15,7 +15,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { locale, tr, trFor } from '../index.ts';
 import { de } from '../messages/de/index.ts';
-import { ARIA_WORT, BEGRIFFE, INFO_TEXTE, TIP_TEXTE } from '../../components/shared/__tests__/infoboxTexte.ts';
+import { INFO_TEXTE } from '../../components/shared/__tests__/infoboxTexte.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const frontend = join(__dirname, '..', '..', '..', '..');
@@ -386,34 +386,14 @@ test('#2521 AC-15: jeder freigegebene info.*-Schluessel ist vorhanden, nicht lee
 	}
 });
 
-test('#2521 AC-15: jeder freigegebene tip.*-Schluessel ist vorhanden, nicht leer und wortgleich', () => {
-	for (const [key, soll] of Object.entries(TIP_TEXTE)) {
-		assert.ok(katalog[key]?.trim().length > 0, `${key} fehlt oder ist leer`);
-		assert.equal(katalog[key], soll, `${key}: Wortlaut weicht vom freigegebenen Text ab`);
-	}
-});
-
-test('#2521 AC-15: je Begriff ein nicht leerer Knopfname tip.aria.<begriff>, der den Begriff nennt', () => {
-	const namen = new Set<string>();
-	for (const b of BEGRIFFE) {
-		const wert = katalog[`tip.aria.${b}`];
-		assert.ok(wert?.trim().length > 0, `tip.aria.${b} fehlt oder ist leer`);
-		assert.match(wert, ARIA_WORT[b], `tip.aria.${b} nennt den Begriff nicht: "${wert}"`);
-		namen.add(wert);
-	}
-	assert.equal(namen.size, BEGRIFFE.length, 'zwei Knoepfe tragen denselben Namen (Vorlese-Hilfe unterscheidet sie nicht)');
-});
-
-test('#2521 AC-15: der Katalog enthaelt GENAU die freigegebenen info.*/tip.*-Schluessel (keine ungeprueften Texte)', () => {
+test('#2521 AC-15: der Katalog enthaelt GENAU die freigegebenen info.*-Schluessel und kein tip.* mehr (#3969)', () => {
 	const erlaubt = new Set([
-		...Object.keys(INFO_TEXTE),
-		...Object.keys(TIP_TEXTE),
-		...BEGRIFFE.map((b) => `tip.aria.${b}`)
+		...Object.keys(INFO_TEXTE)
 	]);
 	const fremd = [...infoKeys, ...tipKeys].filter((k) => !erlaubt.has(k));
 	assert.deepEqual(fremd, [], 'Katalog enthaelt nicht freigegebene Schluessel (z. B. info.wegpunkte.vergleich)');
-	assert.ok(infoKeys.length === Object.keys(INFO_TEXTE).length, `info.*: ${infoKeys.length} Schluessel statt 9`);
-	assert.ok(tipKeys.length === 8, `tip.*: ${tipKeys.length} Schluessel statt 8 (4 Texte + 4 Knopfnamen)`);
+	assert.ok(infoKeys.length === Object.keys(INFO_TEXTE).length, `info.*: ${infoKeys.length} Schluessel statt 7`);
+	assert.deepEqual(tipKeys, [], 'tip.*-Schluessel ohne Verwender im Katalog');
 });
 
 test('#2521 AC-15: Texte sagen nie „Tour“ (immer Trip)', () => {
@@ -431,11 +411,9 @@ test('#2521 AC-17: keine Handlungsempfehlung in info.*/tip.* (Verbotsliste)', ()
 });
 
 // doc-compliance-test
-test('#2521 AC-15: die neuen Bausteine tragen keinen Fliesstext ausserhalb von t() (nur das ⓘ-Zeichen ist erlaubt)', () => {
+test('#2521 AC-15: die Infobox traegt keinen Fliesstext ausserhalb von t()', () => {
 	const dateien = [
-		'components/molecules/BegriffErklaerung.svelte',
-		'components/molecules/Infobox.svelte',
-		'components/ui/popover/popover-content.svelte'
+		'components/molecules/Infobox.svelte'
 	];
 	for (const rel of dateien) {
 		const datei = join(frontend, 'src', 'lib', rel);

@@ -19,7 +19,7 @@ import { ABEND_STANDARD, MORGEN_STANDARD, hhmm, leseBriefingStartwerte } from '.
 import { formatDateRange } from '../../../utils/tripHero.ts';
 
 // Issue #3720: Mindest-Ruhezeit (alert_cooldown_minutes) fuer Trip und Ortsvergleich, EINE Quelle
-// fuer StilleStunden.svelte und AlertCooldownCard.svelte (Server prueft dasselbe, alert_cooldown.go).
+// fuer StilleStunden.svelte (Server prueft dasselbe, alert_cooldown.go).
 export const MIN_RUHEZEIT_MINUTEN = 15;
 
 /** Gueltige neue Ruhezeit: ganze Zahl ab `MIN_RUHEZEIT_MINUTEN`. */

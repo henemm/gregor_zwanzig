@@ -681,7 +681,8 @@ fünf `WeatherMetricsTab.svelte`-Einträge gestrichen** — sie wurden von `:545
 `BLEIBT_MIT_INHALT` inhaltlich gefesselt; `weatherMetricsCompareSave.ts:534` blieb dabei
 unverändert an Position, ohne neue Fesselung (alter, positionsbasierter Vertrag, wie bei
 `versandVergleichSpeicherung.ts:221` in S6e) (beide Einträge mit #3389 entfernt, zusammen mit
-den toten `…SpeicherungAktiv`-Exporten; die Ratsche führt danach 8 Einträge)) aller produktiven
+den toten `…SpeicherungAktiv`-Exporten; die Ratsche führte danach 8 Einträge; seit #3969,
+Löschung von `AlarmeTab.svelte`, noch 2, `BLEIBT_MIT_INHALT` entfiel dabei als leer)) aller produktiven
 `context ===`/`context !==`-Verzweigungen unter `shared/` und vergleicht sie zur Testlaufzeit
 gegen den eingefrorenen Zählbefehl (`grep -rn 'context ===\|context !=='`, ohne Tests und
 Kommentare). Die Liste ist **nicht** aus dem Verzeichnis abgeleitet, sondern als Array im
