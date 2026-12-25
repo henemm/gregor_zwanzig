@@ -1,0 +1,54 @@
+{
+  "verified_commit": "a3b31a899eae64ebbe5591406277ce73705940ad",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "DE: Seitenleiste/Cockpit zeigt 'Orte', 'Orts-Vergleich' nicht mehr vorhanden (e2e_browser_test auf Staging, Commit a3b31a899)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "EN: 'Locations' gefunden auf Staging",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-25T08:48:10.984225+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging a3b31a899: Orte statt Orts-Vergleich in DE und EN, frontend-only",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging a3b31a899: Orte statt Orts-Vergleich in DE und EN, frontend-only",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T08:48:10.984225+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
