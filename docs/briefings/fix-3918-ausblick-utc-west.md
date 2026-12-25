@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/fast/fix-3918-ausblick-utc-west.md
-spec_sha256: 87f9254d7b95c5b11462c863767c46f0a1e7ff9b68d4f8ce6df57cfdab823e31
-spec_frozen_sha256: d6d50b733ec6fbe12467c61d8578d51ae5e3c1222e92f377ec654f84bad2b5d4
----
-
 # PO-Briefing: fix-3918-ausblick-utc-west
 
 - **Spec:** docs/specs/fast/fix-3918-ausblick-utc-west.md
