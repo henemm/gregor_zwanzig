@@ -668,10 +668,13 @@ class TripReportFormatter:
             if not metric_def.selectable:
                 continue
 
-            # Collect non-None values
+            # Collect real values; #3942: "kein Wert" (Schneefallgrenze <= 0,
+            # NULL_KEIN_WERT) faellt vor min/max weg, sonst verdeckt er den echten.
+            from output.metric_format import ist_kein_wert
             values = [
                 v for dp in dps
                 if (v := getattr(dp, metric_def.dp_field, None)) is not None
+                and not ist_kein_wert(mc.metric_id, v)
             ]
 
             if not values:
