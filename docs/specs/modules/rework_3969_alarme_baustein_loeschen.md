@@ -3,7 +3,7 @@ entity_id: rework_3969_alarme_baustein_loeschen
 type: refactor
 created: 2026-12-25
 updated: 2026-12-25
-status: draft
+status: implemented
 workflow: refactor-3969-alarme-baustein-loeschen
 issue: 3969
 epic: 2791
