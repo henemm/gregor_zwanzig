@@ -5,6 +5,7 @@ created: 2026-12-25
 updated: 2026-12-25
 status: draft
 workflow: wertebereiche-speicherung-entfernen
+supersedes: []
 version: "1.0"
 tags: [frontend, tote-exporte, loeschen, ratsche, "#3741", "#3067", "#3389", "#2509"]
 ---
