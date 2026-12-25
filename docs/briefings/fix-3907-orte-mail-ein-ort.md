@@ -1,9 +1,3 @@
----
-spec_file: docs/specs/fast/fix-3907-orte-mail-ein-ort.md
-spec_sha256: cd1af859a750730db422491a466d5d95a712c3daa05dbb023576dbdd9e788600
-spec_frozen_sha256: 2638092fb7fd7b2d3db8038ff7b1085b710c58064ab8efb4e9eb59389638c14c
----
-
 # PO-Briefing: fix-3907-orte-mail-ein-ort
 
 - **Spec:** docs/specs/fast/fix-3907-orte-mail-ein-ort.md
@@ -12,19 +6,20 @@ spec_frozen_sha256: 2638092fb7fd7b2d3db8038ff7b1085b710c58064ab8efb4e9eb59389638
 
 ## Was gebaut wird
 
-Die Übersicht der Orte-Mail zeigt am Handy bei einem Ort die Werte ohne Schieben, bei mehreren Orten mindestens den ersten Ort.
+Die Übersicht der Orte-Mail zeigt am Handy bei einem Ort den Wert ohne Schieben, bei mehreren mindestens den ersten Ort.
 
 ## Definition of Done
 
-Zugestellte Staging-Mails mit einem und mit drei Orten sind als Handybild in 393 pt im Issue belegt, mit sichtbaren Werten.
+Zugestellte Staging-Mail mit einem und mit drei Orten ist in 393 Punkt Breite als helles Bild belegt, Prüfwerkzeug endet erfolgreich.
 
 ## Wie geprüft wird
 
-Tests prüfen Breite und Hinweis für 1 bis 4 Orte sowie die Sichtbarkeit im Handy-Rendering; der Staging-Nachweis folgt nach dem Deploy.
+Tests prüfen Breite und Hinweis für 1 bis 4 Orte sowie die Sichtbarkeit im 393-Punkt-Browserbild; Lesbarkeit im echten Mailprogramm nicht.
 
 ## Kritische Anmerkungen
 
-- Keine — Spec deckt die Anfrage ab, jede Anforderung hat einen Test.
+- Bei drei und mehr Orten bleibt Schieben nötig; nur der erste Ort ist garantiert sichtbar, wie im Ticket verlangt.
+- Rund 29 Bestandstests und mehrere Referenzdateien werden mit angepasst; rein technischer Umbau ohne Inhaltsänderung.
 
 ## Freigabe-Frage
 
