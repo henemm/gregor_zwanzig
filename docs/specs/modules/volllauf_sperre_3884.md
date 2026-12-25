@@ -2,7 +2,7 @@
 entity_id: volllauf_sperre_3884
 type: feature
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-25
 status: implemented
 version: "1.0"
 workflow: volllauf-sperre-3884
@@ -130,3 +130,4 @@ Echte Prozesse, eigenes `OPENSPEC_VOLLLAUF_DIR`, kein geerbtes `OPENSPEC_VOLLLAU
 ## Changelog
 
 - 2026-12-16: Initial spec created (Issue #3884)
+- 2026-12-25: Volllauf hebt seinen `oom_score_adj` auf 800, bei Speichermangel wird er vor den Diensten beendet (Issue #3984)
