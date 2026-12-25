@@ -872,6 +872,7 @@ class TripAlertService:
             zone=anchor_tz(trip, now_utc),
             # Issue #2793 S2b: Abo-Ampel des Trips (Vorlagen-Rueckfall wie S1).
             ampel=resolve_ampel(trip),
+            stage_date=trip_local_today(trip, now_utc).isoformat(),
         )
         engine = DeviationAlertEngine()
         eval_result = engine.evaluate(
@@ -1093,6 +1094,7 @@ class TripAlertService:
             alert_state[key] = {
                 "last_reported_value": float(change.new_value),
                 "reported_at": now_iso,
+                "stage_date": eval_config.stage_date,
             }
         state_svc.save(trip.id, alert_state)
 
