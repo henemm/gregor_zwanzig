@@ -202,6 +202,11 @@ export function mitVorlage(s: WetterStand, vorlageId: string, vorlagen: Vorlagen
 	return { ...s, vorlageId, ampel: r.ampel, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](r.auswahl), alt), folgeNeu: true };
 }
 
+/** #3725: nach erfolgreichem Speichern gilt die Folge der Vorlage als geschrieben; das Kennzeichen faellt weg. */
+export function ohneFolgeKennzeichen(s: WetterStand): WetterStand {
+	return s.folgeNeu === undefined ? s : { ...s, folgeNeu: undefined };
+}
+
 /** Eigene Vorlage uebernehmen: ihre vollstaendige Ampel, Vorlage = ihre Systemvorlage. */
 export function mitEigenerVorlage(s: WetterStand, ampel: Ampel, vorlagen: VorlagenAmpeln, context: Kontext = 'route', alt: AltSchluessel = {}): WetterStand {
 	const vorlageId = ampel?.template && ampel.template in vorlagen ? ampel.template : STANDARD_VORLAGE;

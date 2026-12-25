@@ -92,7 +92,7 @@ function tripMetriken(bestand: unknown, auswahl: string[], folgeNeu = false): Tr
 /** #3368 (PO 2026-11-30): nach „Vorlage uebernehmen“ gilt die Folge der Vorlage (wie beim Anlegen, Go
  *  `displayConfigAusVorlage`): gewaehlte Eintraege in Auswahl-Folge mit `bucket: primary` und fortlaufendem `order`
  *  (die Mail sortiert danach), nicht gewaehlte dahinter in ihrer bisherigen Folge. Loest #3047 AC-16 fuer diesen Fall
- *  gegen #2794 AC-37 („Folge der bestehenden Liste“) ab (ADR-0105). */
+ *  gegen #2794 AC-37 („Folge der bestehenden Liste“) ab (ADR-0109, Nachtrag 2026-11-30). */
 function inAuswahlFolge(liste: TripMetrik[], auswahl: string[]): TripMetrik[] {
 	const gewaehlt = liste.filter((e) => auswahl.includes(e.metric_id));
 	const sortiert = gewaehlt
