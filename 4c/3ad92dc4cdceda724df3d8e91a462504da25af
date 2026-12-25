@@ -1,0 +1,89 @@
+{
+  "verified_commit": "4c3ad92dc4cdceda724df3d8e91a462504da25af",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "Playwright Staging, Computer 1280 px und Handy 390 px: Vorlage Allgemein zeigt 'unver\u00e4ndert'; eingeschaltete Zeilen = 8 Groessen der Vorlage (von 23 ausgebbaren). Englisches Wegwerf-Konto: 'unchanged'.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "'Mit Standardwerten speichern' ohne Besuch von Wetter speichert dieselben active_metrics (Groessen, Reihenfolge, Auswertung) wie unveraenderter Besuch mit 'Briefing aktivieren'.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "Wind entfernt bzw. alle entfernt, Reiter verlassen und zurueck: Auswahl bleibt; gespeichert mit beiden Knoepfen genau so, leer bleibt []. Teil 'andere Vorlage' nicht auf Staging gemessen, nur durch automatische Tests belegt.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/compare/new?from=",
+      "evidence": "Kopie einer Quelle ohne Auswahl speichert alle 23 Groessen. Variante mit Wertebereichen in der Quelle nur durch automatische Tests belegt.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/compare/new?from=",
+      "evidence": "Kopie einer Quelle mit leerer bzw. eigener Auswahl (Boeen) speichert genau diese.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/compare/new",
+      "evidence": "GET /api/templates blockiert: kein POST, Knopf bleibt waehlbar; nach Freigabe genau ein POST mit eingegebenem Namen und Vorlagen-Auswahl.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/compare",
+      "evidence": "Zwei Konten speichern gleichzeitig: gleiche Vorlagen-Auswahl, jedes sieht nur eigene Orte (Liste, /locations, API), fremdes Abo 404.",
+      "workflow": "feat-3964-alarm-mail-pruefer-alarm-ab"
+    }
+  ],
+  "verified_at": "2026-12-25T10:43:09.358871+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-7 auf Staging im Browser gemessen (DE/EN, Computer/Handy, zwei Konten)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "feat-3964-alarm-mail-pruefer-alarm-ab": {
+      "verdict": "VERIFIED: AC-1 bis AC-7 auf Staging im Browser gemessen (DE/EN, Computer/Handy, zwei Konten)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T10:43:09.358871+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
