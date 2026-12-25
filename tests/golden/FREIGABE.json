@@ -779,46 +779,46 @@
    "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_planung.de.html": {
-   "sha256": "353de24900ae965729a9ebfc43da41915c863a85127a5b95734da3e6257fc83a",
+   "sha256": "42b015d643c0123b3f84d58bd933a2e43b5f5730177d2b1b6518e4d767dbb5d8",
    "art": "fachlich",
-   "datum": "2026-12-05",
-   "beleg": "#3813",
-   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/cockpit_planung.en.html": {
-   "sha256": "4e74413bec7f15550a07504fa5062c492b2d6aac3601fff5b7c78d1421e4947b",
+   "sha256": "0ee1dcdd9477f0863d04e2b2dd93d099d840ea164fdd545b73e014a993fb65ee",
    "art": "fachlich",
-   "datum": "2026-12-05",
-   "beleg": "#3813",
-   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/cockpit_trip.de.html": {
-   "sha256": "b38a28b1a6eb2e1ff281ab47f2267083622ac0d57d44dda0d4cc29b65fbf2a2f",
+   "sha256": "193a906347f80adad3c895c77b151112306dec8e480fc6672fe46d95c31be73f",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/cockpit_trip.en.html": {
-   "sha256": "c27271e7bb78dd40be1048c086f3aaedaac021f63ed111bb6ad36af03a08bdb7",
-   "art": "technisch",
-   "datum": "2026-12-02",
-   "beleg": "#3639",
-   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
+   "sha256": "5bd833dd63a8bea2215f6abed53faacc1eb822e02b6f05099197f7167aa36835",
+   "art": "fachlich",
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/cockpit_vergleich.de.html": {
-   "sha256": "398045b129962e30d68d79dbd6b5dba60e1af9d6fcd93d1bc229798258431366",
+   "sha256": "1c3e8ca55a54d1e0b7193833caa8e43ca0462a5d54693b3807563357b87b654c",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/cockpit_vergleich.en.html": {
-   "sha256": "5217f68e60218ef330d57c00aff832b8109bd114ba4c57e298ebffe0edc8af34",
+   "sha256": "9c18353676a4d7171637247ec9de1d76c9a13b38b361d08c46f02e79f2ce39a0",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "datum": "2026-12-25",
+   "beleg": "#3734",
+   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
   },
   "f3_home_listen/compare_liste_leer.de.html": {
    "sha256": "38eab3450484abfb49bc66e0f9499932d9a80ff55b4e41657490b00005b3f1b0",
