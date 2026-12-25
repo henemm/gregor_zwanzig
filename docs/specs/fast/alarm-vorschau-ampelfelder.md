@@ -2,7 +2,7 @@
 entity_id: alarm-vorschau-ampelfelder
 type: feature
 created: 2026-12-25
-status: draft
+status: implemented
 workflow: alarm-vorschau-ampelfelder
 issue: 2875
 supersedes: []
