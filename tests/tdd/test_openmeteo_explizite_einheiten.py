@@ -30,7 +30,7 @@ import tenacity
 
 from app.config import Location
 from providers.geosphere import GeoSphereProvider
-from providers.openmeteo import OpenMeteoProvider
+from providers.openmeteo import PROBE_PARAMS, OpenMeteoProvider
 
 EINHEITEN = {
     "wind_speed_unit": ["kmh"],
@@ -65,8 +65,11 @@ def _prepare_provider(monkeypatch, tmp_path, unavailable=None) -> OpenMeteoProvi
         "models": {
             # Primaermodell (icon_d2) meldet Luecken, alle anderen Modelle
             # haben diese Parameter -> Fallback-Request wird ausgeloest.
+            # #3941: wie eine echte Probe fuehrt icon_d2 jede Probe-Groesse,
+            # sonst gilt der Cache als veraltet und wird neu geprobt.
             mid: (
-                {"available": [], "unavailable": list(unavailable or [])}
+                {"available": [p for p in PROBE_PARAMS if p not in (unavailable or [])],
+                 "unavailable": list(unavailable or [])}
                 if mid == "icon_d2"
                 else {"available": list(unavailable or []), "unavailable": []}
             )

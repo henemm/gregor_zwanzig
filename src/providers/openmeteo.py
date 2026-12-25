@@ -305,7 +305,17 @@ PROBE_PARAMS = [
     "wind_direction_10m", "wind_gusts_10m", "precipitation",
     "weather_code", "visibility", "precipitation_probability",
     "cape", "freezing_level_height", "uv_index",
+    # #3941: nur ICON liefert sie, sonst fuellt der Metrik-Rueckgriff nach.
+    "snowfall_height",
 ]
+
+
+def _cache_veraltet(cache: dict) -> bool:
+    """#3941: ein Cache, der eine Probe-Groesse bei keinem Modell fuehrt, stammt
+    von vor ihrer Aufnahme und wird neu geprobt (ganz leere Listen: nichts bekannt)."""
+    bekannt = {p for info in (cache.get("models") or {}).values()
+               for p in info.get("available", []) + info.get("unavailable", [])}
+    return bool(bekannt) and not set(PROBE_PARAMS) <= bekannt
 
 # Reference coordinates per model (center of bounding box)
 _PROBE_COORDS = {
@@ -417,7 +427,7 @@ class OpenMeteoProvider:
             # (TIMEOUT) + 30 s Puffer fuer mehrere Modelle/Retries.
             with exclusive_lock(availability_cache_path(), timeout_s=TIMEOUT + 30.0):
                 cache = self._load_availability_cache()
-                if cache is not None:
+                if cache is not None and not _cache_veraltet(cache):
                     return cache
                 logger.info("Availability cache missing/expired — auto-probing...")
                 return self.probe_model_availability()
@@ -510,6 +520,7 @@ class OpenMeteoProvider:
         "cape": "cape_jkg",
         "freezing_level_height": "freezing_level_m",
         "uv_index": "uv_index",
+        "snowfall_height": "snowfall_limit_m",
         "weather_code": "wmo_code",
         # #3901: sonst bliebe die Sonnenstundenzahl hinter dem Modellende 0.
         "direct_normal_irradiance": "dni_wm2",
@@ -1139,7 +1150,7 @@ class OpenMeteoProvider:
                     snow_depth_cm=None,
                     snow_new_24h_cm=None,
                     snow_new_acc_cm=None,
-                    snowfall_limit_m=None,
+                    snowfall_limit_m=get_val("snowfall_height", i),
                     swe_kgm2=None,
                     precip_type=self._parse_precip_type(
                         get_int("weather_code", i), get_val("precipitation", i)),
@@ -1230,6 +1241,7 @@ class OpenMeteoProvider:
                 "precipitation_probability",
                 "cape",
                 "freezing_level_height",
+                "snowfall_height",
                 "uv_index",
                 "direct_normal_irradiance",
                 "is_day",
@@ -1400,8 +1412,8 @@ class OpenMeteoProvider:
 
         # WEATHER-05b: Check for missing metrics and fetch fallback
         cache = self._load_availability_cache()
-        if cache is None:
-            cache = self._auto_probe_single()
+        if cache is None or _cache_veraltet(cache):
+            cache = self._auto_probe_single() or cache
         if cache is not None:
             primary_info = cache["models"].get(model_id)
             if primary_info:
