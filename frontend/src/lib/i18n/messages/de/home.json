@@ -2,8 +2,8 @@
 	"home.cockpit.eyebrow": "Übersicht · {datum}",
 	"home.cockpit.titel": "Deine Trips & Vergleiche",
 	"home.cockpit.ausserdem": "Außerdem beobachtet",
-	"home.cockpit.nebenher.one": "{count} Orts-Vergleich läuft nebenher",
-	"home.cockpit.nebenher.other": "{count} Orts-Vergleiche laufen nebenher",
+	"home.cockpit.nebenher.one": "{count} Orte-Abo läuft nebenher",
+	"home.cockpit.nebenher.other": "{count} Orte-Abos laufen nebenher",
 	"home.cockpit.alle_vergleiche": "Alle Vergleiche →",
 	"home.cockpit.alle_anzeigen": "Alle anzeigen",
 	"home.hero.naechster_versand": "Nächster Versand",
@@ -46,9 +46,8 @@
 	"home.planung.naechster_trip": "Nächster Trip",
 	"home.planung.setup_fortsetzen": "Setup fortsetzen",
 	"home.planung.oeffnen": "Öffnen",
-	"home.planung.orts_vergleich": "Orts-Vergleich",
+	"home.planung.orts_vergleich": "Orte",
 	"home.planung.wizard": "Wizard · 5 Schritte",
-	"home.planung.neuer_orts_vergleich": "Neuer Orts-Vergleich",
 	"home.abschnitt.weiter_einrichten": "Weiter einrichten",
 	"home.abschnitt.weiter_titel": "Mach weiter, wo du aufgehört hast",
 	"home.abschnitt.weiter_text": "Du nutzt die Webseite vor allem zur Vorbereitung — hier liegen deine offenen Entwürfe",
@@ -121,5 +120,5 @@
 	"onboarding.testmail.fehler": "Die Testmail konnte nicht gesendet werden.",
 	"onboarding.checkliste.hilfe": "So funktioniert Gregor",
 	"onboarding.leer.titel": "Willkommen bei Gregor 20",
-	"onboarding.leer.beschreibung": "Leg deinen ersten Trip an oder starte einen Orts-Vergleich."
+	"onboarding.leer.beschreibung": "Leg deinen ersten Trip an oder starte ein Orte-Abo."
 }

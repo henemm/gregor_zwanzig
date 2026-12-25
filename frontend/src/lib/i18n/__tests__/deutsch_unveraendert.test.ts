@@ -46,7 +46,7 @@ const NEU_IN_F3 = [
 	'home.vergleich.zeitplan', 'home.vergleich.versand_automatisch', 'home.zeitplan.taeglich',
 	'home.zeitplan.woechentlich', 'home.zeitplan.manuell', 'home.planung.banner', 'home.planung.kein_trip',
 	'home.planung.naechster_trip', 'home.planung.setup_fortsetzen', 'home.planung.oeffnen',
-	'home.planung.orts_vergleich', 'home.planung.wizard', 'home.planung.neuer_orts_vergleich',
+	'home.planung.orts_vergleich', 'home.planung.wizard',
 	'home.abschnitt.weiter_einrichten', 'home.abschnitt.weiter_titel', 'home.abschnitt.weiter_text',
 	'home.abschnitt.schnell_anlegen', 'home.abschnitt.neu_starten', 'home.abschnitt.einrichten',
 	'home.abschnitt.archiv', 'home.abschnitt.fruehere_trips', 'home.abschnitt.kein_trip',

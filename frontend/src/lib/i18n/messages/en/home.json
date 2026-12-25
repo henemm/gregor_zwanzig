@@ -2,8 +2,8 @@
 	"home.cockpit.eyebrow": "Overview · {datum}",
 	"home.cockpit.titel": "Your trips & comparisons",
 	"home.cockpit.ausserdem": "Also watching",
-	"home.cockpit.nebenher.one": "{count} location comparison running alongside",
-	"home.cockpit.nebenher.other": "{count} location comparisons running alongside",
+	"home.cockpit.nebenher.one": "{count} locations subscription running alongside",
+	"home.cockpit.nebenher.other": "{count} locations subscriptions running alongside",
 	"home.cockpit.alle_vergleiche": "All comparisons →",
 	"home.cockpit.alle_anzeigen": "Show all",
 	"home.hero.naechster_versand": "Next delivery",
@@ -46,9 +46,8 @@
 	"home.planung.naechster_trip": "Next trip",
 	"home.planung.setup_fortsetzen": "Resume setup",
 	"home.planung.oeffnen": "Open",
-	"home.planung.orts_vergleich": "Location comparison",
+	"home.planung.orts_vergleich": "Locations",
 	"home.planung.wizard": "Wizard · 5 steps",
-	"home.planung.neuer_orts_vergleich": "New location comparison",
 	"home.abschnitt.weiter_einrichten": "Continue setting up",
 	"home.abschnitt.weiter_titel": "Pick up where you left off",
 	"home.abschnitt.weiter_text": "You mainly use the website to prepare — your open drafts are here",
@@ -121,5 +120,5 @@
 	"onboarding.testmail.fehler": "The test email could not be sent.",
 	"onboarding.checkliste.hilfe": "How Gregor works",
 	"onboarding.leer.titel": "Welcome to Gregor 20",
-	"onboarding.leer.beschreibung": "Create your first trip or start a location comparison."
+	"onboarding.leer.beschreibung": "Create your first trip or start a locations subscription."
 }

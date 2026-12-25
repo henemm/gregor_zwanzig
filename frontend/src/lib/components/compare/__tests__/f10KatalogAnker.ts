@@ -73,7 +73,7 @@ export const F10_ANKER: [schluessel: string, de: string, en: string][] = [
 	['vergleich.hub.keine_weiteren', 'Keine weiteren gespeicherten Orte verfügbar.', 'No other saved locations available.'],
 	['vergleich.hub.laufzeit_ueberschritten', 'Laufzeit überschritten', 'End date passed'],
 	['vergleich.hub.setup_abschliessen', 'Setup abschließen', 'Finish setup'],
-	['vergleich.hub.nicht_gefunden', 'Orts-Vergleich nicht gefunden', 'Location comparison not found'],
+	['vergleich.hub.nicht_gefunden', 'Orte-Abo nicht gefunden', 'Locations subscription not found'],
 
 	// Issue #3276: vergleich.stundenverlauf.* entfallen mit CompareHourlyLayoutControls.
 

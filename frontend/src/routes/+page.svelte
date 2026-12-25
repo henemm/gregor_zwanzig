@@ -610,7 +610,7 @@
 					/>
 					<QuickAction
 						glyph="metrics"
-						label={$t('home.planung.neuer_orts_vergleich')}
+						label={$t('vergleich.neu.neuer_vergleich')}
 						sub={$t('home.planung.wizard')}
 						href="/compare/new"
 					/>
