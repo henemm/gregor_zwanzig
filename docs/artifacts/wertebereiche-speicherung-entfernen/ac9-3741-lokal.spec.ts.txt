@@ -1,0 +1,50 @@
+// AC-9 lokaler Beleg (#3741): Orte-Hub, Reiter Wetter: Grenze ändern, Reiter wechseln -> der
+// Reiterwechsel-Guard (sichereSelbstSpeichererVorReiterwechsel) sendet die Änderung VOR dem Wechsel;
+// nach Neuladen steht der Wert. Läuft gegen den lokalen, isolierten Stack (ci-stack-Muster).
+import { test, expect } from '@playwright/test';
+import { HUB_SEL } from './helpers';
+import { WT, oeffneWetter } from './s3a2794-teil3.helpers';
+import { anzeige, fertig, grenzenOeffnen, seedGrenzen, seiteImStand, stand, zaehleWetterSchreiben } from './s3a2794-wetter-ci.helpers';
+
+const ZEILE = 'gust';
+const SHOT = process.env.AC9_SHOT_DIR ?? 'test-results';
+
+test('AC-9 (#3741, lokal): Orte-Hub, Grenze im Reiter Wetter ändern, zu Zustellung wechseln -> vor dem Wechsel gespeichert, nach Neuladen unverändert', async ({ page }) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.setViewportSize({ width: 1280, height: 900 });
+	const kind = 'vergleich' as const;
+	const hub = await seedGrenzen(page.request, kind);
+	try {
+		const vorher = seiteImStand(await stand(page, kind, hub.id), ZEILE, 'upper');
+		console.log('[ac9] vorher (Server) gust.upper =', JSON.stringify(vorher));
+		const { puts, beantwortet } = zaehleWetterSchreiben(page, kind, hub.id);
+		const reiter = await oeffneWetter(page, kind, hub.id);
+		const zeile = await grenzenOeffnen(reiter, ZEILE);
+		await zeile.getByTestId(WT.grenze(ZEILE, 'upper', 'orange')).fill('50');
+		await fertig(zeile, ZEILE);
+		const tFertig = Date.now();
+		console.log('[ac9] nach "Fertig": PUTs gesendet =', puts.length, ', beantwortet =', beantwortet.length);
+
+		// sofort (im 700-ms-Entprell-Fenster) den Reiter wechseln
+		await page.locator(`[data-testid="${HUB_SEL[kind].reiter}-zustellung"]:visible`).click();
+		await expect(page.locator('[data-testid="zustellung-tab"]:visible').first()).toBeVisible({ timeout: 10_000 });
+		const tWechsel = Date.now();
+		const beimWechsel = beantwortet.length;
+		console.log('[ac9] Reiter Zustellung sichtbar nach', tWechsel - tFertig, 'ms; beantwortete Wetter-PUTs zu diesem Zeitpunkt =', beimWechsel);
+		expect(beimWechsel, 'AC-9: die Grenzen-Änderung muss VOR dem Reiterwechsel gespeichert sein (Flush-Guard)').toBeGreaterThanOrEqual(1);
+
+		await expect(anzeige(page)).toHaveAttribute('data-state', 'idle', { timeout: 10_000 });
+		const nachWechsel = seiteImStand(await stand(page, kind, hub.id), ZEILE, 'upper');
+		console.log('[ac9] nach Wechsel (Server) gust.upper =', JSON.stringify(nachWechsel));
+		expect(nachWechsel.orange).toBe(50);
+
+		await page.reload();
+		const r2 = await oeffneWetter(page, kind, hub.id);
+		const z2 = await grenzenOeffnen(r2, ZEILE);
+		await expect(z2.getByTestId(WT.grenze(ZEILE, 'upper', 'orange')), 'nach Neuladen steht die neue Grenze').toHaveValue('50');
+		await z2.screenshot({ path: `${SHOT}/ac9-lokal-nach-neuladen.png` });
+		console.log('[ac9] nach Neuladen: Feld orange =', await z2.getByTestId(WT.grenze(ZEILE, 'upper', 'orange')).inputValue(), '; Wetter-PUTs mit Grenze =', puts.filter((r) => JSON.stringify(r.postDataJSON()).includes('"orange":50')).length);
+	} finally {
+		await hub.aufraeumen();
+	}
+});
