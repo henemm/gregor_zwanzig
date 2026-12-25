@@ -821,3 +821,91 @@ describe('#3297 AC-8: show_outlook und multi_day_trend_reports aus dem Frontend-
 		assert.deepEqual(funde, [], 'Treffer auf show_outlook/multi_day_trend_reports');
 	});
 });
+
+
+// ---------------------------------------------------------------------------
+// #3741: Lösch-Nachweis auf Exportebene (Muster #3389)
+// Spec: docs/specs/modules/rework_3741_wertebereiche_speicherung_entfernen.md (AC-1, AC-2, AC-3)
+// Das Modul bleibt bestehen (lebender Guard), darum erkennt der Waisen-Wächter die toten Exporte nicht.
+// ---------------------------------------------------------------------------
+
+const MODUL_3741 = 'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts';
+
+const GELOESCHT_3741 = [
+	'erstelleWertebereicheVergleichSpeicherung',
+	'WertebereicheVergleichSpeicherungOptionen',
+	'rollbackCorridorSnapshot',
+	'flushPendingCorridorSave',
+	'baueWertebereichNutzlast',
+	'corridorSnapshotAus',
+	'CorridorSnapshot',
+	'wertebereicheVergleichSpeicherungAktiv',
+	'corridorZustandsBruecke',
+	'WertebereicheZustand'
+];
+
+const LEBEND_3741 = ['SELBST_SPEICHERNDE_VERGLEICH_REITER', 'sichereSelbstSpeichererVorReiterwechsel'];
+
+const GELOESCHTE_TESTS_3741 = [
+	'lib/components/shared/wetter-tab/__tests__/wertebereiche_nutzlast_verliert_keine_daten.test.ts',
+	'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_flush_vor_pausieren.test.ts',
+	'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_speichert_einmal.test.ts',
+	'lib/components/shared/wetter-tab/__tests__/wertebereiche_vergleich_konflikt_nochmal_speichern.test.ts',
+	'lib/components/shared/wetter-tab/__tests__/wertebereiche_speicherung_nur_im_vergleich_hub.test.ts',
+	'lib/components/compare/__tests__/hub_idealwerte_fehlschlag_erreicht_speichertakt.test.ts',
+	'lib/components/shared/weather-metrics-tab/__tests__/wetter_metriken_und_wertebereiche_teilen_active_metric_keys.test.ts'
+];
+
+function ohneKommentare3741(q: string): string {
+	return q.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/\s\/\/ .*$/gm, '');
+}
+
+function alleQuellen3741(dir: string, aus: string[] = []): string[] {
+	for (const name of readdirSync(dir)) {
+		const voll = join(dir, name);
+		if (statSync(voll).isDirectory()) {
+			if (name === 'node_modules' || name === '.svelte-kit') continue;
+			alleQuellen3741(voll, aus);
+		} else if (/\.(ts|svelte|js)$/.test(name)) aus.push(voll);
+	}
+	return aus;
+}
+
+describe('#3741 AC-1: Exportmenge des Moduls', () => {
+	test('genau der lebende Guard, keiner der 10 gelöschten Namen', () => {
+		const q = ohneKommentare3741(readFileSync(pfad(MODUL_3741), 'utf8'));
+		const exporte = [...q.matchAll(/^export\s+(?:async\s+)?(?:const|function|type|interface|class)\s+(\w+)/gm)]
+			.map((m) => m[1])
+			.sort();
+		assert.deepEqual(exporte, [...LEBEND_3741].sort());
+	});
+});
+
+describe('#3741 AC-2: gelöschte Namen kommen nirgends mehr vor', () => {
+	test('kein wortgenauer Treffer in frontend/src (ohne Kommentare, ohne diese Datei)', () => {
+		const diese = fileURLToPath(import.meta.url);
+		const funde: string[] = [];
+		for (const voll of alleQuellen3741(SRC)) {
+			if (voll === diese) continue;
+			const q = ohneKommentare3741(readFileSync(voll, 'utf8'));
+			for (const name of GELOESCHT_3741) {
+				if (new RegExp('\\b' + name + '\\b').test(q)) funde.push(relative(SRC, voll) + ' -> ' + name);
+			}
+		}
+		assert.deepEqual(funde, []);
+	});
+});
+
+describe('#3741 AC-3: Testdateien der Gruppe Löschen', () => {
+	test('keine der 7 Dateien existiert noch', () => {
+		const da = GELOESCHTE_TESTS_3741.filter((rel) => existsSync(pfad(rel)));
+		assert.deepEqual(da, []);
+	});
+});
+
+describe('#3741: lebender Guard bleibt angebunden', () => {
+	test('CompareTabs.svelte importiert sichereSelbstSpeichererVorReiterwechsel', () => {
+		const q = readFileSync(pfad('lib/components/compare/CompareTabs.svelte'), 'utf8');
+		assert.match(q, /sichereSelbstSpeichererVorReiterwechsel/);
+	});
+});
