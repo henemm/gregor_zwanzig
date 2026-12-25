@@ -51,17 +51,19 @@ afterEach(() => server.restore());
 const puts = () => server.calls.filter((c) => c.method === 'PUT');
 const stand = () => server.stand(P.TRIP_ID);
 const dc = () => stand().display_config as Record<string, unknown>;
-const levels = () => dc().metric_alert_levels as Record<string, unknown>;
+/** #3969: Reiter A ist Zustellung mit der Dringlichkeit je Alarm-Kanal (vorher Alarm-Stufen des Alarme-Bausteins).
+ *  Seed: sms MODERATE, telegram HIGH, premium_sms HIGH. */
+const schwellen = () => stand().alert_channel_thresholds as Record<string, unknown>;
 /** #3297/#3020: zweiter Reiter B ist der Etappen-Reiter (vorher der geloeschte Versand-Reiter
  *  trip-detail/BriefingScheduleTab) — eigener Speichervorgang mit eigenem Top-Level-Feld. */
 const ETAPPEN_B = [{ id: 'T1', name: 'Umbenannt', date: '2026-10-10', waypoints: [] }];
 
-async function konfliktInA(a: P.Aufbau, stufe = 'sensibel') {
-	const alarme = await P.alarmeReiter(a);
-	alarme.empfindlichkeitAendern('wind', stufe);
+async function konfliktInA(a: P.Aufbau, stufe: 'LOW' | 'HIGH' = 'LOW') {
+	const zustellung = await P.zustellungReiter(a);
+	zustellung.dringlichkeitAendern('sms', stufe);
 	await P.fertig(a.ctl);
 	assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt');
-	return alarme;
+	return zustellung;
 }
 
 describe('F001 / AC-19: der Retry gibt den geholten Trip an die Seite, BEVOR er erneut sendet', () => {
@@ -86,26 +88,26 @@ describe('F001 / AC-19: der Retry gibt den geholten Trip an die Seite, BEVOR er 
 	});
 
 	test('Seite: scheitern alle Wiederholungen mit 500, steht `trip` auf GET-Stand ⊕ Eingaben, OHNE Neuaufbau der Reiter; die Eingabe bleibt im Reiter und in der Liste', async () => {
-		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name', display_config: { metric_alert_levels: { wind: 'ruhig', precipitation: 'sensibel' } } });
+		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name', alert_channel_thresholds: { sms: 'HIGH', telegram: 'LOW' } });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a); // A (alter Stand) wollte wind → sensibel
+		const zustellung = await konfliktInA(a); // A (alter Stand) wollte sms → LOW
 		const seite = await P.tripSeite(a, server);
 
 		fehler = (m) => m === 'PUT';
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'conflict', 'F004: eine gescheiterte Wiederholung hinterlaesst keinen stillen Fehler — der Knopf bleibt');
-		assert.equal(levels().wind, 'ruhig', 'Vorbedingung: nichts geschrieben');
-		const tripLevels = (seite.trip().display_config as Record<string, unknown>).metric_alert_levels as Record<string, unknown>;
+		assert.equal(schwellen().sms, 'HIGH', 'Vorbedingung: nichts geschrieben');
+		const tripSchwellen = seite.trip().alert_channel_thresholds as Record<string, unknown>;
 		// Fix-Loop 3 (F201): Seitenstand = GET-Stand ⊕ ausstehende Eingaben — Fremdaenderung aus dem
 		// GET, die Eingabe von A darueber (sonst zeigte ein neu gemounteter Reiter sie nicht).
 		assert.equal(seite.trip().name, 'Fremder Name', 'F001: die Seite fuehrt den Trip der GET-Antwort (Fremdaenderung), nicht den veralteten Altstand');
-		assert.equal(tripLevels.wind, 'sensibel', 'F201: ueber dem GET-Stand liegt die ausstehende Eingabe von A');
+		assert.equal(tripSchwellen.sms, 'LOW', 'F201: ueber dem GET-Stand liegt die ausstehende Eingabe von A');
 		assert.equal(seite.inst.u.uebernommeneFassung, 0, 'F101/Regel 1: bei \'geholt\' (und Teil-/Fehlschlag) KEIN Neuaufbau der Reiter');
-		assert.equal(alarme.inst.u.routeMetricLevels.wind, 'sensibel', 'die sichtbare Eingabe im Reiter bleibt');
+		assert.equal(zustellung.inst.u.stand.dringlichkeit.sms, 'LOW', 'die sichtbare Eingabe im Reiter bleibt');
 
 		fehler = null;
 		await a.ctl.retryConflict();
-		assert.equal(levels().wind, 'sensibel', 'F004: der Eintrag von A blieb in der Liste und wird jetzt geschrieben');
+		assert.equal(schwellen().sms, 'LOW', 'F004: der Eintrag von A blieb in der Liste und wird jetzt geschrieben');
 		assert.equal(a.ctl.state, 'idle');
 		assert.equal(istKonflikt(P.TRIP_ID), false);
 		assert.equal(seite.inst.u.uebernommeneFassung, 1, 'F103: nach VOLLEM Erfolg baut die Seite die Reiter einmal neu auf');
@@ -114,9 +116,9 @@ describe('F001 / AC-19: der Retry gibt den geholten Trip an die Seite, BEVOR er 
 
 describe('F101 (Regel 2): was der Nutzer zuletzt sah und gespeichert hat, gewinnt', () => {
 	test('(a) Retry scheitert 500, derselbe Reiter speichert danach mit 412 ⇒ Eingabe bleibt erhalten, kein „Gespeichert"; Nochmal speichern schreibt sie', async () => {
-		server.foreignWrite(P.TRIP_ID, { display_config: { metric_alert_levels: { wind: 'ruhig', precipitation: 'ruhig' } } });
+		server.foreignWrite(P.TRIP_ID, { alert_channel_thresholds: { sms: 'HIGH', telegram: 'MODERATE' } });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a); // wind → sensibel
+		const zustellung = await konfliktInA(a); // sms → LOW
 		await P.tripSeite(a, server);
 		fehler = (m) => m === 'PUT';
 		await a.ctl.retryConflict();
@@ -124,14 +126,14 @@ describe('F101 (Regel 2): was der Nutzer zuletzt sah und gespeichert hat, gewinn
 		assert.equal(a.ctl.state, 'conflict');
 
 		server.foreignWrite(P.TRIP_ID, { name: 'Zweiter Fremder' }); // der Stempel des GET ist wieder veraltet
-		alarme.empfindlichkeitAendern('precipitation', 'sensibel');
+		zustellung.dringlichkeitAendern('telegram', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'der 412 zeigt „Nochmal speichern", NIE „Gespeichert" ohne Server-Stand');
-		assert.equal(levels().wind, 'ruhig', 'Vorbedingung: noch nichts geschrieben');
+		assert.equal(schwellen().sms, 'HIGH', 'Vorbedingung: noch nichts geschrieben');
 
 		await a.ctl.retryConflict();
-		assert.equal(levels().wind, 'sensibel', 'die ERSTE Eingabe (wind) ging nicht verloren');
-		assert.equal(levels().precipitation, 'sensibel', 'und die zweite auch nicht');
+		assert.equal(schwellen().sms, 'LOW', 'die ERSTE Eingabe (sms) ging nicht verloren');
+		assert.equal(schwellen().telegram, 'LOW', 'und die zweite auch nicht');
 		assert.equal(stand().name, 'Zweiter Fremder');
 		assert.equal(a.ctl.state, 'idle');
 	});
@@ -141,36 +143,36 @@ describe('F101 (Regel 2): was der Nutzer zuletzt sah und gespeichert hat, gewinn
 	// bekommt 412 statt 200 (sonst ueberschriebe er die Fremdaenderung, PX3). Der neuere Rumpf
 	// ersetzt den alten Eintrag (Dedup), „Nochmal speichern" schreibt ihn, danach nichts mehr.
 	test('(b) Retry scheitert 500, derselbe Reiter speichert danach ⇒ 412 (Konflikt bleibt), neuerer Rumpf ersetzt den Eintrag, Nochmal speichern schreibt ihn, kein Altstand darueber', async () => {
-		server.foreignWrite(P.TRIP_ID, { display_config: { metric_alert_levels: { wind: 'ruhig', precipitation: 'ruhig' } } });
+		server.foreignWrite(P.TRIP_ID, { alert_channel_thresholds: { telegram: 'MODERATE' } });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a); // wind → sensibel (alter Rumpf)
+		const zustellung = await konfliktInA(a); // sms → LOW (alter Rumpf)
 		fehler = (m) => m === 'PUT';
 		await a.ctl.retryConflict();
 		fehler = null;
 
-		alarme.empfindlichkeitAendern('wind', 'maessig'); // neuere Eingabe, Stempel von vor dem GET ⇒ 412
+		zustellung.dringlichkeitAendern('sms', 'HIGH'); // neuere Eingabe, Stempel von vor dem GET ⇒ 412
 		await P.fertig(a.ctl);
 		assert.equal(puts().at(-1)!.status, 412);
-		assert.equal(levels().wind, 'ruhig', 'Server unveraendert');
+		assert.equal(schwellen().sms, 'MODERATE', 'Server unveraendert');
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(istKonflikt(P.TRIP_ID), true);
 
 		await a.ctl.retryConflict();
 		assert.equal(puts().at(-1)!.status, 200);
-		assert.equal(levels().wind, 'maessig', 'die neuere Eingabe gewinnt, nicht der alte Rumpf (sensibel)');
+		assert.equal(schwellen().sms, 'HIGH', 'die neuere Eingabe gewinnt, nicht der alte Rumpf (LOW)');
 		assert.equal(a.ctl.state, 'idle');
 		assert.equal(istKonflikt(P.TRIP_ID), false);
 
 		const vorher = puts().length;
 		await a.ctl.retryConflict();
 		assert.equal(puts().length, vorher, 'es gibt nichts mehr zu wiederholen');
-		assert.equal(levels().wind, 'maessig', 'kein Altstand ueber der neueren Eingabe');
+		assert.equal(schwellen().sms, 'HIGH', 'kein Altstand ueber der neueren Eingabe');
 	});
 
 	test('(b2) bei einem zweiten offenen Eintrag bleibt der Konflikt, der erneuerte Reiter wird nicht mit dem Altstand ueberspielt', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a);
+		const zustellung = await konfliktInA(a);
 		const b = await P.etappenReiter(a);
 		b.speichern(ETAPPEN_B);
 		await P.fertig(a.ctl);
@@ -178,11 +180,11 @@ describe('F101 (Regel 2): was der Nutzer zuletzt sah und gespeichert hat, gewinn
 		await a.ctl.retryConflict();
 		fehler = null;
 
-		alarme.empfindlichkeitAendern('wind', 'maessig');
+		zustellung.dringlichkeitAendern('sms', 'HIGH');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'B (Etappen) ist weiter offen');
 		await a.ctl.retryConflict();
-		assert.equal(levels().wind, 'maessig', 'A: die neuere Eingabe gewinnt');
+		assert.equal(schwellen().sms, 'HIGH', 'A: die neuere Eingabe gewinnt');
 		assert.deepEqual(stand().stages, ETAPPEN_B, 'B wird gesendet');
 	});
 });
@@ -206,7 +208,7 @@ describe('F104: Retry-Fehlerpfad und Abschluss-Signal', () => {
 		await P.fertig(a.ctl);
 		const phasen: string[] = [];
 		(a.ctl as unknown as { onAdopt: unknown }).onAdopt = (_t: unknown, phase: string) => phasen.push(phase);
-		fehler = (m, _p, init) => m === 'PUT' && String(init?.body).includes('metric_alert_levels');
+		fehler = (m, _p, init) => m === 'PUT' && String(init?.body).includes('alert_channel_thresholds');
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'conflict');
 		assert.deepEqual(phasen, ['geholt']);
@@ -226,12 +228,12 @@ describe('F004: scheitert der Retry-GET, bleibt die Liste vollstaendig', () => {
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'conflict', 'nach GET-Fehler weiter „Nochmal speichern"');
 		assert.equal(istKonflikt(P.TRIP_ID), true, 'die Markierung bleibt, solange kein frischer GET vorliegt');
-		assert.notEqual(levels().wind, 'sensibel');
+		assert.notEqual(schwellen().sms, 'LOW');
 
 		fehler = null;
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
-		assert.equal(levels().wind, 'sensibel', 'A ging nicht verloren');
+		assert.equal(schwellen().sms, 'LOW', 'A ging nicht verloren');
 		assert.deepEqual(stand().stages, ETAPPEN_B, 'B ging nicht verloren');
 		assert.equal(stand().name, 'Fremder Name');
 	});
@@ -244,13 +246,13 @@ describe('F004: scheitert der Retry-GET, bleibt die Liste vollstaendig', () => {
 		b.speichern(ETAPPEN_B);
 		await P.fertig(a.ctl);
 
-		fehler = (m, _p, init) => m === 'PUT' && String(init?.body).includes('metric_alert_levels');
+		fehler = (m, _p, init) => m === 'PUT' && String(init?.body).includes('alert_channel_thresholds');
 		await a.ctl.retryConflict();
 		assert.deepEqual(stand().stages, ETAPPEN_B, 'B ging beim ersten Retry durch');
 		assert.equal(a.ctl.state, 'conflict', 'A scheiterte (500) ⇒ weiter „Nochmal speichern"');
 		fehler = null;
 		await a.ctl.retryConflict();
-		assert.equal(levels().wind, 'sensibel', 'der gescheiterte Eintrag (A) wurde erneut gesendet');
+		assert.equal(schwellen().sms, 'LOW', 'der gescheiterte Eintrag (A) wurde erneut gesendet');
 		assert.deepEqual(stand().stages, ETAPPEN_B);
 	});
 });
@@ -259,8 +261,8 @@ describe('F005: Dedup — derselbe Reiter speichert zweimal waehrend des Konflik
 	test('ein Listeneintrag mit dem NEUESTEN Rumpf, genau ein Wiederholungs-PUT', async () => {
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a, 'sensibel');
-		alarme.empfindlichkeitAendern('wind', 'ruhig');
+		const zustellung = await konfliktInA(a, 'LOW');
+		zustellung.dringlichkeitAendern('sms', 'HIGH');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict');
 
@@ -268,7 +270,7 @@ describe('F005: Dedup — derselbe Reiter speichert zweimal waehrend des Konflik
 		await a.ctl.retryConflict();
 		const retry = puts().slice(vorher);
 		assert.equal(retry.length, 1, `genau ein Eintrag je Reiter, gesehen: ${retry.length} Wiederholungs-PUTs`);
-		assert.equal(levels().wind, 'ruhig', 'der NEUESTE Rumpf wird gesendet');
+		assert.equal(schwellen().sms, 'HIGH', 'der NEUESTE Rumpf wird gesendet');
 	});
 });
 
@@ -286,11 +288,11 @@ describe('F003: ein frischer Seitenaufbau beendet den Konflikt dieser Ressource'
 		assert.equal(istKonflikt(P.TRIP_ID), false, 'der Seitenaufbau loescht die Konflikt-Markierung');
 		assert.equal(getKnownEtag(P.TRIP_ID), server.etagOf(P.TRIP_ID), 'und uebernimmt den Stempel');
 
-		const alarme = await P.alarmeReiter(b);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(b);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(b.ctl);
 		assert.equal(puts().at(-1)!.status, 200, 'kein falsches 412 nach dem Neuaufbau');
-		assert.equal(levels().wind, 'sensibel');
+		assert.equal(schwellen().sms, 'LOW');
 		assert.equal(stand().name, 'Fremder Name');
 	});
 
@@ -369,7 +371,10 @@ describe('F501 (#3020 R1): Teil-Erfolg der Wiederholung laesst keinen veralteten
 		const a = P.neuerAufbau();
 		await P.tripSeite(a, server);
 		const wm = await P.wetterReiter(a); // veralteter Reiter, bisher nie gespeichert
-		await konfliktInA(a);
+		// #3969: der erste Eintrag kommt aus den Etappen, der zweite aus Zustellung (zwei verschiedene Reiter)
+		(await P.etappenReiter(a)).speichern(ETAPPEN_B);
+		await P.fertig(a.ctl);
+		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt');
 		(await P.zustellungReiter(a)).aendern({ morgenZeit: '08:00' });
 		await P.fertig(a.ctl);
 
@@ -379,6 +384,7 @@ describe('F501 (#3020 R1): Teil-Erfolg der Wiederholung laesst keinen veralteten
 		fehler = null;
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(istKonflikt(P.TRIP_ID), true);
+		assert.deepEqual(stand().stages, ETAPPEN_B, 'Vorbedingung: Teil-Erfolg, der erste Eintrag ging durch');
 
 		const rc = () => stand().report_config as Record<string, unknown>;
 		wm.aendern({ tagesfenster: { start: 6, end: 18 } });
@@ -406,10 +412,12 @@ describe('F501 (#3020 R1): Teil-Erfolg der Wiederholung laesst keinen veralteten
 });
 
 describe('F301a (Fix-Loop 4): ein GESCHEITERTER Retry laesst keinen Save mit veraltetem Reiterstand durch', () => {
-	test('PX3: Fremd alert_cooldown_minutes=99, Retry 500, Speichern im weiter offenen Alarme-Reiter => 412, Server bleibt 99, Konflikt-Anzeige bleibt', async () => {
-		server.foreignWrite(P.TRIP_ID, { alert_cooldown_minutes: 99, name: 'Fremder Name' });
+	// #3969: Zustellung sendet nur geaenderte Felder, die Dringlichkeit aber immer fuer ALLE vier Kanaele. Bedroht ist
+	// deshalb eine fremde Dringlichkeit (premium_sms), nicht mehr die Mindest-Ruhezeit (Fremdwert 99 unten).
+	test('PX3: Fremd-Dringlichkeit Premium-SMS, Retry 500, Speichern im weiter offenen Reiter Zustellung => 412, Fremdwert bleibt, Konflikt-Anzeige bleibt', async () => {
+		server.foreignWrite(P.TRIP_ID, { alert_cooldown_minutes: 99, alert_channel_thresholds: { premium_sms: 'LOW' }, name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a);
+		const zustellung = await konfliktInA(a);
 		await P.tripSeite(a, server);
 
 		fehler = (m) => m === 'PUT';
@@ -418,26 +426,26 @@ describe('F301a (Fix-Loop 4): ein GESCHEITERTER Retry laesst keinen Save mit ver
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(istKonflikt(P.TRIP_ID), true, 'die Markierung bleibt nach dem gescheiterten Retry');
 
-		alarme.empfindlichkeitAendern('precipitation', 'ruhig');
+		zustellung.dringlichkeitAendern('telegram', 'MODERATE');
 		await P.fertig(a.ctl);
-		assert.equal(stand().alert_cooldown_minutes, 99, 'die Fremdaenderung wird NICHT mit dem Reiter-Altstand ueberschrieben');
-		assert.notEqual(levels().precipitation, 'ruhig', 'der Save des veralteten Reiters wurde abgelehnt');
+		assert.equal(schwellen().premium_sms, 'LOW', 'die Fremdaenderung wird NICHT mit dem Reiter-Altstand ueberschrieben');
+		assert.notEqual(schwellen().telegram, 'MODERATE', 'der Save des veralteten Reiters wurde abgelehnt');
 		assert.equal(a.ctl.state, 'conflict', 'kein „Gespeichert"');
 
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
-		// Der Retry sendet den ganzen Eigenfeld-Satz des Reiters (ADR-0036, Teilfeld je Reiter) —
-		// ein Fremdwert in DERSELBEN Gruppe (cooldown) wird dort bewusst ueberschrieben, einer
-		// ausserhalb (name) bleibt.
+		// Der Retry sendet die Dringlichkeit als ganzen Satz (ADR-0036) — ein Fremdwert in DERSELBEN
+		// Gruppe (premium_sms) wird dort bewusst ueberschrieben, einer ausserhalb (name, Ruhezeit) bleibt.
 		assert.equal(stand().name, 'Fremder Name', 'Fremdaenderung ausserhalb der Reiter-Gruppe bleibt');
-		assert.equal(levels().wind, 'sensibel', 'erste Eingabe auf dem Server');
-		assert.equal(levels().precipitation, 'ruhig', 'zweite Eingabe auf dem Server');
+		assert.equal(stand().alert_cooldown_minutes, 99, 'eine nicht angefasste Alarm-Einstellung des Reiters bleibt fremd');
+		assert.equal(schwellen().sms, 'LOW', 'erste Eingabe auf dem Server');
+		assert.equal(schwellen().telegram, 'MODERATE', 'zweite Eingabe auf dem Server');
 	});
 
 	test('Teil-Erfolg: erster Eintrag geht durch, zweiter scheitert => danach 412 fuer einen Save aus dem offenen Reiter; Liste vollstaendig', async () => {
-		server.foreignWrite(P.TRIP_ID, { alert_cooldown_minutes: 99, name: 'Fremder Name' });
+		server.foreignWrite(P.TRIP_ID, { alert_cooldown_minutes: 99, alert_channel_thresholds: { premium_sms: 'LOW' }, name: 'Fremder Name' });
 		const a = P.neuerAufbau();
-		const alarme = await konfliktInA(a);
+		const zustellung = await konfliktInA(a);
 		const versand = await P.etappenReiter(a);
 		versand.speichern(ETAPPEN_B);
 		await P.fertig(a.ctl);
@@ -449,17 +457,17 @@ describe('F301a (Fix-Loop 4): ein GESCHEITERTER Retry laesst keinen Save mit ver
 		assert.equal(a.ctl.state, 'conflict');
 		assert.equal(istKonflikt(P.TRIP_ID), true);
 
-		const vorher = stand().alert_cooldown_minutes;
-		alarme.empfindlichkeitAendern('precipitation', 'ruhig');
+		const vorher = stand();
+		zustellung.dringlichkeitAendern('telegram', 'MODERATE');
 		await P.fertig(a.ctl);
-		assert.equal(stand().alert_cooldown_minutes, vorher, 'kein stiller Altstand-Save');
+		assert.deepEqual(stand(), vorher, 'kein stiller Altstand-Save');
 		assert.equal(a.ctl.state, 'conflict');
 
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
 		assert.equal(stand().name, 'Fremder Name');
-		assert.equal(levels().wind, 'sensibel');
-		assert.equal(levels().precipitation, 'ruhig');
+		assert.equal(schwellen().sms, 'LOW');
+		assert.equal(schwellen().telegram, 'MODERATE');
 		assert.deepEqual(stand().stages, ETAPPEN_B);
 	});
 
@@ -468,8 +476,8 @@ describe('F301a (Fix-Loop 4): ein GESCHEITERTER Retry laesst keinen Save mit ver
 		const a = P.neuerAufbau();
 		await P.tripSeite(a, server);
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name' });
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt');
 		registry.discardEtag(P.TRIP_ID); // synthetisch: kein Stempel vor dem GET
@@ -482,14 +490,14 @@ describe('F301a (Fix-Loop 4): ein GESCHEITERTER Retry laesst keinen Save mit ver
 
 		server.foreignWrite(P.TRIP_ID, { name: 'Fremder Name 2' });
 		const vorher = puts().length;
-		alarme.empfindlichkeitAendern('precipitation', 'ruhig');
+		zustellung.dringlichkeitAendern('telegram', 'MODERATE');
 		await P.fertig(a.ctl);
 		const neue = puts().slice(vorher);
 		assert.ok(neue.length > 0, 'Messaufbau: der Folge-Save wurde gesendet');
 		assert.ok(neue.every((c) => !!c.ifMatch), 'jeder Folge-Save traegt ein If-Match');
 		assert.ok(neue.every((c) => c.status === 412), 'jeder Folge-Save wird abgelehnt');
 		assert.equal(stand().name, 'Fremder Name 2', 'Fremdaenderung bleibt');
-		assert.notEqual(levels().precipitation, 'ruhig', 'Eingabe nicht still geschrieben');
+		assert.notEqual(schwellen().telegram, 'MODERATE', 'Eingabe nicht still geschrieben');
 		assert.equal(a.ctl.state, 'conflict');
 	});
 });

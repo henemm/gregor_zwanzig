@@ -119,19 +119,19 @@ describe('AC-10 / #3196: Tempo — 412 zeigt „Nochmal speichern"', () => {
 });
 
 describe('Kopf und Reiter teilen EINE Konfliktanzeige', () => {
-	test('Kopf-412 und Alarme-412 landen in derselben Anzeige; ein Retry schreibt beide', async () => {
+	test('Kopf-412 und Zustellung-412 (Dringlichkeit) landen in derselben Anzeige; ein Retry schreibt beide', async () => {
 		const a = P.neuerAufbau();
 		const k = await P.kopfReiter(a);
 		await k.umbenennen('Neuer Name');
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		const zustellung = await P.zustellungReiter(a);
+		zustellung.dringlichkeitAendern('sms', 'LOW');
 		await P.fertig(a.ctl);
 		assert.equal(a.ctl.state, 'conflict');
 
 		await a.ctl.retryConflict();
 
 		assert.equal(stand().name, 'Neuer Name');
-		assert.equal(((stand().display_config as Record<string, unknown>).metric_alert_levels as Record<string, unknown>).wind, 'sensibel');
+		assert.equal((stand().alert_channel_thresholds as Record<string, unknown>).sms, 'LOW');
 		assert.deepEqual((stand().display_config as Record<string, unknown>).metrics, FREMDE_METRIKEN);
 	});
 });

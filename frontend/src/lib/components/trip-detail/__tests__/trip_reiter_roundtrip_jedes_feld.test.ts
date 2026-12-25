@@ -58,68 +58,75 @@ function pythonEigenesUnveraendert(): void {
 	}
 }
 
-describe('Alarme (AC-11, AC-17)', () => {
-	test('Kanal einschalten (SMS)', async () => {
+// #3969: Alarm-Einstellungen an ihren lebenden Reitern (vorher der Alarme-Baustein): Kanaele, Dringlichkeit,
+// Mindest-Ruhezeit und Stille Stunden in Zustellung, amtliche Warnungen und „Alarm ab“ in Wetter.
+describe('Alarm-Einstellungen in Zustellung und Wetter (AC-11, AC-17)', () => {
+	test('Zustellung: Alarm-Kanal einschalten (SMS)', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.kanalUmschalten('sms');
+		const r = await P.zustellungReiter(a);
+		r.alarmKanalUmschalten('sms');
 		await P.fertig(a.ctl);
 		assert.deepEqual(stand().alert_channels, { email: true, telegram: true, sms: true, premium_sms: false });
 		pythonEigenesUnveraendert();
 	});
 
-	test('Kanal AUSschalten (E-Mail): false kommt an', async () => {
+	test('Zustellung: Alarm-Kanal AUSschalten (E-Mail): false kommt an', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.kanalUmschalten('email');
+		const r = await P.zustellungReiter(a);
+		r.alarmKanalUmschalten('email');
 		await P.fertig(a.ctl);
 		assert.equal((stand().alert_channels as Record<string, unknown>).email, false);
 	});
 
-	test('Kanal-Schwelle (Telegram)', async () => {
+	test('Zustellung: Dringlichkeit (Telegram)', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.schwelleAendern('telegram', 'LOW');
+		const r = await P.zustellungReiter(a);
+		r.dringlichkeitAendern('telegram', 'LOW');
 		await P.fertig(a.ctl);
 		assert.deepEqual(stand().alert_channel_thresholds, { email: 'LOW', telegram: 'LOW', sms: 'MODERATE', premium_sms: 'HIGH' });
 	});
 
-	test('Abkuehlzeit', async () => {
+	test('Zustellung: Mindest-Ruhezeit', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.cooldownAendern(30);
+		const r = await P.zustellungReiter(a);
+		r.mindestRuhezeitAendern(30);
 		await P.fertig(a.ctl);
 		assert.equal(stand().alert_cooldown_minutes, 30);
 	});
 
-	test('Ruhezeiten', async () => {
+	test('Zustellung: Stille Stunden', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.ruhezeitAendern('23:00', '06:00');
+		const r = await P.zustellungReiter(a);
+		r.aendern({ stilleVon: '23:00' });
+		r.aendern({ stilleBis: '06:00' });
 		await P.fertig(a.ctl);
 		assert.equal(stand().alert_quiet_from, '23:00');
 		assert.equal(stand().alert_quiet_to, '06:00');
 	});
 
-	test('Amtliche Warnungen aus: enabled=false, sources bleiben (Server-Merge)', async () => {
+	test('Wetter: nur amtliche Warnungen aus: enabled=false, sources bleiben (Server-Merge), Radar und Alarm-Felder der Zustellung unberuehrt', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.amtlicheWarnungenUmschalten(false);
+		const r = await P.wetterReiter(a);
+		r.aendern({ warnungenAn: false });
 		await P.fertig(a.ctl);
 		assert.deepEqual(stand().official_warnings, { enabled: false, sources: ['meteoalarm'] });
+		assert.equal(gesendet().radar_alert_enabled, true);
+		for (const k of ['alert_channels', 'alert_channel_thresholds', 'alert_quiet_from', 'alert_quiet_to', 'alert_cooldown_minutes']) assert.deepEqual(stand()[k], SEED[k], k);
 	});
 
-	test('Alarm-Empfindlichkeit: metric_alert_levels aktualisiert, display_config sonst unberuehrt', async () => {
+	test('Wetter: „Alarm ab“ einer Metrik kommt an, display_config sonst unberuehrt (auch die Alt-Stufen)', async () => {
 		const a = P.neuerAufbau();
-		const r = await P.alarmeReiter(a);
-		r.empfindlichkeitAendern('wind', 'sensibel');
+		const r = await P.wetterReiter(a);
+		assert.notEqual(r.inst.u.stand.ampel.metrics.wind.alarm_ab, 'red', 'Messaufbau: die Stufe ist neu');
+		r.alarmAb('wind', 'red');
 		await P.fertig(a.ctl);
 		const seedDc = SEED.display_config as Record<string, unknown>;
-		assert.deepEqual(dc().metric_alert_levels, {
-			...(seedDc.metric_alert_levels as object),
-			wind: 'sensibel'
-		});
-		assert.deepEqual({ ...dc(), metric_alert_levels: undefined }, { ...seedDc, metric_alert_levels: undefined });
+		const { ampel, metrics, ...rest } = dc();
+		const { metrics: seedMetrics, ...seedRest } = seedDc;
+		assert.deepEqual((ampel as { metrics: Record<string, unknown> }).metrics.wind, { alarm_ab: 'red' });
+		const aktiveIds = (l: unknown) => (l as Array<{ metric_id: string; enabled: boolean }>).filter((m) => m.enabled && !m.metric_id.startsWith('temperature_')).map((m) => m.metric_id);
+		assert.deepEqual(aktiveIds(metrics), aktiveIds(seedMetrics), 'die Auswahl bleibt');
+		assert.deepEqual(rest, seedRest);
 	});
 });
 

@@ -57,7 +57,9 @@ async function hub() {
 		geste: {
 			wetter: () => w.abwaehlen('wind'),
 			karte: () => k.schalten('show_stage_stats', false),
-			zustellung: () => z.aendern({ morgenZeit: '08:00' })
+			zustellung: () => z.aendern({ morgenZeit: '08:00' }),
+			// #3969: eigener Speichervorgang des Reiters Zustellung (Teil `alarme`), neben den Zeiten (Teil `versand`)
+			dringlichkeit: () => z.dringlichkeitAendern('sms', 'LOW')
 		} as Record<string, () => void>
 	};
 }
@@ -130,17 +132,16 @@ describe('#3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller', ()
 		assert.equal(server.stand(P.TRIP_ID).name, 'Fremder Name');
 	});
 
-	test('Konflikt: Kopf, Etappen, Alarme, Wetter und Zustellung haben je einen eigenen Eintrag, „Nochmal speichern“ schreibt alle', async () => {
+	test('Konflikt: Kopf, Etappen, Wetter und Zustellung (Alarm-Teil und Briefing-Teil) haben je einen eigenen Eintrag, „Nochmal speichern“ schreibt alle', async () => {
 		const { a, geste } = await hub();
 		const kopf = await P.kopfReiter(a);
 		const etappen = await P.etappenReiter(a);
-		const alarme = await P.alarmeReiter(a);
 		server.foreignWrite(P.TRIP_ID, { avalanche_regions: ['FREMD'] });
 		const neueEtappen = [{ id: 'T1', name: 'Umbenannt', date: '2026-10-10', waypoints: [] }];
 		for (const schreibt of [
 			() => kopf.umbenennen('Neuer Name'),
 			() => etappen.speichern(neueEtappen),
-			() => alarme.empfindlichkeitAendern('wind', 'sensibel'),
+			geste.dringlichkeit,
 			geste.wetter,
 			geste.zustellung
 		]) {
@@ -155,7 +156,7 @@ describe('#3020 R1: Reiter Wetter, Karte und Zustellung an einem Controller', ()
 		assert.deepEqual(eingaben(), { ...VORHER, wetter: false, zustellung: '08:00:00' });
 		assert.equal(t.name, 'Neuer Name');
 		assert.deepEqual(t.stages, neueEtappen);
-		assert.equal(((t.display_config as Rec).metric_alert_levels as Rec).wind, 'sensibel');
+		assert.equal((t.alert_channel_thresholds as Rec).sms, 'LOW');
 		assert.deepEqual(t.avalanche_regions, ['FREMD']);
 	});
 

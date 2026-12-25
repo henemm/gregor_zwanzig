@@ -123,25 +123,23 @@ describe('AC-2: gespeicherter Wert wird gezeigt und bleibt bei jedem anderen Spe
 	});
 });
 
-describe('AC-6: nur der Wetter-Metriken-Reiter ist Eigentuemer des Feldes', () => {
-	test('Alarme-Reiter sendet show_night_block nie', async () => {
+describe('AC-6: keine Alarm-Einstellung traegt show_night_block (Eigentuemer: Karte „Was steht wo“)', () => {
+	test('„Alarm ab“ im Reiter Wetter sendet show_night_block nie', async () => {
 		await start(tripMitNachtBlock(false));
 		const a = P.neuerAufbau(tripMitNachtBlock(false));
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		(await P.wetterReiter(a)).alarmAb('wind', 'red');
 		await P.fertig(a.ctl);
 
 		assert.ok(puts().length > 0, 'Messaufbau: es gab einen PUT');
-		for (const p of puts()) {
-			const dc = ((p.anfrage as Record<string, unknown>).display_config ?? {}) as Record<string, unknown>;
-			assert.ok(!('show_night_block' in dc), 'Alarme darf show_night_block nie senden');
-		}
+		assert.match(JSON.stringify(weatherConfigBody().ampel), /"alarm_ab":"red"/, 'Messaufbau: die Alarm-Einstellung wurde gesendet');
+		for (const p of puts()) assert.ok(!JSON.stringify(p.anfrage).includes('show_night_block'), `${p.path}: show_night_block darf nie mitfahren`);
+		assert.equal(serverNachtBlock(), false);
 	});
 
 	test('Reiter Zustellung sendet show_night_block nie', async () => {
 		await start(tripMitNachtBlock(false));
 		const a = P.neuerAufbau(tripMitNachtBlock(false));
-		(await P.zustellungReiter(a)).aendern({ morgenZeit: '06:30', stilleAn: false });
+		(await P.zustellungReiter(a)).aendern({ morgenZeit: '06:30', stilleAn: false, dringlichkeit: { email: 'LOW', telegram: 'HIGH', sms: 'LOW', premium_sms: 'HIGH' } });
 		await P.fertig(a.ctl);
 		assert.ok(puts().length > 0, 'Messaufbau: es gab einen PUT');
 		for (const p of puts()) assert.ok(!('display_config' in (p.anfrage as object)), 'Zustellung schreibt nie display_config');

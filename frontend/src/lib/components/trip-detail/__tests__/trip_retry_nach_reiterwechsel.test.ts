@@ -60,18 +60,18 @@ const istKonflikt = (id: string): boolean => {
 	return f!(id);
 };
 
-/** A (Alarme) loest den Konflikt aus; danach „Reiterwechsel": A wird nicht mehr referenziert. */
+/** A (Zustellung, Dringlichkeit) loest den Konflikt aus; danach „Reiterwechsel": A wird nicht mehr referenziert. */
 async function konfliktInAUndWechsel(a: P.Aufbau): Promise<void> {
-	let alarme: Awaited<ReturnType<typeof P.alarmeReiter>> | null = await P.alarmeReiter(a);
-	alarme.empfindlichkeitAendern('wind', 'sensibel');
+	let zustellung: Awaited<ReturnType<typeof P.zustellungReiter>> | null = await P.zustellungReiter(a);
+	zustellung.dringlichkeitAendern('sms', 'LOW');
 	await P.fertig(a.ctl);
 	assert.equal(puts()[0].status, 412, 'Vorbedingung: Reiter A scheitert am Fremdschreiber');
 	assert.equal(a.ctl.state, 'conflict', 'Vorbedingung: Konflikt-Anzeige');
-	alarme = null; // Reiterwechsel: nur der aktive Reiter ist gemountet (TripTabs.svelte:196)
-	void alarme;
+	zustellung = null; // Reiterwechsel: nur der aktive Reiter ist gemountet (TripTabs.svelte:196)
+	void zustellung;
 }
 
-describe('AC-3: Fremdaenderung, A (Alarme) und B (Tempo) stehen nach „Nochmal speichern" gemeinsam auf dem Server', () => {
+describe('AC-3: Fremdaenderung, A (Zustellung) und B (Tempo) stehen nach „Nochmal speichern" gemeinsam auf dem Server', () => {
 	test('A erzeugt Konflikt, Wechsel, B speichert (412), Retry sendet beide Saetze erneut', async () => {
 		server.foreignWrite(P.TRIP_ID, { display_config: { metrics: FREMDE_METRIKEN } });
 		const a = P.neuerAufbau();
@@ -107,8 +107,8 @@ describe('AC-3: Fremdaenderung, A (Alarme) und B (Tempo) stehen nach „Nochmal 
 		// Server-Stand: Fremdaenderung + A + B
 		assert.deepEqual(dc().metrics, FREMDE_METRIKEN, 'die Fremdaenderung muss erhalten bleiben');
 		assert.equal(
-			(dc().metric_alert_levels as Record<string, unknown>).wind,
-			'sensibel',
+			(stand().alert_channel_thresholds as Record<string, unknown>).sms,
+			'LOW',
 			'die Alarm-Aenderung aus Reiter A muss gespeichert sein (A ist nicht mehr angezeigt!)'
 		);
 		assert.deepEqual(stand().tempo, TEMPO_B, 'die Tempo-Aenderung aus Reiter B muss gespeichert sein');
@@ -170,7 +170,7 @@ describe('Retry bei erneutem Konflikt: nichts geht verloren', () => {
 		await a.ctl.retryConflict();
 		assert.equal(a.ctl.state, 'idle');
 		assert.equal(stand().name, 'Fremd 2');
-		assert.equal((dc().metric_alert_levels as Record<string, unknown>).wind, 'sensibel', 'A ging nicht verloren');
+		assert.equal((stand().alert_channel_thresholds as Record<string, unknown>).sms, 'LOW', 'A ging nicht verloren');
 		assert.deepEqual(stand().tempo, TEMPO_B, 'B ging nicht verloren');
 	});
 });

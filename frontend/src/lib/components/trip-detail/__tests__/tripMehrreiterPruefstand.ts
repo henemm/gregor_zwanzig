@@ -28,14 +28,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { api } from '../../../api.ts';
 import { SaveStatus } from '../../../stores/saveStatusStore.svelte.ts';
-import type { ZustellungStand } from '../../shared/zustellung-tab/zustellungModell.ts';
+import type { Dringlichkeit, KanalId, ZustellungStand } from '../../shared/zustellung-tab/zustellungModell.ts';
 import { aufloesungPost, live } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import {
 	findeKomponenten,
 	ohneTypen,
 	werte,
 	umgebungFuer,
-	effekteVon,
 	type Knoten
 } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
 
@@ -44,11 +43,13 @@ export const FRONTEND = resolve(HIER, '../../../../..');
 const KOMPONENTEN = join(FRONTEND, 'src/lib/components');
 
 export const DATEI = {
-	alarme: join(KOMPONENTEN, 'shared/AlarmeTab.svelte'),
 	// #3020: lebende Reiter Wetter (samt Karte „Was steht wo“) und Zustellung.
 	wetter: join(KOMPONENTEN, 'organisms/wetter-tab/WetterTabInhalt.svelte'),
 	karte: join(KOMPONENTEN, 'organisms/wetter-tab/WasStehtWoKarte.svelte'),
 	zustellung: join(KOMPONENTEN, 'shared/zustellung-tab/ZustellungTab.svelte'),
+	// #3969: Bedienteile der Alarm-Einstellungen (Alarm-Kanaele, Dringlichkeit, Mindest-Ruhezeit) in Zustellung.
+	kanalTabelle: join(KOMPONENTEN, 'organisms/zustellung-tab/KanalTabelle.svelte'),
+	stilleStunden: join(KOMPONENTEN, 'organisms/zustellung-tab/StilleStunden.svelte'),
 	kopf: join(KOMPONENTEN, 'trip-detail/TripHeader.svelte'),
 	tabs: join(KOMPONENTEN, 'trip-detail/TripTabs.svelte'),
 	etappen: join(KOMPONENTEN, 'edit/EditStagesPanelNew.svelte'),
@@ -102,7 +103,7 @@ export function vollerTrip(id = TRIP_ID): Record<string, unknown> {
 		alert_channels: { email: true, telegram: true, sms: false, premium_sms: false },
 		alert_channel_thresholds: { email: 'LOW', telegram: 'HIGH', sms: 'MODERATE', premium_sms: 'HIGH' },
 		display_config: {
-			// Eigentuemer Alarme
+			// Altfeld ohne lebende Bedienung (Alarm-Stufen vor #3962; heute „Alarm ab“ in der Ampel)
 			metric_alert_levels: { wind_max_kmh: 'standard', precipitation: 'sensibel' },
 			// Eigentuemer Wetter-Metriken
 			metrics: [
@@ -239,16 +240,6 @@ export const DISPLAY_WETTER_METRIKEN = [
 	'show_night_block'
 ] as const;
 
-/** Spec §2.1 — Alarme: Top-Level-Felder (ohne `display_config`). */
-export const TOP_ALARME = [
-	'official_warnings',
-	'alert_cooldown_minutes',
-	'alert_quiet_from',
-	'alert_quiet_to',
-	'alert_channels',
-	'alert_channel_thresholds'
-] as const;
-
 export const sortiert = (o: unknown): string[] =>
 	Object.keys((o as Record<string, unknown>) ?? {}).sort();
 
@@ -328,51 +319,6 @@ export function gemeinsam(a: Aufbau): Knoten {
 		onTripUpdate: (t: Record<string, unknown>) => {
 			a.updates.push(t);
 		}
-	};
-}
-
-/** Alarme-Reiter (route), gespeist wie der fruehere Container `AlarmeScheduleTab.svelte` (entfernt, #3047). */
-export async function alarmeReiter(a: Aufbau): Promise<{
-	inst: Instanz;
-	/** Alarm-Empfindlichkeit einer Metrik aendern und den Speicher-Effekt laufen lassen. */
-	empfindlichkeitAendern(metric: string, stufe: string): void;
-	kanalUmschalten(kind: string): void;
-	cooldownAendern(minuten: number | undefined): void;
-	ruhezeitAendern(von: string | undefined, bis: string | undefined): void;
-	amtlicheWarnungenUmschalten(an: boolean): void;
-	schwelleAendern(kind: string, stufe: string): void;
-}> {
-	const tripDc = (a.trip.display_config ?? {}) as Record<string, unknown>;
-	const inst = await bauen(DATEI.alarme, {
-		...gemeinsam(a),
-		context: 'route',
-		createMode: false,
-		activeMetrics: ['wind', 'precipitation'],
-		metricLevels: tripDc.metric_alert_levels ?? {},
-		existingChannels: a.trip.alert_channels ?? null,
-		existingChannelThresholds: a.trip.alert_channel_thresholds ?? null,
-		profileOverride: { premium_sms_allowed: true }
-	});
-	const effekt = (): void => {
-		for (const e of effekteVon(inst.ast, inst.quelle, inst.u, '_prevAlarmeJson')) e();
-	};
-	const rufe = (name: string, ...args: unknown[]): void => {
-		const fn = inst.u[name] as ((...x: unknown[]) => void) | undefined;
-		if (typeof fn !== 'function') throw new Error(`Messaufbau: AlarmeTab.${name} nicht herleitbar`);
-		fn(...args);
-		effekt();
-	};
-	return {
-		inst,
-		empfindlichkeitAendern: (m, s) => rufe('handleMetricLevelChange', m, s),
-		kanalUmschalten: (k) => rufe('handleChannelToggle', k),
-		cooldownAendern: (m) => rufe('handleCooldownChange', m),
-		ruhezeitAendern: (von, bis) => {
-			(inst.u.handleQuietFromChange as (v: unknown) => void)(von);
-			rufe('handleQuietToChange', bis);
-		},
-		amtlicheWarnungenUmschalten: (an) => rufe('handleOfficialWarningsToggle', an),
-		schwelleAendern: (k, s) => rufe('handleThresholdChange', k, s)
 	};
 }
 
@@ -461,6 +407,8 @@ export async function wetterReiter(a: Aufbau, lesen?: (pfad: string) => Knoten):
 	hinzufuegen(id: string): void;
 	/** Systemvorlage uebernehmen. */
 	vorlage(id: string): void;
+	/** „Alarm ab“ einer Metrik (Auswahl in ihrer Zeile). */
+	alarmAb(id: string, stufe: 'never' | 'yellow' | 'orange' | 'red'): void;
 	/** Tagesfenster, Warnungen, Radar: Teil des Bearbeitungsstands (Karten des Reiters). */
 	aendern(teil: Record<string, unknown>): void;
 }> {
@@ -480,6 +428,7 @@ export async function wetterReiter(a: Aufbau, lesen?: (pfad: string) => Knoten):
 		abwaehlen: (id) => u.entfernen(id),
 		hinzufuegen: (id) => u.hinzufuegen(id),
 		vorlage: (id) => u.vorlageSetzen(u.Z.mitVorlage(u.stand, id, u.daten.vorlagen, 'route', {})),
+		alarmAb: (id, stufe) => u.aendern(u.Z.mitAlarmAb(u.stand, id, stufe)),
 		aendern: (teil) => u.aendern({ ...u.stand, ...teil })
 	};
 }
@@ -535,16 +484,38 @@ export async function karteWasStehtWo(a: Aufbau): Promise<{
 }
 
 /** Reiter Zustellung (`ZustellungTab`, route): Briefing-Zeiten und Kanaele (Teil `versand`), Alarm-Kanaele,
- *  Stille Stunden (Teil `alarme`) ueber den EINEN Speicherer (`zustellungSpeicherung`). */
+ *  Dringlichkeit, Stille Stunden, Mindest-Ruhezeit (Teil `alarme`) ueber den EINEN Speicherer (`zustellungSpeicherung`).
+ *  #3969: die Alarm-Gesten laufen durch die echten Handler der Bedienteile (`KanalTabelle`, `StilleStunden`), die der
+ *  Reiter mit seinem Stand und `aendern` einbettet. */
 export async function zustellungReiter(a: Aufbau): Promise<{
 	inst: Instanz;
 	/** Eine Geste der Organismen: neuer Formularstand an `aendern` des Reiters. */
 	aendern(teil: Partial<ZustellungStand>): void;
+	/** Alarm-Kanal an/aus (`alert_channels`). */
+	alarmKanalUmschalten(kanal: KanalId): void;
+	/** Dringlichkeit eines Alarm-Kanals (`alert_channel_thresholds`). */
+	dringlichkeitAendern(kanal: KanalId, stufe: Dringlichkeit): void;
+	/** Mindest-Ruhezeit (`alert_cooldown_minutes`), Eingabe im Minutenfeld. */
+	mindestRuhezeitAendern(minuten: number): void;
 }> {
 	const inst = await bauen(DATEI.zustellung, { ...LAUFZEIT, context: 'route', panel: gemeinsam(a) });
 	const u = inst.u;
 	if (!u.speicherung) throw new Error('Messaufbau: ZustellungTab.speicherung nicht herleitbar');
-	return { inst, aendern: (teil) => u.aendern({ ...u.stand, ...teil }) };
+	const eingebettet = { onaendern: (neu: ZustellungStand) => u.aendern(neu) };
+	const tabelle = (await bauen(DATEI.kanalTabelle, { ...eingebettet, stand: u.stand, status: null })).u;
+	const stille = (await bauen(DATEI.stilleStunden, { ...eingebettet, stand: u.stand })).u;
+	/** Geste an einem Bedienteil: vorher den aktuellen Stand des Reiters hineinreichen (Prop `{stand}`). */
+	const geste = (teil: Knoten, fn: (teil: Knoten) => void): void => {
+		teil.stand = u.stand;
+		fn(teil);
+	};
+	return {
+		inst,
+		aendern: (teil) => u.aendern({ ...u.stand, ...teil }),
+		alarmKanalUmschalten: (k) => geste(tabelle, (o) => o.setzeAlarm(k, !u.stand.alarme[k])),
+		dringlichkeitAendern: (k, stufe) => geste(tabelle, (o) => o.setzeDringlichkeit(k, stufe)),
+		mindestRuhezeitAendern: (min) => geste(stille, (o) => o.cooldownEingabe({ currentTarget: { value: String(min) } }))
+	};
 }
 
 // #2794 S3a Teil-PR 4a (AC-31): `wertebereicheReiter` (CorridorEditor/CorridorEditorMobile)

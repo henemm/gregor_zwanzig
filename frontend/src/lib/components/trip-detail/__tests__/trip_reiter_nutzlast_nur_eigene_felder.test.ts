@@ -72,33 +72,46 @@ function keineFremdschluessel(body: Record<string, unknown>, label: string, erla
 	assert.ok(!('skip_next' in body), `${label}: Top-Level skip_next darf nie gesendet werden`);
 }
 
-describe('AC-11: Alarme — Eigenfelder, display_config nur mit metric_alert_levels', () => {
-	test('Alarm-Empfindlichkeit aendern: genau die Alarme-Felder, display_config = { metric_alert_levels }', async () => {
+// #3969: die Alarm-Einstellungen bedienen heute zwei Reiter — „Alarm ab“ und amtliche Warnungen in Wetter,
+// Alarm-Kanaele, Dringlichkeit, Stille Stunden und Mindest-Ruhezeit in Zustellung (vorher der Alarme-Baustein).
+describe('AC-11: Alarm-Einstellungen — jeder Reiter sendet nur seine eigenen Felder', () => {
+	const ZUSTELLUNG_ALARM = ['alert_channels', 'alert_channel_thresholds', 'alert_quiet_from', 'alert_quiet_to', 'alert_cooldown_minutes'];
+
+	test('„Alarm ab“ im Reiter Wetter: nur Ampel, Metriken, Warn-Felder und Tagesfenster; kein Alarm-Feld der Zustellung, keine Alt-Stufen', async () => {
 		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.empfindlichkeitAendern('wind', 'sensibel');
+		(await P.wetterReiter(a)).alarmAb('wind', 'red');
 		await P.fertig(a.ctl);
 
-		assert.equal(puts().length, 1);
-		const b = rumpf(0);
-		assert.deepEqual(P.sortiert(b), alsSet([...P.TOP_ALARME, 'display_config']), `Alarme-Rumpf: ${JSON.stringify(P.sortiert(b))}`);
-		assert.deepEqual(
-			P.sortiert(b.display_config),
-			['metric_alert_levels'],
-			'Alarme darf von display_config NUR metric_alert_levels senden (heute: die ganze Kopie als Spread)'
-		);
-		keineFremdschluessel(b, 'Alarme');
+		assert.equal(puts().length, 2, 'Messaufbau: /weather-config, dann Trip-PUT');
+		assert.deepEqual(P.sortiert(rumpf(0)), ['ampel', 'metrics']);
+		const ampel = rumpf(0).ampel as { metrics: Record<string, unknown> };
+		assert.deepEqual(ampel.metrics.wind, { alarm_ab: 'red' }, 'die Eingabe steht im Rumpf');
+		assert.deepEqual(P.sortiert(rumpf(1)), ['official_alerts_enabled', 'official_warnings', 'radar_alert_enabled', 'report_config']);
+		for (const p of puts()) {
+			const text = JSON.stringify(p.anfrage);
+			for (const k of [...ZUSTELLUNG_ALARM, 'metric_alert_levels']) assert.ok(!text.includes(`"${k}"`), `${p.path}: fremdes Feld ${k}`);
+		}
+		keineFremdschluessel({ display_config: rumpf(0) }, 'Wetter /weather-config');
+		keineFremdschluessel(rumpf(1), 'Wetter Trip-PUT');
 	});
 
-	test('Kanal-Umschalten: dieselbe Schluesselmenge (jede Alarm-Aenderung sendet alle Alarme-Felder)', async () => {
-		const a = P.neuerAufbau();
-		const alarme = await P.alarmeReiter(a);
-		alarme.kanalUmschalten('sms');
-		await P.fertig(a.ctl);
-
-		const b = rumpf(0);
-		assert.deepEqual(P.sortiert(b), alsSet([...P.TOP_ALARME, 'display_config']));
-		assert.deepEqual(P.sortiert(b.display_config), ['metric_alert_levels']);
+	test('Zustellung: jede Alarm-Geste sendet EXAKT ihr Feld (nie display_config, nie die Warn-Felder)', async () => {
+		type Z = Awaited<ReturnType<typeof P.zustellungReiter>>;
+		const gesten: Array<[(z: Z) => void, Record<string, unknown>]> = [
+			[(z) => z.alarmKanalUmschalten('sms'), { alert_channels: { email: true, telegram: true, sms: true, premium_sms: false } }],
+			[(z) => z.dringlichkeitAendern('sms', 'LOW'), { alert_channel_thresholds: { email: 'LOW', telegram: 'HIGH', sms: 'LOW', premium_sms: 'HIGH' } }],
+			[(z) => z.mindestRuhezeitAendern(30), { alert_cooldown_minutes: 30 }],
+			[(z) => z.aendern({ stilleVon: '23:00' }), { alert_quiet_from: '23:00' }],
+			[(z) => z.aendern({ stilleAn: false }), { alert_quiet_from: null, alert_quiet_to: null }]
+		];
+		for (const [geste, soll] of gesten) {
+			const a = P.neuerAufbau();
+			const vorher = puts().length;
+			geste(await P.zustellungReiter(a));
+			await P.fertig(a.ctl);
+			assert.deepEqual(puts().slice(vorher).map((p) => [p.path, p.status, p.anfrage]), [[P.TRIP_PFAD, 200, soll]]);
+			keineFremdschluessel(soll, 'Zustellung');
+		}
 	});
 });
 
