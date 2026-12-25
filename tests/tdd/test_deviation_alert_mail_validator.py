@@ -167,12 +167,16 @@ def test_ac3_falsche_farbe_englisch(tmp_path):
     assert lauf.returncode == 1, out
 
 
+# #3954: Grenze des PRODUKTS -- Puffer (Böen 3, Temperatur 1) und Rundungsbereich der
+# Anzeige (± halbe letzte Stelle, beide ganzzahlig): Aufstieg grün -> orange erst ab
+# Schwelle ± Puffer, ein angezeigter Wert steht für jeden Rohwert, der so gerundet wird.
 @pytest.mark.parametrize("alt,neu,exit_soll", [
-    ("→ 57 km/h", "→ 50 km/h", 0),   # oben genau auf der Grenze orange (>=)
-    ("→ 57 km/h", "→ 49 km/h", 1),   # knapp darunter: Soll gelb
-    ("32 km/h →", "34 km/h →", 0),   # von-Wert knapp unter gelb: grün bleibt richtig
-    ("32 km/h →", "35 km/h →", 1),   # von-Wert genau auf gelb: grün ist falsch
-    ("→ −4,0 °C", "→ −3,1 °C", 0),   # unten knapp unter -3: orange (<)
+    ("→ 57 km/h", "→ 53 km/h", 0),   # orange 50 + Puffer 3: ab 53 orange
+    ("→ 57 km/h", "→ 52 km/h", 1),   # 52 (roh 51,5..52,5) bleibt gelb
+    ("32 km/h →", "35 km/h →", 0),   # angezeigte 35 kann roh 34,5 sein: grün möglich
+    ("32 km/h →", "36 km/h →", 1),   # 36 (roh ab 35,5) ist gelb: grün ist falsch
+    ("→ −4,0 °C", "→ −3,5 °C", 0),   # Bereich −4..−3 enthält −4 (orange −3 − Puffer 1)
+    ("→ −4,0 °C", "→ −3,4 °C", 1),   # Bereich −3,9..−2,9: orange unmöglich
     ("→ −4,0 °C", "→ −3,0 °C", 1),   # unten genau auf -3: nicht orange, Soll gelb
 ])
 def test_ac3_grenzwerte_der_handtabelle(tmp_path, alt, neu, exit_soll):
@@ -1397,13 +1401,13 @@ def test_f015_alle_ereignisarten_bestehen(tmp_path, fixture, lang):
     ("20 km/h → 50 km/h · Segment 2 · stärkste Stunde 14:00: grün → orange",
      "20 km/h → 50 km/h · Segment 2 · stärkste Stunde 14:00: grün → rot", "Wind"),
     ("24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → orange",
-     "24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → gelb", "Tageshöchst"),
+     "24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → rot", "Tageshöchst"),
     ("0 cm → 12 cm · Segment 2 · stärkste Stunde 09:00: grün → orange",
      "0 cm → 12 cm · Segment 2 · stärkste Stunde 09:00: grün → rot", "Neuschnee"),
     ("5.000 m → 150 m · Segment 2 · stärkste Stunde 09:00: grün → orange",
      "5.000 m → 150 m · Segment 2 · stärkste Stunde 09:00: grün → rot", "Sicht"),
     ("3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → orange",
-     "3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → gelb", "UV-Index"),
+     "3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → rot", "UV-Index"),
     ("(55 km/h → 20 km/h) · Segment 2 · stärkste Stunde 10:00: orange → grün",
      "(55 km/h → 20 km/h) · Segment 2 · stärkste Stunde 10:00: orange → gelb", "Böen"),
 ], ids=["wind", "tageshoechst", "neuschnee", "sicht", "uv", "entwarnung"])
@@ -1413,6 +1417,23 @@ def test_f015_farbe_je_ereignisart(tmp_path, alt, neu, label):
     lauf, out, _ = _trip(tmp_path, falsch, konfig=KONFIG_C)
     assert lauf.returncode == 1, out
     assert f"{label}: Kopfzeilen-Ampel" in out, out
+
+
+# #3954: Gegenstück an der Produktgrenze -- angezeigte 31 °C bzw. UV 9 können roh 30,6 bzw.
+# 8,6 sein; mit Puffer 1 ergibt das Produkt dann grün -> gelb (orange erst ab 31 bzw. 9).
+@pytest.mark.parametrize("alt,neu,label", [
+    ("24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → orange",
+     "24,0 °C → 31,0 °C · Segment 2 · stärkste Stunde 13:00: grün → gelb", "Tageshöchst"),
+    ("3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → orange",
+     "3 → 9 · Segment 2 · stärkste Stunde 13:00: grün → gelb", "UV-Index"),
+], ids=["tageshoechst", "uv"])
+def test_3954_gelb_an_der_produktgrenze_ist_moeglich(tmp_path, alt, neu, label):
+    satz_alt, satz_neu = f"{label} von grün auf orange", f"{label} von grün auf gelb"
+    falsch = _verfaelsche(
+        lade(C_DE), plain=lambda t: t.replace(alt, neu, 1).replace(satz_alt, satz_neu, 1),
+        html=lambda h: _kopfpaar(h, alt, neu).replace(satz_alt, satz_neu, 1))
+    lauf, out, _ = _trip(tmp_path, falsch, konfig=KONFIG_C)
+    assert lauf.returncode == 0, out
 
 
 def _kopfpaar(h: str, alt: str, neu: str) -> str:
