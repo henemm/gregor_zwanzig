@@ -1,0 +1,84 @@
+FFF..                                                                    [100%]
+=================================== FAILURES ===================================
+___ test_t1_trip_alarm_nennt_die_stunde_des_abschnittswerts_nicht_die_nacht ____
+
+    def test_t1_trip_alarm_nennt_die_stunde_des_abschnittswerts_nicht_die_nacht():
+        """AC-1 GIVEN Tagesreihe mit hoeherer Boe nachts ausserhalb, Abschnitt nachmittags
+        mit 50 km/h um 14:00 Uhr / WHEN der Trip-Alarm laeuft / THEN ist die Ereigniszeit
+        im Protokoll 14:00 Uhr UTC, nicht 01:00 Uhr."""
+        from services.trip_alert import TripAlertService
+    
+        uid = _uid("3968t1")
+        mails: list[str] = []
+        with freeze_time(JETZT, tick=True):
+            trip = _trip("t-3968-t1", template="allgemein", metrics=("gust",))
+            trip.alert_channels = kanal_auswahl("email")
+            _profil(uid)
+            TripAlertService(
+                settings=settings_email_only(), user_id=uid, throttle_hours=0,
+                mail_sink=lambda subject, body, **_kw: mails.append(body),
+            ).check_and_send_alerts(trip, [_ruhig()], fresh_weather=[_sturm()])
+        assert len(mails) == 1 and "Böen" in mails[0], mails
+        eintrag, = _eintraege(uid)
+        assert eintrag.get("event_at"), eintrag
+        zeit = datetime.fromisoformat(eintrag["event_at"])
+>       assert zeit != NACHT_SPITZE, f"Ereigniszeit ist die Nachtstunde ausserhalb: {zeit}"
+E       AssertionError: Ereigniszeit ist die Nachtstunde ausserhalb: 2026-07-20 01:00:00+00:00
+E       assert datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc) != datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc)
+
+tests/tdd/test_3968_alarm_stunde_im_abschnitt.py:149: AssertionError
+_________ test_t2_orts_vergleich_ampel_ereignis_liegt_im_tagesfenster __________
+
+    def test_t2_orts_vergleich_ampel_ereignis_liegt_im_tagesfenster():
+        """AC-3 GIVEN Orts-Punkt mit Tagesfenster, hoehere Nachtstunde ausserhalb, Anker
+        ohne Fenster (Orts-Anker) / WHEN ``ampel_changes`` laeuft / THEN liegt
+        ``occurred_at`` im Tagesfenster, bei der Stunde des Fensterwerts."""
+        from services.ampel_alarm import ampel_changes
+    
+        ampel = _ampel()
+        ch, = ampel_changes(_ohne_fenster(_ruhig()), _punkte(_sturm()), _config(ampel), {}, ampel)
+        assert (ch.metric, ch.new_value, ch.stufe_bis) == (BOE, 50.0, "orange"), ch
+>       assert _im_abschnitt(ch.occurred_at), f"occurred_at ausserhalb des Fensters: {ch.occurred_at}"
+E       AssertionError: occurred_at ausserhalb des Fensters: 2026-07-20 01:00:00+00:00
+E       assert False
+E        +  where False = _im_abschnitt(datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc))
+E        +    where datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc) = WeatherChange(metric='gust_max_kmh', old_value=20.0, new_value=50.0, delta=30.0, threshold=20.0, severity=<ChangeSever...6, 7, 20, 1, 0, tzinfo=datetime.timezone.utc), stufe_von='green', stufe_bis='orange', art='verschaerfung', nacht=False).occurred_at
+
+tests/tdd/test_3968_alarm_stunde_im_abschnitt.py:164: AssertionError
+_____________ test_t3_detect_all_changes_ereignis_liegt_im_fenster _____________
+
+    def test_t3_detect_all_changes_ereignis_liegt_im_fenster():
+        """AC-3 GIVEN Punkt mit ``fenster``, hoehere Nachtstunde ausserhalb / WHEN
+        ``DeviationAlertEngine._detect_all_changes`` laeuft / THEN liegt ``occurred_at``
+        im Fenster, bei der Stunde des Fensterwerts."""
+        from services.deviation_alert_engine import DeviationAlertEngine
+        from services.weather_change_detection import WeatherChangeDetectionService
+    
+        detector = WeatherChangeDetectionService(thresholds={BOE: 10.0})
+        ch, = DeviationAlertEngine._detect_all_changes(
+            detector, _punkte(_ruhig()), _punkte(_sturm()))
+        assert (ch.metric, ch.new_value) == (BOE, 50.0), ch
+>       assert _im_abschnitt(ch.occurred_at), f"occurred_at ausserhalb des Fensters: {ch.occurred_at}"
+E       AssertionError: occurred_at ausserhalb des Fensters: 2026-07-20 01:00:00+00:00
+E       assert False
+E        +  where False = _im_abschnitt(datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc))
+E        +    where datetime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc) = WeatherChange(metric='gust_max_kmh', old_value=20.0, new_value=50.0, delta=30.0, threshold=10.0, severity=<ChangeSever...etime.datetime(2026, 7, 20, 1, 0, tzinfo=datetime.timezone.utc), stufe_von=None, stufe_bis=None, art=None, nacht=False).occurred_at
+
+tests/tdd/test_3968_alarm_stunde_im_abschnitt.py:181: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/elegant-soaring-kernighan/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/elegant-soaring-kernighan/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t1_trip_alarm_nennt_die_stunde_des_abschnittswerts_nicht_die_nacht
+FAILED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t2_orts_vergleich_ampel_ereignis_liegt_im_tagesfenster
+FAILED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t3_detect_all_changes_ereignis_liegt_im_fenster

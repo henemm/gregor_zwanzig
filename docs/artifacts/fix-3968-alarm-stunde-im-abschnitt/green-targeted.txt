@@ -1,0 +1,19 @@
+=== Lauf 1: neue Tests
+PASSED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t1_trip_alarm_nennt_die_stunde_des_abschnittswerts_nicht_die_nacht
+PASSED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t2_orts_vergleich_ampel_ereignis_liegt_im_tagesfenster
+PASSED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t3_detect_all_changes_ereignis_liegt_im_fenster
+PASSED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t4_ohne_fenster_bleibt_die_spitze_der_ganzen_reihe[ampel_changes]
+PASSED tests/tdd/test_3968_alarm_stunde_im_abschnitt.py::test_t4_ohne_fenster_bleibt_die_spitze_der_ganzen_reihe[_detect_all_changes]
+5 passed in 1.04s
+EXIT=0
+=== Lauf 2: Alarm-Regression (3944, 3556, 3953, 3945)
+EXIT=0
+0
+........................................................................ [ 81%]
+................................................                         [100%]
+264 passed in 107.22s (0:01:47)
+=== Lauf 3: DeviationAlertEngine-Tests (25 Dateien)
+EXIT=0
+........................................................................ [ 91%]
+........................................                                 [100%]
+472 passed, 9 deselected in 24.78s

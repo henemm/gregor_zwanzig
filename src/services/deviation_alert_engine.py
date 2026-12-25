@@ -75,9 +75,10 @@ class _SegmentIdShim:
     `_peak_occurred_at()`, seit Issue #1592 Scheibe C3 zusaetzlich
     `.start_point.lat`/`.lon` fuer die CAPE-Gebietsbestimmung) etwas mit
     diesem Attribut-Shape, ohne `PointWeatherData` selbst an `TripSegment` zu
-    koppeln. `start_time`/`end_time` werden aus der Zeitreihe selbst
-    abgeleitet (erster/letzter Zeitstempel) — das reproduziert den
-    bestehenden Peak-Zeit-Fensterfilter ohne echtes `TripSegment`.
+    koppeln. `start_time`/`end_time` kommen aus `PointWeatherData.fenster`
+    (Abschnitt bzw. Tagesfenster), damit `_peak_occurred_at()` die staerkste
+    Stunde nur im Fenster sucht (Issue #3968); ohne Fenster aus der Zeitreihe
+    selbst (erster/letzter Zeitstempel), wie bisher.
     `start_point` ist ein echtes `GPXPoint` mit den Punkt-Koordinaten
     (`PointWeatherData.lat`/`.lon`) -- derselbe Typ, den `TripSegment`
     traegt, damit `detect_changes()` beide Aufrufer-Formen ohne
@@ -87,9 +88,13 @@ class _SegmentIdShim:
 
     def __init__(self, point: PointWeatherData) -> None:
         self.segment_id = point.id
+        self.start_point = GPXPoint(lat=point.lat, lon=point.lon)
+        fenster = getattr(point, "fenster", None)
+        if fenster:
+            self.start_time, self.end_time = fenster
+            return
         ts_values = [dp.ts for dp in point.timeseries.data] if point.timeseries else []
         self.start_time = ts_values[0] if ts_values else None
-        self.start_point = GPXPoint(lat=point.lat, lon=point.lon)
         self.end_time = ts_values[-1] if ts_values else None
 
 
