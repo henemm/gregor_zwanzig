@@ -1219,6 +1219,55 @@
 			"text": "✎",
 			"grund": "Freigabe #3529 (Abnahme #3009): Stift als Linien-Symbol aus dem gemeinsamen Icon-Baustein statt Zeichen „✎“, gleiche Bedeutung; die Beschriftungen „Name bearbeiten“/„Region bearbeiten“ stehen im Soll (fix_3438 AC-3/AC-10) und brauchen keine Ausnahme",
 			"spec": "docs/specs/modules/feat_3527_optik_paket.md AC-19"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "etappen",
+			"text": "Nacht nach dieser Etappe überwachen",
+			"grund": "Kästchen „Nacht nach dieser Etappe überwachen“ je Etappe, nach dem Mockup dazugekommen (#16)",
+			"spec": "docs/specs/modules/feat_16_nacht_ueberwachen.md AC-1"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "etappen",
+			"text": "Watch the night after this stage",
+			"grund": "Kästchen „Nacht nach dieser Etappe überwachen“ je Etappe, nach dem Mockup dazugekommen (#16)",
+			"spec": "docs/specs/modules/feat_16_nacht_ueberwachen.md AC-1"
+		},
+		{
+			"ctx": "trip",
+			"reiter": "etappen",
+			"text": "on",
+			"grund": "Technischer Standardwert des Kästchens „Nacht nach dieser Etappe überwachen“, kein sichtbarer Text (#16)",
+			"spec": "docs/specs/modules/feat_16_nacht_ueberwachen.md AC-1"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "wetter",
+			"text": "Vortag-Vergleich",
+			"grund": "Zusatzblock „Vortag-Vergleich“ auch für Orte, nach dem Mockup dazugekommen (#3342)",
+			"spec": "docs/specs/modules/feat_3342_orte_vortag_vergleich.md AC-2"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "wetter",
+			"text": "Comparison with yesterday",
+			"grund": "Zusatzblock „Vortag-Vergleich“ auch für Orte, nach dem Mockup dazugekommen (#3342)",
+			"spec": "docs/specs/modules/feat_3342_orte_vortag_vergleich.md AC-2"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "wetter",
+			"text": "wie sich jeder Ort gegenüber dem Vortag verändert, in der ausführlichen E-Mail und im ausführlichen Telegram",
+			"grund": "Zusatzblock „Vortag-Vergleich“ auch für Orte, nach dem Mockup dazugekommen (#3342)",
+			"spec": "docs/specs/modules/feat_3342_orte_vortag_vergleich.md AC-2"
+		},
+		{
+			"ctx": "orte",
+			"reiter": "wetter",
+			"text": "how each location changes compared with the day before, in the detailed email and the detailed Telegram message",
+			"grund": "Zusatzblock „Vortag-Vergleich“ auch für Orte, nach dem Mockup dazugekommen (#3342)",
+			"spec": "docs/specs/modules/feat_3342_orte_vortag_vergleich.md AC-2"
 		}
 	]
 }

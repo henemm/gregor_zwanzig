@@ -179,7 +179,7 @@ export function ladeBekannte(datenDir: string = STANDARD_DATEN): Bekannte {
 // ------------------------------------------------------------------ #2968: Zuordner (Regeln a bis d)
 
 const ZAHL_WERT = '[-−+]?\\d+(?:[.,:]\\d+)*';
-const EINHEIT = '(?:°C|km/h|mm|%|m|h)';
+const EINHEIT = '(?:°C|km/h|mm|%|m rel\\.|m|h)';
 /** Zahl, Einheit oder Zahl mit Einheit („30“, „-15“, „°C“, „1200 m“, „60%“). */
 const ZAHL_ODER_EINHEIT = new RegExp(`^(?:${ZAHL_WERT}|(?:${ZAHL_WERT} ?)?${EINHEIT})$`, 'u');
 /** Rekursionstiefe der Regel a: äußeres Muster = 1, Muster als Wert darin = 2. */

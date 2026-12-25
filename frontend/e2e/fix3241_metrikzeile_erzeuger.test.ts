@@ -37,6 +37,12 @@ describe('#3241 Test 1 / AC-1: Einheit + Hinweis aus wetter.hinweis.*', () => {
 		assert.equal(r.i18n_key, 'wetter.hinweis.precipitation');
 		assert.equal(r.luecke, false);
 	});
+	test('„m rel. · m über höchster Stelle“ behält die Einheit „m rel.“ (#3988)', () => {
+		const r = zeile('metriken', 'm rel. · m über höchster Stelle');
+		assert.equal(r.text_en, 'm rel. · m above highest point');
+		assert.equal(r.i18n_key, 'wetter.hinweis.freezing_level');
+		assert.equal(r.luecke, false);
+	});
 	test('„m · Minimum“ wird „m · minimum“', () => {
 		const r = zeile('metriken', 'm · Minimum');
 		assert.equal(r.text_en, 'm · minimum');
