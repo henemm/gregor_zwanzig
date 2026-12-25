@@ -243,7 +243,8 @@ def test_selected_freezing_level_metric_appears_in_overview_matrix():
     row = _assert_row_with_values(html, _IS_FREEZING, "Nullgradgrenze")
 
     # #3926: Tiefstwert des Tages (9 Uhr, 2800 m), nicht das Tagesmittel 2840 m.
-    assert WeatherMetricsService()._compute_freezing_level(_timeseries(_hourly())) == 2840
+    # #3902: _compute_freezing_level selbst liefert jetzt den Tiefstwert.
+    assert WeatherMetricsService()._compute_freezing_level(_timeseries(_hourly())) == 2800
     assert row["cells"][0] == "2800 m", row["cells"]
 
 
@@ -264,7 +265,8 @@ def test_summarize_points_yields_cape_and_freezing_level():
     expected_freezing = svc._compute_freezing_level(ts)
 
     # Vorbedingung: die Trip-Regeln liefern hier unterscheidbare, echte Werte
-    assert (expected_cape, expected_freezing) == (800.0, 2840)
+    # #3902: Nullgradgrenze = Tiefstwert (Katalog), nicht Mittel 2840.
+    assert (expected_cape, expected_freezing) == (800.0, 2800)
 
     summary = summarize_points(hourly)
 

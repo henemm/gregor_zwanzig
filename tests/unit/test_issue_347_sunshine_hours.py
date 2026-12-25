@@ -88,15 +88,15 @@ class TestAC3DniAtOrBelowMinOrNone:
         hours = WeatherMetricsService.calculate_sunny_hours([dp])
         assert hours == 0.0, f"AC-3: dni=60 muss 0.0 ergeben, war {hours}"
 
-    def test_dni_none_without_clouds_gives_zero(self):
+    def test_dni_none_without_clouds_gives_none(self):
         """
         GIVEN: ForecastDataPoint mit dni_wm2=None und cloud_total_pct=None
         WHEN:  calculate_sunny_hours([dp])
-        THEN:  Rueckgabe == 0.0 (kein DNI, kein Cloud-Fallback)
+        THEN:  Rueckgabe None (#3902: ohne jede Grundlage "ohne Wert", nie 0.0)
         """
         dp = _dp(12, dni_wm2=None, cloud_total_pct=None)
         hours = WeatherMetricsService.calculate_sunny_hours([dp])
-        assert hours == 0.0, f"AC-3: dni=None ohne Clouds muss 0.0 ergeben, war {hours}"
+        assert hours is None, f"#3902: dni=None ohne Clouds muss None ergeben, war {hours}"
 
 
 class TestAC4LowElevationNotPenalized:
