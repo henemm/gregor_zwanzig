@@ -351,7 +351,7 @@ def _ruhetag_text(trip_dict, heute: date) -> str:
     for s in trip.stages:
         if s.date > heute:
             zeilen.append(f"  {trip.numbered_stage_label(s)}: {s.date:%d.%m.%Y} -> {s.date + timedelta(days=1):%d.%m.%Y}")
-    zeilen += ["", "Naechster Report kommt planmaessig."]
+    zeilen += ["", "Nächster Report kommt planmäßig."]
     return "\n".join(zeilen)
 
 

@@ -170,7 +170,7 @@ def test_vergleichs_alarm_vorschau_fremder_ort_behaelt_deutschen_text(client, nu
                           json=_compare_body("loc-x"))
     assert antwort.status_code == 422
     assert antwort.json() == {
-        "detail": "Ungültiger Alarm-Körper: Orte ['loc-x'] gehoeren nicht zu diesem "
+        "detail": "Ungültiger Alarm-Körper: Orte ['loc-x'] gehören nicht zu diesem "
                   "Orte-Abo",
         "code": "vergleich_orte_fremd"}
 

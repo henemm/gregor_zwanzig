@@ -1214,10 +1214,10 @@
    "beleg": "#1996"
   },
   "inbound/kurz_weitere.en.txt": {
-   "sha256": "cd66962f85aeff9db1395cc62e38d59a6bb5775bc25c47ecaa76a12ed1de6b81",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "ddd86b81ae9aa0471b5d63415e73803aef7e355f1fd0584fd8d3ef55c2c297d8",
+   "art": "technisch",
+   "datum": "2026-12-25",
+   "beleg": "#3775"
   },
   "inbound/reader.de.txt": {
    "sha256": "61f815ff999b1efe80103a28a2c4c49557d7cbbd11de0fd6a2156257a22e2ff5",
@@ -1257,10 +1257,10 @@
    "beleg": "#1996"
   },
   "inbound/ruhetag_bestaetigung.de.txt": {
-   "sha256": "f5c7b458c1634eb6e2711a242b2d6b6bd03e57bdaf96d61d04b5c64e1352c68f",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b69a95d5f1d9cc7e9d4daab7198797490bd76ee6731b73a553ec7ac9baf52892",
+   "art": "technisch",
+   "datum": "2026-12-25",
+   "beleg": "#3775"
   },
   "inbound/ruhetag_bestaetigung.en.txt": {
    "sha256": "f7e392b16bc7dd2c591f7e7c9787f6336b60674bcfe7337d0ab3c4679fd03689",
@@ -1281,10 +1281,10 @@
    "beleg": "#1996"
   },
   "inbound/trip_beendet.de.txt": {
-   "sha256": "5949f358bdac4bc3f8d8d99374ac35a24cc3e5f2fe994dce22c8e3404b6985e7",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1b58bf274c34389d820d939d7bcfdadc981e985d68ce92b613d5adaf5cf54fac",
+   "art": "technisch",
+   "datum": "2026-12-25",
+   "beleg": "#3775"
   },
   "inbound/trip_beendet.en.txt": {
    "sha256": "634cf7114b1851b54eca7718a59976a20473515b08a0bb9ac8533f788f08e37c",
@@ -1317,11 +1317,10 @@
    "beleg": "#1996"
   },
   "inbound/weitere.de.txt": {
-   "sha256": "13f0e4f078c504abd982016565892474270d4dfa17a1ae76b450bc79f29dc61d",
-   "art": "fachlich",
-   "datum": "2026-12-05",
-   "beleg": "#3813",
-   "notiz": "Checkliste 3 Schritte nach Reitern, Kürzel-Hilfe ohne C, Entwurfstext ohne Idealwerte (Spec feat_3260_s4a Vorher/Nachher, Spec-Freigabe im PO-Auftrag #3260 ohne Rückfrage)"
+   "sha256": "084154857a9fc4b7c6d9415e054c6eda468c71948a90e34905f8374fff21a7c4",
+   "art": "technisch",
+   "datum": "2026-12-25",
+   "beleg": "#3775"
   },
   "inbound/weitere.en.txt": {
    "sha256": "6bb9f2c3b328e020f97314e5de7709a2758fbf2390c7a22bc915a6679f44f1f3",

@@ -1,7 +1,7 @@
 ----- unbekannt_schluessel -----
 [[Golden Trip] Unbekannter Befehl]
 
-'foo' ist kein gueltiger Befehl.
+'foo' ist kein gültiger Befehl.
 Verfügbar: HEUTE, MORGEN, JETZT, GEWITTER, STRECKE, RUHETAG, STATUS, PAUSE, SKIP, STOP, WEITER, HILFE, KUERZEL, STARTDATUM, REPORT
 Wetter-Größen im Stundenverlauf: Kürzel senden (HILFE zeigt alle).
 ----- glance -----
@@ -62,7 +62,7 @@ UV-Index: für diesen Ort und Zeitraum nicht verfügbar (keine stündlichen Wert
 
 Morgen (30.10.2026): Keine Etappe geplant
 ----- report_typ -----
-[[Golden Trip] Ungueltiger Report-Typ]
+[[Golden Trip] Ungültiger Report-Typ]
 
 Report-Typ 'abends' unbekannt. Erlaubt: morning, evening
 ----- kuerzel_vergleich -----
@@ -117,7 +117,7 @@ Danach läuft der Zeitplan wieder normal.
 ----- weiter -----
 [[Golden Trip] Briefings reaktiviert]
 
-Reports fuer 'Golden Trip' wieder aktiviert. Viel Erfolg auf der Tour!
+Reports für 'Golden Trip' wieder aktiviert. Viel Erfolg auf der Tour!
 ----- spalten -----
 [Spalten]
 
@@ -127,11 +127,11 @@ Spalten-Konfiguration ist nur im Trip-Editor möglich.
 
 Bitte Datum angeben: STARTDATUM JJJJ-MM-TT
 ----- startdatum_ungueltig -----
-[[Golden Trip] Ungueltiges Datum]
+[[Golden Trip] Ungültiges Datum]
 
-'2026-13-01' ist kein gueltiges Datum. Format: STARTDATUM JJJJ-MM-TT
+'2026-13-01' ist kein gültiges Datum. Format: STARTDATUM JJJJ-MM-TT
 ----- startdatum -----
-[[Golden Trip] Startdatum geaendert]
+[[Golden Trip] Startdatum geändert]
 
 Startdatum verschoben: 28.10.2026 -> 02.11.2026
 
