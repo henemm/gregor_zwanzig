@@ -233,7 +233,7 @@ async function vergleichDurchgeklickt(page: Page, name: string, orte?: [Ort, Ort
 }
 
 test.describe('Teil A: Ortsvergleich /compare/new', () => {
-	test('AC-7: Standardwerte-Vergleich == Bestandsweg ueber alle Reiter (Wertebereiche vorbelegt, nicht leer)', async ({ page }) => {
+	test('AC-7: Standardwerte-Vergleich == Bestandsweg ueber alle Reiter (#3982: ohne alte Wertebereiche)', async ({ page }) => {
 		const s = Date.now();
 		const orte = await testOrte(page);
 		const a = await vergleichMitStandardwerten(page, `E2E-GZ-Std-Vgl-A ${s}`, orte);
@@ -242,7 +242,7 @@ test.describe('Teil A: Ortsvergleich /compare/new', () => {
 		const pb = await lies(page.request, `/api/compare/presets/${b}`);
 		// Beide Vergleiche nutzen dieselben zwei Orte — verglichen wird das volle Objekt.
 		expect(normalisiert(pa)).toEqual(normalisiert(pb));
-		expect((pa.corridors as unknown[] | undefined)?.length ?? 0, 'Wertebereiche leer').toBeGreaterThan(0);
+		expect(pa.corridors ?? [], 'alte Wertebereiche gespeichert').toEqual([]);
 	});
 
 	test('AC-11: Detailseite des Ortsvergleichs; Nutzer B sieht ihn nicht', async ({ page, browser }) => {

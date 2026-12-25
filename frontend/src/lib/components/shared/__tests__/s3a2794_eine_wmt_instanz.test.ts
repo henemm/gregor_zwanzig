@@ -1,6 +1,6 @@
 // TDD RED — Issue #2794 S3a, Teil-PR 2: nie zwei WeatherMetricsTab-Instanzen zugleich,
-// Uebergangsreiter Zustellung, Wertebereiche-Vorbelegung beim Anlegen.
-// Spec: docs/specs/modules/feat_2794_s3a_teil2_leiste.md — AC-2.T2, AC-2.T4, §3, §4, §5
+// Uebergangsreiter Zustellung.
+// Spec: docs/specs/modules/feat_2794_s3a_teil2_leiste.md — AC-2.T2, §3, §4, §5 (AC-2.T4 entfallen mit #3982)
 //
 // Warum: die Zustellungs-Bloecke (Layout je Kanal, Ausblick, Mail-Inhalt, Nacht-Block,
 // Stundenverlauf) teilen State und Speicher-Owner mit der Metrik-Auswahl im selben
@@ -17,7 +17,6 @@
 // Die Browser-Haelfte (Zahl der WMT-Wurzelknoten nach jedem Wechsel) ist Playwright (/e2e-verify).
 //
 // RED heute: kein ZustellungTab, keine Kennungen wetter/zustellung, kein Prop `bereich`.
-// Regressionswaechter (heute gruen): AC-2.T4 Wartebedingung `wertebereicheVorbelegt`.
 //
 // Ausfuehren (aus frontend/):
 //   npm test -- src/lib/components/shared/__tests__/s3a2794_eine_wmt_instanz.test.ts
@@ -44,7 +43,7 @@ import {
 	type Einbettung,
 	type Knoten
 } from './s3a2794Ast.ts';
-import { umgebungFuer, werte, effekteVon } from './svelteInstanzPruefstand.ts';
+import { umgebungFuer, werte } from './svelteInstanzPruefstand.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = resolve(HIER, '../../../../..');
@@ -253,87 +252,12 @@ describe('AC-2.T2 Trip-Anlegen (TripNewEditor): eine dauerhafte WMT-Instanz je V
 		}
 	});
 
-	// Teil-PR 3 (§6 d, Anlege-Vorbelegung) hielt den CorridorEditor unsichtbar dauerhaft gemountet;
-	// seit Teil-PR 4a (AC-31/AC-43) laeuft die Vorbelegung als Effekt im Skript — es gibt keine
-	// Wertebereiche-Ansicht mehr im Trip-Anlegen; die Grenzen bedient der WetterTab (genau ein Bedienort).
+	// Keine Wertebereiche-Ansicht mehr im Trip-Anlegen (Teil-PR 4a, AC-31); die Grenzen bedient der
+	// WetterTab (genau ein Bedienort).
 	test('s3a2794_t4_trip_neu_keine_wertebereiche_ansicht_mehr', () => {
 		const { ast, quelle } = svelteAst(DATEI.tripNeu);
 		const c = einbettungenMitWeichen(ast, quelle, ['CorridorEditor', 'CorridorEditorMobile']);
 		assert.deepEqual(c.map((x) => beschreibe(x, quelle)), [], 'Trip-Anlegen: Wertebereiche-Ansicht noch eingebettet');
-	});
-});
-
-describe('AC-2.T4 (Regressionswächter): „Mit Standardwerten speichern" wartet auf wertebereicheVorbelegt', () => {
-	function defaultsBereitAusdruck(): string {
-		const { ast, quelle } = svelteAst(DATEI.tripNeu);
-		let gefunden: string | null = null;
-		(function lauf(n: unknown): void {
-			if (gefunden || n === null || typeof n !== 'object') return;
-			if (Array.isArray(n)) return n.forEach(lauf);
-			const k = n as Knoten;
-			if (k.type === 'Property' && k.key?.name === 'defaultsBereit') {
-				gefunden = quelle.slice(k.value.start, k.value.end);
-				return;
-			}
-			for (const [f, v] of Object.entries(k)) if (f !== 'parent' && f !== 'loc' && f !== 'metadata') lauf(v);
-		})(ast.instance?.content);
-		assert.ok(gefunden, 'TripNewEditor: kein defaultsBereit an canFinishMitStandardwerten');
-		return gefunden!;
-	}
-
-	test('s3a2794_t4_standardwerte_gesperrt_bis_vorbelegung_fertig', () => {
-		const a = defaultsBereitAusdruck();
-		const metrik = [{ metric_id: 'temperature' }];
-		assert.equal(werte(a, { catalogLoaded: true, wertebereicheVorbelegt: false, weatherMetrics: metrik }), false, 'frei, obwohl die Vorbelegung noch läuft');
-		assert.equal(werte(a, { catalogLoaded: true, wertebereicheVorbelegt: true, weatherMetrics: metrik }), true, 'nach Vorbelegung nicht frei');
-		assert.equal(werte(a, { catalogLoaded: false, wertebereicheVorbelegt: true, weatherMetrics: metrik }), false, 'frei ohne Katalog');
-	});
-});
-
-// Fix-Loop 1 (Adversary F005, Mutation M6): die Vorbelegung muss im Anlege-PAYLOAD ankommen —
-// gemessen am POST, den der ECHTE Editor nach seinem Vorbelegungs-Effekt (seit #2794 Teil-PR 4a
-// statt der Meldung eines versteckten CorridorEditors) abschickt (Muster
-// standardwerte_wartet_auf_wertebereiche_vorbelegung.test.ts), fuer „Speichern" UND
-// „Mit Standardwerten speichern".
-describe('AC-2.T4 (F005): das neue Abo enthält die Wertebereiche-Vorbelegung (corridors) im Anlege-Payload', () => {
-	const VORBELEGUNG = [{ metric: 'wind_gust', range: [null, 70], notify: true, mark: false }];
-
-	async function editorMitVorbelegung(): Promise<{ e: Knoten; posts: Array<{ url: string; body: Knoten }> }> {
-		const { editorUmgebung: eu, derivedNeu, TRIP_EDITOR } = await import('./standardwerteEditorPruefstand.ts');
-		const posts: Array<{ url: string; body: Knoten }> = [];
-		const e = await eu(TRIP_EDITOR, {
-			stateOverride: { activeTab: 'wetter', isMobileViewport: false },
-			name: 'Trip X',
-			startDate: '2026-07-01',
-			stages: [1, 2].map((id) => ({ id, name: `E${id}`, gpx: { file: 'a.gpx', km: 10, asc: 500 }, waypoints: [] })),
-			catalogLoaded: true,
-			weatherMetrics: [{ metric_id: 'gust', enabled: true }],
-			routeExtraDefs: [], // Zusatz-Katalog geladen (leer: nur die fest verdrahteten Startwerte)
-			api: { post: async (url: string, body: Knoten) => (posts.push({ url, body }), { id: 'neu-1' }), get: async () => ({}) }
-		});
-		// Der ECHTE Vorbelegungs-Effekt des Editors (einziger Effekt, der den Lauf nennt).
-		const effekte = effekteVon(e.ast, e.quelle, e.u, 'vorbelegungsLauf');
-		assert.equal(effekte.length, 1, `Messaufbau: ${effekte.length} Vorbelegungs-Effekte im Trip-Anlegen (erwartet genau 1)`);
-		effekte[0]();
-		derivedNeu(e);
-		return { e, posts };
-	}
-
-	test('s3a2794_t4_speichern_traegt_corridors_im_payload', async () => {
-		const { e, posts } = await editorMitVorbelegung();
-		e.u.ready = true; // alle Pflichtschritte erfuellt — Gegenstand ist allein der Payload
-		await (e.u.buildAndSave as (m?: boolean) => Promise<unknown>)(false);
-		assert.equal(posts.length, 1, 'Messaufbau: „Speichern" hat nicht genau einmal gepostet');
-		assert.equal(posts[0].url, '/api/trips');
-		assert.deepEqual(posts[0].body.corridors, VORBELEGUNG, 'AC-2.T4 FAIL: der Anlege-POST traegt die Wertebereiche-Vorbelegung (corridors) nicht');
-	});
-
-	test('s3a2794_t4_mit_standardwerten_traegt_corridors_im_payload', async () => {
-		const { e, posts } = await editorMitVorbelegung();
-		assert.equal(e.u.standardwerteFrei, true, 'Messaufbau: „Mit Standardwerten speichern" nach der Vorbelegung nicht frei');
-		await (e.u.buildAndSave as (m?: boolean) => Promise<unknown>)(true);
-		assert.equal(posts.length, 1, 'Messaufbau: „Mit Standardwerten speichern" hat nicht genau einmal gepostet');
-		assert.deepEqual(posts[0].body.corridors, VORBELEGUNG, 'AC-2.T4 FAIL: der Standardwerte-POST traegt die Vorbelegung (corridors) nicht');
 	});
 });
 

@@ -1,8 +1,10 @@
 // Issue #3976: neue Orte starten mit der Auswahl der Vorlage — angezeigt UND gespeichert.
 // Spec: docs/specs/fast/fix-3976-orte-anlegen-vorlage.md (AC-1 bis AC-6; AC-7 nur auf Staging)
+// Issue #3982: neue Orte tragen keine Altwerte, eine Kopie behaelt die der Quelle.
+// Spec: docs/specs/fast/fix-3982-anlegen-ohne-altvorbelegung.md (AC-2, AC-3, AC-5)
 //
 // Gemessen dort, wo es WIRKT: die ECHTEN Instanz-Skripte von CompareNewEditor.svelte (samt onMount,
-// Vorbelegungs-Effekt und Klick-Handlern aus dem Markup) und WetterTabInhalt.svelte, verbunden wie im
+// allen Effekten und Klick-Handlern aus dem Markup) und WetterTabInhalt.svelte, verbunden wie im
 // Markup. `wetterAbo` wird im Messaufbau bei JEDEM Zugriff neu berechnet; der Browser haelt es dagegen als
 // $derived fest, bis sich ein gelesener Wert aendert. Wo das zaehlt (Katalog fehlt beim Oeffnen), haelt der
 // Test das Objekt selbst fest (`aboFesthalten`). Ersetzt ist nur das Netz (`fetch`): Katalog,
@@ -80,7 +82,7 @@ async function neuerEditor(opts: { vorlage?: Knoten; mobil?: boolean } = {}): Pr
 		stateOverride: { isMobileViewport: mobil, name: 'Test 3976', pickedIds: ['loc-a', 'loc-b'] },
 		vorlage: opts.vorlage ?? null,
 		locations: ORTE,
-		extra: { window: { matchMedia: () => ({ ...MATCH_MEDIA.matchMedia(), matches: mobil }) }, vorlageId: opts.vorlage ? 'allgemein' : null }
+		extra: { groups: [], window: { matchMedia: () => ({ ...MATCH_MEDIA.matchMedia(), matches: mobil }) }, vorlageId: opts.vorlage ? 'allgemein' : null }
 	});
 	const decl = (e.ast.instance.content.body as Knoten[])
 		.filter((s) => s.type === 'VariableDeclaration')
@@ -98,11 +100,11 @@ function aboFesthalten(e: VergleichEditor): void {
 	Object.defineProperty(e.u, 'wetterAbo', { configurable: true, value: e.u.wetterAbo });
 }
 
-/** Schrittwechsel wie per Klick auf den Reiter; danach laeuft der Vorbelegungs-Effekt. */
+/** Schrittwechsel wie per Klick auf den Reiter; danach laufen alle Effekte des Editors. */
 async function schritt(e: VergleichEditor, id: string): Promise<void> {
 	e.u.switchTab(id);
 	assert.equal(e.u.activeTab, id, `Messaufbau: Schritt ${id} ist gesperrt`);
-	for (const fn of effekteVon(e.ast, e.quelle, e.u, 'vergleichVorbelegung')) fn();
+	for (const fn of effekteVon(e.ast, e.quelle, e.u)) fn();
 	await ruhe();
 	derivedNeu(e);
 }
@@ -159,6 +161,12 @@ function einPost(): Knoten {
 	return posts[0];
 }
 const auswahlIm = (p: Knoten) => (p.display_config as Knoten).active_metrics as Eintrag[] | undefined;
+/** #3982: `corridors` leer, die beiden Altfelder fehlen ganz (kein leeres Objekt). */
+function ohneAltwerte(p: Knoten): void {
+	assert.deepEqual(p.corridors, [], 'alte Wertebereiche im Speicherauftrag');
+	for (const feld of ['ideal_ranges', 'metric_alert_levels'])
+		assert.equal(feld in (p.display_config as Knoten), false, `Altfeld ${feld} im Speicherauftrag`);
+}
 
 function quelle(dc: Knoten, corridors?: Knoten[]): Knoten {
 	return { id: 'q', name: 'Quelle', location_ids: ['loc-a', 'loc-b'], schedule: 'daily', profil: 'allgemein', empfaenger: [], display_config: dc, ...(corridors ? { corridors } : {}) };
@@ -187,8 +195,7 @@ describe('AC-1: Schritt Wetter ohne Eingabe zeigt die Vorlage unveraendert', () 
 		test(mobil ? 'Handy' : 'Computer', async () => {
 			const e = await neuerEditor({ mobil });
 			await schritt(e, 'wetter');
-			assert.ok((e.u.wiz.corridors as unknown[]).length > 0, 'Messaufbau: Wertebereiche nicht vorbelegt');
-			assert.equal(e.u.wiz.activeMetricKeys, null, 'Vorbelegung schreibt eine Auswahl');
+			assert.equal(e.u.wiz.activeMetricKeys, null, 'das Betreten des Schritts schreibt eine Auswahl');
 			assert.equal(e.u.wetterAbo.display_config.active_metrics, undefined, 'Reiter bekommt eine Auswahl vorgegeben');
 			const wt = await reiterMontieren(e);
 			assert.equal(wt.stand.vorlageId, 'allgemein');
@@ -241,6 +248,28 @@ describe('AC-2: „Mit Standardwerten speichern“ gleich dem unveraenderten Bes
 	}
 });
 
+describe('#3982 AC-2: neue Orte tragen keine Altwerte, Auswahl und Ampel sind die der Vorlage', () => {
+	for (const mobil of [false, true]) {
+		for (const [name, speichern] of Object.entries(SPEICHERN)) {
+			for (const besuch of ['ohne Besuch', 'mit Besuch'] as const) {
+				// „Briefing aktivieren“ ist erst nach dem Schritt Wetter frei; dort ist der Reiter dann noch nicht geladen.
+				test(`${mobil ? 'Handy' : 'Computer'}, „${name}“, ${besuch} des Reiters Wetter`, async () => {
+					const e = await neuerEditor({ mobil });
+					if (besuch === 'mit Besuch') await wetterBesuchen(e);
+					else if (name === 'Briefing aktivieren') await schritt(e, 'wetter');
+					await speichern(e);
+					const p = einPost();
+					ohneAltwerte(p);
+					assert.deepEqual(auswahlIm(p), vorlagenAuswahlVergleich('allgemein'));
+					const ampel = (p.display_config as Knoten).ampel as Knoten;
+					assert.equal(ampel.template, 'allgemein');
+					assert.deepEqual(ampel, JSON.parse(JSON.stringify(e.u.wetterAmpel)), 'Ampel im Speicherauftrag weicht vom Reiter ab');
+				});
+			}
+		}
+	}
+});
+
 describe('AC-3: eigene Auswahl bleibt und wird genau so gespeichert', () => {
 	const AENDERUNGEN: Record<string, (wt: Knoten) => string[]> = {
 		'eine Groesse entfernt': (wt) => {
@@ -271,6 +300,7 @@ describe('AC-3: eigene Auswahl bleibt und wird genau so gespeichert', () => {
 				assert.ok(Array.isArray(auswahlIm(p)), 'Speicherauftrag ohne Auswahl (= alle Groessen)');
 				assert.deepEqual([...new Set(auswahlIm(p)!.map((m) => m.metric_id))].sort(), soll);
 				assert.equal((p.display_config as Knoten).ampel.template, wt.stand.vorlageId);
+				ohneAltwerte(p);
 			});
 		}
 	}
@@ -324,6 +354,35 @@ describe('AC-4/AC-5: Kopie uebernimmt die Auswahl der Quelle', () => {
 					if (besucht) await schritt(e, 'wetter');
 					await mitStandardwerten(e);
 					assert.deepEqual(auswahlIm(einPost()), soll);
+				});
+			}
+		}
+	}
+});
+
+describe('#3982 AC-5: Kopie uebernimmt die Altwerte der Quelle unveraendert', () => {
+	const eigene = [ALLE.at(-1)!, ALLE[0]];
+	const BEREICHE = [{ metric: 'wind_max_kmh', range: [0, 25], notify: true, mark: true }];
+	const ALTFELDER = { ideal_ranges: { gust_max_kmh: { max: 60 } }, metric_alert_levels: { gust_max_kmh: 'sensibel' } };
+	const FAELLE: Array<[string, Knoten, Knoten[] | undefined]> = [
+		['alle drei Altfelder', ALTFELDER, BEREICHE],
+		['ohne Wertebereiche', ALTFELDER, undefined],
+		['ganz ohne Altwerte', {}, undefined]
+	];
+	for (const [was, alt, corridors] of FAELLE) {
+		for (const [name, speichern] of Object.entries(SPEICHERN)) {
+			for (const besucht of [false, true]) {
+				if (!besucht && name === 'Briefing aktivieren') continue; // braucht den Schritt Wetter
+				test(`${was}, „${name}“, ${besucht ? 'mit' : 'ohne'} Besuch des Schritts Wetter`, async () => {
+					const e = await neuerEditor({ vorlage: quelle({ active_metrics: eigene, ...alt }, corridors) });
+					if (besucht) await wetterBesuchen(e);
+					await speichern(e);
+					const p = einPost();
+					const dc = p.display_config as Knoten;
+					assert.deepEqual(p.corridors, corridors ?? []);
+					assert.deepEqual(dc.ideal_ranges, alt.ideal_ranges);
+					assert.deepEqual(dc.metric_alert_levels, alt.metric_alert_levels);
+					assert.deepEqual(auswahlIm(p), eigene);
 				});
 			}
 		}

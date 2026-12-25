@@ -6,8 +6,7 @@
 //          Uebergangsreiters Zustellung existieren weiter.
 //   AC-47  die drei Logikmodule (+ Pruefstand, Test) liegen unter `shared/wetter-tab/`.
 //   AC-45  TripNewEditor und CompareNewEditor betten keinen CorridorEditor mehr
-//          ein; die Vorbelegung haengt an GENAU EINEM `$effect` je Editor
-//          (AST-Auswahl, kein Textmuster).
+//          ein; die Vorbelegung der Wertebereiche ist seit #3982 ganz entfallen.
 //   AC-46  kein `"default"`-Fallback fuer eine user_id in den geaenderten Dateien.
 //
 //   cd frontend && node --import ./test-lib-loader.mjs --experimental-strip-types \
@@ -68,7 +67,6 @@ describe('AC-31/AC-47 Umzug: niemand importiert mehr aus corridor-editor/', () =
 		'wertebereicheVergleichSpeicherung.ts',
 		'corridorEditorState.test.ts',
 		'__tests__/wertebereicheVergleichPruefstand.ts',
-		'anlegeVorbelegung.ts',
 	]) {
 		test(`Logikmodul liegt am neuen Ort: shared/wetter-tab/${modul}`, () => {
 			assert.ok(existsSync(join(WETTER_TAB, modul)), `fehlt: shared/wetter-tab/${modul}`);
@@ -83,6 +81,7 @@ describe('AC-31 entfernte Oberflaechen sind weg, Zustellungs-Bausteine bleiben',
 		'ui/horizon-chip',
 		'molecules/HorizonChips.svelte',
 		'organisms/MetricsEditorContextBar.svelte',
+		'shared/wetter-tab/anlegeVorbelegung.ts', // #3982: das Anlegen belegt keine Wertebereiche mehr vor
 	]) {
 		test(`entfernt: ${weg}`, () => {
 			assert.equal(existsSync(join(KOMPONENTEN, weg)), false, `${weg} existiert noch`);
@@ -116,57 +115,11 @@ describe('AC-31 entfernte Oberflaechen sind weg, Zustellungs-Bausteine bleiben',
 	}
 });
 
-// ── AC-45: je Editor genau ein Vorbelegungs-Effekt, kein versteckter Mount ──
+// ── AC-45: kein versteckter Mount ──
 
 function instanzAst(pfad: string): { ast: Knoten; quelle: string } {
 	const quelle = readFileSync(pfad, 'utf-8');
 	return { ast: parse(quelle, { modern: true }) as Knoten, quelle };
-}
-
-function nennt(knoten: unknown, namen: Set<string>): boolean {
-	if (knoten === null || typeof knoten !== 'object') return false;
-	if (Array.isArray(knoten)) return knoten.some((k) => nennt(k, namen));
-	const k = knoten as Knoten;
-	if (k.type === 'Identifier' && namen.has(k.name)) return true;
-	for (const key of Object.keys(k)) {
-		if (key === 'parent' || key === 'loc') continue;
-		if (nennt(k[key], namen)) return true;
-	}
-	return false;
-}
-
-/** Bezeichner, die aus anlegeVorbelegung.ts importiert sind, plus Top-Level-
- *  Variablen, deren Initialisierung einen davon aufruft (z. B. der Lauf). */
-function vorbelegungsNamen(ast: Knoten): Set<string> {
-	const namen = new Set<string>();
-	const body = (ast.instance?.content?.body as Knoten[]) ?? [];
-	for (const stmt of body) {
-		if (stmt.type === 'ImportDeclaration' && String(stmt.source.value).endsWith('anlegeVorbelegung.ts')) {
-			for (const s of stmt.specifiers as Knoten[]) namen.add(s.local.name);
-		}
-	}
-	for (const stmt of body) {
-		if (stmt.type !== 'VariableDeclaration') continue;
-		for (const d of stmt.declarations as Knoten[]) {
-			if (d.id?.type === 'Identifier' && d.init && nennt(d.init, namen)) namen.add(d.id.name);
-		}
-	}
-	return namen;
-}
-
-function vorbelegungsEffekte(ast: Knoten, namen: Set<string>): number {
-	let n = 0;
-	for (const stmt of (ast.instance?.content?.body as Knoten[]) ?? []) {
-		if (stmt.type !== 'ExpressionStatement') continue;
-		const c = stmt.expression as Knoten;
-		if (c?.type !== 'CallExpression') continue;
-		const callee = c.callee as Knoten;
-		const istEffekt =
-			(callee?.type === 'Identifier' && callee.name === '$effect') ||
-			(callee?.type === 'MemberExpression' && callee.object?.type === 'Identifier' && callee.object.name === '$effect');
-		if (istEffekt && nennt(c.arguments, namen)) n += 1;
-	}
-	return n;
 }
 
 const EDITOREN = [
@@ -174,30 +127,19 @@ const EDITOREN = [
 	{ name: 'CompareNewEditor', pfad: join(KOMPONENTEN, 'compare-new/CompareNewEditor.svelte') },
 ];
 
-describe('AC-45 Anlege-Editoren: Vorbelegung als ein Effekt statt versteckter Mounts', () => {
+describe('AC-45 Anlege-Editoren: keine versteckten Mounts', () => {
 	for (const ed of EDITOREN) {
 		test(`${ed.name}: keine CorridorEditor-/CorridorEditorMobile-Einbettung mehr`, () => {
 			const { ast } = instanzAst(ed.pfad);
 			const n = findeKomponenten(ast, 'CorridorEditor').length + findeKomponenten(ast, 'CorridorEditorMobile').length;
 			assert.equal(n, 0, `${ed.name}: ${n} versteckte Corridor-Editor-Mounts`);
 		});
-
-		test(`${ed.name}: importiert die Vorbelegung aus shared/wetter-tab/anlegeVorbelegung.ts`, () => {
-			const { ast } = instanzAst(ed.pfad);
-			assert.ok(vorbelegungsNamen(ast).size > 0, `${ed.name}: kein Import aus anlegeVorbelegung.ts`);
-		});
-
-		test(`${ed.name}: genau EIN $effect fuehrt die Vorbelegung aus (Mobil/Desktop-Wechsel belegt nicht doppelt vor)`, () => {
-			const { ast } = instanzAst(ed.pfad);
-			const n = vorbelegungsEffekte(ast, vorbelegungsNamen(ast));
-			assert.equal(n, 1, `${ed.name}: ${n} Vorbelegungs-Effekte (erwartet genau 1)`);
-		});
 	}
 });
 
 describe('AC-46 Mandantentrennung: kein "default"-Fallback als user_id', () => {
 	const DEFAULT_FALLBACK = /user_?id[^\n;]*(\?\?|\|\|)\s*['"]default['"]/i;
-	for (const pfad of [join(WETTER_TAB, 'anlegeVorbelegung.ts'), ...EDITOREN.map((e) => e.pfad)]) {
+	for (const pfad of EDITOREN.map((e) => e.pfad)) {
 		test(`kein Fallback in ${relative(KOMPONENTEN, pfad)}`, () => {
 			assert.ok(existsSync(pfad), `fehlt: ${relative(KOMPONENTEN, pfad)}`);
 			assert.equal(DEFAULT_FALLBACK.test(readFileSync(pfad, 'utf-8')), false, 'Cross-User-Datenleck: user_id faellt auf "default" zurueck');

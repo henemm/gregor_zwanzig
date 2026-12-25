@@ -727,8 +727,8 @@ Teil-PR 4a:** Der frühere geteilte `shared/corridor-editor/CorridorEditor.svelt
 MetricsEditorContextBar, `corridorPropsAus`) ist entfernt; die Logikmodule
 `corridorEditorState.ts`, `compareMetricCatalogLoader.ts`,
 `wertebereicheVergleichSpeicherung.ts` liegen unverändert in `shared/wetter-tab/`.
-Die Vorbelegung der Wertebereiche beim Anlegen (Trip und Orts-Briefing) ist die reine
-Funktion `shared/wetter-tab/anlegeVorbelegung.ts`, je Anlege-Editor ein `$effect`.
+Beim Anlegen (Trip und Orts-Briefing) werden seit #3982 keine Wertebereiche mehr
+vorbelegt; Bewertung entsteht allein als Ampel im Schritt Wetter.
 *Historisch (vor 4a):* Gemountet wurde darin
 derselbe geteilte `CorridorEditor.svelte` — mit Prop `createMode` (Default
 `false`), der den Selbst-Speicher-PUT abschaltet; Änderungen flossen

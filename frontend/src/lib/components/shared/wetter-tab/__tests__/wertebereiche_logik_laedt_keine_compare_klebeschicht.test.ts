@@ -9,8 +9,8 @@
 // CorridorEditor/CorridorEditorMobile (shared/corridor-editor/__tests__/
 // corridor_editor_laedt_keine_compare_klebeschicht.test.ts). Die Oberflaeche ist
 // entfernt (AC-31); die Logikmodule, die bleiben, zogen nach shared/wetter-tab/
-// um (AC-47) — die Zusicherung gilt jetzt fuer genau diese Module plus die neue
-// Anlege-Vorbelegung, gemessen am selben Ladegraphen.
+// um (AC-47) — die Zusicherung gilt jetzt fuer genau diese Module, gemessen am
+// selben Ladegraphen.
 //
 // Spec: docs/specs/modules/rework_2276_s3_wertebereiche.md — AC-7;
 //       docs/specs/modules/feat_2794_s3a_teil4_entfernen.md — AC-47
@@ -53,8 +53,7 @@ registerHooks({
 const MODULE = [
 	'corridorEditorState.ts',
 	'compareMetricCatalogLoader.ts',
-	'wertebereicheVergleichSpeicherung.ts',
-	'anlegeVorbelegung.ts'
+	'wertebereicheVergleichSpeicherung.ts'
 ];
 for (const m of MODULE) await import(pathToFileURL(path.join(WETTER_TAB, m)).href);
 
@@ -64,6 +63,8 @@ const BRIDGE_PFADE = [
 ];
 
 describe('AC-7/AC-47: die Wertebereiche-Logik unter shared/wetter-tab/ laedt keine Compare-Klebeschicht', () => {
+	// Titel ist Beleg in der Tabelle zu #3020 (rework_3020_rueckbau_waechter.test.ts): nicht umbenennen.
+	// Seit #3982 sind es drei Module (anlegeVorbelegung.ts entfallen).
 	test('Ladegraph der vier Module enthaelt weder compareHubPersistenz.ts noch compareHubHydration.ts', () => {
 		const liste = [...geladen];
 		for (const m of MODULE) {
