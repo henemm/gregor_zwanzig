@@ -1,0 +1,96 @@
+{
+  "verified_commit": "0620e6f9cd09a38a052bb16dd2f01f947990bfc4",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging:vorlage-reihenfolge-3368 AC-1",
+      "evidence": "Staging DE+EN: Vorlage \u00fcbernehmen speichert Vorlagen-Folge (Trip); L\u00f6schen des Kennzeichens nach Speichern per Komponententest, CI frontend-test gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging:vorlage-reihenfolge-3368 AC-2",
+      "evidence": "Staging DE+EN: Orts-Vergleich Vorlage \u00fcbernehmen speichert Folge",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging:vorlage-reihenfolge-3368 AC-6",
+      "evidence": "Staging DE+EN: Zur\u00fccksetzen speichert Vorlagen-Folge (Regression unver\u00e4ndert gr\u00fcn)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "SKIPPED",
+      "url": "n/a",
+      "evidence": "nur interner Zustand, kein UI-Anteil; per Komponententest (CI gr\u00fcn)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "SKIPPED",
+      "url": "n/a",
+      "evidence": "Fehlerpfad nur interner Zustand; Komponententest (CI gr\u00fcn)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "SKIPPED",
+      "url": "n/a",
+      "evidence": "Wettlauf nur interner Zustand; Komponententest (CI gr\u00fcn)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "SKIPPED",
+      "url": "n/a",
+      "evidence": "Kommentar im Code, kein UI",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "SKIPPED",
+      "url": "n/a",
+      "evidence": "Komponenten-Pr\u00fcfstand, CI frontend-test gr\u00fcn",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-25T11:21:45.079411+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging-Regression Vorlage uebernehmen/Zuruecksetzen DE+EN gruen, interne Zustands-ACs per Komponententests",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging-Regression Vorlage uebernehmen/Zuruecksetzen DE+EN gruen, interne Zustands-ACs per Komponententests",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T11:21:45.079411+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
