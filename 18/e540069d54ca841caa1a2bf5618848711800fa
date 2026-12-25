@@ -1,0 +1,73 @@
+{
+  "verified_commit": "18e540069d54ca841caa1a2bf5618848711800fa",
+  "findings": [
+    {
+      "ac": "#3952 AC-1..AC-5",
+      "status": "PASS",
+      "url": "tests/tdd/test_3952_alarm_folgetag_merker.py",
+      "evidence": "Folgetag-Ablauf (Nacht, Boeen), Entdopplung, Altmerker, Ortsvergleich: nur lokal nachgewiesen (zusammen mit #3942-Test 15 passed auf 18e540069); der zweite Etappentag ist auf Staging nicht herstellbar",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#3952 Abweichungs-Alarm de",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ deviation --lang de",
+      "evidence": "Trip- und Vergleich-Alarm-Mail auf Staging 18e540069 zugestellt, Validator Exit 0 (GZM 251754-d87e7e9f)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#3952 Abweichungs-Alarm en",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ deviation --lang en",
+      "evidence": "Trip- und Vergleich-Alarm-Mail zugestellt, Validator Exit 0 (GZM 251754-0a3eb078)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Briefing-Mails de",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ beide --lang de",
+      "evidence": "Trip- und Orte-Mail zugestellt, Validator Exit 0 (GZM 251754-b2364c2a)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Briefing-Mails en",
+      "status": "PASS",
+      "url": "staging_mail_pruefen --typ beide --lang en",
+      "evidence": "Trip- und Orte-Mail zugestellt, Validator Exit 0 (GZM 251754-aa45be2a)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#3942",
+      "status": "PASS",
+      "url": "mail-pruefen trip de evening",
+      "evidence": "Gemessen von Sitzung #3942 (nicht von dieser): Trip-Mail auf Staging 18e540069 zugestellt, briefing_mail_validator Exit 0 (GZM 251753-ada87ba1)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#3942-en",
+      "status": "PASS",
+      "url": "mail-pruefen trip en evening",
+      "evidence": "Gemessen von Sitzung #3942: Trip-Mail en zugestellt, Validator Exit 0 (GZM 251754-2920e84c)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-25T17:55:41.590749+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3952 und #3942 auf Staging 18e540069, Alarm- und Briefing-Mails de/en Validator Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #3952 und #3942 auf Staging 18e540069, Alarm- und Briefing-Mails de/en Validator Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-25T17:55:41.590749+00:00"
+    }
+  }
+}
