@@ -13,9 +13,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-import pytest
 
-from app.loader import save_trip
 from app.trip import Stage
 
 from tests.tdd.test_3944_alarm_hoehengrenzen import rig  # noqa: F401 -- Fixture
