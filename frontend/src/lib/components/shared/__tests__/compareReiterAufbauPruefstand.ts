@@ -1,5 +1,5 @@
-// Gemeinsamer Prüfstand: baut für JEDEN der zwei selbst speichernden
-// Ortsvergleich-Reiter (Alarme, Wertebereiche; Versand und Wetter-Metriken seit #3389 entfernt) den
+// Gemeinsamer Prüfstand: baut für den selbst speichernden Ortsvergleich-Reiter
+// Alarme (Versand und Wetter-Metriken seit #3389, Wertebereiche seit #3741 entfernt) den
 // echten Speicherweg auf — echtes `erstelle…Speicherung`, echte Hydration,
 // echter SaveStatus-Controller mit Kennung {typ:'vergleich', id}, echte
 // Hub-Queue, Transport über `api` (Issue #2375). KEINE Testdatei.
@@ -23,17 +23,14 @@ import { createPutQueue } from '../../compare/compareHubPersistenz.ts';
 import { hydrateAlarmFieldsFromPreset } from '../../compare/compareHubHydration.ts';
 import type { PutClient } from '../tripSpeicherung.ts';
 import { erstelleAlarmeVergleichSpeicherung } from '../alarmeVergleichSpeicherung.ts';
-import { erstelleWertebereicheVergleichSpeicherung } from '../wetter-tab/wertebereicheVergleichSpeicherung.ts';
 import { createController } from './versandVergleichPruefstand.ts';
-import {
-	hydrierterWs as hydrierterWertebereicheWs,
-	wertebereicheBedienung
-} from '../wetter-tab/__tests__/wertebereicheVergleichPruefstand.ts';
 
 // Issue #3389: die Reiter `versand` und `wetterMetriken` entfielen mit ihren toten
 // Speicherern; gespeichert wird dort über den Zustellungs-Speicherer.
-export type Reiter = 'alarme' | 'wertebereiche';
-export const REITER: Reiter[] = ['alarme', 'wertebereiche'];
+// Issue #3741: der Reiter `wertebereiche` entfiel mit dem toten Wertebereiche-Speicherer;
+// der Reiter Wetter speichert über wetterTabSpeicherung.ts.
+export type Reiter = 'alarme';
+export const REITER: Reiter[] = ['alarme'];
 
 export interface ReiterAufbau {
 	zustand: Record<string, unknown>;
@@ -67,39 +64,19 @@ export function reiterAufbau(
 		saveController: ctl
 	};
 
-	if (reiter === 'alarme') {
-		const zustand: Record<string, unknown> = {};
-		hydrateAlarmFieldsFromPreset(zustand, start, []);
-		const speicherung = erstelleAlarmeVergleichSpeicherung({ ...gemeinsam, zustand });
-		return {
-			zustand,
-			ctl,
-			speicherung,
-			basis: () => basis,
-			aendern() {
-				zustand.radarAlertEnabled = !(zustand.radarAlertEnabled as boolean);
-			},
-			leeren() {
-				zustand.metricAlertLevels = {};
-			}
-		};
-	}
-	const zustand = hydrierterWertebereicheWs(start);
-	const bedienung = wertebereicheBedienung(zustand);
-	const speicherung = erstelleWertebereicheVergleichSpeicherung({ ...gemeinsam, zustand });
+	const zustand: Record<string, unknown> = {};
+	hydrateAlarmFieldsFromPreset(zustand, start, []);
+	const speicherung = erstelleAlarmeVergleichSpeicherung({ ...gemeinsam, zustand });
 	return {
 		zustand,
 		ctl,
 		speicherung,
 		basis: () => basis,
 		aendern() {
-			bedienung.patch('wind_max_kmh', { max: 55 });
+			zustand.radarAlertEnabled = !(zustand.radarAlertEnabled as boolean);
 		},
 		leeren() {
-			// Korridor-Leerung: alle Korridore entfernt ⇒ auch keine Ideal-Ranges
-			for (const c of (zustand.corridors as Array<{ metric: string }>).map((k) => k.metric)) {
-				bedienung.remove(c);
-			}
+			zustand.metricAlertLevels = {};
 		}
 	};
 }

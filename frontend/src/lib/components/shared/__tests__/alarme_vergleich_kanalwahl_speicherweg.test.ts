@@ -10,7 +10,6 @@ import type { ComparePreset } from '../../../types.ts';
 import { alarmSnapshotAus, baueAlarmNutzlast, erstelleAlarmeVergleichSpeicherung, flushPendingAlarmSave } from '../alarmeVergleichSpeicherung.ts';
 import { hydrateAlarmFieldsFromPreset } from '../../compare/compareHubHydration.ts';
 import { buildComparePresetSavePayload, buildNewComparePresetPayload } from '../../compare/compareEditorSave.ts';
-import { baueWertebereichNutzlast, corridorSnapshotAus } from '../wetter-tab/wertebereicheVergleichSpeicherung.ts';
 import { goMerge } from './goMergeServerPruefstand.ts';
 
 const TG = { email: false, telegram: true, sms: false, premium_sms: false };
@@ -168,10 +167,6 @@ test('AC-55: Edit- und Create-Payload tragen alert_metric_channels', () => {
 });
 
 // #3389: die Zweige „Versand“ und „Wetter-Metriken“ entfielen mit ihren toten Speicherern.
-test('AC-57: Wertebereiche-Teil-PUT sendet das Feld gar nicht und lässt den Bestand unverändert', () => {
-	const p = preset({ gust: TG, snowfall_limit: MAIL });
-	const body = baueWertebereichNutzlast(p, corridorSnapshotAus({ corridors: [], idealRanges: {}, metricAlertLevels: {} })).body;
-	// Auch eine unveränderte Vollmap wäre aus einer veralteten Hub-Basis ein Rückschreiber (Race).
-	assert.ok(!('alert_metric_channels' in (body as object)), 'Wertebereiche sendet alert_metric_channels mit');
-	assert.deepStrictEqual(goMerge(p as never, body as never).alert_metric_channels, { gust: TG, snowfall_limit: MAIL }, 'Wertebereiche');
-});
+// #3741: der Fall AC-57 (Wertebereiche-Teil-PUT ohne alert_metric_channels) entfiel mit dem toten
+// Wertebereiche-Speicherer; den Rumpf des lebenden Reiters Wetter (nur Eigenfelder, kein
+// alert_metric_channels) belegt f003_vergleich_speicherer_hub_schlange.test.ts (Fall d).

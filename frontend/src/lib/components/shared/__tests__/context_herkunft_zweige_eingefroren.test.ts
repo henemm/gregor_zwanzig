@@ -240,7 +240,9 @@ const EINGEFROREN: readonly string[] = [
 	// #3969: `alarme-tab/alarmeTabSections.ts:27/:38` mit der Datei geloescht (Soll 7 → 2).
 	// #3276: -5 (Durchreicher hourly_/outlook_* und Import entfernt), Weiche unveraendert.
 	// #3298: -1 (Durchreicher outlookEnabled entfernt), Weiche unveraendert.
-	'wetter-tab/wertebereicheVergleichSpeicherung.ts:203',
+	// #3741: `wetter-tab/wertebereicheVergleichSpeicherung.ts:203` (Weiche in
+	// `wertebereicheVergleichSpeicherungAktiv`) mit der toten Funktion ersatzlos gestrichen —
+	// eine ENTFERNTE, keine verschobene Verzweigung (Soll 2 → 1).
 	// Issue #1743: der geteilte Baustein „Wetter-Metriken + Versand" waehlt den
 	// Versand-Inhalt nach Herkunft — Trip-Hub ueber BriefingScheduleTab (route ohne
 	// createMode), Vergleich und Trip-Anlegen ueber den EINEN VersandTab. Diese Weiche
@@ -269,7 +271,9 @@ const EINGEFROREN: readonly string[] = [
 // #3458: AlarmeTab-Weiche der Beispielwarnung (AlertPreviewCard) mit dem Abschnitt 'sample' entfernt —
 // 1 ENTFERNTE Verzweigung. Soll 8 → 7.
 // #3969: AlarmeTab.svelte (3) und alarmeTabSections.ts (2) geloescht — 5 ENTFERNTE Verzweigungen. Soll 7 → 2.
-const EINGEFROREN_SOLL_ANZAHL = 2;
+// #3741: -1 — `wertebereicheVergleichSpeicherung.ts:203` (`wertebereicheVergleichSpeicherungAktiv`) mit dem
+// toten Export geloescht — 1 ENTFERNTE Verzweigung. Soll 2 → 1.
+const EINGEFROREN_SOLL_ANZAHL = 1;
 
 // #3969: die Inhalts-Fesselung `BLEIBT_MIT_INHALT` (zuletzt drei AlarmeTab-Eintraege) entfaellt mit
 // ihrem letzten Eintrag. Die beiden verbliebenen Eintraege gelten nach dem positionsbasierten
