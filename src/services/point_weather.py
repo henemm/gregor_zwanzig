@@ -85,6 +85,9 @@ class AlertEvaluationConfig:
     # Issue #2793 S2b: aufgeloeste Abo-Ampel (``resolve_ampel``) -- Trip aus dem
     # Trip, Vergleich aus dem Preset. `None` = aus `display_config` aufloesen.
     ampel: Optional[dict] = None
+    # Issue #3952: ISO-Datum des Etappentags des Laufs; ein Merker eines anderen
+    # Tages gilt nicht als Bezug. `None` = kein Etappentag (Ortsvergleich).
+    stage_date: Optional[str] = None
 
 
 class LocationWeatherSource(Protocol):
