@@ -1,3 +1,9 @@
+---
+spec_file: docs/specs/fast/fix-3907-orte-mail-ein-ort.md
+spec_sha256: 8ceb9b96d1ff3b94339a7736d50cbb9d1ebbc58bd443a2f3ed607605497646d6
+spec_frozen_sha256: 4e3607ba22365bf4f27bfe42cd77617887e8855b8754d1aa8e38dc4c89884901
+---
+
 # PO-Briefing: fix-3907-orte-mail-ein-ort
 
 - **Spec:** docs/specs/fast/fix-3907-orte-mail-ein-ort.md
