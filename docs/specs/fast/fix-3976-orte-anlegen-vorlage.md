@@ -2,7 +2,7 @@
 entity_id: fix-3976-orte-anlegen-vorlage
 type: fast
 created: 2026-12-25
-status: draft
+status: implemented
 issue: 3976
 epic: 2791
 supersedes: []
