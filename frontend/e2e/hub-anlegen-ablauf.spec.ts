@@ -870,6 +870,47 @@ test('AN-neu-1 (vergleich): ohne Orte bleibt der Schritt Zustellung gesperrt, ei
 	await expect(page.locator('[data-testid="zustellung-tab"]:visible'), 'AN-neu-1: Inhalt der Zustellung sichtbar').toHaveCount(0);
 });
 
+// #3976 (Spec fix-3976-orte-anlegen-vorlage.md AC-1/AC-2): neue Orte starten genau mit der Vorlage. Nur
+// Vergleich: beim Trip prüft das der eigene Anlege-Weg (AN-6, #3358). Soll = GET /api/templates, begrenzt auf
+// die Größen, die ein Orte-Briefing ausgeben kann (GET /api/compare/metrics).
+test('AN-neu-3 (vergleich, #3976): Schritt Wetter zeigt „unverändert" (Computer und 390 px); „Mit Standardwerten speichern" sendet dieselbe Auswahl', async ({ page }) => {
+	const kind: HubKind = 'vergleich';
+	const name = einName('ANneu3');
+	const post = postMitschnitt(page, kind);
+	const vorlagen = (await (await page.request.get('/api/templates')).json()) as Array<{ id: string; ampel: { metrics: Record<string, { enabled?: boolean }> } }>;
+	const katalog = (await (await page.request.get('/api/compare/metrics')).json()) as { metrics: Array<{ metric_id: string }> };
+	const ausgebbar = new Set(katalog.metrics.map((m) => m.metric_id));
+	const allgemein = vorlagen.find((v) => v.id === 'allgemein')!.ampel.metrics;
+	const soll = Object.keys(allgemein).filter((id) => allgemein[id].enabled && ausgebbar.has(id)).sort();
+	expect(soll.length, 'Messaufbau: Vorlage muss kleiner sein als „alle Größen"').toBeLessThan(ausgebbar.size);
+	try {
+		for (const [viewport, huelle] of [[DESKTOP, 'cm-desktop'], [MOBIL, 'cm-mobile']] as const) {
+			const mobil = huelle === 'cm-mobile';
+			await anlegenPflicht(page, kind, { name, mobil, viewport });
+			await schrittOeffnen(page, kind, 'wetter', mobil);
+			const reiter = page.locator(`.${huelle} [data-testid="wetter-tab"][data-context="vergleich"]`);
+			await expect(reiter.getByTestId('wetter-vorlage-status'), `AN-neu-3 (${huelle}): Vorlage meldet Abweichungen`).toHaveText('unverändert', { timeout: 15_000 });
+			const zeilen = await reiter.locator('[data-testid^="wetter-zeile-entfernen-"]').evaluateAll((z) => z.map((e) => e.getAttribute('data-testid')!.replace('wetter-zeile-entfernen-', '')));
+			expect(zeilen.sort(), `AN-neu-3 (${huelle}): eingeschaltete Größen`).toEqual(soll);
+		}
+
+		await anlegenPflicht(page, kind, { name, viewport: DESKTOP });
+		const knopf = page.getByTestId('cm-desktop-footer').getByTestId('compare-editor-standardwerte');
+		await expect(knopf).toBeEnabled({ timeout: 15_000 });
+		const antwortKommt = anlegePost(page, kind);
+		await knopf.click();
+		const antwort = await antwortKommt;
+		expect(antwort.ok(), `AN-neu-3: POST HTTP ${antwort.status()}`).toBeTruthy();
+		expect(post.rumpfe, 'AN-neu-3: genau ein Speicherauftrag').toHaveLength(1);
+		const groessen = (r: Rumpf) => [...new Set((((r.display_config as Rumpf)?.active_metrics as Array<{ metric_id: string }> | undefined) ?? []).map((m) => m.metric_id))].sort();
+		expect(groessen(post.rumpfe[0]), 'AN-neu-3: Auswahl der Vorlage fehlt im Speicherauftrag').toEqual(soll);
+		const { id } = (await antwort.json()) as { id: string };
+		expect(groessen(await stand(page.request, kind, id)), 'AN-neu-3: gespeicherte Auswahl').toEqual(soll);
+	} finally {
+		await aufraeumen(page.request, kind, name, post.ids);
+	}
+});
+
 test('AN-neu-2 (vergleich, 390 px): Schritt Zustellung ist offen und die Seite scrollt nicht waagerecht', async ({ page }) => {
 	const kind: HubKind = 'vergleich';
 	const name = einName('ANneu2');

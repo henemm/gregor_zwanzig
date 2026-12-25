@@ -240,8 +240,16 @@ describe('AC-44 vergleichVorbelegung — reine Funktion', () => {
 		const r = vergleichVorbelegung(wiz, COMPARE_DEFS);
 		assert.ok(r);
 		assert.deepEqual(r.idealRanges.gust_max_kmh, { max: 60 }, 'RMW FAIL: vorhandener Idealwert verloren');
-		assert.ok(r.activeMetricKeys.includes('gust_max_kmh'));
+		assert.deepEqual(r.activeMetricKeys, ['gust_max_kmh']);
 		assert.equal(r.metricAlertLevels.gust_max_kmh, 'high');
+	});
+
+	test('#3976: nie eingestellt (null oder fehlend) bleibt null, bewusst leer bleibt leer — die uebrigen Felder wie vorher', () => {
+		const wiz = { corridors: [], idealRanges: {}, metricAlertLevels: {}, activityProfile: null, isEditMode: false };
+		const alt = altVergleich('ALLGEMEIN', wiz);
+		assert.deepEqual(vergleichVorbelegung({ ...wiz, activeMetricKeys: null }, COMPARE_DEFS), { ...alt, activeMetricKeys: null });
+		assert.deepEqual(vergleichVorbelegung(wiz, COMPARE_DEFS), { ...alt, activeMetricKeys: null });
+		assert.deepEqual(vergleichVorbelegung({ ...wiz, activeMetricKeys: [] }, COMPARE_DEFS)?.activeMetricKeys, []);
 	});
 
 	test('Nutzer hat Wertebereiche geaendert ⇒ null (Reiterwechsel ueberschreibt nichts)', () => {

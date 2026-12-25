@@ -27,6 +27,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARE_EDITOR, TRIP_EDITOR, editorUmgebung, ruhe } from './standardwerteEditorPruefstand.ts';
 import type { Knoten } from './svelteInstanzPruefstand.ts';
+import { wetterLadeAntwort } from '../wetter-tab/__tests__/wetterTabDaten.ts';
 import { ladeReportZustand } from '../versand-tab/reportConfigPayload.ts';
 
 // ── Trip (/trips/new) ───────────────────────────────────────────────────────────
@@ -92,7 +93,9 @@ before(() => {
 			presetPosts.push(JSON.parse(String(init.body)) as Knoten);
 			return new Response(JSON.stringify({ id: 'cmp-neu' }), { status: 201, headers: { 'content-type': 'application/json' } });
 		}
-		return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+		// #3976: vor dem Speichern laedt der Editor die Auswahl der Vorlage.
+		const antwort = await wetterLadeAntwort(url, init?.body ? JSON.parse(String(init.body)) : undefined);
+		return new Response(JSON.stringify(antwort ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
 	}) as typeof globalThis.fetch;
 });
 after(() => {

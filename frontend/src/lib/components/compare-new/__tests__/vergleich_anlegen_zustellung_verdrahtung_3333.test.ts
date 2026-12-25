@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { umgebungFuer, findeKomponenten, attributAusdruck, ohneTypen, werte, type Knoten } from '../../shared/__tests__/svelteInstanzPruefstand.ts';
 import { editorUmgebung, derivedNeu, COMPARE_EDITOR, type EditorUmgebung } from '../../shared/__tests__/standardwerteEditorPruefstand.ts';
 import { MATCH_MEDIA } from '../../shared/__tests__/compareNeuEditorPruefstand.ts';
+import { vorlagenAuswahlVergleich, wetterLadeAntwort } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const ZUSTELLUNG_TAB = join(HIER, '..', '..', 'shared', 'zustellung-tab', 'ZustellungTab.svelte');
@@ -49,6 +50,9 @@ const echtesFetch = globalThis.fetch;
 beforeEach(() => {
 	netz = [];
 	globalThis.fetch = (async (url: unknown, init?: { method?: string }) => {
+		// #3976: Katalog fuer die Auswahl der Vorlage (Lesen des Editors beim Speichern, nicht des Reiters).
+		const antwort = await wetterLadeAntwort(String(url));
+		if (antwort !== undefined) return { ok: true, status: 200, headers: new Headers(), json: async () => antwort } as Response;
 		netz.push({ methode: init?.method ?? 'GET', pfad: String(url) });
 		return { ok: true, json: async () => ({ mail_to: 'a@example.com', telegram_chat_id: 'chat-a', tier: 'standard' }) } as Response;
 	}) as typeof fetch;
@@ -72,8 +76,8 @@ async function editor(): Promise<Ed> {
 		locations: [],
 		window: MATCH_MEDIA,
 		api: {
-			post: async (url: string, payload: J) => (gesendet.push({ url, payload: klon(payload) }), { id: 'cmp-neu' }),
-			get: async () => [],
+			post: async (url: string, payload: J) => (await wetterLadeAntwort(url, payload)) ?? (gesendet.push({ url, payload: klon(payload) }), { id: 'cmp-neu' }),
+			get: async (url: string) => (await wetterLadeAntwort(url)) ?? [],
 			put: async (url: string) => (netz.push({ methode: 'PUT', pfad: url }), {})
 		}
 	});
@@ -148,6 +152,12 @@ function referenz(): J {
 	return JSON.parse(fs.readFileSync(FIXTURE, 'utf-8'));
 }
 
+/** #3976: dazu traegt der POST ausdruecklich die Auswahl der Vorlage (ohne Auswahl gaelten alle Groessen). */
+function erwarteterPost(): J {
+	const ref = referenz();
+	return { ...ref, send_email: true, display_config: { ...ref.display_config, active_metrics: vorlagenAuswahlVergleich('allgemein') } };
+}
+
 describe('#3333 Test 6 (AC-1, AC-11, AC-13): Einbettung im Schritt Zustellung', () => {
 	test('Desktop und Mobil: ZustellungTab context="vergleich" createMode mit Stub-Abo, Startstand und Rückkanal', async () => {
 		const ed = await editor();
@@ -173,7 +183,7 @@ describe('#3333 Test 6 (AC-1, AC-11, AC-13): Einbettung im Schritt Zustellung', 
 describe('#3333 Test 4 (AC-5): Reiter nie bedient — POST bitgleich zu heute plus send_email: true', () => {
 	test('ohne Öffnen des Reiters', async () => {
 		const ed = await editor();
-		assert.deepEqual(await ed.speichern(), { ...referenz(), send_email: true });
+		assert.deepEqual(await ed.speichern(), erwarteterPost());
 	});
 
 	test('Reiter geöffnet (Desktop und Mobil gebaut, Profil geladen), aber nicht bedient: POST unverändert, kein Schreibaufruf', async () => {
@@ -181,7 +191,7 @@ describe('#3333 Test 4 (AC-5): Reiter nie bedient — POST bitgleich zu heute pl
 		await reiter(ed, 0);
 		await reiter(ed, 1);
 		assert.deepEqual(netz.filter((x) => x.methode !== 'GET'), [], 'Schreibaufruf beim bloßen Öffnen');
-		assert.deepEqual(await ed.speichern(), { ...referenz(), send_email: true });
+		assert.deepEqual(await ed.speichern(), erwarteterPost());
 	});
 
 	test('Startstand des Reiters = was der POST ohne Bedienung sendet (Zeiten, Kanäle, Alarm-Kanäle, Dringlichkeit, Stille)', async () => {

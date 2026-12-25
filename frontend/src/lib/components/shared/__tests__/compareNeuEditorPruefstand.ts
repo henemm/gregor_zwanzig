@@ -21,6 +21,7 @@
 
 import { COMPARE_EDITOR, editorUmgebung, type EditorUmgebung } from './standardwerteEditorPruefstand.ts';
 import { findeKomponenten, attributAusdruck, werte, type Knoten } from './svelteInstanzPruefstand.ts';
+import { wetterLadeAntwort } from '../wetter-tab/__tests__/wetterTabDaten.ts';
 import { standAusPreset, type ZustellungStand } from '../zustellung-tab/zustellungModell.ts';
 
 export const MATCH_MEDIA = {
@@ -35,7 +36,8 @@ export interface Anfrage {
 	roh: string;
 }
 
-/** Zeichnet alle fetch-Aufrufe auf; POST /api/compare/presets antwortet mit `{id}`. */
+/** Zeichnet alle fetch-Aufrufe auf; POST /api/compare/presets antwortet mit `{id}`, die Ladewege des Reiters
+ *  Wetter mit den echten Antworten des Python-Kerns (#3976: der Editor laedt vor dem Speichern die Vorlage). */
 export function fetchMitschnitt(antwortId = 'cmp-neu'): {
 	anfragen: Anfrage[];
 	presetPosts: () => Anfrage[];
@@ -60,7 +62,7 @@ export function fetchMitschnitt(antwortId = 'cmp-neu'): {
 				headers: { 'content-type': 'application/json' }
 			});
 		}
-		return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+		return new Response(JSON.stringify((await wetterLadeAntwort(url, koerper)) ?? []), { status: 200, headers: { 'content-type': 'application/json' } });
 	}) as typeof globalThis.fetch;
 	return {
 		anfragen,

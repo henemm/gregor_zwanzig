@@ -162,6 +162,29 @@ export function aufloesungPost(): <T = Json>(pfad: string, rumpf?: unknown) => P
 	};
 }
 
+/** Soll-Auswahl (Speicherformat) neuer Orte mit unveraenderter Vorlage (#3976): die Zeilen des
+ *  Vergleichs-Katalogs, deren Groesse die Vorlage einschaltet, in der Standardfolge der Mail. */
+export function vorlagenAuswahlVergleich(vorlageId: string): { metric_id: string; aggregation: string }[] {
+	const an = live().templates.find((t) => t.id === vorlageId)!.ampel.metrics as Record<string, { enabled?: boolean }>;
+	const katalog = liveVergleichsKatalog();
+	return (katalog.default_order as string[])
+		.map((key) => katalog.metrics.find((m: Json) => m.key === key))
+		.filter((m) => an[m.metric_id]?.enabled === true)
+		.map((m) => ({ metric_id: m.metric_id, aggregation: m.aggregation }));
+}
+
+/** Netzgrenze der Ladewege des Reiters Wetter im Anlegen (#3976: auch „Mit Standardwerten speichern“ laedt so):
+ *  die echten Antworten des Python-Kerns; `undefined` = kein Ladeweg des Reiters. */
+export async function wetterLadeAntwort(url: string, rumpf?: unknown): Promise<Json | undefined> {
+	const pfad = new URL(url, 'http://gz.invalid').pathname;
+	if (pfad === '/api/compare/metrics') return liveVergleichsKatalog();
+	if (pfad === '/api/metrics') return live().metrics;
+	if (pfad === '/api/templates') return live().templates;
+	if (pfad === '/api/metric-presets') return [];
+	if (pfad === '/api/ampel/aufloesung') return aufloesungPost()(pfad, rumpf);
+	return undefined;
+}
+
 /** Ampel ohne offene (null) Grenzwerte — Python kopiert `None`, ein Spiegel darf sie weglassen. */
 export function ohneOffene(ampel: Json): Json {
 	const k = structuredClone(ampel);

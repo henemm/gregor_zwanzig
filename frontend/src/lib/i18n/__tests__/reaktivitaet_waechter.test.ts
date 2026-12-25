@@ -96,6 +96,11 @@ const AUSNAHMEN: { pfad: string; enthaelt: string; grund: string }[] = [
 	},
 	{
 		pfad: 'lib/components/compare-new/CompareNewEditor.svelte',
+		enthaelt: 'onStandardwerte = makeStandardwerteHandler()',
+		grund: 'liefert nur den Klick-Handler (kein Text); beim Klick laedt er den Groessen-Katalog (#3976), dessen Lader die Sprache erst dann liest'
+	},
+	{
+		pfad: 'lib/components/compare-new/CompareNewEditor.svelte',
 		// Trifft NUR die eigene Deklaration `vorlagenFelder` (Fund-Text: erste 90 Zeichen,
 		// reaktivitaet_scan.ts `ausschnitt`); der `$state`-Startwert `wiz` bleibt voll gescannt.
 		enthaelt: 'vorlagenFelder = untrack(() => (vorlage ? feldsatzAusVorlage(vorlage, locations, vorlageId',

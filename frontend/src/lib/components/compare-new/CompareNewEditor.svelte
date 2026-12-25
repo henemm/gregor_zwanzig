@@ -33,6 +33,8 @@
 	// Issue #2794 S3a Teil-PR 4a (AC-44/AC-45): Vorbelegung der Wertebereiche als reine
 	// Funktion (vorher ein unsichtbar gemounteter CorridorEditor), ein Effekt unten.
 	import { vergleichVorbelegung, type VergleichVorbelegung } from '../shared/wetter-tab/anlegeVorbelegung.ts';
+	import { vergleichVorlagenNutzlast } from '../shared/wetter-tab/wetterTabLaden.ts';
+	import { getCompareDefaultOrder } from '../shared/wetter-tab/compareDefaultOrder.ts';
 	import StandardwerteSpeichernKnopf from '$lib/components/shared/StandardwerteSpeichernKnopf.svelte';
 	import { api } from '$lib/api.js';
 	// Issue #2659 (i18n F10): Texte aus dem Katalog; Reiter/Anlege-Kette und Sperr-Hinweise
@@ -141,16 +143,22 @@
 	function handleKarteStand(k: KarteAnlegeStand) { karteStand = k; }
 	// #3198 (S4b-3): keine Profil-Wahl mehr; die angezeigte Vorlage kommt aus `wiz.vorlageId`.
 	// #3306 (AC-1, AC-7): der Vorschau-Entwurf der Karte trägt Orte und die Schalter des Feldsatzes.
+	// #3976: neue Orte ohne Eingabe geben keine Auswahl vor (der Reiter liest dann die Vorlage); eine Kopie,
+	// deren Quelle nie eine Auswahl gespeichert hat, zeigt wie die Quelle alle Groessen.
+	function auswahlFuerReiter() {
+		if (wetterAuswahl) return wetterAuswahl;
+		const keys = wiz.activeMetricKeys ?? (vorlage ? getCompareDefaultOrder() : null);
+		return keys ? toStoredActiveMetrics(keys, metrikKatalog) : undefined;
+	}
 	const wetterAbo = $derived({
 		location_ids: wiz.pickedIds,
 		hourly_enabled: wiz.hourlyEnabled,
 		display_config: {
 			telegram_style: wiz.telegramStyle,
-			...(wetterAuswahl
-				? { active_metrics: wetterAuswahl }
-				: wiz.activeMetricKeys
-					? { active_metrics: toStoredActiveMetrics(wiz.activeMetricKeys, metrikKatalog) }
-					: {}),
+			// Getter: der Reiter liest erst nach dem eigenen Katalog-Abruf, vorher ist die Standardfolge unbekannt.
+			get active_metrics() {
+				return auswahlFuerReiter();
+			},
 			ampel: wetterAmpel ?? { template: wiz.vorlageId }
 		},
 		official_alerts_enabled: wiz.officialAlertsEnabled,
@@ -336,12 +344,26 @@
 		return () => switchTab(id);
 	}
 
+	// #3976: hat der Reiter Wetter (noch) keine Auswahl gemeldet, wird sie vorher ergaenzt — „keine Auswahl“
+	// hiesse im Briefing „alle Groessen“. Scheitert das Laden, wirft es: kein POST, der Knopf bleibt waehlbar.
+	async function auswahlErgaenzen(): Promise<void> {
+		if (wetterAuswahl) return;
+		if (!vorlage) {
+			const nutzlast = await vergleichVorlagenNutzlast(api, wetterAbo, loadCompareSelectionEntries);
+			if (!wetterAuswahl) await handleWetterAnlegeStand(nutzlast); // sonst hat der Reiter inzwischen gemeldet
+		} else if (wiz.activeMetricKeys === null) {
+			await loadCompareSelectionEntries();
+			wiz.activeMetricKeys = getCompareDefaultOrder();
+		}
+	}
+
 	// ── Speichern (Issue #681 Create-Modus, seit #2727 lokal im Editor) ────────
 	// Legt das neue Preset via POST /api/compare/presets an und navigiert zum Hub.
 	// Ein Fehlschlag bleibt still (Verhalten unveraendert, Nebenbefund #1199).
 	async function speichereNeuenVergleich(): Promise<void> {
 		// Issue #3276 F002/F-ADV1: Rumpf-Bau und POST als eine getestete Funktion (keine Altschluessel).
 		try {
+			await auswahlErgaenzen();
 			const created = await legeVergleichAn(api, wiz, { ampel: wetterAmpel, auswahl: wetterAuswahl, karte: karteStand });
 			await goto('/compare/' + created.id);
 		} catch {
