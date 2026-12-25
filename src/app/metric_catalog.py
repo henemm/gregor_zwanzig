@@ -574,7 +574,7 @@ _METRICS: list[MetricDefinition] = [
         dp_field="snowfall_limit_m", category="precipitation",
         default_aggregations=("min", "max"),
         compact_label="SL", col_key="snow_limit", col_label="SnowL",
-        providers={"openmeteo": False, "geosphere": True},
+        providers={"openmeteo": True, "geosphere": True},
         # Issue #1391: MIN -- _compute_snowfall_limit() (weather_metrics.py)
         # rechnet das Minimum ueber die Segment-Stunden (kanonische Trip-Regel).
         summary_fields={"min": "snowfall_limit_m"},

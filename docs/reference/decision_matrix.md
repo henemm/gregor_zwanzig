@@ -36,6 +36,14 @@ ohne Temperatur oder ohne Wettercode ändert sich nichts, eine Art wird nie neu
 angelegt. **`wmo_code` ist nach dem Abruf deshalb nicht mehr der Rohcode der
 Quelle**, auch nicht in MCP- und Vergleichsausgabe.
 
+**Schneefallgrenze (`snowfall_limit_m`, #3941):** Open-Meteo liefert die stündliche Größe
+`snowfall_height` (Parameter in `PROBE_PARAMS` und Abrufliste, Zuordnung in `_PARAM_TO_FIELD`).
+Sie kommt nur aus dem DWD-ICON-Endpunkt (`icon_d2`, `icon_eu`, auch Korsika); die übrigen
+Modelle liefern `null`. Fehlt sie im Hauptmodell, füllt der Lückenfüller (WEATHER-05b) aus ICON
+nach, ohne vorhandene Werte zu überschreiben. Ein Verfügbarkeits-Cache ohne `snowfall_height`
+bei allen Modellen gilt als veraltet und wird neu geprobt. Außerhalb der ICON-Abdeckung bleibt
+die Größe leer („–“). GeoSphere (`snowlmt`) bleibt Totalausfall-Weg.
+
 ## Fallback-Kette (in dieser Reihenfolge)
 
 | Stufe | Was | Wo im Code | Referenz |
@@ -413,3 +421,5 @@ sich weiterhin gebietsweise.
   siehe ADR-0002 (superseded) und Git-Historie dieses Dokuments.
 - Metrik-Mapping der Provider: steht im jeweiligen Provider-Modul
   (`src/providers/*.py`), nicht mehr in separater Prosa-Referenz.
+- 2026-12-25 (#3941): Schneefallgrenze kommt im Normalbetrieb aus Open-Meteo `snowfall_height`
+  (ICON-Rückgriff), nicht mehr fest `None`; GeoSphere nur noch beim Totalausfall.
