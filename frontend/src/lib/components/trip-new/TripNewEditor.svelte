@@ -27,11 +27,6 @@
 	type WetterAnlegeNutzlast = ReturnType<typeof tripSpeicherPayload>;
 	import { anlegeKette } from '$lib/components/shared/subscriptionTabs';
 	import EditStagesPanelNew from '$lib/components/edit/EditStagesPanelNew.svelte';
-	// Issue #2794 S3a Teil-PR 4a (AC-43/AC-45): Vorbelegung der Wertebereiche als reine
-	// Funktion (vorher ein unsichtbar gemounteter CorridorEditor), ein Effekt unten.
-	import { erstelleTripVorbelegungsLauf } from '../shared/wetter-tab/anlegeVorbelegung.ts';
-	import { loadRouteExtraMetricDefs } from '$lib/components/shared/wetter-tab/compareMetricCatalogLoader';
-	import type { RouteMetricDef } from '$lib/components/shared/wetter-tab/corridorEditorState';
 	import Infobox from '$lib/components/molecules/Infobox.svelte';
 	import Sheet from '$lib/components/mobile/Sheet.svelte';
 	import MBtn from '$lib/components/mobile/MBtn.svelte';
@@ -39,7 +34,7 @@
 	import MField from '$lib/components/mobile/MField.svelte';
 	import Toast from '$lib/components/mobile/Toast.svelte';
 	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import type { Trip, ReportConfig, WeatherConfigMetric, Stage, Waypoint, Tempo, Corridor, Ampel } from '$lib/types';
+	import type { Trip, ReportConfig, WeatherConfigMetric, Stage, Waypoint, Tempo, Ampel } from '$lib/types';
 	import {
 		type TabId,
 		type CreateTripState,
@@ -132,26 +127,10 @@
 	// Zustellung, amtliche Warnungen der Reiter Wetter (#3962: ohne den alten Alarme-Block).
 	// Fliesst bewusst NICHT in stubTrip ein (neue trip-Referenz je Klick = Effekt-Schleife).
 	let alarm = $state<CreateTripAlarmState>(initialCreateTripAlarmState());
-	// Issue #2277 S2a — Wertebereiche-Schatten-State (Anlege-Vorbelegung, #2794 S3a
-	// Teil-PR 4a: aus anlegeVorbelegung.ts statt aus dem CorridorEditor). Fliesst bewusst
-	// NICHT in stubTrip ein (dieselbe Effekt-Schleifen-Gefahr wie beim Alarm-Schatten-State oben).
-	let corridors = $state<Corridor[]>([]);
 	// #2521 S3: Voraussetzung fuer „Mit Standardwerten speichern" (defaultsBereit):
 	// Metrik-Katalog geladen UND Standardauswahl vom Wetter-Metriken-Reiter
 	// gemeldet (gesetzt in handleWeatherMetricsChange).
 	let catalogLoaded = $state(false);
-	// #2347 S4 (AC-20, Race): die Wertebereiche-Vorbelegung wartet zusaetzlich auf
-	// den Zusatz-Katalog (routeExtraDefs). Erst wenn sie gelaufen ist (gesetzt in
-	// handleVorbelegungFertig), traegt „Mit Standardwerten speichern" dieselben
-	// Korridore wie der durchgeklickte Trip.
-	let wertebereicheVorbelegt = $state(false);
-	// #2794 S3a Teil-PR 4a: Zusatz-Metriken der Vorbelegung (geteilter Promise-Cache wie
-	// im Reiter Wetter). Scheitert der Abruf, gelten die fest verdrahteten Startwerte (`[]`)
-	// — wie vorher im CorridorEditor; `null` = noch nicht geladen.
-	let routeExtraDefs = $state<RouteMetricDef[] | null>(null);
-	onMount(() => {
-		loadRouteExtraMetricDefs().then((d) => { routeExtraDefs = d; }).catch(() => { routeExtraDefs = []; });
-	});
 	// Issue #3196 — Fortbewegung + Grundtempo; neuer Trip startet zu Fuß mit 4 km/h.
 	let selectedTempo = $state<Tempo>({ ...STANDARD_TEMPO });
 	// Issue #3197 (AC-6, wie im Bearbeiten): Wechsel der Fortbewegung verwirft die
@@ -217,9 +196,7 @@
 	// #2521 S3: eigenes Gate des Standardwerte-Knopfs (Bestandsknopf bleibt an `ready`).
 	const standardwerteFrei = $derived(canFinishMitStandardwerten({
 		pflichtErfuellt: name.trim().length > 0 && !!startDate && etDone,
-		// Ohne aktive Metrik gibt es nichts vorzubelegen (der Vorbelegungs-Lauf wartet
-		// dann) — sonst bliebe der Knopf dauerhaft gesperrt.
-		defaultsBereit: catalogLoaded && (wertebereicheVorbelegt || weatherMetrics.length === 0),
+		defaultsBereit: catalogLoaded,
 		bestandFrei: ready,
 	}));
 	const gpxCount = $derived(stages.filter(s => s.gpx !== null).length);
@@ -483,31 +460,6 @@
 		handleDayWindowChange({ day_window_start_hour: rc.day_window_start_hour, day_window_end_hour: rc.day_window_end_hour });
 	}
 
-	// ── Wertebereiche-Vorbelegung beim Anlegen (Issue #2277 S2a, #2794 S3a Teil-PR 4a) ──
-	// Muster handleChannelsChange: reine Uebernahme, kein Inhaltsgleichheits-
-	// Guard noetig (corridors fliesst nicht in stubTrip zurueck).
-	function handleCorridorsChange(c: Corridor[]) { corridors = [...c]; }
-	// #2347 S4 (AC-20, Race): Vorbelegung gelaufen (mit oder ohne Zeilen) — erst
-	// jetzt gibt der Standardwerte-Knopf frei (defaultsBereit).
-	function handleVorbelegungFertig() { wertebereicheVorbelegt = true; }
-	// AC-43/AC-45: EIN Lauf je Editor-Instanz — wartet auf Zusatz-Katalog und gemeldete
-	// Metrik-Auswahl, meldet dann genau einmal erst die Korridore, dann „fertig" (auch ohne
-	// Vorbelegung). Ein Mobil/Desktop-Wechsel belegt nicht erneut vor. Der Lauf entsteht
-	// erst im Effekt (nicht als Skript-Konstante): die Zeilen tragen sprachabhaengige
-	// Namen und werden so zum Zeitpunkt der Vorbelegung gebaut (Reaktivitaets-Waechter).
-	let vorbelegungsLauf: ReturnType<typeof erstelleTripVorbelegungsLauf> | null = null;
-	$effect(() => {
-		const extraDefs = routeExtraDefs;
-		const metrics = weatherMetrics;
-		untrack(() => {
-			const lauf = (vorbelegungsLauf ??= erstelleTripVorbelegungsLauf({
-				onCorridors: (c: Corridor[]) => handleCorridorsChange(c),
-				onFertig: () => handleVorbelegungFertig()
-			}));
-			lauf.versuchen({ extraDefs, metrics, vorhandeneCorridors: corridors });
-		});
-	});
-
 	// ── Reiter Zustellung im Anlegen (#3332, D1 von #3307) ─────────────────────
 	// Der Editor haelt den gemeldeten Stand (ueberlebt Neuaufbau Desktop/Mobil und Schrittwechsel,
 	// zurueck als `zustellungStart`) und mischt ihn per Read-Modify-Write (`mitZustellung`) in
@@ -557,7 +509,6 @@
 				// (Koerper bitgleich zu vorher); der Stand des Reiters Zustellung steckt schon in `reportConfig`.
 				reportConfig: ergaenzeStandardwerteReportConfig(reportConfig),
 				alarm,
-				corridors,
 				tempo: selectedTempo,
 				ampel: wetterAmpel,
 				// C3: derselbe Eigentuemer wie official_warnings.enabled (ueber `alarm`), AC-20.
@@ -928,9 +879,7 @@
 		</div>
 		{/if}
 
-		<!-- Issue #2794 S3a Teil-PR 4a: die Wertebereiche-Vorbelegung laeuft als Effekt im
-		     Skript (anlegeVorbelegung.ts); der frueher unsichtbar gemountete CorridorEditor
-		     ist entfernt. Im Schritt Wetter steht der WetterTab. -->
+		<!-- Im Schritt Wetter steht der WetterTab. -->
 		{#if !isMobileViewport}
 		<div style:display={activeTab === 'wetter' ? '' : 'none'}>
 			<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
@@ -1154,8 +1103,7 @@
 			</div>
 			{/if}
 
-			<!-- Mobil: im Schritt Wetter steht der WetterTab (XOR zum Desktop-Zweig oben);
-			     die Vorbelegung laeuft unabhaengig von der Breite im Skript (#2794 Teil-PR 4a). -->
+			<!-- Mobil: im Schritt Wetter steht der WetterTab (XOR zum Desktop-Zweig oben). -->
 			{#if isMobileViewport}
 			<div style:display={activeTab === 'wetter' ? '' : 'none'}>
 				<WetterTab context="route" trip={wetterAnlegeTrip} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />

@@ -31,8 +31,6 @@ import { aufgeloestVon, aufloesungPost, live, REPO, vorlagenAuswahlVergleich } f
 import { toCompareSelectionEntries } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
 import { STANDARD_VORLAGE } from '../../shared/wetter-tab/ampelModell.ts';
-import { vergleichVorbelegung } from '../../shared/wetter-tab/anlegeVorbelegung.ts';
-import { buildCompareMetricDefs } from '../../shared/wetter-tab/compareMetricCatalogLoader.ts';
 import {
 	buildNewComparePresetPayload,
 	buildComparePresetSavePayload,
@@ -287,16 +285,8 @@ describe('AC-7: Bearbeiten behaelt das gespeicherte profil', () => {
 	});
 });
 
-// ── AC-8: Wertebereiche-Vorbelegung bleibt „Allgemein“, unabhaengig von der Vorlage ───────
-describe('AC-8: Vorbelegung der Wertebereiche folgt der Vorlage nicht', () => {
-	test('vergleichVorbelegung mit vorlageId „wintersport“ == Vorbelegung des Standard-Feldsatzes (Allgemein)', () => {
-		const defs = buildCompareMetricDefs(KATALOG_ANTWORT);
-		const std = vergleichVorbelegung(compareFeldsatzStandard() as never, defs);
-		assert.ok(std && std.corridors.length > 0, 'Messaufbau: Allgemein belegt nichts vor');
-		const winter = vergleichVorbelegung({ ...compareFeldsatzStandard(), vorlageId: 'wintersport' } as never, defs);
-		assert.deepEqual(winter, std);
-	});
-});
+// AC-8 (Vorbelegung der Wertebereiche) ist mit #3982 entfallen: neue Orte tragen keine Altwerte mehr,
+// auch nicht nach dem Wechsel der Vorlage (orte_anlegen_vorlage_3976.test.ts).
 
 // ── AC-1/AC-2: keine Profil-Kacheln, kein Profil-Knopf (Desktop + Mobil, DE + EN) ─────────
 describe('AC-1/AC-2: gerenderter Anlege-Editor ohne Profil-Auswahl', async () => {

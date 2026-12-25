@@ -3025,8 +3025,8 @@ oder `archived_at` gesetzt); zusätzlich `end_date` gesetzt und `< heute`.
 - `ideal_ranges` und `metric_alert_levels`: **Altfelder ohne Wirkung**
   (ADR-0106; `metric_alert_levels` seit #3960). Es gibt keine Bedienstelle mehr;
   Bewertung und Alarm folgen allein `display_config.ampel`. Bestandswerte bleiben
-  beim Speichern erhalten; `/compare/new` schreibt noch eine wirkungslose
-  Vorbelegung (`wetter-tab/anlegeVorbelegung.ts`).
+  beim Speichern erhalten, auch in einer Kopie (`/compare/new?from=<id>`). Neue Orte
+  tragen beide Felder seit #3982 nicht mehr.
 - **Entfallen seit #3277:** die früheren Felder `hourly_metrics`, `hourly_metric_formats`, `outlook_metrics` und `outlook_metric_formats` (Stundenverlauf und 3-Tages-Ausblick je Abo). Sie werden nicht mehr geschrieben oder gelesen und beim Laden entfernt (`ALTFELDER` in `src/app/loader.py`). Auswahl, Reihenfolge und Roh/Einfach für Stundenverlauf (`rows[].formats.hourly`) und Ausblick (`rows[].formats.outlook`, `outlook_reports`) stehen in der Tabelle `display_config.placements` (ADR-0124, Abschnitt „Tabelle … `display_config.placements`“). Gültig bleiben `hourly_enabled` (Top-Level) und die Katalog-Regeln für den Stundenverlauf (`src/output/renderers/compare_hourly_metric_ids.py`, z. B. `sunshine` ohne eigene Spalte).
 - `outlook_metrics` (**entfallen seit #3277**, nur noch Historie): war die Ausblick-Auswahl je Abo, geschrieben von Trip (ADR-0055) und Orten, im Kennungsformat `string[]` (`["temperature", "gust"]`, #1848 A2), die Paar-Altform (ADR-0037) war lesbar. Heute steht die Ausblick-Auswahl in der Spalte Ausblick der Tabelle `display_config.placements`; der Auflöser `compare_outlook_metric_ids.py` liest die Paar-Altform weiterhin.
 - `output_layout`: opaque (zukünftig) — Spalten-Reihenfolge, Formatierung per Kanal
@@ -5162,8 +5162,8 @@ die Python-`RiskEngine` — künftige Single Source of Truth der Cockpit-Risiko-
 > **Altfeld ohne Wirkung (ADR-0106).** Der Reiter „Wertebereiche“ und sein Editor sind entfallen
 > (ADR-0109, #2794). Weder `notify` (seit #1460 T1) noch `mark` (seit #2792 S1c-4b) wird
 > ausgewertet; Farbe und Alarm kommen allein aus `display_config.ampel` (§11 „Profil-Ampel“). Das
-> Feld bleibt für Trip und Orte gespeichert und wird beim Speichern erhalten; beim Anlegen schreibt
-> das Frontend noch eine wirkungslose Vorbelegung (`wetter-tab/anlegeVorbelegung.ts`).
+> Feld bleibt für Trip und Orte gespeichert und wird beim Speichern erhalten; neu Angelegtes trägt
+> seit #3982 `corridors: []` (Ausnahme: eine Kopie von Orten übernimmt die Werte der Quelle).
 
 Ursprung (#1231): eine gemeinsame, additive Struktur für Trip-Alert-Schwellwerte (`AlertRule`,
 Section 22) und Compare-Idealbereiche (`display_config["ideal_ranges"]`, Section 16).

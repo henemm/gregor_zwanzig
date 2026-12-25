@@ -5,9 +5,7 @@
 	// Struktureller Spiegel von trip-new/TripNewEditor.svelte (#622): eigene
 	// Anlege-Shell je Domäne (ADR-0029), zusammengesetzt aus den GETEILTEN
 	// Organismen (Step2Orte, WetterTab, ZustellungTab;
-	// Stundenverlauf/Ausblick seit #3276 nur in „Was steht wo“). Die Wertebereiche-Vorbelegung
-	// ist seit #2794 S3a Teil-PR 4a eine reine Funktion (shared/wetter-tab/anlegeVorbelegung.ts).
-	// Reine Freischalt-Logik
+	// Stundenverlauf/Ausblick seit #3276 nur in „Was steht wo“). Reine Freischalt-Logik
 	// im geteilten Kern shared/anlegeLockEngine.ts (#2277 S4). Lokaler Feldsatz `wiz` ($state, #2727), EIN POST bei
 	// „Briefing aktivieren" über die lokale Funktion speichereNeuenVergleich() — kein Backend-Change.
 	//
@@ -30,9 +28,6 @@
 	import type { KarteAnlegeStand } from '../shared/wetter-tab/wasStehtWoSpeicherung.ts';
 	import { feldsatzAusVorlage } from './compareNewVorlage.ts';
 	import type { CompareMetricDef } from '$lib/components/shared/wetter-tab/corridorEditorState';
-	// Issue #2794 S3a Teil-PR 4a (AC-44/AC-45): Vorbelegung der Wertebereiche als reine
-	// Funktion (vorher ein unsichtbar gemounteter CorridorEditor), ein Effekt unten.
-	import { vergleichVorbelegung, type VergleichVorbelegung } from '../shared/wetter-tab/anlegeVorbelegung.ts';
 	import { vergleichVorlagenNutzlast } from '../shared/wetter-tab/wetterTabLaden.ts';
 	import { getCompareDefaultOrder } from '../shared/wetter-tab/compareDefaultOrder.ts';
 	import StandardwerteSpeichernKnopf from '$lib/components/shared/StandardwerteSpeichernKnopf.svelte';
@@ -390,43 +385,13 @@
 		}
 	}
 
-	// ── Wertebereiche-Vorbelegung beim Anlegen (#2794 S3a Teil-PR 4a, AC-44/AC-45) ──
-	// Dieselbe Kette und dasselbe Prefill-Profil wie vorher der unsichtbar gemountete
-	// CorridorEditor: beim Betreten des Schritts Wetter, sobald der Vergleichs-Katalog
-	// geladen ist, und nur, solange die Wertebereiche leer sind (Nutzereingaben und
-	// Vorlagen-Werte bleiben). `vergleichVorbelegung` ist rein; geschrieben wird hier.
-	function uebernimmVorbelegung(v: VergleichVorbelegung) {
-		wiz.corridors = v.corridors;
-		wiz.idealRanges = v.idealRanges;
-		wiz.activeMetricKeys = v.activeMetricKeys;
-		wiz.metricAlertLevels = v.metricAlertLevels;
-	}
-	// EIN Effekt je Editor-Instanz (auch beim Mobil/Desktop-Wechsel): ein zweiter Lauf
-	// findet nicht-leere Wertebereiche vor und liefert `null` — keine Doppel-Vorbelegung.
-	$effect(() => {
-		if (activeTab !== 'wetter' || !standardwerteKatalog) return;
-		const katalog = standardwerteKatalog;
-		untrack(() => {
-			const v = vergleichVorbelegung(wiz, katalog);
-			if (v) uebernimmVorbelegung(v);
-		});
-	});
-
 	// ── „Mit Standardwerten speichern" (#2521 S3) ──────────────────────────────
-	// Wertebereiche wie beim unveraenderten Besuch des Schritts Wetter vorbelegen
-	// (dieselbe reine Funktion wie der Effekt oben), ausser der Nutzer hat den
-	// Schritt schon besucht — dann gelten dessen Werte. Danach derselbe
-	// Speicherweg wie „Briefing aktivieren".
+	// Derselbe Speicherweg wie „Briefing aktivieren".
 	function makeStandardwerteHandler() {
 		return async function doStandardwerte() {
 			if (!standardwerteFrei || activating || !standardwerteKatalog) return;
 			activating = true;
 			try {
-				// #2794 S3a: die Wertebereiche stehen im Schritt Wetter (vorher eigener Reiter).
-				if (!metrikenVisited) {
-					const v = vergleichVorbelegung(wiz, standardwerteKatalog);
-					if (v) uebernimmVorbelegung(v);
-				}
 				await speichereNeuenVergleich();
 			} finally {
 				activating = false;
@@ -549,9 +514,7 @@
 	{:else if activeTab === 'wetter'}
 		{#if !isMobileViewport}
 			<!-- Issue #2794 S3a Teil-PR 3 (AC-38): Schritt Wetter = WetterTab (createMode, ohne
-			     PUT — gespeichert wird erst per „Briefing aktivieren", ein POST). Die
-			     Wertebereiche-Vorbelegung (wiz.corridors/idealRanges) laeuft seit Teil-PR 4a
-			     als Effekt im Skript (anlegeVorbelegung.ts), ohne versteckten CorridorEditor. -->
+			     PUT — gespeichert wird erst per „Briefing aktivieren", ein POST). -->
 			<WetterTab context="vergleich" preset={wetterAbo} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
 		{/if}
 		<div class="ce-cta-foot" style:max-width="1100px">

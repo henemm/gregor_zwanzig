@@ -423,7 +423,7 @@ test.describe('Anlege-Ablauf (Desktop 1280)', () => {
 				}
 				expect(rumpf.name).toBe(name);
 				expect(AN_SEL[kind].metrikImRumpf(rumpf), 'AN-6: Metrik-Auswahl fehlt im POST').toBe(!warAn);
-				expect((rumpf.corridors as unknown[] | undefined)?.length ?? 0, 'AN-6: Wertebereiche fehlen im POST').toBeGreaterThan(0);
+				expect(rumpf.corridors, 'AN-6: alte Wertebereiche im POST (#3982)').toEqual([]);
 				expect(schwellen(rumpf).telegram, 'AN-6: Kanal-Stufe fehlt im POST').toBe('HIGH');
 				if (kind === 'vergleich') {
 					// #3276 AC-1: der Anlege-POST traegt keinen Stundenverlauf-Altschluessel mehr.
@@ -454,7 +454,7 @@ test.describe('Anlege-Ablauf (Desktop 1280)', () => {
 
 				const s = await stand(page.request, kind, id);
 				expect(AN_SEL[kind].metrikImRumpf(s), 'AN-6: Roundtrip verliert die Metrik-Auswahl').toBe(!warAn);
-				expect((s.corridors as unknown[] | undefined)?.length ?? 0, 'AN-6: Roundtrip verliert die Wertebereiche').toBeGreaterThan(0);
+				expect(s.corridors ?? [], 'AN-6: alte Wertebereiche gespeichert (#3982)').toEqual([]);
 				expect(schwellen(s).telegram, 'AN-6: Roundtrip verliert die Kanal-Stufe').toBe('HIGH');
 				if (kind === 'vergleich') {
 					// #3276: kein hourly_metrics-Roundtrip mehr (Stundenverlauf nur noch in „Was steht wo“).

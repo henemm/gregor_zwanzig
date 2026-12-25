@@ -189,10 +189,9 @@ describe('F001/F002: Vergleich anlegen — die Ampel ueberlebt den Reiterwechsel
 });
 
 // Fix-Loop 2, F-A1 (AC-20/AC-21/AC-37/AC-38): die uebrigen Felder des Rueckkanals am POST bzw.
-// dort, wo sie wirken. `wiz.activeMetricKeys` speist die Wertebereiche-Vorbelegung und damit
-// `corridors` im POST; die Vorbelegung selbst rechnet shared/wetter-tab/anlegeVorbelegung.ts
-// (eigene Tests, anlege_vorbelegung.test.ts), sie ist hier nicht ausgewertet.
+// dort, wo sie wirken.
 describe('F-A1 (Vergleich): Warnungen, Radar, Tagesfenster und Auswahl aus dem Reiter Wetter', () => {
+	// Titel ist Beleg in der Tabelle zu #3020 (rework_3020_rueckbau_waechter.test.ts): nicht umbenennen.
 	test('Warnungen aus, Radar an, Tagesfenster 6–21, eine Metrik entfernt ⇒ POST und Wertebereiche-Auswahl folgen; Remount behaelt alles', async () => {
 		const ed = await editor();
 		const wt1 = await wetterTabMontieren(ed);
@@ -204,12 +203,10 @@ describe('F-A1 (Vergleich): Warnungen, Radar, Tagesfenster und Auswahl aus dem R
 		wt1.aendern({ ...Z.ohneMetrik(wt1.stand, weg), warnungenAn: false, radarAn: true, tagesfenster: { start: 6, end: 21 } });
 		await ed.fertig();
 
-		// Wertebereiche-Vorbelegung bekommt die neue Auswahl: sie liest `wiz.activeMetricKeys`
-		// (seit #2794 Teil-PR 4a direkt im Effekt des Editors, vorher ueber die Einbettung
-		// `{...corridorPropsAus(wiz)}` eines versteckten CorridorEditors).
+		// Der Feldsatz des Editors bekommt die neue Auswahl.
 		const keys = ed.u.wiz.activeMetricKeys as string[];
-		assert.ok(Array.isArray(keys) && keys.length > 0, `Wertebereiche bekommen keine Auswahl: ${JSON.stringify(keys)}`);
-		for (const k of wegSchluessel) assert.ok(!keys.includes(k), `entfernte Metrik ${k} steht noch in der Wertebereiche-Auswahl`);
+		assert.ok(Array.isArray(keys) && keys.length > 0, `Feldsatz bekommt keine Auswahl: ${JSON.stringify(keys)}`);
+		for (const k of wegSchluessel) assert.ok(!keys.includes(k), `entfernte Metrik ${k} steht noch im Feldsatz`);
 
 		const wt2 = await wetterTabMontieren(ed); // Reiterwechsel
 		assert.equal(wt2.stand.warnungenAn, false, 'Remount zeigt die Warnungen wieder an');

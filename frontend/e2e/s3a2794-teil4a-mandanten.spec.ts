@@ -1,20 +1,18 @@
 // E2E (Staging, nur /e2e-verify) — Issue #2794 S3a, Teil-PR 4a (Entfernen und Umzug).
 // Spec: docs/specs/modules/feat_2794_s3a_teil4_entfernen.md — AC-43 bis AC-46.
 //
-// Der Corridor-Editor lief bisher versteckt in den Anlege-Ketten und lieferte dort die
-// Vorbelegung der Wertebereiche (`corridors`). Seit 4a rechnet sie eine reine Funktion
-// (shared/wetter-tab/anlegeVorbelegung.ts) in genau einem `$effect` je Anlege-Editor.
-// Dieser Spec prueft das aus Nutzersicht, am echten Anlege-POST und am gespeicherten Objekt:
+// Umgestellt mit #3982 (docs/specs/fast/fix-3982-anlegen-ohne-altvorbelegung.md): das Anlegen
+// belegt keine alten Wertebereiche, Idealwerte und Empfindlichkeiten mehr vor. Dieser Spec prueft
+// das aus Nutzersicht, am echten Anlege-POST und am gespeicherten Objekt:
 //
-//   AC-43  Trip: Durchklicken UND „Mit Standardwerten speichern" tragen die vorbelegten
-//          `corridors`; ohne Wetter-Metriken wird der Standardwerte-Knopf trotzdem frei.
-//   AC-44  Orts-Briefing: Schritt Wetter verlassen und wieder betreten belegt nicht erneut vor —
-//          die einmal belegten Wertebereiche bleiben, wie sie sind.
-//   AC-45  Breitenwechsel Desktop ⇄ mobil waehrend des Anlegens: genau EIN Anlege-POST, jede
-//          Metrik genau einmal in `corridors`.
-//   AC-46  Zwei Nutzer: A legt Trip und Orts-Briefing mit geaenderten Grenzen an, B mit
-//          Standardwerten. Jedes Objekt traegt nur die Werte seines Nutzers, B sieht A's
-//          Objekte weder per API noch in seiner Liste.
+//   AC-43  Durchklicken UND „Mit Standardwerten speichern" speichern keine Altwerte und dieselbe
+//          Ampel; ohne Wetter-Metriken wird der Standardwerte-Knopf trotzdem frei.
+//   AC-44  Orts-Briefing: Schritt Wetter verlassen und wieder betreten — die geaenderte Grenze der
+//          Ampel bleibt, Altwerte entstehen nicht.
+//   AC-45  Breitenwechsel Desktop ⇄ mobil waehrend des Anlegens: genau EIN Anlege-POST.
+//   AC-46  (#3982 AC-7) Zwei Nutzer: A legt Trip und Orts-Briefing mit geaenderten Grenzen an, B
+//          mit Standardwerten. Jedes Objekt traegt nur die Werte seines Nutzers und keine Altwerte,
+//          keiner sieht die Objekte des anderen per API oder in seiner Liste.
 //
 // Dieselbe Pruefung fuer Trip (route) und Orts-Briefing (vergleich), wo das Verhalten gleich ist.
 //
@@ -103,12 +101,17 @@ async function grenzeAendern(page: Page, kind: HubKind): Promise<void> {
 	await zeile.getByTestId(WT.grenzenAendern(METRIK)).click();
 }
 
-const metrikenIn = (corridors: Json[]): string[] => corridors.map((c: Json) => String(c.metric));
+/** #3982: das Objekt traegt keine Altwerte (Trips fuehren `metric_alert_levels` weiter als leeres Feld, #3969). */
+function ohneAltwerte(o: Json, wo: string): void {
+	expect(o.corridors ?? [], `${wo}: alte Wertebereiche`).toEqual([]);
+	expect(o.display_config?.ideal_ranges ?? {}, `${wo}: alte Idealwerte`).toEqual({});
+	expect(o.display_config?.metric_alert_levels ?? {}, `${wo}: alte Empfindlichkeiten`).toEqual({});
+}
 const orangeVon = (o: Json): unknown => o?.display_config?.ampel?.metrics?.[METRIK]?.upper?.orange;
 
-// ── AC-43 / AC-45: Vorbelegung beim Anlegen, Desktop und mobil, je Art ──────────────────────
+// ── AC-43 / AC-45: Anlegen ohne Altwerte, Desktop und mobil, je Art ─────────────────────────
 for (const kind of HUB_KINDS) {
-	test(`AC-43/AC-45 (${kind}): Durchklicken mit Breitenwechsel — genau ein POST, corridors vorbelegt, keine Metrik doppelt`, async ({ page }) => {
+	test(`AC-43/AC-45 (${kind}): Durchklicken mit Breitenwechsel — genau ein POST, keine Altwerte`, async ({ page }) => {
 		const posts = postZaehler(page, kind);
 		await anlegenPflicht(page, kind, { name: name(kind, 'breite'), viewport: DESKTOP });
 		await schrittWetter(page, kind);
@@ -120,15 +123,11 @@ for (const kind of HUB_KINDS) {
 		const id = await anlegen(page, kind, ANLEGE_SEL[kind].abschluss(page));
 		expect(posts.length, 'AC-45: Anlege-POST nicht genau einmal').toBe(1);
 
-		const gesendet = posts[0].postDataJSON() as Json;
-		const corridors = (gesendet.corridors ?? []) as Json[];
-		expect(corridors.length, 'AC-43: Anlege-POST ohne vorbelegte Wertebereiche').toBeGreaterThan(0);
-		const metriken = metrikenIn(corridors);
-		expect(new Set(metriken).size, `AC-45: Metrik doppelt vorbelegt: ${metriken.join(', ')}`).toBe(metriken.length);
-		expect(metrikenIn((await lies(page.request, kind, id)).corridors ?? []).sort(), 'gespeichert = gesendet').toEqual([...metriken].sort());
+		ohneAltwerte(posts[0].postDataJSON() as Json, 'Anlege-POST');
+		ohneAltwerte(await lies(page.request, kind, id), 'gespeichert');
 	});
 
-	test(`AC-43 (${kind}): „Mit Standardwerten speichern" traegt dieselben corridors wie der durchgeklickte Weg`, async ({ page }) => {
+	test(`AC-43 (${kind}): „Mit Standardwerten speichern" speichert dieselbe Ampel wie der durchgeklickte Weg, beide ohne Altwerte`, async ({ page }) => {
 		await anlegenPflicht(page, kind, { name: name(kind, 'durch'), viewport: DESKTOP });
 		await durchklicken(page, kind);
 		const durch = await lies(page.request, kind, await anlegen(page, kind, ANLEGE_SEL[kind].abschluss(page)));
@@ -136,24 +135,26 @@ for (const kind of HUB_KINDS) {
 		await anlegenPflicht(page, kind, { name: name(kind, 'std'), viewport: DESKTOP });
 		const std = await lies(page.request, kind, await anlegen(page, kind, ANLEGE_SEL[kind].standardwerte(page)));
 
-		expect((std.corridors ?? []).length, 'AC-43: Standardwerte-Objekt ohne Wertebereiche').toBeGreaterThan(0);
-		expect(std.corridors, 'AC-43: Standardwerte und Durchklicken belegen verschieden vor').toEqual(durch.corridors);
+		ohneAltwerte(durch, 'durchgeklickt');
+		ohneAltwerte(std, 'Standardwerte');
+		expect(std.display_config?.ampel, 'Messaufbau: Ampel fehlt').toBeTruthy();
+		expect(std.display_config.ampel, 'AC-43: Standardwerte und Durchklicken speichern verschiedene Ampeln').toEqual(durch.display_config.ampel);
 	});
 }
 
-test('AC-43 (route, mobil): Standardwerte-Knopf in der unteren Leiste wird frei und traegt corridors', async ({ page }) => {
+test('AC-43 (route, mobil): Standardwerte-Knopf in der unteren Leiste wird frei, der Trip traegt keine Altwerte', async ({ page }) => {
 	await anlegenPflicht(page, 'route', { name: name('route', 'mobil'), mobil: true, viewport: MOBIL });
 	const knopf = page.locator('[data-testid="tn-mobile-footer"] [data-testid="tn-mobile-standardwerte"]');
 	const posts = postZaehler(page, 'route');
 	const trip = await lies(page.request, 'route', await anlegen(page, 'route', knopf));
 	expect(posts.length).toBe(1);
-	expect((trip.corridors ?? []).length, 'AC-43: mobiler Standardwerte-Trip ohne Wertebereiche').toBeGreaterThan(0);
+	ohneAltwerte(trip, 'mobiler Standardwerte-Trip');
 });
 
 test('AC-43 (route): ohne Wetter-Metriken wird „Mit Standardwerten speichern" trotzdem frei', async ({ page }) => {
 	await anlegenPflicht(page, 'route', { name: name('route', 'leer'), viewport: DESKTOP });
 	const reiter = await schrittWetter(page, 'route');
-	// Alle Metrik-Zeilen aus dem Briefing nehmen — danach ist nichts mehr vorzubelegen.
+	// Alle Metrik-Zeilen aus dem Briefing nehmen.
 	const entfernen = reiter.locator('[data-testid^="wetter-zeile-entfernen-"]:visible');
 	for (let i = 0; i < 60 && (await entfernen.count()) > 0; i++) await entfernen.first().click();
 	await expect(entfernen, 'Messaufbau: es stehen noch Metriken im Briefing').toHaveCount(0);
@@ -162,8 +163,8 @@ test('AC-43 (route): ohne Wetter-Metriken wird „Mit Standardwerten speichern" 
 	});
 });
 
-// ── AC-44: Orts-Briefing — Schritt verlassen und wieder betreten belegt nicht erneut vor ────
-test('AC-44 (vergleich): Schritt Wetter verlassen und wieder betreten — Wertebereiche bleiben, ein POST', async ({ page }) => {
+// ── AC-44: Orts-Briefing — Schritt verlassen und wieder betreten ────────────────────────────
+test('AC-44 (vergleich): Schritt Wetter verlassen und wieder betreten — Grenze bleibt, keine Altwerte, ein POST', async ({ page }) => {
 	const posts = postZaehler(page, 'vergleich');
 	await anlegenPflicht(page, 'vergleich', { name: name('vergleich', 'zurueck'), viewport: DESKTOP });
 	await grenzeAendern(page, 'vergleich');
@@ -172,15 +173,13 @@ test('AC-44 (vergleich): Schritt Wetter verlassen und wieder betreten — Werteb
 	await ANLEGE_SEL.vergleich.reiter(page, 'zustellung').click();
 	const preset = await lies(page.request, 'vergleich', await anlegen(page, 'vergleich', ANLEGE_SEL.vergleich.abschluss(page)));
 	expect(posts.length, 'AC-44: Anlege-POST nicht genau einmal').toBe(1);
-	const metriken = metrikenIn(preset.corridors ?? []);
-	expect(metriken.length, 'AC-44: Orts-Briefing ohne vorbelegte Wertebereiche').toBeGreaterThan(0);
-	expect(new Set(metriken).size, `AC-44: nach dem Zurueckgehen doppelt vorbelegt: ${metriken.join(', ')}`).toBe(metriken.length);
+	ohneAltwerte(preset, 'nach dem Zurueckgehen');
 	expect(orangeVon(preset), 'AC-44: die geaenderte Grenze ging beim Reiterwechsel verloren').toBe(A_WERT);
 });
 
 // ── AC-46: zwei Nutzer, Trip und Orts-Briefing ─────────────────────────────────────────────
 for (const kind of HUB_KINDS) {
-	test(`AC-46 (${kind}): A mit geaenderten Grenzen, B mit Standardwerten — jeder nur seine Werte, B sieht A nicht`, async ({ page, browser }) => {
+	test(`AC-46 / #3982 AC-7 (${kind}): A mit geaenderten Grenzen, B mit Standardwerten — jeder nur seine Werte, beide ohne Altwerte, keiner sieht den anderen`, async ({ page, browser }) => {
 		// Nutzer A (Login aus beforeEach): Grenze aendern, durchklicken, speichern.
 		await anlegenPflicht(page, kind, { name: name(kind, 'A'), viewport: DESKTOP });
 		await grenzeAendern(page, kind);
@@ -188,7 +187,7 @@ for (const kind of HUB_KINDS) {
 		const idA = await anlegen(page, kind, ANLEGE_SEL[kind].abschluss(page));
 		const vorherA = await lies(page.request, kind, idA);
 		expect(orangeVon(vorherA), 'Messaufbau: A hat die Grenze nicht gespeichert').toBe(A_WERT);
-		expect((vorherA.corridors ?? []).length, 'AC-43: A ohne vorbelegte Wertebereiche').toBeGreaterThan(0);
+		ohneAltwerte(vorherA, 'Nutzer A');
 
 		// Nutzer B: eigenes, bestaetigtes Konto in einem eigenen Browser-Kontext.
 		const gast = await browser.newContext({
@@ -206,8 +205,8 @@ for (const kind of HUB_KINDS) {
 			const idB = await anlegen(seiteB, kind, ANLEGE_SEL[kind].standardwerte(seiteB), false);
 			const objB = await lies(gast.request, kind, idB);
 
-			// B: eigene Vorbelegung, keine Werte von A.
-			expect((objB.corridors ?? []).length, 'AC-46: B ohne vorbelegte Wertebereiche').toBeGreaterThan(0);
+			// B: eigene Ampel aus der Vorlage, keine Altwerte, keine Werte von A.
+			ohneAltwerte(objB, 'Nutzer B');
 			expect(orangeVon(objB), 'AC-46: Grenze von A steht bei B').not.toBe(A_WERT);
 			expect(objB.id).not.toBe(idA);
 
@@ -217,8 +216,14 @@ for (const kind of HUB_KINDS) {
 			// B liest A's Objekt nicht, es steht nicht in B's Liste — und umgekehrt.
 			const fremd = await gast.request.get(`${LISTE[kind]}/${idA}`);
 			expect([403, 404], `B liest A's Objekt: HTTP ${fremd.status()}`).toContain(fremd.status());
-			expect(JSON.stringify(await (await gast.request.get(LISTE[kind])).json()), 'AC-46: A in B-Liste').not.toContain(idA);
-			expect(JSON.stringify(await (await page.request.get(LISTE[kind])).json()), 'AC-46: B in A-Liste').not.toContain(idB);
+			const fremdB = await page.request.get(`${LISTE[kind]}/${idB}`);
+			expect([403, 404], `A liest B's Objekt: HTTP ${fremdB.status()}`).toContain(fremdB.status());
+			const listeB = JSON.stringify(await (await gast.request.get(LISTE[kind])).json());
+			const listeA = JSON.stringify(await (await page.request.get(LISTE[kind])).json());
+			expect(listeB, 'Messaufbau: B sieht sein eigenes Objekt nicht').toContain(idB);
+			expect(listeA, 'Messaufbau: A sieht sein eigenes Objekt nicht').toContain(idA);
+			expect(listeB, 'AC-46: A in B-Liste').not.toContain(idA);
+			expect(listeA, 'AC-46: B in A-Liste').not.toContain(idB);
 		} finally {
 			await gast.request.post('/api/auth/account/delete', { data: { password: kennwort } }).catch(() => {});
 			await gast.close();

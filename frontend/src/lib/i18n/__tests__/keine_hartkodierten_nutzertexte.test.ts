@@ -446,9 +446,9 @@ describe('TypeScript-Ratsche (F11, AC-6)', () => {
 		const ts = scanneVerzeichnis(SRC).filter(
 			(e) =>
 				e.pfad.endsWith('.ts') &&
-				(e.pfad.startsWith('lib/components/shared/layout-tab/') || /^lib\/components\/shared\/wetter-tab\/(corridorEditorState|compareMetricCatalogLoader|wertebereicheVergleichSpeicherung|anlegeVorbelegung)\.ts$/.test(e.pfad) || e.pfad === 'lib/components/shared/mailInhaltKonstanten.ts' || e.pfad.startsWith('routes/gpx-upload/'))
+				(e.pfad.startsWith('lib/components/shared/layout-tab/') || /^lib\/components\/shared\/wetter-tab\/(corridorEditorState|compareMetricCatalogLoader|wertebereicheVergleichSpeicherung)\.ts$/.test(e.pfad) || e.pfad === 'lib/components/shared/mailInhaltKonstanten.ts' || e.pfad.startsWith('routes/gpx-upload/'))
 		);
-		for (const p of ['layout-tab/ltChannels.ts', 'wetter-tab/corridorEditorState.ts', 'wetter-tab/wertebereicheVergleichSpeicherung.ts', 'wetter-tab/anlegeVorbelegung.ts', 'mailInhaltKonstanten.ts'])
+		for (const p of ['layout-tab/ltChannels.ts', 'wetter-tab/corridorEditorState.ts', 'wetter-tab/wertebereicheVergleichSpeicherung.ts', 'mailInhaltKonstanten.ts'])
 			assert.ok(ts.some((e) => e.pfad === `lib/components/shared/${p}`), p);
 		assert.ok(ts.some((e) => e.pfad === 'routes/gpx-upload/gpxTrip.ts'), 'routes/gpx-upload/gpxTrip.ts');
 		assert.deepEqual(ts.filter((e) => e.treffer.length > 0).map((e) => `${e.pfad}: ${e.treffer.map((t) => t.text).join(' | ')}`), []);
