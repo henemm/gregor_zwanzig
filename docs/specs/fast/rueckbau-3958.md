@@ -6,6 +6,7 @@ updated: 2026-12-26
 status: draft
 version: "1.0"
 tags: [rueckbau, alarm, weather_change_detection]
+supersedes: []
 ---
 
 # Rückbau: from_display_config und from_trip_config (#3958)
