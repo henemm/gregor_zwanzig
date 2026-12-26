@@ -1,0 +1,52 @@
+{
+  "verified_commit": "b762275ee965a97bf5794c2f875c69a92d536166",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "mail:compare",
+      "evidence": "Kern-Test tests/tdd/test_orte_mail_uebersicht_breite.py DE+EN gruen (1 Ort: kein min-width, kein Scroll-Hinweis); lokal gerendert, nicht auf Staging zugestellt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "mail:compare",
+      "evidence": "Kern-Tests fuer 2/3/4 Orte gruen: min-width 140+130n, Hinweis bleibt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "mail:compare",
+      "evidence": "Chromium-393px-Render-Test lokal gruen (1 und 3 Orte)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "OFFEN",
+      "url": "mail:compare",
+      "evidence": "Teilweise: auf Staging b762275ee nur die 3-Orte-Mail zugestellt, DE (GZM 260248-6742a457) und EN (GZM 260249-205b7c72), email_spec_validator Exit 0. NICHT gemessen: Zustellung mit 1 Ort und 393-pt-Bilder der zugestellten Mail; laut Spec nachgelagert, folgt per Server-Sitzung vor Issue-Close",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T02:50:32.532255+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging b762275ee: 3-Orte-Mail DE+EN zugestellt, Validator Exit 0; AC-1..3 lokal per Kern-/Chromium-Test; AC-4 (1 Ort, 393-pt-Bilder) offen, nachgelagert",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging b762275ee: 3-Orte-Mail DE+EN zugestellt, Validator Exit 0; AC-1..3 lokal per Kern-/Chromium-Test; AC-4 (1 Ort, 393-pt-Bilder) offen, nachgelagert",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T02:50:32.532255+00:00"
+    }
+  }
+}
