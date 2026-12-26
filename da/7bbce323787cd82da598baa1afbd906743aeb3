@@ -1,0 +1,59 @@
+{
+  "verified_commit": "da7bbce323787cd82da598baa1afbd906743aeb3",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail compare de/en",
+      "evidence": "Orte-Mail auf Staging (da7bbce) in DE und EN echt zugestellt, email_spec_validator Exit 0. Totalausfall der Sonnen-Grundlage ist auf Staging nicht herstellbar (echte Provider liefern Daten); Verhalten je Kanal lokal belegt in tests/test_3902_orte_nullwerte.py.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging mail trip+compare de/en",
+      "evidence": "Sonnenrechnung mit Daten unveraendert; Trip- und Orte-Mail auf Staging DE/EN Validator Exit 0, Bestandstests Sonnenstunden gruen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging mail compare de/en",
+      "evidence": "Orte-Mail ohne Absturz zugestellt und validiert; Neuschnee ohne Wert statt 0 lokal ueber comparison_engine-Pfad belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging mail trip+compare de/en",
+      "evidence": "Trip- und Orte-Mail auf Staging DE/EN gruen; Tiefstwert 2100 m bei 2100-2700 m lokal in beiden Pfaden belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail trip de/en",
+      "evidence": "Trip-Briefing auf Staging DE/EN briefing_mail_validator Exit 0, kein Absturz; Luecken ohne Sonnen-Grundlage lokal belegt.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T01:57:08.628164+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Orte-Mail auf Staging da7bbce in DE und EN zugestellt und validiert; AC-1 bis AC-5 lokal per Verhaltenstests belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Orte-Mail auf Staging da7bbce in DE und EN zugestellt und validiert; AC-1 bis AC-5 lokal per Verhaltenstests belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T01:57:08.628164+00:00"
+    }
+  }
+}
