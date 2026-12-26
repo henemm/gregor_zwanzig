@@ -759,7 +759,7 @@ Lawinenlagebericht als eigenstaendiges Datenobjekt (nicht Teil von NormalizedTim
 | pressure_avg_hpa      | float \| None        | Durchschnittlicher Luftdruck [hPa]               |
 | wind_chill_min_c      | float \| None        | Minimale gefühlte Temperatur [°C]                |
 | snow_depth_cm         | float \| None        | Schneehöhe [cm] (optional, Winter)               |
-| freezing_level_m      | int \| None          | Nullgradgrenze [m] (optional, Winter)            |
+| freezing_level_m      | int \| None          | Nullgradgrenze [m] (optional, Winter); Segment-Tageswert ist der **Tiefstwert** (MIN, #3902), kein Mittel |
 | snowfall_limit_m      | int \| None          | Schneefallgrenze [m] — MIN über das Segment (#1391); nur gerundete Werte > 0 zählen, sonst `None` (kein Wert, #3936) |
 | thunder_onset_utc     | datetime \| None     | **Beginn** des Gewitters (#1468): erste Stunde **im Tagesfenster** mit Gewitterstufe ≥ `LOW`, als naiver UTC-Zeitstempel (Hausnorm `src/utils/timezone.py`), **keine** Stundenzahl. `None`, wenn im Fenster kein Gewitter auftritt — ebenso bei Wetter-Ankern aus der Zeit vor #1468 (additives Feld, alte Anker laden unverändert). Maßgeblich ist das **für die Tour konfigurierte** Tagesfenster (`day_window_start_hour`/`day_window_end_hour`), damit Alarm und Briefing dieselbe Uhrzeit nennen |
 | precip_heavy_onset_utc | datetime \| None    | **Beginn** des Starkregens (#1468), gleiche Semantik: erste Stunde im Tagesfenster mit einer Regenintensität ≥ 4,0 mm/h (dieselbe Schwelle wie `radar_service.INTENSITY_HEAVY`). Datenquelle ist `precip_rate_mmph`, wo der Provider sie liefert (Geosphere), sonst der Stundenwert `precip_1h_mm` (Open-Meteo führt keine Rate) — bei 1-Stunden-Auflösung dieselbe Zahl |
@@ -770,7 +770,7 @@ Lawinenlagebericht als eigenstaendiges Datenobjekt (nicht Teil von NormalizedTim
 | uv_index_max          | float \| None        | Max. UV-Index                                    |
 | snow_new_sum_cm       | float \| None        | Neuschnee-Summe [cm]                             |
 | dominant_wmo_code     | int \| None          | Schwerster WMO-Code im Segment                   |
-| sunny_hours           | float \| None        | Sonnenstunden [h] (#347) — **Go-Struct heißt abweichend `sunny_hours_h`** |
+| sunny_hours           | float \| None        | Sonnenstunden [h] (#347); `None` (ohne Wert, nie 0), wenn keine Stunde Direktstrahlung (DNI) oder Bewölkung trägt (#3902) — **Go-Struct heißt abweichend `sunny_hours_h`** |
 | aggregation_config    | dict[str, str]       | Metadata: Aggregations-Funktionen pro Metrik     |
 
 Go-Spiegel `internal/model/segment.go::SegmentWeatherSummary` (alle `omitempty`): `temp_min_c`,
@@ -5415,6 +5415,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-26: Issue #3902 (Spec `docs/specs/fast/orte_nullwerte.md`) — Fehlende Werte sind „ohne Wert“, nie 0: `sunny_hours` ist `None`, wenn keine Stunde DNI oder Bewölkung trägt; `snow_new_cm` im Orte-Vergleich ist `None`, wenn kein Neuschneewert kommt. `freezing_level_m` als Segment-Tageswert ist der Tiefstwert (MIN) statt des Mittels. Keine Feld- oder Schlüsseländerung; die Werte ändern sich nur dort, wo vorher 0 bzw. Mittel stand.
 - 2026-12-25: Issue #2875 (Spec `docs/specs/fast/alarm-vorschau-ampelfelder.md`) — Alarm-Vorschau (`POST /api/trips/{id}/alert-preview`, `POST /api/briefings/{id}/alert-preview`, beide `kind`) nimmt in `changes[]` additiv die optionalen Felder `art`, `stufe_von`, `stufe_bis` an und reicht sie an das Änderungsobjekt durch: Ampel-Satz und SMS-Farbpaar wie im Versand. Ohne die Felder byte-gleich wie bisher. Ungültige Angaben ⇒ `422 ampel_feld_ungueltig` in Kontosprache. Section 22.5.
 - 2026-12-25: Issue #3963 (nur Doku) — Vertrag auf den Stand von „Einstellungen neu“ gebracht (ADR-0106, 0109, 0124): Reiter Wetter und Zustellung statt Alarme/Wertebereiche/Versand/Wetter-Metriken; `corridors`, `ideal_ranges`, `metric_alert_levels`, `sms_threshold`, `alert_enabled` und `alert_threshold` als gespeicherte Altfelder ohne Wirkung benannt. Keine Schnittstellenänderung.
 - 2026-12-24: Issues #3960/#3961 (Spec `docs/specs/fast/feat-3960-alarme-folgen-alarm-ab.md`, ADR-0106 Nachtrag, ADR-0133 Nachtrag) — `display_config.metric_alert_levels` ist nur noch gespeichert und wirkt auf keinen Alarm mehr. Der Beginn von Gewitter und Starkregen folgt „Alarm ab“ der Größe (`never` = aus) mit fester Schwelle (ab 1 h früher, ab 3 h später), die Nacht-Gewitter-Warnung meldet fest ab Stufe „hoch“, alte Stufen sind keine Alarmquelle mehr, der Test-Alarm eines Orte-Abos nimmt immer den Standard-Satz. Keine DTO-Änderung, keine Migration.

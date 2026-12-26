@@ -130,7 +130,7 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
   - **Keine wählbare Metrik:** `confidence` trägt `selectable=False` (ADR-0005/#710) und kann in
     der Metrik-Auswahl nicht erscheinen. Die Spalte wird am `outlook_columns()`/`cells`-Mechanismus
     vorbei fest hinter den gewählten Metriken angehängt.
-- **Sonnenstunden im Ausblick (seit Issue #2098):** Werden beim Aggregieren mehrerer Segmente zu einer Etappe mit der Regel `sum` zusammengefasst (nicht `–`; `sunny_hours` trägt Katalog-Definition `summary_fields={"sum": "sunny_hours"}`)
+- **Sonnenstunden im Ausblick (seit Issue #2098):** Werden beim Aggregieren mehrerer Segmente zu einer Etappe mit der Regel `sum` zusammengefasst (nicht `–`; `sunny_hours` trägt Katalog-Definition `summary_fields={"sum": "sunny_hours"}`). Seit #3902 (2026-12-26): ohne Sonnen-Grundlage (keine Stunde mit DNI oder Bewölkung) steht „ohne Wert“ (`–`), nie 0.0 h.
 - **Zahl + Einheit im Ausblick (seit Issue #3762):** Einzelwert-Zellen schreiben `°`, `°C` und `%`
   ohne Leerzeichen (`250°`, `8°C`, `60%`), alle anderen Einheiten mit (`20 km/h`, `48.0 mm`) —
   dieselbe Form wie die Orte-Übersicht (früher „Vergleichstabelle“). Die Regel steht nur in
@@ -537,6 +537,9 @@ aus dem Katalog (`mail.pille.nullgradlinie`, `mail.pille.schneefallgrenze`, DE/E
   Nullgradgrenze 0 m bleibt ein echter Wert („0 m“, gefärbt). Beide Grenzen runden auf ganze Meter
   (2399,6 m → „2.400“), auch Stundenspalten und Änderungsalarm. Beispiel: 10 Uhr 0, 12 Uhr 1500 m, sonst 2900 m
   → Ausblick „1500 m“ orange. Spec: `docs/specs/fast/fix-3936-schneefallgrenze-null.md`.
+- **Tageswert der Nullgradgrenze = Tiefstwert (seit #3902, 2026-12-26):** Trip- und Orte-Bericht bilden den Tageswert
+  aus dem niedrigsten Stundenwert (Katalog `freezing_level`, `summary_fields={"min": …}`), nicht aus dem Mittel.
+  Beispiel: Stundenwerte 2100–2700 m → „2.100 m“. Spec: `docs/specs/fast/orte_nullwerte.md`.
 
 Die Anzeige über dem Meer mit intern relativer Färbung ist PO-Entscheidung vom 21.12.2026 (#3923), die
 kritische Stunde in der Pille PO-Auflage vom 22.12.2026 (#3926). SMS, Premium-SMS und Telegram zeigen
