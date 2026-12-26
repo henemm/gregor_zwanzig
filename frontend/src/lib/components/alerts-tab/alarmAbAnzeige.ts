@@ -12,15 +12,14 @@ type AmpelLike = { template?: unknown; metrics?: Record<string, { alarm_ab?: unk
 export type VorlagenAmpeln = Record<string, AmpelLike>;
 
 /** Vorlagen-ID wie Python `app.ampel._aufloesen`: `ampel.template` ->
- *  Trip `preset_name` -> Vergleichs-`profil` -> „allgemein". Unbekannte IDs
+ *  Vergleichs-`profil` -> „allgemein". Unbekannte IDs
  *  fallen auf „allgemein" (die Vorlagenliste kennt der Aufrufer). */
 export function vorlageIdFuer(
 	ampel: AmpelLike,
-	presetName: string | null | undefined,
 	profil: string | null | undefined,
 	bekannt: VorlagenAmpeln
 ): string {
-	const kandidaten: unknown[] = [ampel?.template, presetName];
+	const kandidaten: unknown[] = [ampel?.template];
 	if (profil) {
 		const key = String(profil).trim().toLowerCase();
 		kandidaten.push(PROFIL_ZU_VORLAGE[key] ?? key);

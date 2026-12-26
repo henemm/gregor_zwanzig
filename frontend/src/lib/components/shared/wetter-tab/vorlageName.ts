@@ -44,7 +44,7 @@ export function aboVorlagenName(
 	const bekannt: VorlagenAmpeln =
 		vorlagen && Object.keys(vorlagen).length > 0 ? vorlagen : Object.fromEntries([...VORLAGE_NAMEN.keys()].map((k) => [k, null]));
 	const ampel = (abo.display_config?.ampel ?? null) as Parameters<typeof vorlageIdFuer>[0];
-	return vorlageAnzeigename(lang, vorlageIdFuer(ampel, undefined, abo.profil, bekannt), undefined);
+	return vorlageAnzeigename(lang, vorlageIdFuer(ampel, abo.profil, bekannt), undefined);
 }
 
 /**
