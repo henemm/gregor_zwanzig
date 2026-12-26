@@ -45,7 +45,8 @@ describe('F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten', () =
 		const metrics = speichern([A, WIND_AUS, B], ['gust', 'humidity', 'wind']);
 		assert.deepEqual(metrics.map((e) => e.metric_id), ['gust', 'humidity', 'wind'], 'Wind nicht hinten angehaengt');
 		const wind = metrics.find((e) => e.metric_id === 'wind');
-		assert.deepEqual(wind, { metric_id: 'wind', enabled: true, sms_threshold: 12, use_friendly_format: true }, 'Felder von Wind verloren oder nicht aktiviert');
+		// #4023 AC-2: sms_threshold fällt beim Speichern weg, die übrigen Felder bleiben.
+		assert.deepEqual(wind, { metric_id: 'wind', enabled: true, use_friendly_format: true }, 'Felder von Wind verloren, nicht aktiviert oder sms_threshold nicht verworfen');
 		assert.equal(metrics.length, 3, 'Eintrag doppelt');
 	});
 
@@ -64,12 +65,12 @@ describe('F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten', () =
 	test('unveraenderte Auswahl aendert die Reihenfolge nicht', () => {
 		const bestand = [A, B, { metric_id: 'wind', enabled: true, sms_threshold: 12 }];
 		const metrics = speichern(bestand, ['gust', 'humidity', 'wind']);
-		assert.deepEqual(metrics, bestand);
+		assert.deepEqual(metrics, [A, B, { metric_id: 'wind', enabled: true }], 'Reihenfolge geändert oder sms_threshold nicht verworfen (#4023)');
 	});
 
 	test('entfernte Metrik bleibt an ihrem Platz, nur deaktiviert', () => {
 		const metrics = speichern([A, { metric_id: 'wind', enabled: true, sms_threshold: 12 }, B], ['gust', 'humidity']);
 		assert.deepEqual(metrics.map((e) => e.metric_id), ['gust', 'wind', 'humidity']);
-		assert.deepEqual(metrics[1], { metric_id: 'wind', enabled: false, sms_threshold: 12 });
+		assert.deepEqual(metrics[1], { metric_id: 'wind', enabled: false }, 'nicht deaktiviert oder sms_threshold nicht verworfen (#4023)');
 	});
 });
