@@ -1,0 +1,540 @@
+F..FFFFFFFFFF.....................FF......................               [100%]
+=================================== FAILURES ===================================
+___________ test_ac1_compare_antwort_ohne_winner_und_score_je_nutzer ___________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:128: in test_ac1_compare_antwort_ohne_winner_und_score_je_nutzer
+    assert "winner" not in daten, (
+E   AssertionError: Antwort fuer nutzer-3829-a traegt noch `winner` = {'id': 'a-huette', 'name': 'Huette A', 'score': 34} (wirkungsloses Feld, #3829)
+E   assert 'winner' not in {'target_date': '2026-12-15', 'time_window': [9, 16], 'created_at': '2026-12-15T05:00:00', 'winner': {'id': 'a-huette', 'name': 'Huette A', 'score': 34}, ...}
+----------------------------- Captured stderr call -----------------------------
+2026-12-15 01:30:00,000 WARNING geosphere_warn: geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+2026-12-15 01:30:00,000 WARNING geosphere_warn: geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+2026-12-15 01:30:00,000 WARNING avalanche_report: avalanche_report-Abruf fehlgeschlagen (static.avalanche.report)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/avalanche_report.py", line 118, in _request
+    return client.get(url)
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+           ^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: static.avalanche.report
+2026-12-15 01:30:00,000 WARNING geosphere_warn: geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+2026-12-15 01:30:00,000 WARNING meteoalarm_feed: meteoalarm_feed:IT-Abruf fehlgeschlagen (feeds.meteoalarm.org)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/meteoalarm_feed.py", line 320, in _do_request
+    return httpx.get(f"{FEED_BASE_URL}{_FEED_PATHS[country]}", timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: feeds.meteoalarm.org
+2026-12-15 01:30:00,000 WARNING dpc: dpc-Abruf fehlgeschlagen (raw.githubusercontent.com)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/dpc.py", line 163, in _do_request
+    return httpx.get(DPC_ZIP_URL, timeout=TIMEOUT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: raw.githubusercontent.com
+------------------------------ Captured log call -------------------------------
+WARNING  geosphere_warn:warn_egress.py:469 geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+WARNING  geosphere_warn:warn_egress.py:469 geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+WARNING  avalanche_report:warn_egress.py:469 avalanche_report-Abruf fehlgeschlagen (static.avalanche.report)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/avalanche_report.py", line 118, in _request
+    return client.get(url)
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+           ^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: static.avalanche.report
+WARNING  geosphere_warn:warn_egress.py:469 geosphere_warn-Abruf fehlgeschlagen (warnungen.zamg.at)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/geosphere_warn.py", line 93, in _do_request
+    return httpx.get(
+           ^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: warnungen.zamg.at
+WARNING  meteoalarm_feed:warn_egress.py:469 meteoalarm_feed:IT-Abruf fehlgeschlagen (feeds.meteoalarm.org)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/meteoalarm_feed.py", line 320, in _do_request
+    return httpx.get(f"{FEED_BASE_URL}{_FEED_PATHS[country]}", timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: feeds.meteoalarm.org
+WARNING  dpc:warn_egress.py:469 dpc-Abruf fehlgeschlagen (raw.githubusercontent.com)
+Traceback (most recent call last):
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/warn_egress.py", line 461, in _fetch_and_store
+    resp = request_fn()
+           ^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/official_alerts/dpc.py", line 163, in _do_request
+    return httpx.get(DPC_ZIP_URL, timeout=TIMEOUT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 195, in get
+    return request(
+           ^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_api.py", line 109, in request
+    return client.request(
+           ^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py", line 1405, in _handle_request
+    return prev(self, request)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/app/egress_guard.py", line 123, in _guarded_httpx_handle_request
+    raise EgressBlockedError(f"httpx egress blocked for host: {host}")
+app.egress_guard.EgressBlockedError: httpx egress blocked for host: raw.githubusercontent.com
+_________________ test_ac3_location_result_hat_kein_score_feld _________________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:176: in test_ac3_location_result_hat_kein_score_feld
+    assert "score" not in felder, "LocationResult.score ist wirkungslos und muss entfallen (#3829)"
+E   AssertionError: LocationResult.score ist wirkungslos und muss entfallen (#3829)
+E   assert 'score' not in {'above_low_clouds', 'cloud_avg', 'cloud_high_avg', 'cloud_low_avg', 'cloud_mid_avg', 'error', ...}
+________________ test_ac3_comparison_result_bietet_kein_winner _________________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:180: in test_ac3_comparison_result_bietet_kein_winner
+    assert not hasattr(ComparisonResult, "winner"), (
+E   AssertionError: ComparisonResult.winner ist wirkungslos und muss entfallen (#3829)
+E   assert not True
+E    +  where True = hasattr(ComparisonResult, 'winner')
+_______________ test_ac3_engine_normal_und_fehlerpfad_ohne_score _______________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:192: in test_ac3_engine_normal_und_fehlerpfad_ohne_score
+    assert not hasattr(lr, "score"), f"{lr.location.id}: LocationResult traegt `score`"
+E   AssertionError: a-huette: LocationResult traegt `score`
+E   assert not True
+E    +  where True = hasattr(LocationResult(location=SavedLocation(id='a-huette', name='Huette A', lat=47.2, lon=11.4, elevation_m=1200, region=Non...e, model_elevation_m=None, extension_from=None, extension_model=None, extension_cape_hours=[], extension_lpi_hours=[])), 'score')
+----------------------------- Captured stderr call -----------------------------
+2026-12-15 01:30:00,000 WARNING comparison_engine: Ort Kaputt: Ausblick nicht verfuegbar (Fetch-Fehler: Abruf fehlgeschlagen)
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:278 Ort Kaputt: Ausblick nicht verfuegbar (Fetch-Fehler: Abruf fehlgeschlagen)
+_____________________ test_ac3_roh_dict_ohne_score[a-alm] ______________________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:205: in test_ac3_roh_dict_ohne_score
+    assert "score" not in roh, f"Roh-Dict fuer {ort_id} traegt `score` = {roh.get('score')!r}"
+E   AssertionError: Roh-Dict fuer a-alm traegt `score` = 70
+E   assert 'score' not in {'location': SavedLocation(id='a-alm', name='a-alm', lat=47.3, lon=11.5, elevation_m=1200, region=None, bergfex_slug=N...=None, timezone='Europe/Vienna', created_at=None), 'error': None, 'forecast_hours': 96, 'snow_source': 'snowgrid', ...}
+_____________________ test_ac3_roh_dict_ohne_score[kaputt] _____________________
+tests/tdd/test_feat_3829_winner_score_entfernt.py:205: in test_ac3_roh_dict_ohne_score
+    assert "score" not in roh, f"Roh-Dict fuer {ort_id} traegt `score` = {roh.get('score')!r}"
+E   AssertionError: Roh-Dict fuer kaputt traegt `score` = 0
+E   assert 'score' not in {'location': SavedLocation(id='kaputt', name='kaputt', lat=47.3, lon=11.5, elevation_m=1200, region=None, bergfex_slug...one='Europe/Vienna', created_at=None), 'error': 'Abruf fehlgeschlagen', 'forecast_hours': 96, 'snow_source': None, ...}
+____________ test_ac5_ausnahme_fuer_comparison_scoring_ist_entfernt ____________
+tests/tdd/test_feat_3829_rueckbau_waechter.py:31: in test_ac5_ausnahme_fuer_comparison_scoring_ist_entfernt
+    assert "src/services/comparison_scoring.py" not in eintraege, (
+E   AssertionError: Ausnahme fuer das geloeschte Modul steht noch in der Ratschenliste (#3829)
+E   assert 'src/services/comparison_scoring.py' not in {'.claude/hooks/_mail_trust.py': {'VALIDATOR_IMPORT': 3}, '.claude/hooks/_soll_aus_konfiguration.py': {'VALIDATOR_IMPO... 25}, '.claude/hooks/email_spec_validator.py': {'VALIDATOR_IMPORT': 4}, 'api/routers/compare.py': {'SCHWELLE': 1}, ...}
+______________________ test_ac6_score_toggle_ist_entfernt ______________________
+tests/tdd/test_feat_3829_rueckbau_waechter.py:44: in test_ac6_score_toggle_ist_entfernt
+    assert not komponente.exists(), "ScoreToggle.svelte ist unbenutzt und muss entfallen"
+E   AssertionError: ScoreToggle.svelte ist unbenutzt und muss entfallen
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/frontend/src/lib/components/molecules/ScoreToggle.svelte').exists
+_______________________ test_ac6_compare_row_ohne_score ________________________
+tests/tdd/test_feat_3829_rueckbau_waechter.py:53: in test_ac6_compare_row_ohne_score
+    assert not re.search(r"^\s*score\??\s*:", block.group(1), re.M), (
+E   AssertionError: CompareRow.score ist unbenutzt und muss entfallen (#3829)
+E   assert not <re.Match object; span=(23, 30), match='\tscore:'>
+E    +  where <re.Match object; span=(23, 30), match='\tscore:'> = <function search at 0x10ac3dbc0>('^\\s*score\\??\\s*:', '\n\tlocation_id: string;\n\tscore: number;\n\trank: number;\n\tmetrics: CompareMetrics;', re.MULTILINE)
+E    +    where <function search at 0x10ac3dbc0> = re.search
+E    +    and   '\n\tlocation_id: string;\n\tscore: number;\n\trank: number;\n\tmetrics: CompareMetrics;' = <built-in method group of re.Match object at 0x113df28c0>(1)
+E    +      where <built-in method group of re.Match object at 0x113df28c0> = <re.Match object; span=(20720, 20830), match='export interface CompareRow {\n\tlocation_id: str>.group
+E    +    and   re.MULTILINE = re.M
+_______________ test_ac7_vertrag_vermerkt_entfernung_unter_3829 ________________
+tests/tdd/test_feat_3829_rueckbau_waechter.py:64: in test_ac7_vertrag_vermerkt_entfernung_unter_3829
+    assert absaetze, "api_contract.md vermerkt die Entfernung unter #3829 nicht"
+E   AssertionError: api_contract.md vermerkt die Entfernung unter #3829 nicht
+E   assert []
+________ test_ac7_vertrag_behauptet_kein_fortbestehen_von_winner_score _________
+tests/tdd/test_feat_3829_rueckbau_waechter.py:73: in test_ac7_vertrag_behauptet_kein_fortbestehen_von_winner_score
+    assert "`.winner`/`.score` bleiben im Modell" not in text, (
+E   AssertionError: api_contract.md behauptet noch, `.winner`/`.score` blieben im Modell (veraltet seit #3829)
+E   assert '`.winner`/`...en im Modell' not in '\n# API Con... für Orte.\n'
+E     
+E     '`.winner`/`.score` bleiben im Modell' is contained here:
+E       ändert
+E         (`.winner`/`.score` bleiben im Modell und in der App-Anzeige erhalten, siehe Section 18
+E     ?    ++++++++++++++++++++++++++++++++++++
+E         oben — der `winner`-Response-Wert bei `POST /api/scheduler/compare-presets/{id}/send` ist
+E         von diesem Issue nicht betroffen). Der Observability-Endpoint aus Issue #464...
+E     
+E     ...Full output truncated, use '-vv' to show
+______________ test_ac4_modul_comparison_scoring_existiert_nicht _______________
+tests/test_altfeld_namen_sperre.py:321: in test_ac4_modul_comparison_scoring_existiert_nicht
+    assert not modul.exists(), f"{_rel(modul)} ist tot (kein Aufrufer) und muss entfallen (#3829)"
+E   AssertionError: src/services/comparison_scoring.py ist tot (kein Aufrufer) und muss entfallen (#3829)
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = PosixPath('/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/src/services/comparison_scoring.py').exists
+_______ test_ac4_kein_backend_code_nennt_calculate_score_oder_das_modul ________
+tests/test_altfeld_namen_sperre.py:327: in test_ac4_kein_backend_code_nennt_calculate_score_oder_das_modul
+    assert not funde, "Entfernte Namen kehren zurueck (#3829):\n" + "\n".join(funde)
+E   AssertionError: Entfernte Namen kehren zurueck (#3829):
+E     src/app/profile.py:18: calculate_score
+E     src/services/comparison_engine.py:21: calculate_score
+E     src/services/comparison_engine.py:21: comparison_scoring
+E     src/services/comparison_engine.py:451: calculate_score
+E     src/services/comparison_engine.py:692: calculate_score
+E     src/services/comparison_scoring.py:17: calculate_score
+E   assert not ['src/app/profile.py:18: calculate_score', 'src/services/comparison_engine.py:21: calculate_score', 'src/services/comp...e', 'src/services/comparison_engine.py:692: calculate_score', 'src/services/comparison_scoring.py:17: calculate_score']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac1_compare_antwort_ohne_winner_und_score_je_nutzer
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac3_location_result_hat_kein_score_feld
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac3_comparison_result_bietet_kein_winner
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac3_engine_normal_und_fehlerpfad_ohne_score
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac3_roh_dict_ohne_score[a-alm]
+FAILED tests/tdd/test_feat_3829_winner_score_entfernt.py::test_ac3_roh_dict_ohne_score[kaputt]
+FAILED tests/tdd/test_feat_3829_rueckbau_waechter.py::test_ac5_ausnahme_fuer_comparison_scoring_ist_entfernt
+FAILED tests/tdd/test_feat_3829_rueckbau_waechter.py::test_ac6_score_toggle_ist_entfernt
+FAILED tests/tdd/test_feat_3829_rueckbau_waechter.py::test_ac6_compare_row_ohne_score
+FAILED tests/tdd/test_feat_3829_rueckbau_waechter.py::test_ac7_vertrag_vermerkt_entfernung_unter_3829
+FAILED tests/tdd/test_feat_3829_rueckbau_waechter.py::test_ac7_vertrag_behauptet_kein_fortbestehen_von_winner_score
+FAILED tests/test_altfeld_namen_sperre.py::test_ac4_modul_comparison_scoring_existiert_nicht
+FAILED tests/test_altfeld_namen_sperre.py::test_ac4_kein_backend_code_nennt_calculate_score_oder_das_modul
