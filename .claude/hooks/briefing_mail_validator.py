@@ -232,7 +232,9 @@ def _mobile_header_tokens(html: str) -> list[str]:
     return []
 
 
-def _column_values(html: str, header_de: str, lang: str = "de") -> list[float]:
+def _column_values(
+    html: str, header_de: str, lang: str = "de", blocks: list[str] | None = None,
+) -> list[float]:
     """Numerische Zellwerte der Spalte mit th-Text == header_de (über th-INDEX).
 
     Mappt NICHT über data-label (kann englisch sein), nur über die Header-Reihe.
@@ -244,7 +246,7 @@ def _column_values(html: str, header_de: str, lang: str = "de") -> list[float]:
     tabellen mit gleichem Header) behalten so ihr Summenverhalten über Etappen.
     """
     values: list[float] = []
-    for block in _hourly_table_blocks(html, lang):
+    for block in (_hourly_table_blocks(html, lang) if blocks is None else blocks):
         headers = _th_tokens(block)
         try:
             idx = headers.index(header_de)
@@ -379,11 +381,14 @@ def _column_num_sum(html: str, *header_names: str, lang: str = "de") -> float | 
     Issue #997: Der erste vorkommende Header-Name gewinnt (unverändertes
     Verhalten); die Summe läuft über das pro-Tabelle gescopte _column_values.
     """
-    all_headers = [h for block in _hourly_table_blocks(html, lang) for h in _th_tokens(block)]
+    # #3940: Die Pille gilt der Gehzeit -- 'Nacht am Ziel' ist fremder Bezugsraum.
+    night = _night_table_blocks(html, lang)
+    walk = [b for b in _hourly_table_blocks(html, lang) if b not in night]
+    all_headers = [h for block in walk for h in _th_tokens(block)]
     name = next((h for h in header_names if h in all_headers), None)
     if name is None:
         return None
-    return sum(_column_values(html, name, lang))
+    return sum(_column_values(html, name, lang, blocks=walk))
 
 
 def _pills(html: str) -> list[str]:

@@ -245,7 +245,7 @@ def _compare_eml(lang: str = "de") -> bytes:
 
 
 def _briefing_eml(email_format: str, *, roh: bool = False, regen_mm: float = 0.0,
-                  lang: str = "de") -> bytes:
+                  nacht_regen_mm: float = 0.0, lang: str = "de") -> bytes:
     from datetime import datetime, timezone
     from zoneinfo import ZoneInfo
 
@@ -276,7 +276,8 @@ def _briefing_eml(email_format: str, *, roh: bool = False, regen_mm: float = 0.0
         )
 
     tag_dps = [_dp(29, h) for h in range(7, 12)]
-    nacht_dps = [_dp(29, 18), _dp(29, 20), _dp(29, 22), _dp(30, 0), _dp(30, 2), _dp(30, 4)]
+    nacht_dps = [_dp(29, 18, nacht_regen_mm), _dp(29, 20, nacht_regen_mm), _dp(29, 22, nacht_regen_mm),
+                 _dp(30, 0, nacht_regen_mm), _dp(30, 2, nacht_regen_mm), _dp(30, 4, nacht_regen_mm)]
     seg = TripSegment(
         segment_id=1, start_point=GPXPoint(lat=42.20, lon=9.05, elevation_m=400.0),
         end_point=GPXPoint(lat=42.25, lon=9.09, elevation_m=1200.0),
