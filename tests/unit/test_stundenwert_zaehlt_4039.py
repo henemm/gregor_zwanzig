@@ -84,19 +84,22 @@ _KATALOG_IDS = frozenset(
 # AC-1: Katalogmenge
 # --------------------------------------------------------------------------
 
-def test_ac1_katalogmenge_genau_13_echte_kennungen():
+def test_ac1_katalogmenge_genau_14_echte_kennungen():
     """
     GIVEN der Katalog ``app.metric_catalog``
     WHEN  ``STUNDENWERT_NUR_UEBER_NULL`` gelesen wird
-    THEN  ist sie eine frozenset mit genau den 13 Kennungen der Spec, und jede
-          ist eine echte Katalog-Kennung (geprueft gegen get_metric()).
+    THEN  ist sie eine frozenset mit genau den 13 Kennungen der Spec plus
+          ``snowfall_limit`` (#4040: Schneefallgrenze <= 0 = kein Wert in der
+          Orte-SMS; die Trip-SMS fragt sie nicht), und jede ist eine echte
+          Katalog-Kennung (geprueft gegen get_metric()).
     """
     from app.metric_catalog import STUNDENWERT_NUR_UEBER_NULL
 
+    erwartet = _NUR_UEBER_NULL | {"snowfall_limit"}
     assert isinstance(STUNDENWERT_NUR_UEBER_NULL, frozenset)
-    assert STUNDENWERT_NUR_UEBER_NULL == _NUR_UEBER_NULL
-    assert len(STUNDENWERT_NUR_UEBER_NULL) == 13
-    fremd = sorted(STUNDENWERT_NUR_UEBER_NULL - _KATALOG_IDS)
+    assert STUNDENWERT_NUR_UEBER_NULL == erwartet
+    assert len(STUNDENWERT_NUR_UEBER_NULL) == 14
+    fremd = sorted(m for m in STUNDENWERT_NUR_UEBER_NULL if not _ist_katalog_kennung(m))
     assert not fremd, f"keine Katalog-Kennung: {fremd}"
 
 
