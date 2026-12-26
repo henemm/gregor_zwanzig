@@ -21,7 +21,9 @@ Exit codes:
 """
 from __future__ import annotations
 
+import datetime
 import email
+import email.utils
 import html as _html
 import json
 import os
@@ -170,6 +172,9 @@ _FORMNAME = {"punkt": "Einfach (Ampelpunkt)", "wort": "Einfach (Wort)", "zahl": 
 _ZAHL = re.compile(r"[−-]?\d+(?:[.,]\d+)?")
 _WERTE = re.compile(r"([−-]?\d+(?:[.,]\d+)?)[^\d→]*→\s*([−-]?\d+(?:[.,]\d+)?)")
 _PFEILWERTE = re.compile(r"(.+?) [↑↓→] (.+)")
+# #3948: Nullgrad-/Schneefallgrenze tragen beide Werte in Metern. HTML wird vorher per
+# unescape gelesen, ``&nbsp;`` kommt also als U+00A0 an, das ``\s`` trifft.
+_EINHEIT_M = re.compile(r"\s*m(?!\w)")
 # #3944: Zahl der Nullgrad-/Schneefallgrenze, mit der Farbe ihrer Stunde hinterlegt.
 _GETOENT = re.compile(r'<span style="background:#[0-9a-fA-F]{6};padding:0 4px;">([^<]*)</span>')
 _SATZFARBEN = re.compile(r"(?:von|from) (\w+) (?:auf|to) (\w+)|(?:weiter|still) (\w+),")
@@ -341,7 +346,8 @@ def _grenzen(konfig: dict, mid: str, kontext: str):
 def _bezuege(konfig: dict, kontext: str, werte: tuple, unten, oben,
              puffer: float = 0) -> list[float]:
     """#3944: moegliche Bezugshoehen einer relativen Grenze. Trip: hoechster Wegpunkt je
-    Etappe (die Mail nennt die Etappe nicht sicher, eine muss passen). Vergleich: die
+    Etappe (die Mail nennt die Etappe nicht sicher, eine muss passen; #3948: vorher auf
+    den Ortstag der Mail eingegrenzt, ``_etappen_des_tags``). Vergleich: die
     Einstellung traegt nur ``location_ids``, darum jeder Bezug, an dem eine der beiden
     Farben kippt (#3954: auch an Schwelle ± Puffer) -- gemeldet wird nur ein Farbpaar,
     das es bei KEINER Hoehe gibt."""
@@ -451,6 +457,8 @@ def _ampel_fehler(ev: dict, label: str, teil: str, mid: str, seite: str, konfig:
     werte = _WERTE.search(teil)
     if not werte:
         return [f"{label}: Kopfzeile ohne Werte 'alt → neu': {teil!r}"]
+    if mid in _RELATIV and not all(_EINHEIT_M.match(teil, werte.end(i)) for i in (1, 2)):
+        return [f"{label}: Kopfzeile ohne Einheit m bei Wert {werte[1]} → {werte[2]}: {teil!r}"]
     worte = {v: k for k, v in _FARBEN[lang].items()}
     ist = tuple(_FARBEN[lang].get(w) for w in ev["paar"])
     tid, soll = _soll_farben(
@@ -697,6 +705,21 @@ def _abgleich(gelesen: dict, teile: dict, betreff: str) -> list[str]:
     return fehler
 
 
+def _etappen_des_tags(konfig: dict, datum) -> dict:
+    """#3948: nur die Etappe(n) am Ortstag der Mail (UTC-Tag des Date-Headers, ab 21:00 UTC
+    auch der Folgetag fuer Zonen oestlich von UTC), wie das Produkt mit der Etappe des
+    Ortstags rechnet. Keine Etappe an diesem Tag oder Datum unlesbar: Einstellung unveraendert."""
+    try:
+        zeit = email.utils.parsedate_to_datetime(str(datum)).astimezone(datetime.timezone.utc)
+    except (TypeError, ValueError, IndexError):
+        return konfig
+    tage = {zeit.date().isoformat()}
+    if zeit.hour >= 21:
+        tage.add((zeit.date() + datetime.timedelta(days=1)).isoformat())
+    heute = [s for s in konfig.get("stages") or [] if str(s.get("date") or "")[:10] in tage]
+    return {**konfig, "stages": heute} if heute else konfig
+
+
 def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
     """(ok, Fehler, Sprache). Fremder Mailtyp ist nie Bestehen (#1282)."""
     typ = msg.get("X-GZ-Mail-Type")
@@ -709,6 +732,8 @@ def validate_message(msg: Message, konfig: dict, kontext: str | None = None):
         return False, [f"SPRACHE: {exc}"], None
     if kontext is None:
         kontext = "trip" if _TRIP_BETREFF.match(_e2e_paths.betreff_text(msg)) else "vergleich"
+    if kontext == "trip":
+        konfig = _etappen_des_tags(konfig, msg.get("Date"))
     teile, fehler, gelesen = _teile(msg), [], {}
     betreff = _e2e_paths.betreff_text(msg)
     orte = frozenset(_ds.orte(betreff, teile.get("text/plain", "")))

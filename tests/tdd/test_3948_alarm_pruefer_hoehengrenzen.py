@@ -78,3 +78,51 @@ def test_ac3_ohne_passende_etappe_wie_bisher(rig, etappen):
         _rig_trip(rig, _uid("ac3"), _trip("t-ac3"), {FZ: 2500}, {FZ: 2300})
     ok, fehler, _ = _pruefer().validate_message(_mail(rig), _konfig_etappen(*etappen), "trip")
     assert ok, fehler
+
+
+@pytest.mark.parametrize("datum, besteht", [
+    ("Wed, 23 Dec 2026 21:30:00 +0000", True),    # ab 21:00 UTC zaehlt der Folgetag mit
+    ("Wed, 23 Dec 2026 10:00:00 +0000", False),   # tagsueber nur der UTC-Tag
+])
+def test_f001_folgetag_ab_21_uhr_utc(rig, datum, besteht):
+    """Nur die Folgetags-Etappe (2400 m) passt zum Farbpaar, die heutige (1600 m) nicht."""
+    with freeze_time(VORMITTAG, tick=True):
+        _rig_trip(rig, _uid("f001"), _trip("t-f001"), {FZ: 2500}, {FZ: 2300})
+    roh = _mail(rig)
+    roh.replace_header("Date", datum)
+    ok, fehler, _ = _pruefer().validate_message(
+        roh, _konfig_etappen(("2026-12-23", 1600), ("2026-12-24", 2400)), "trip")
+    if besteht:
+        assert ok, fehler
+    else:
+        assert not ok and any("Soll-Farbe" in f for f in fehler), fehler
+
+
+@pytest.mark.parametrize("einheit", ["mm", "min"])
+def test_f002_einheit_die_mit_m_beginnt_ist_befund(rig, einheit):
+    with freeze_time(VORMITTAG, tick=True):
+        _rig_trip(rig, _uid("f002"), _trip("t-f002"), {FZ: 2500}, {FZ: 2300})
+    roh = _mail(rig)
+    assert _mit_einheit(roh, einheit) > 0
+    ok, fehler, _ = _pruefer().validate_message(roh, _trip_konfig(("freezing_level",)), "trip")
+    assert not ok and any("Einheit" in f for f in fehler), fehler
+
+
+def test_f002_geschuetztes_leerzeichen_vor_m_besteht(rig):
+    """Die echte Mail trennt mit Leerzeichen; NBSP (Text) bzw. ``&nbsp;`` (HTML, vom Pruefer
+    vor dem Abgleich zu NBSP entschluesselt) ist dieselbe Einheit ``m``."""
+    with freeze_time(VORMITTAG, tick=True):
+        _rig_trip(rig, _uid("f002n"), _trip("t-f002n"), {FZ: 2500}, {FZ: 2300})
+    roh, n = _mail(rig), 0
+    for teil in roh.walk():
+        if teil.is_multipart() or not teil.get_content_type().startswith("text/"):
+            continue
+        trenner = "&nbsp;" if teil.get_content_type() == "text/html" else "\u00a0"
+        inhalt = teil.get_payload(decode=True).decode()
+        neu, k = re.subn(r"(\d) m(?!\w)", lambda m: f"{m[1]}{trenner}m", inhalt)
+        del teil["Content-Transfer-Encoding"]
+        teil.set_payload(neu, "utf-8")
+        n += k
+    assert n > 0
+    ok, fehler, _ = _pruefer().validate_message(roh, _trip_konfig(("freezing_level",)), "trip")
+    assert ok, fehler
