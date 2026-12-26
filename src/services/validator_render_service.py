@@ -24,6 +24,7 @@ from app.models import (
 from app.ampel import ampel_mit_bezug, bezug_fuer, resolve_ampel
 from app.profile import ActivityProfile
 from app.trip import Trip
+from i18n import resolve_user_lang
 from app.user import ComparisonResult, LocationResult, SavedLocation
 from output.renderers.alert.model import AlertMessage
 from output.renderers.alert.project import (
@@ -265,9 +266,12 @@ def render_alert_preview(
             bezugstag=bezugstag, series=series,
         )
 
-    subject = render_subject(msg)
-    email_html, email_plain = render_email(msg)
-    telegram = render_telegram(msg)
+    # Issue #2875 (AC-3): Sprache DIESES Kontos wie im Versand; ohne echte
+    # Nutzerkennung "de" (nie "default"). SMS bleibt sprachneutral.
+    lang = resolve_user_lang(user_id) if user_id else "de"
+    subject = render_subject(msg, lang=lang)
+    email_html, email_plain = render_email(msg, lang=lang)
+    telegram = render_telegram(msg, lang=lang)
     sms = render_sms(msg)
     return {
         "subject": subject,
