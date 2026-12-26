@@ -1,0 +1,45 @@
+{
+  "verified_commit": "be2737bdc225a38b86675ab9330f4328ba503a22",
+  "findings": [
+    {
+      "ac": "AC-1/AC-2/AC-3 (de)",
+      "status": "PASS",
+      "url": "spec-run playwright.2875.staging.config.ts e2e/alarm-vorschau-ampelfelder-2875.staging.spec.ts",
+      "evidence": "Trip-Route und kind=route, drei Arten: Ampel-Satz in Mail-Text und Telegram, SMS Seg 1: G25->72:Y>O / :O>O / G72->40:O>Y",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3 (en)",
+      "status": "PASS",
+      "url": "spec-run playwright.2875.staging.config.ts e2e/alarm-vorschau-ampelfelder-2875.staging.spec.ts",
+      "evidence": "Kontosprache en: englischer Ampel-Satz in Mail-Text und Telegram, SMS-Farbpaare wie de",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4/AC-5",
+      "status": "PASS",
+      "url": "spec-run (selbe Datei)",
+      "evidence": "ohne Ampel-Felder kein Farbpaar; art=boom -> 422 ampel_feld_ungueltig",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T00:37:54.114741+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #2875 Staging-Abnahme be2737bdc: Alarm-Vorschau Ampel-Felder de+en bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #2875 Staging-Abnahme be2737bdc: Alarm-Vorschau Ampel-Felder de+en bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T00:37:54.114741+00:00"
+    }
+  }
+}
