@@ -1062,7 +1062,13 @@ def _fetch_and_save_snapshot(trip, user_id: str, today, tomorrow) -> None:
         all_segments = segments + segments_tomorrow
         if not all_segments:
             return
-        segment_weather = scheduler._fetch_weather(all_segments)
+        # #3917: wie der Trip-Ausblick (#3904) bis zur Ortsmitternacht der
+        # Ankunft ergaenzen, sonst fehlen die Abendstunden hinter dem Modellende.
+        from services.segment_weather import nimmt_ergaenzen_bis
+        from services.trip_report_scheduler import _ortsmitternacht
+        bis = ({"ergaenzen_bis": _ortsmitternacht(all_segments)}
+               if nimmt_ergaenzen_bis(scheduler._fetch_weather) else {})
+        segment_weather = scheduler._fetch_weather(all_segments, **bis)
         if segment_weather:
             # Issue #1699: Dieser Snapshot entsteht aus einer reinen ABFRAGE,
             # nicht aus einem Briefing — er dient der Anzeige (AC-6), taugt
@@ -2129,7 +2135,7 @@ class TripCommandProcessor:
             (self._m("abruf.spalte_temperatur"), "t2m_c", lambda v: f"{round_text(v)}°C", 7, "?°C"),
             ("Wind",        "wind10m_kmh",   lambda v: f"{v:.0f}km/h",  8, "?"),
             (self._m("abruf.spalte_regen"), "precip_1h_mm", lambda v: f"{v:.1f}mm", 6, "?"),
-            (self._m("abruf.spalte_gewitter"), "thunder_level", _t_sym,    0, "—"),
+            (self._m("abruf.spalte_gewitter"), "thunder_level", _t_sym,    0, "?"),
         )
 
         ex = WeatherExtractor(user_id)
