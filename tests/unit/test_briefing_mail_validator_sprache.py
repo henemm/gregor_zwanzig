@@ -128,3 +128,25 @@ def test_f002_englische_roh_mail_ohne_regen_besteht(tmp_path):
     eml = als_englisch(briefing_mail_de("full", roh=True), SCHLUESSEL)
     lauf, _ = validator_lauf(tmp_path, VALIDATOR, eml)
     assert lauf.returncode == 0, lauf.stdout + lauf.stderr
+
+
+@pytest.mark.parametrize("lang", ["de", "en"])
+def test_3940_regen_nur_in_nachttabelle_ist_kein_befund(tmp_path, lang):
+    """#3940: ‚kein Regen' gilt der Gehzeit. Regen nur in der Nachttabelle
+    ('Nacht am Ziel') darf die Pille nicht widerlegen -- DE und EN."""
+    from tests.helpers.mail_lang_fixture import briefing_mail
+
+    eml = briefing_mail("full", lang=lang, roh=True, nacht_regen_mm=0.6)
+    assert ("kein Regen" if lang == "de" else "no rain") in mailtext(eml)
+    lauf, _ = validator_lauf(tmp_path, VALIDATOR, eml)
+    assert "widerspricht Tabellen-Summe" not in lauf.stdout, lauf.stdout
+    assert lauf.returncode == 0, lauf.stdout + lauf.stderr
+
+
+def test_3940_regen_in_gehzeit_bleibt_befund_auch_mit_nachtregen(tmp_path):
+    """Gegenprobe: Regen in der Gehzeit-Tabelle bleibt ein Befund, auch wenn
+    zusaetzlich nachts Regen faellt."""
+    eml = briefing_mail_de("full", roh=True, regen_mm=0.4, nacht_regen_mm=0.6)
+    lauf, _ = validator_lauf(tmp_path, VALIDATOR, eml)
+    assert lauf.returncode == 1, lauf.stdout + lauf.stderr
+    assert "widerspricht Tabellen-Summe 2 mm" in lauf.stdout
