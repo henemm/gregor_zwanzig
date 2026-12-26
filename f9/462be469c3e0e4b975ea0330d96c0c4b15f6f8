@@ -1,0 +1,68 @@
+{
+  "verified_commit": "f9462be469c3e0e4b975ea0330d96c0c4b15f6f8",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/_design-system",
+      "evidence": "warn-kontrast-2901.staging.spec.ts: Warn-Pill hell >= 4,5:1 am gerenderten Staging-Stand f9462be46, de und en",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/_design-system",
+      "evidence": "Toast alle kinds inkl. Hinweiszeile hell und dunkel >= 4,5:1, de und en",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/_design-system",
+      "evidence": "AvatarStack-Initialen auf Standard-Pastellen hell und dunkel >= 4,5:1, de und en",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/_design-system",
+      "evidence": "Dunkelmodus Pill/Toast/AvatarStack weiterhin >= 4,5:1, 6/6 je Sprache",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T11:21:12.845030+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-4 auf Staging am gerenderten Bild gemessen, 6/6 je Sprache",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-4 auf Staging am gerenderten Bild gemessen, 6/6 je Sprache",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T11:21:12.845030+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
