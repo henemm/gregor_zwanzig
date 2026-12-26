@@ -124,12 +124,9 @@ class WeatherMetricsService:
     def _validate_plausibility(self, summary: SegmentWeatherSummary) -> None:
         """
         Validate metric plausibility and log warnings.
-        Checks (logs WARNING if out of range, does NOT raise):
-        - Temperature: -50°C to +50°C
-        - Wind/Gust: 0 to 300 km/h
-        - Precipitation: 0 to 500 mm
-        - Cloud/Humidity: 0 to 100%
-        - Visibility: 0 to 100000 m
+        Bereiche je Kennung: PLAUSIBEL_BEREICH in src/app/metric_catalog.py
+        (Prüfung über metric_format.bereich_verletzt). Logs WARNING if out of
+        range, does NOT raise.
         """
 ```
 
@@ -268,3 +265,4 @@ basis_summary = metrics_service.compute_basis_metrics(timeseries)
 ## Changelog
 
 - 2026-02-01: Initial spec created for Feature 2.2a
+- 2026-12-26: Plausibilitätsgrenzen (16 Summenfelder, #4041) aus dem Dienst in `PLAUSIBEL_BEREICH` im Katalog (`src/app/metric_catalog.py`) verschoben; Prüfung über `metric_format.bereich_verletzt`. Warntexte unverändert.
