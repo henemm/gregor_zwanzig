@@ -111,9 +111,9 @@ def _order_of(text: str, names: list[str]) -> list[str]:
 
 
 def _html_matrix_region(html: str) -> str:
-    """Nur die UEBERSICHTS-Matrix (min-width:760px .. </tbody></table>) --
+    """Nur die UEBERSICHTS-Matrix (data-gz="uebersicht" .. </tbody></table>) --
     ihre <th>-Kopfzellen tragen die Ortsnamen als Spalten."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     end = html.index("</tbody></table>", start) + len("</tbody></table>")
     return html[start:end]
 

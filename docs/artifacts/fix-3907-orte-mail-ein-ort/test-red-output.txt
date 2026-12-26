@@ -1,0 +1,108 @@
+FFFFFFFFFF                                                               [100%]
+=================================== FAILURES ===================================
+________ test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis[de] ________
+tests/tdd/test_orte_mail_uebersicht_breite.py:52: in test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis
+    assert "min-width" not in tag, f"Übersicht mit 1 Ort trägt noch Mindestbreite: {tag}"
+E   AssertionError: Übersicht mit 1 Ort trägt noch Mindestbreite: <table cellspacing="0" cellpadding="0" style="width:100%;min-width:760px;border-collapse:collapse;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;">
+E   assert 'min-width' not in '<table cell...ular-nums;">'
+E     
+E     'min-width' is contained here:
+E       idth:100%;min-width:760px;border-collapse:collapse;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;">
+E     ?           +++++++++
+________ test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis[en] ________
+tests/tdd/test_orte_mail_uebersicht_breite.py:52: in test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis
+    assert "min-width" not in tag, f"Übersicht mit 1 Ort trägt noch Mindestbreite: {tag}"
+E   AssertionError: Übersicht mit 1 Ort trägt noch Mindestbreite: <table cellspacing="0" cellpadding="0" style="width:100%;min-width:760px;border-collapse:collapse;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;">
+E   assert 'min-width' not in '<table cell...ular-nums;">'
+E     
+E     'min-width' is contained here:
+E       idth:100%;min-width:760px;border-collapse:collapse;font-family:'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;">
+E     ?           +++++++++
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[2-de] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:64: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    assert int(m.group(1)) == 140 + 130 * n, f"{n} Orte: min-width {m.group(1)}px"
+E   AssertionError: 2 Orte: min-width 760px
+E   assert 760 == (140 + (130 * 2))
+E    +  where 760 = int('760')
+E    +    where '760' = <built-in method group of re.Match object at 0x10a0ed240>(1)
+E    +      where <built-in method group of re.Match object at 0x10a0ed240> = <re.Match object; span=(57, 72), match='min-width:760px'>.group
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[2-en] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:64: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    assert int(m.group(1)) == 140 + 130 * n, f"{n} Orte: min-width {m.group(1)}px"
+E   AssertionError: 2 Orte: min-width 760px
+E   assert 760 == (140 + (130 * 2))
+E    +  where 760 = int('760')
+E    +    where '760' = <built-in method group of re.Match object at 0x10a0ecf70>(1)
+E    +      where <built-in method group of re.Match object at 0x10a0ecf70> = <re.Match object; span=(57, 72), match='min-width:760px'>.group
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[3-de] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:64: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    assert int(m.group(1)) == 140 + 130 * n, f"{n} Orte: min-width {m.group(1)}px"
+E   AssertionError: 3 Orte: min-width 760px
+E   assert 760 == (140 + (130 * 3))
+E    +  where 760 = int('760')
+E    +    where '760' = <built-in method group of re.Match object at 0x10a0ed240>(1)
+E    +      where <built-in method group of re.Match object at 0x10a0ed240> = <re.Match object; span=(57, 72), match='min-width:760px'>.group
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[3-en] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:64: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    assert int(m.group(1)) == 140 + 130 * n, f"{n} Orte: min-width {m.group(1)}px"
+E   AssertionError: 3 Orte: min-width 760px
+E   assert 760 == (140 + (130 * 3))
+E    +  where 760 = int('760')
+E    +    where '760' = <built-in method group of re.Match object at 0x10b33c820>(1)
+E    +      where <built-in method group of re.Match object at 0x10b33c820> = <re.Match object; span=(57, 72), match='min-width:760px'>.group
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[4-de] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:60: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    html, _ = render_mail(lang=lang, result=_result_mit(n))
+                                            ^^^^^^^^^^^^^^
+tests/tdd/test_orte_mail_uebersicht_breite.py:30: in _result_mit
+    extra.location.id = f"golden-extra-{len(orte)}"
+    ^^^^^^^^^^^^^^^^^
+<string>:4: in __setattr__
+    ???
+E   dataclasses.FrozenInstanceError: cannot assign to field 'id'
+___________ test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[4-en] ____________
+tests/tdd/test_orte_mail_uebersicht_breite.py:60: in test_ac2_mehrere_orte_mindestbreite_nach_ortszahl
+    html, _ = render_mail(lang=lang, result=_result_mit(n))
+                                            ^^^^^^^^^^^^^^
+tests/tdd/test_orte_mail_uebersicht_breite.py:30: in _result_mit
+    extra.location.id = f"golden-extra-{len(orte)}"
+    ^^^^^^^^^^^^^^^^^
+<string>:4: in __setattr__
+    ???
+E   dataclasses.FrozenInstanceError: cannot assign to field 'id'
+______________ test_ac3_erste_wertspalte_im_handybild_sichtbar[1] ______________
+tests/tdd/test_orte_mail_uebersicht_breite.py:98: in test_ac3_erste_wertspalte_im_handybild_sichtbar
+    assert len(z) >= 2 and z[1] <= breite, (
+E   AssertionError: 1 Orte: erste Wert-Spalte endet bei 784px, Viewport 393px (Bild: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-16943/test_ac3_erste_wertspalte_im_h0)
+E   assert (2 >= 2 and 784.5 <= 393)
+E    +  where 2 = len([561.28125, 784.5])
+______________ test_ac3_erste_wertspalte_im_handybild_sichtbar[3] ______________
+tests/tdd/test_orte_mail_uebersicht_breite.py:98: in test_ac3_erste_wertspalte_im_handybild_sichtbar
+    assert len(z) >= 2 and z[1] <= breite, (
+E   AssertionError: 3 Orte: erste Wert-Spalte endet bei 445px, Viewport 427px (Bild: /private/var/folders/9n/w5wl_q1x7j17v9y0b5nw6vj80000gn/T/pytest-of-hem/pytest-16943/test_ac3_erste_wertspalte_im_h1)
+E   assert (4 >= 2 and 445.125 <= 427)
+E    +  where 4 = len([330.125, 445.125, 560.125, 784.5])
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis[de]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac1_ein_ort_ohne_mindestbreite_und_ohne_scrollhinweis[en]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[2-de]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[2-en]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[3-de]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[3-en]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[4-de]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac2_mehrere_orte_mindestbreite_nach_ortszahl[4-en]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac3_erste_wertspalte_im_handybild_sichtbar[1]
+FAILED tests/tdd/test_orte_mail_uebersicht_breite.py::test_ac3_erste_wertspalte_im_handybild_sichtbar[3]

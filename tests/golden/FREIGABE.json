@@ -316,11 +316,10 @@
    "notiz": "Telegram-Langform amtliche Warnung: Block je Warnung, aufklappbarer Block Quellen (Spec feat_3714, Vorher/Nachher-Vorschau, PO-Konzept #3710 Entscheidung 4); nur Abschnitt Telegram"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.html": {
-   "sha256": "a2b6ab1f07537c7db7aa4f31eb546498ecc471448d5da3bc1957050de719d448",
+   "sha256": "b2fc00ac746b77366bd8ebd5ba5e50e32543a4b101ca9ab58515fd940482717a",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3592",
-   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.de.txt": {
    "sha256": "aedc89bd65ed43bd9ba149cdf315b2140563b8850fb76968fd0f326cf467130b",
@@ -330,10 +329,10 @@
    "notiz": "Orte-Telegram-Langform: Quellenzeile der amtlichen Warnung beschriftet (Warnquelle:/Warning source:, AC-9); uebrige Abschnitte unveraendert"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.html": {
-   "sha256": "0068ffc5dccb6e6bf70921cd060105e6be315fc6b346a6adcac05d3f190904b4",
+   "sha256": "25de043edb5556c9007432a3a9e97e1b3133fcf9314617ca928cc2d1dc8af37f",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "amtliche_warnungen/vergleich_mit_warnungen.en.txt": {
    "sha256": "de8fca28ca81476ff8e2a05f8cbe5d739dde9f35c1c92c46d0901816c5e2e942",
@@ -343,10 +342,10 @@
    "notiz": "Orte-Telegram-Langform: Quellenzeile der amtlichen Warnung beschriftet (Warnquelle:/Warning source:, AC-9); uebrige Abschnitte unveraendert"
   },
   "compare_briefing_aufbau/versand_kurzform.email_html.html": {
-   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
+   "sha256": "630d67541e35c9d3120e6422e7990c17ed977bee6b93dd28ab4c33fb386d6446",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "compare_briefing_aufbau/versand_kurzform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -374,10 +373,10 @@
    "notiz": "PO-Abnahme 2026-12-05: Orte-Telegram-Kurzform je Ort ein Block, ein Wert je Zeile (Vorher/Nachher-Artefakt, Auswahldialog Ja)"
   },
   "compare_briefing_aufbau/versand_langform.email_html.html": {
-   "sha256": "b62d97b4d849fba77495df6e8065ba2bb7ea9a3a9048f72456cb0e972c2d371d",
+   "sha256": "630d67541e35c9d3120e6422e7990c17ed977bee6b93dd28ab4c33fb386d6446",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "compare_briefing_aufbau/versand_langform.email_text.txt": {
    "sha256": "caf4e3fa77178a3d7e37b8979d43b6e7f7d3b5623665ca81082df42eaf9e2b12",
@@ -1993,11 +1992,10 @@
    "beleg": "#1996"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.html": {
-   "sha256": "1d163dead44cb40c3bf9cf520afcd54cdb20d0c46750047f61978f02a03d3c27",
+   "sha256": "1e401d0cdf09f152a861df26508fe409589c2aa42593cdf5e915a4edde5125af",
    "art": "fachlich",
-   "datum": "2026-12-04",
-   "beleg": "#3592",
-   "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "vergleichs_mail/ortsvergleich_3orte.de.txt": {
    "sha256": "61d3a31d3e319b16f7ed4b6fd2c74022710ec4f94136df45e6e4bc647b8234d4",
@@ -2007,10 +2005,10 @@
    "notiz": "PO-Freigabe 2026-12-04: pruefen→prüfen, ausgefuehrt→ausgeführt"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.html": {
-   "sha256": "4df828d4f7c47eee864844584de1b067c87ee07fc029678b482794fe48b909b1",
+   "sha256": "96c38988b55fef7473787eff59b26395fdaf450aef6ad4a97ee07ac8f53b2582",
    "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3645"
+   "datum": "2026-12-26",
+   "beleg": "#3907"
   },
   "vergleichs_mail/ortsvergleich_3orte.en.txt": {
    "sha256": "3f6c3bf3b0a730adbee4d4a901f7c272f5e957d045a62b07ac848919685fa8a9",

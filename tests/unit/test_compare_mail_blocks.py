@@ -125,12 +125,12 @@ def _comparison_result(locations: list[LocationResult]) -> ComparisonResult:
 
 # ---------------------------------------------------------------------------
 # Matrix-Region-Helfer (fuer AC-3): isoliert die UEBERSICHTS-Tabelle
-# (min-width:760px) von der/den Stundentabelle(n) darunter -- letztere tragen
+# (data-gz="uebersicht") von der/den Stundentabelle(n) darunter -- letztere tragen
 # diese CSS-Angabe nicht (compare_html.py:472 vs. :621).
 # ---------------------------------------------------------------------------
 
 def _matrix_region(html: str) -> str:
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     marker = "</tbody></table>"
     end = html.index(marker, start) + len(marker)
     return html[start:end]

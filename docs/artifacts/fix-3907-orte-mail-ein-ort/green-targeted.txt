@@ -1,0 +1,45 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+........................................................................ [ 33%]
+........................................................................ [ 38%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3156_renderer_nachzug_roh_einfach.py: 9 warnings
+tests/tdd/test_compare_briefing_aufbau.py: 15 warnings
+tests/tdd/test_einstellung_gleich_mail_orte_tabelle.py: 30 warnings
+tests/tdd/test_vergleichs_mail_antwortbefehle.py: 2 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_vergleichs_mail_antwortbefehle.py::test_ac13_pause_pausiert_den_ortsvergleich_auf_der_platte
+tests/tdd/test_vergleichs_mail_antwortbefehle.py::test_ac13_weiter_reaktiviert_einen_pausierten_ortsvergleich
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3907-orte-mail-ein-ort/src/services/scheduler_dispatch_service.py:676: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_iso = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1297 passed, 60 warnings in 34.02s

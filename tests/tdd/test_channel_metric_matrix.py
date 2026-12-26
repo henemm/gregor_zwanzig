@@ -3108,7 +3108,7 @@ def _s5_overview_rows(html: str) -> list[dict]:
     """Zeilen der Uebersichtstabelle als {'label': str, 'cells': [...]}} --
     Muster ``_overview_rows()`` aus ``test_compare_metric_parity.py`` (Spec
     AC-S5-2 Test-Hinweis)."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     rows = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):

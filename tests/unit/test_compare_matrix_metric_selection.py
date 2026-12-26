@@ -107,7 +107,7 @@ _TAGS = re.compile(r"<[^>]+>")
 
 def _overview_rows(html: str) -> list[dict]:
     """Zeilen der UEBERSICHT-Tabelle als {'label': str, 'cells': [str, ...]}."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     rows = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
@@ -147,7 +147,7 @@ def _assert_thunder_row_shows_med_dot(html: str) -> None:
     from app.ampel import resolve_ampel
     from output.renderers.email.helpers import fmt_val
 
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     tail = html[html.index(">Gewitter<", start):]
     zeile = tail[: tail.index("</tr>")]
     punkt_med = fmt_val("thunder", ThunderLevel.MED, html=True,

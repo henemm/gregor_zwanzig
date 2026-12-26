@@ -151,7 +151,7 @@ _TAGS = re.compile(r"<[^>]+>")
 
 def _overview_rows(html: str) -> list[dict]:
     """Zeilen der UEBERSICHT-Tabelle als {'label': str, 'cells': [str, ...]}."""
-    start = html.index("min-width:760px")
+    start = html.index('data-gz="uebersicht"')
     body = html[html.index("<tbody>", start) + len("<tbody>"):html.index("</tbody>", start)]
     rows = []
     for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
