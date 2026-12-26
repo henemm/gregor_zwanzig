@@ -59,7 +59,8 @@ Der Abweichungs-Alarm (`deviation-alert`) hat einen eigenen Weg mit `--typ devia
     ermittelbar: `WARNUNG:`-Zeile statt Ablehnung (fail-soft, der Deploy-Nachweis darf an
     dieser Härtung nicht fälschlich scheitern).
   - **Authentisierung:** dieselbe Auswertung wie der Produktions-Eingang
-    (`services.inbound_email_reader`: RFC-8601-Parser, Quote-Sperre, nur der **erste**
+    (RFC-8601-Parser im neutralen Modul `utils.authentication_results`, seit #4016 gemeinsam von
+    `services.inbound_email_reader` und `_mail_trust.py` genutzt; Quote-Sperre, nur der **erste**
     `Authentication-Results`-Kopf, authserv-id = `GZ_MAIL_SERVER_HOSTNAME`, Annahmeregel mit
     Ausrichtung zur From-Domain über DMARC, SPF **nur im Scope `smtp.mailfrom`** oder DKIM
     `header.d`). HELO-Ergebnisse wie `spf=permerror … smtp.helo=[127.0.1.1]` zählen nicht;
@@ -175,12 +176,13 @@ Register im selben Zug mitgezogen. Der Drift-Wächter `tests/test_soll_register_
 und Produkt und wird rot, wenn beide auseinanderlaufen; dann ist entweder das Register nachzuziehen oder das
 Produkt als falsch zu markieren.
 
-**Altbestand (noch nicht regelkonform, Abbau in #3825):** `_soll_aus_konfiguration.py` importiert weiterhin
-Produktfunktionen, u. a. aus `app.loader` (`_DERIVED_METRIC_RULES`), `app.ampel_templates`,
-`output.renderers.*` und `services.placements`/`services.channel_list_resolver` (z. B. für den Ausblick je
-Briefing, #3155, unten). Diese Importe stehen gezählt in der Ausnahmeliste der Katalog-Ratsche
-(`tests/unit/ein_katalog_ausnahmen.json`, Art `VALIDATOR_IMPORT`), die nur schrumpfen darf. Wo der
-Validator ein Produkt-Soll übernimmt, prüft er insoweit nur die Übereinstimmung mit sich selbst.
+**Altbestand (noch nicht regelkonform, Abbau in #3825):** Seit #4016 importiert `_soll_aus_konfiguration.py`
+keine Produktfunktionen mehr für den Ausblick je Briefing (#3155, unten) und für die Grundauswahl-Tabelle
+ohne `rows`; beides ist dort Handregel, der Gleichlauf mit dem Produkt bewacht `tests/test_soll_ausblick_gleichlauf.py`.
+Ein Produktimport bleibt: `from app.loader import _DERIVED_METRIC_RULES` (Zeile 89). Die Ratsche
+`tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py` erfasst ihn nicht (sie prüft nur Modulnamen mit
+`metric`/`compare`), die Ausnahmeliste (`tests/unit/ein_katalog_ausnahmen.json`) führt dafür keinen Eintrag.
+Wo der Validator ein Produkt-Soll übernimmt, prüft er insoweit nur die Übereinstimmung mit sich selbst.
 
 `pruefe_soll(msg, soll, lang)` vergleicht im **HTML- und im Klartext-Teil**:
 
@@ -270,11 +272,9 @@ unverändert.
 **3-Tages-Ausblick: ein Name, ein Briefing (#3155, Scheibe B4, AC-12)**, nur mit `--konfig`:
 
 - **Soll aus einer Regel:** ob der Ausblick im Morgen- bzw. Abend-Briefing steht,
-  liefert `ausblick_briefings` in `_soll_aus_konfiguration.py` heute über die
-  Produktfunktionen aus `src/services/placements.py` (`resolve_outlook_reports` +
-  `outlook_applies`; ohne `rows` auf der Grundauswahl-Tabelle
-  `placements_aus_grundauswahl`). Das ist Altbestand, der der Regel ADR-0127 Nr. 5
-  widerspricht; Abbau in #3825 (siehe „Altbestand“ oben). Die Altfelder
+  liefert `ausblick_briefings` in `_soll_aus_konfiguration.py` als Handregel (seit #4016, ohne
+  Produktfunktionen; ohne `rows` gilt die Grundauswahl-Tabelle). Gleichlauf mit dem Produkt bewacht
+  `tests/test_soll_ausblick_gleichlauf.py`. Die Altfelder
   `show_outlook`/`multi_day_trend_reports` sind seit #3277 entfallen.
 - **Nur im eingestellten Briefing:** ein Ausblick im falschen Briefing scheitert
   mit „SOLL: Ausblick (HTML) erscheint im Abend-Briefing, laut Konfiguration steht
@@ -1204,8 +1204,8 @@ uv run python3 .claude/hooks/deviation_alert_mail_validator.py --konfig <trip-od
 - **Schneehöhe und Nacht-Tiefsttemperatur (#3951):** Die Handtabelle führt beide („Schneehöhe“/„Snow
   depth“ für Trip und Orte, „Nacht“/„Night“ nur Trip); eine Stundenzeile darunter ist ein Befund.
   Fehlt die Nacht in einer eigenen Größenauswahl, folgt sie wie im Produkt der Temperatur.
-- **T6 (ADR-0127):** das Soll steht nur in der Handtabelle des Prüfers; kein Import aus
-  `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`). Ändert sich eine Vorlage, wird die
+- **T6 (ADR-0127):** das Soll steht in der Handtabelle des Prüfers; kein Import aus
+  `src/` (Katalog, `AMPEL_TEMPLATES`, `resolve_ampel`) außer dem Altbestand `app.loader` (Abschnitt „Soll aus der gespeicherten Konfiguration“). Ändert sich eine Vorlage, wird die
   Tabelle von Hand nachgezogen; die Tests vergleichen Handtabelle, „Alarm ab“, Aktivierung
   und Form mit dem Produkt (`test_f012_…`, `test_f011_aktivierung_und_form_…`) und werden
   bei Abweichung rot.

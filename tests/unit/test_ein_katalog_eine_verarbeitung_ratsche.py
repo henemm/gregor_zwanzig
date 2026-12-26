@@ -40,7 +40,8 @@ HOECHSTSTAND = 284  # #4016: -14 (Validator-Soll ohne Produktimport: Ausblick-Re
 
 #: Arten ohne Fund im heutigen Bestand. Ihre Wirksamkeit belegen allein die
 #: Gegenproben unten (Go haelt heute keinen festen Messwert-Vergleich; seit #4016
-#: importiert kein Validator mehr Produktwissen, Beleg fuer VALIDATOR_IMPORT ist
+#: hat kein Validator mehr einen VALIDATOR_IMPORT-Fund (Rest ausserhalb des
+#: Scanners: app.loader._DERIVED_METRIC_RULES, #3825), Beleg fuer VALIDATOR_IMPORT ist
 #: test_validator_mit_produktimport_meldet_den_import).
 OHNE_BESTAND = frozenset({GO_SCHWELLE, VALIDATOR_IMPORT})
 
