@@ -23,7 +23,6 @@ import socketserver
 import threading
 import time
 from contextlib import contextmanager
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -131,10 +130,11 @@ def test_ac1_fixture_ensures_user_with_active_trip(tmp_path):
     assert lookup_user_by_telegram_chat_id(chat_id, data_dir=data_dir) == user_id
 
     # aktiver Trip vorhanden (heute überlappend)
-    from tests.tdd._telegram_live_fixture import active_trip_for
+    from tests.tdd._telegram_live_fixture import _ortstag, active_trip_for
     trip = active_trip_for(user_id=user_id, data_dir=data_dir)
     assert trip is not None, "Fixture-User muss einen aktiven Trip haben"
-    assert trip.start_date <= date.today() <= trip.end_date
+    # Issue #3939: Ortstag des Trips, nicht Prozesstag (TZ-Wächter #1402)
+    assert trip.start_date <= _ortstag() <= trip.end_date
 
     # idempotent
     user_id2 = ensure_test_user_with_active_trip(chat_id=chat_id, data_dir=data_dir)

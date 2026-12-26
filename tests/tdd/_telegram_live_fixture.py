@@ -205,10 +205,31 @@ def staging_live_settings():
 # Public API
 # ---------------------------------------------------------------------------
 
+#: Trip-Koordinate der Heute-Etappe (w1/w2, Korsika). Aus ihr stammen Ortszone,
+#: Ortstag und Heute-Etappenzeiten (Issue #3939).
+_TRIP_LAT = 42.15
+_TRIP_LON = 9.13
+
+
+def _ortstag(jetzt_utc: Optional[datetime] = None) -> date:
+    """Kalendertag am Ort des Fixture-Trips (Issue #3939).
+
+    Nicht ``date.today()``: der Testprozess läuft bewusst in
+    ``America/St_Johns`` (#1402); zwischen 00:00 und 03:30 UTC läge dessen
+    Tag einen Tag hinter dem Ortstag in Europe/Paris.
+    """
+    from utils.timezone import tz_for_coords
+
+    if jetzt_utc is None:
+        jetzt_utc = datetime.now(tz=timezone.utc)
+    return jetzt_utc.astimezone(tz_for_coords(_TRIP_LAT, _TRIP_LON)).date()
+
+
 
 def ensure_test_user_with_active_trip(
     chat_id: str,
     data_dir: str = "data",
+    jetzt: Optional[datetime] = None,
 ) -> str:
     """Legt idempotent einen dedizierten Test-User mit aktivem Trip + Snapshot an.
 
@@ -256,9 +277,11 @@ def ensure_test_user_with_active_trip(
     user_file.write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Trip immer neu anlegen damit heute + morgen immer eine Etappe haben
-    today = date.today()
+    if jetzt is None:
+        jetzt = datetime.now(tz=timezone.utc)
+    today = _ortstag(jetzt)
     tomorrow = today + timedelta(days=1)
-    trip = active_trip_for(user_id=user_id, data_dir=data_dir)
+    trip = active_trip_for(user_id=user_id, data_dir=data_dir, jetzt=jetzt)
     trip_stages = {getattr(s, "date", None) for s in trip.stages} if trip else set()
     # Issue #1007: heute/morgen lösen jetzt den On-Demand-Voll-Briefing-Versand
     # über den Scheduler aus (channel-gated) — ohne send_telegram=True in der
@@ -275,12 +298,12 @@ def ensure_test_user_with_active_trip(
         # (s. _heute_etappe_zeiten). Ohne diese Pruefung erbte ein zweiter
         # Lauf am selben Kalendertag die Zeiten des ersten und stand ab deren
         # Ende wieder vor einer leeren Heute-Timeline.
-        or not _heute_etappe_offen(trip, today)
+        or not _heute_etappe_offen(trip, today, jetzt)
     )
     if needs_refresh:
         _delete_snapshot(user_id=user_id, trip_id="tg-live-e2e-trip", data_dir=data_dir)
-        _create_active_trip(user_id=user_id, data_dir=data_dir)
-        trip = active_trip_for(user_id=user_id, data_dir=data_dir)
+        _create_active_trip(user_id=user_id, data_dir=data_dir, jetzt=jetzt)
+        trip = active_trip_for(user_id=user_id, data_dir=data_dir, jetzt=jetzt)
 
     return user_id
 
@@ -359,8 +382,10 @@ def tg_live_datenwurzel_zuruecksetzen_autouse(request):
         yield
 
 
-def active_trip_for(user_id: str, data_dir: str = "data") -> Optional[object]:
-    """Gibt den heute-aktiven Trip des Users zurück, sonst None.
+def active_trip_for(
+    user_id: str, data_dir: str = "data", jetzt: Optional[datetime] = None
+) -> Optional[object]:
+    """Gibt den am Ortstag (``_ortstag(jetzt)``, #3939) aktiven Trip zurück, sonst None.
 
     Liest direkt aus {data_dir}/users/{user_id}/briefings/*.json via
     load_trip(path) (Issue #1250 Scheibe 7a Cutover, ADR-0023 -- die
@@ -376,7 +401,7 @@ def active_trip_for(user_id: str, data_dir: str = "data") -> Optional[object]:
     if not briefings_dir.exists():
         return None
 
-    today = date.today()
+    today = _ortstag(jetzt)
     for briefing_file in briefings_dir.glob("*.json"):
         try:
             raw = json.loads(briefing_file.read_text(encoding="utf-8"))
@@ -651,7 +676,22 @@ def deliver_and_cleanup(
 # ---------------------------------------------------------------------------
 
 
-def _ensure_weather_snapshot(trip, user_id: str) -> None:
+def _snapshot_zieltag(trip, jetzt: Optional[datetime] = None) -> Optional[date]:
+    """Zieltag der Wetterablage, netzfrei (Issue #3939).
+
+    Ortstag, falls der Trip dafür eine Etappe hat, sonst die erste Etappe im
+    aktiven Fenster; ``None``, wenn es keine gibt.
+    """
+    today = _ortstag(jetzt)
+    if trip.get_stage_for_date(today) is not None:
+        return today
+    active_stages = [s for s in trip.stages if trip.start_date <= s.date <= trip.end_date]
+    if not active_stages:
+        return None
+    return active_stages[0].date
+
+
+def _ensure_weather_snapshot(trip, user_id: str, jetzt: Optional[datetime] = None) -> None:
     """Holt einen echten Wetter-Snapshot falls noch keiner existiert.
 
     Nutzt TripReportSchedulerService._convert_trip_to_segments + _fetch_weather
@@ -661,24 +701,16 @@ def _ensure_weather_snapshot(trip, user_id: str) -> None:
     from services.weather_snapshot import WeatherSnapshotService
 
     svc = WeatherSnapshotService(user_id)
-    today = date.today()
+    # target_date = Ortstag falls Stage vorhanden, sonst erster Stage-Tag (#3939)
+    target_date = _snapshot_zieltag(trip, jetzt)
+    if target_date is None:
+        return
     existing = svc.load(trip.id)
     if existing is not None:
-        # Snapshot veraltet wenn target_date != heute → neu holen
+        # Snapshot veraltet wenn target_date != Zieltag → neu holen
         snap_date = getattr(existing, "target_date", None)
-        if snap_date == today:
+        if snap_date == target_date:
             return
-
-    # target_date = heute falls Stage vorhanden, sonst erster Stage-Tag
-    stage = trip.get_stage_for_date(today)
-    if stage is None:
-        # Ersten Stage im aktiven Fenster nehmen
-        active_stages = [s for s in trip.stages if trip.start_date <= s.date <= trip.end_date]
-        if not active_stages:
-            return
-        target_date = active_stages[0].date
-    else:
-        target_date = today
 
     from services.trip_report_scheduler import TripReportSchedulerService
     scheduler = TripReportSchedulerService(user_id=user_id)
@@ -716,7 +748,7 @@ def _heute_etappe_zeiten(jetzt_lokal: datetime) -> tuple[str, str]:
     return start.strftime("%H:%M"), ende.strftime("%H:%M")
 
 
-def _heute_etappe_offen(trip, today: date) -> bool:
+def _heute_etappe_offen(trip, today: date, jetzt: Optional[datetime] = None) -> bool:
     """True, solange die Heute-Etappe des Fixture-Trips noch läuft (#2296).
 
     Gemessen an derselben Umrechnung, die auch der Produktivpfad benutzt. Das
@@ -727,28 +759,31 @@ def _heute_etappe_offen(trip, today: date) -> bool:
         return False
     from services.trip_segments import convert_trip_to_segments
 
-    jetzt = datetime.now(tz=timezone.utc)
+    if jetzt is None:
+        jetzt = datetime.now(tz=timezone.utc)
     return any(
         str(seg.segment_id) != "Ziel" and seg.end_time > jetzt
         for seg in convert_trip_to_segments(trip, today)
     )
 
 
-def _create_active_trip(user_id: str, data_dir: str) -> None:
+def _create_active_trip(user_id: str, data_dir: str, jetzt: Optional[datetime] = None) -> None:
     """Erstellt einen gültigen Trip mit start_date=heute-1, end_date=heute+2.
 
     Koordinaten: Korsika (GR20-Region) — echte Wetterdaten verfügbar.
     """
     from utils.timezone import tz_for_coords
 
-    today = date.today()
+    if jetzt is None:
+        jetzt = datetime.now(tz=timezone.utc)
+    today = _ortstag(jetzt)
     start = today - timedelta(days=1)
     tomorrow = today + timedelta(days=1)
     end = today + timedelta(days=2)
     # Ortszone der Heute-Etappe (Koordinaten von w2/w3), damit die Zeiten in
     # derselben Zone entstehen, in der convert_trip_to_segments sie liest.
     heute_start, heute_ankunft = _heute_etappe_zeiten(
-        datetime.now(tz=tz_for_coords(42.15, 9.13))
+        jetzt.astimezone(tz_for_coords(_TRIP_LAT, _TRIP_LON))
     )
 
     # Issue #1250 Scheibe 7a Cutover (ADR-0023): die Anwendung liest Trips
