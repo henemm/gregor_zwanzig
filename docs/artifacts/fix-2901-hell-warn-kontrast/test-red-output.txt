@@ -1,0 +1,383 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/__tests__/pill_toene_kontrast.test.ts src/lib/__tests__/toast_avatar_kontrast.test.ts src/lib/__tests__/dark_palette_kontrast.test.ts
+
+(node:59077) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ Mechanik: Dark-Block steht in app.css hinter dem hellen :root
+  ✔ Dark-Block existiert und folgt dem hellen :root (Regex-Tests lesen den hellen Treffer zuerst) (1.322458ms)
+  ✔ Dark-Block setzt color-scheme: dark (Formularelemente, Scrollleisten) (0.588334ms)
+  ✔ --g-paper hat im Dark-Block einen eigenen Wert (0.429916ms)
+  ✔ --g-card hat im Dark-Block einen eigenen Wert (0.275458ms)
+  ✔ --g-card-alt hat im Dark-Block einen eigenen Wert (0.327375ms)
+  ✔ --g-surface-2 hat im Dark-Block einen eigenen Wert (0.308ms)
+  ✔ --g-surface-0 hat im Dark-Block einen eigenen Wert (0.405792ms)
+  ✔ --g-surface-1 hat im Dark-Block einen eigenen Wert (0.297041ms)
+  ✔ --g-surface-raised hat im Dark-Block einen eigenen Wert (0.174042ms)
+  ✔ --g-paper-deep hat im Dark-Block einen eigenen Wert (0.15775ms)
+  ✔ --g-ink hat im Dark-Block einen eigenen Wert (0.111375ms)
+  ✔ --g-ink-2 hat im Dark-Block einen eigenen Wert (0.100417ms)
+  ✔ --g-ink-3 hat im Dark-Block einen eigenen Wert (0.123125ms)
+  ✔ --g-ink-4 hat im Dark-Block einen eigenen Wert (0.091417ms)
+  ✔ --g-ink-muted hat im Dark-Block einen eigenen Wert (0.1585ms)
+  ✔ --g-ink-faint hat im Dark-Block einen eigenen Wert (0.077583ms)
+  ✔ --g-rule hat im Dark-Block einen eigenen Wert (0.070834ms)
+  ✔ --g-rule-soft hat im Dark-Block einen eigenen Wert (0.061291ms)
+  ✔ --g-success hat im Dark-Block einen eigenen Wert (0.068792ms)
+  ✔ --g-good hat im Dark-Block einen eigenen Wert (0.106375ms)
+  ✔ --g-warn hat im Dark-Block einen eigenen Wert (0.196084ms)
+  ✔ --g-warning hat im Dark-Block einen eigenen Wert (0.218541ms)
+  ✔ --g-danger hat im Dark-Block einen eigenen Wert (0.154792ms)
+  ✔ --g-bad hat im Dark-Block einen eigenen Wert (0.1755ms)
+  ✔ --g-info hat im Dark-Block einen eigenen Wert (0.078333ms)
+  ✔ --g-accent hat im Dark-Block einen eigenen Wert (0.081042ms)
+  ✔ --g-accent-soft hat im Dark-Block einen eigenen Wert (0.302375ms)
+  ✔ --g-accent-tint hat im Dark-Block einen eigenen Wert (0.226584ms)
+  ✔ --g-accent-text hat im Dark-Block einen eigenen Wert (0.1855ms)
+  ✔ --g-nav-glass hat im Dark-Block einen eigenen Wert (0.206ms)
+  ✔ --g-nav-hairline hat im Dark-Block einen eigenen Wert (0.18825ms)
+  ✔ --g-nav-highlight hat im Dark-Block einen eigenen Wert (0.406375ms)
+  ✔ --g-nav-active hat im Dark-Block einen eigenen Wert (0.179333ms)
+  ✔ --g-shadow-1 hat im Dark-Block einen eigenen Wert (0.142875ms)
+  ✔ --g-shadow-2 hat im Dark-Block einen eigenen Wert (0.201875ms)
+  ✔ --g-shadow-3 hat im Dark-Block einen eigenen Wert (0.236291ms)
+  ✔ --g-elev-1 hat im Dark-Block einen eigenen Wert (0.186708ms)
+  ✔ --g-elev-2 hat im Dark-Block einen eigenen Wert (0.105333ms)
+  ✔ --g-elev-3 hat im Dark-Block einen eigenen Wert (0.06375ms)
+✔ Mechanik: Dark-Block steht in app.css hinter dem hellen :root (10.664959ms)
+▶ Flächen sind im Dunkelmodus dunkel (keine weißen Karten)
+  ✔ --g-paper dunkel: Luminanz < 0,05 (0.465541ms)
+  ✔ --g-card dunkel: Luminanz < 0,05 (0.161917ms)
+  ✔ --g-card-alt dunkel: Luminanz < 0,05 (0.081416ms)
+  ✔ --g-surface-2 dunkel: Luminanz < 0,05 (0.744042ms)
+  ✔ --g-surface-0 dunkel: Luminanz < 0,05 (0.08725ms)
+  ✔ --g-surface-1 dunkel: Luminanz < 0,05 (0.043542ms)
+  ✔ --g-surface-raised dunkel: Luminanz < 0,05 (0.035083ms)
+  ✔ --g-paper-deep dunkel: Luminanz < 0,05 (0.031167ms)
+✔ Flächen sind im Dunkelmodus dunkel (keine weißen Karten) (1.979416ms)
+▶ AC-1 / AC-2: Text-Tokens im Dark ≥ 4,5:1 auf jeder Fläche
+  ✔ --g-ink auf --g-paper (dunkel) (1.007375ms)
+  ✔ --g-ink auf --g-card (dunkel) (0.248208ms)
+  ✔ --g-ink auf --g-card-alt (dunkel) (0.054333ms)
+  ✔ --g-ink auf --g-surface-2 (dunkel) (0.025125ms)
+  ✔ --g-ink auf --g-surface-0 (dunkel) (0.037041ms)
+  ✔ --g-ink auf --g-surface-1 (dunkel) (0.019542ms)
+  ✔ --g-ink auf --g-surface-raised (dunkel) (0.019917ms)
+  ✔ --g-ink auf --g-paper-deep (dunkel) (0.027083ms)
+  ✔ --g-ink-2 auf --g-paper (dunkel) (0.020916ms)
+  ✔ --g-ink-2 auf --g-card (dunkel) (0.028292ms)
+  ✔ --g-ink-2 auf --g-card-alt (dunkel) (0.030917ms)
+  ✔ --g-ink-2 auf --g-surface-2 (dunkel) (0.016916ms)
+  ✔ --g-ink-2 auf --g-surface-0 (dunkel) (0.1045ms)
+  ✔ --g-ink-2 auf --g-surface-1 (dunkel) (0.05425ms)
+  ✔ --g-ink-2 auf --g-surface-raised (dunkel) (0.041792ms)
+  ✔ --g-ink-2 auf --g-paper-deep (dunkel) (0.042666ms)
+  ✔ --g-ink-3 auf --g-paper (dunkel) (0.0445ms)
+  ✔ --g-ink-3 auf --g-card (dunkel) (0.037375ms)
+  ✔ --g-ink-3 auf --g-card-alt (dunkel) (0.039125ms)
+  ✔ --g-ink-3 auf --g-surface-2 (dunkel) (0.042542ms)
+  ✔ --g-ink-3 auf --g-surface-0 (dunkel) (0.038125ms)
+  ✔ --g-ink-3 auf --g-surface-1 (dunkel) (0.040709ms)
+  ✔ --g-ink-3 auf --g-surface-raised (dunkel) (0.077ms)
+  ✔ --g-ink-3 auf --g-paper-deep (dunkel) (0.039458ms)
+  ✔ --g-ink-muted auf --g-paper (dunkel) (0.043583ms)
+  ✔ --g-ink-muted auf --g-card (dunkel) (0.041042ms)
+  ✔ --g-ink-muted auf --g-card-alt (dunkel) (0.039417ms)
+  ✔ --g-ink-muted auf --g-surface-2 (dunkel) (0.052416ms)
+  ✔ --g-ink-muted auf --g-surface-0 (dunkel) (0.040834ms)
+  ✔ --g-ink-muted auf --g-surface-1 (dunkel) (0.03825ms)
+  ✔ --g-ink-muted auf --g-surface-raised (dunkel) (0.04525ms)
+  ✔ --g-ink-muted auf --g-paper-deep (dunkel) (0.1565ms)
+  ✔ --g-accent-text auf --g-paper (dunkel) (0.115292ms)
+  ✔ --g-accent-text auf --g-card (dunkel) (0.061958ms)
+  ✔ --g-accent-text auf --g-card-alt (dunkel) (0.133333ms)
+  ✔ --g-accent-text auf --g-surface-2 (dunkel) (0.03975ms)
+  ✔ --g-accent-text auf --g-surface-0 (dunkel) (0.025792ms)
+  ✔ --g-accent-text auf --g-surface-1 (dunkel) (0.023291ms)
+  ✔ --g-accent-text auf --g-surface-raised (dunkel) (0.027292ms)
+  ✔ --g-accent-text auf --g-paper-deep (dunkel) (0.020208ms)
+  ✔ --g-success auf --g-paper (dunkel) (0.111084ms)
+  ✔ --g-success auf --g-card (dunkel) (0.088333ms)
+  ✔ --g-success auf --g-card-alt (dunkel) (0.041416ms)
+  ✔ --g-success auf --g-surface-2 (dunkel) (0.101875ms)
+  ✔ --g-success auf --g-surface-0 (dunkel) (0.023042ms)
+  ✔ --g-success auf --g-surface-1 (dunkel) (0.019708ms)
+  ✔ --g-success auf --g-surface-raised (dunkel) (0.041292ms)
+  ✔ --g-success auf --g-paper-deep (dunkel) (0.1015ms)
+  ✔ --g-good auf --g-paper (dunkel) (0.023417ms)
+  ✔ --g-good auf --g-card (dunkel) (0.02075ms)
+  ✔ --g-good auf --g-card-alt (dunkel) (0.096917ms)
+  ✔ --g-good auf --g-surface-2 (dunkel) (0.021584ms)
+  ✔ --g-good auf --g-surface-0 (dunkel) (0.017291ms)
+  ✔ --g-good auf --g-surface-1 (dunkel) (0.016625ms)
+  ✔ --g-good auf --g-surface-raised (dunkel) (0.019375ms)
+  ✔ --g-good auf --g-paper-deep (dunkel) (0.017292ms)
+  ✔ --g-warn auf --g-paper (dunkel) (0.022416ms)
+  ✔ --g-warn auf --g-card (dunkel) (0.019333ms)
+  ✔ --g-warn auf --g-card-alt (dunkel) (0.018708ms)
+  ✔ --g-warn auf --g-surface-2 (dunkel) (0.01875ms)
+  ✔ --g-warn auf --g-surface-0 (dunkel) (0.017333ms)
+  ✔ --g-warn auf --g-surface-1 (dunkel) (0.020916ms)
+  ✔ --g-warn auf --g-surface-raised (dunkel) (0.030375ms)
+  ✔ --g-warn auf --g-paper-deep (dunkel) (0.020083ms)
+  ✔ --g-warning auf --g-paper (dunkel) (0.022917ms)
+  ✔ --g-warning auf --g-card (dunkel) (0.026ms)
+  ✔ --g-warning auf --g-card-alt (dunkel) (0.01725ms)
+  ✔ --g-warning auf --g-surface-2 (dunkel) (0.016709ms)
+  ✔ --g-warning auf --g-surface-0 (dunkel) (0.016625ms)
+  ✔ --g-warning auf --g-surface-1 (dunkel) (0.018542ms)
+  ✔ --g-warning auf --g-surface-raised (dunkel) (0.018875ms)
+  ✔ --g-warning auf --g-paper-deep (dunkel) (0.018042ms)
+  ✔ --g-danger auf --g-paper (dunkel) (0.019ms)
+  ✔ --g-danger auf --g-card (dunkel) (0.0175ms)
+  ✔ --g-danger auf --g-card-alt (dunkel) (0.016625ms)
+  ✔ --g-danger auf --g-surface-2 (dunkel) (0.016791ms)
+  ✔ --g-danger auf --g-surface-0 (dunkel) (0.017ms)
+  ✔ --g-danger auf --g-surface-1 (dunkel) (0.01725ms)
+  ✔ --g-danger auf --g-surface-raised (dunkel) (0.018083ms)
+  ✔ --g-danger auf --g-paper-deep (dunkel) (0.018667ms)
+  ✔ --g-bad auf --g-paper (dunkel) (0.019958ms)
+  ✔ --g-bad auf --g-card (dunkel) (0.031625ms)
+  ✔ --g-bad auf --g-card-alt (dunkel) (0.018417ms)
+  ✔ --g-bad auf --g-surface-2 (dunkel) (0.026625ms)
+  ✔ --g-bad auf --g-surface-0 (dunkel) (0.020334ms)
+  ✔ --g-bad auf --g-surface-1 (dunkel) (0.019709ms)
+  ✔ --g-bad auf --g-surface-raised (dunkel) (0.019834ms)
+  ✔ --g-bad auf --g-paper-deep (dunkel) (0.0195ms)
+  ✔ --g-info auf --g-paper (dunkel) (0.02275ms)
+  ✔ --g-info auf --g-card (dunkel) (0.0195ms)
+  ✔ --g-info auf --g-card-alt (dunkel) (0.025333ms)
+  ✔ --g-info auf --g-surface-2 (dunkel) (0.022375ms)
+  ✔ --g-info auf --g-surface-0 (dunkel) (0.019542ms)
+  ✔ --g-info auf --g-surface-1 (dunkel) (0.021208ms)
+  ✔ --g-info auf --g-surface-raised (dunkel) (0.017958ms)
+  ✔ --g-info auf --g-paper-deep (dunkel) (0.019584ms)
+  ✔ Gegenprobe: --g-ink-3 hell (#6b675c) auf dunklem paper fällt durch (0.07ms)
+✔ AC-1 / AC-2: Text-Tokens im Dark ≥ 4,5:1 auf jeder Fläche (6.326541ms)
+▶ AC-6: Hellmodus unverändert
+  ✔ --g-paper hell bleibt #f6f4ee (0.139834ms)
+  ✔ --g-paper: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.093459ms)
+  ✔ --g-card hell bleibt #ffffff (0.0255ms)
+  ✔ --g-card: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.041916ms)
+  ✔ --g-ink hell bleibt #1a1a18 (0.01725ms)
+  ✔ --g-ink: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.031334ms)
+  ✔ --g-ink-2 hell bleibt #45433d (0.019667ms)
+  ✔ --g-ink-2: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.029584ms)
+  ✔ --g-ink-3 hell bleibt #6b675c (0.020542ms)
+  ✔ --g-ink-3: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.028833ms)
+  ✔ --g-ink-4 hell bleibt #9a958a (0.021458ms)
+  ✔ --g-ink-4: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.026708ms)
+  ✔ --g-rule hell bleibt #d8d3c2 (0.020458ms)
+  ✔ --g-rule: erster Treffer in app.css ist der helle Wert (Bestandstests mit token()-Regex) (0.033625ms)
+✔ AC-6: Hellmodus unverändert (0.651625ms)
+▶ AC-7: Schrift auf Akzentfläche ≥ 4,5:1 in beiden Modi
+  ✔ --g-on-accent auf --g-accent-deep (hell) (0.31875ms)
+  ✔ --g-on-accent auf --g-accent-deep (dunkel) (0.107375ms)
+  ✔ Gegenprobe: Weiß auf --g-accent hell (#c45a2a) fällt durch (4,34:1) (0.040417ms)
+✔ AC-7: Schrift auf Akzentfläche ≥ 4,5:1 in beiden Modi (0.514ms)
+▶ AC-9: Statusboxen — Schrift auf Box ≥ 4,5:1, Box passt zum Modus
+  ✔ --g-ok-fg auf --g-ok-bg (hell) (0.182375ms)
+  ✔ --g-ok-fg auf --g-ok-bg (dunkel) (0.021125ms)
+  ✔ --g-ok-bg ist im Dark eine dunkle Fläche (0.027875ms)
+  ✔ --g-warn-fg auf --g-warn-bg (hell) (0.136292ms)
+  ✔ --g-warn-fg auf --g-warn-bg (dunkel) (0.030792ms)
+  ✔ --g-warn-bg ist im Dark eine dunkle Fläche (0.012167ms)
+  ✔ --g-danger-fg auf --g-danger-bg (hell) (0.132ms)
+  ✔ --g-danger-fg auf --g-danger-bg (dunkel) (0.018375ms)
+  ✔ --g-danger-bg ist im Dark eine dunkle Fläche (0.011375ms)
+✔ AC-9: Statusboxen — Schrift auf Box ≥ 4,5:1, Box passt zum Modus (0.638041ms)
+▶ AC-12: Bedien-Linien und Fokusring im Dark ≥ 3:1 (WCAG 1.4.11)
+  ✔ --color-border gegen --g-paper (dunkel) (0.559125ms)
+  ✔ --color-border gegen --g-card (dunkel) (0.04175ms)
+  ✔ --color-border gegen --g-surface-2 (dunkel) (0.027417ms)
+  ✔ --color-input gegen --g-paper (dunkel) (0.168084ms)
+  ✔ --color-input gegen --g-card (dunkel) (0.033792ms)
+  ✔ --color-input gegen --g-surface-2 (dunkel) (0.027667ms)
+  ✔ Fokusring --g-accent gegen --g-paper (dunkel) (0.040125ms)
+  ✔ Fokusring --g-accent gegen --g-card (dunkel) (0.017125ms)
+  ✔ Fokusring --g-accent gegen --g-surface-2 (dunkel) (0.016208ms)
+✔ AC-12: Bedien-Linien und Fokusring im Dark ≥ 3:1 (WCAG 1.4.11) (1.002167ms)
+(node:59078) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ F001: Schrift auf jedem Pill-Ton >= 4,5:1 in hell und dunkel (app.css-Kaskade)
+  ✔ Messaufbau: Pill-Toene gefunden (Flaeche und umrandet) (0.68475ms)
+  ✔ default|flaeche (hell) (1.225917ms)
+  ✔ default|flaeche (dunkel) (0.133666ms)
+  ✔ success|flaeche (hell) (0.137708ms)
+  ✔ success|flaeche (dunkel) (0.059542ms)
+  ✔ warning|flaeche (hell) (0.202584ms)
+  ✔ warning|flaeche (dunkel) (0.052542ms)
+  ✔ danger|flaeche (hell) (0.164833ms)
+  ✔ danger|flaeche (dunkel) (0.046417ms)
+  ✔ info|flaeche (hell) (0.135334ms)
+  ✔ info|flaeche (dunkel) (0.139208ms)
+  ✔ neutral|flaeche (hell) (0.645583ms)
+  ✔ neutral|flaeche (dunkel) (0.035334ms)
+  ✔ accent|flaeche (hell) (0.280583ms)
+  ✔ accent|flaeche (dunkel) (0.0385ms)
+  ✔ good|flaeche (hell) (0.134458ms)
+  ✔ good|flaeche (dunkel) (0.018708ms)
+  ✖ warn|flaeche (hell) (0.744959ms)
+  ✔ warn|flaeche (dunkel) (0.095333ms)
+  ✔ bad|flaeche (hell) (0.210417ms)
+  ✔ bad|flaeche (dunkel) (0.070917ms)
+  ✔ orange|flaeche (hell) (0.317209ms)
+  ✔ orange|flaeche (dunkel) (0.030959ms)
+  ✔ ghost|flaeche (hell) (0.17225ms)
+  ✔ ghost|flaeche (dunkel) (0.025375ms)
+  ✔ warning|outlined (hell) (0.030292ms)
+  ✔ warning|outlined (dunkel) (0.017042ms)
+  ✔ danger|outlined (hell) (0.018709ms)
+  ✔ danger|outlined (dunkel) (0.035417ms)
+  ✔ info|outlined (hell) (0.016791ms)
+  ✔ info|outlined (dunkel) (0.014417ms)
+  ✔ default|outlined (hell) (0.130833ms)
+  ✔ default|outlined (dunkel) (0.035ms)
+  ✔ accent|outlined (hell) (0.028333ms)
+  ✔ accent|outlined (dunkel) (0.019583ms)
+✖ F001: Schrift auf jedem Pill-Ton >= 4,5:1 in hell und dunkel (app.css-Kaskade) (7.306666ms)
+(node:59079) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #2901 AC-2/AC-4: Toast-Schrift auf jeder Toast-Flaeche >= 4,5:1 (hell und dunkel)
+  ✔ Messaufbau: alle vier kinds in der Toast-Map gefunden (0.570958ms)
+  ✔ Toast info (hell) (0.407042ms)
+  ✔ Toast info (dunkel) (0.050875ms)
+  ✔ Toast success (hell) (0.143083ms)
+  ✔ Toast success (dunkel) (0.027875ms)
+  ✖ Toast warn (hell) (0.40325ms)
+  ✔ Toast warn (dunkel) (0.053125ms)
+  ✔ Toast error (hell) (0.126792ms)
+  ✔ Toast error (dunkel) (0.03625ms)
+✖ #2901 AC-2/AC-4: Toast-Schrift auf jeder Toast-Flaeche >= 4,5:1 (hell und dunkel) (2.781208ms)
+▶ #2901 AC-3/AC-4: AvatarStack-Initialen auf jedem Standard-Pastell >= 4,5:1 (hell und dunkel)
+  ✔ Messaufbau: Schriftfarbe und Pastell-Formel in AvatarStack.svelte gefunden (0.061666ms)
+  ✖ AvatarStack (hell): Initialen auf allen Standard-Pastellen (1.305458ms)
+  ✔ AvatarStack (dunkel): Initialen auf allen Standard-Pastellen (0.226292ms)
+✖ #2901 AC-3/AC-4: AvatarStack-Initialen auf jedem Standard-Pastell >= 4,5:1 (hell und dunkel) (1.7115ms)
+ℹ tests 226
+ℹ suites 10
+ℹ pass 223
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.915666
+
+✖ failing tests:
+
+test at src/lib/__tests__/pill_toene_kontrast.test.ts:138:4
+✖ warn|flaeche (hell) (0.744959ms)
+  AssertionError [ERR_ASSERTION]: warn|flaeche (hell) auf --g-paper: var(--g-warn-deep) auf rgba(192,138,26,0.12) = 4.46:1 < 4.5
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/pill_toene_kontrast.test.ts:147:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/__tests__/toast_avatar_kontrast.test.ts:104:4
+✖ Toast warn (hell) (0.40325ms)
+  AssertionError [ERR_ASSERTION]: Toast warn (hell): var(--g-on-accent) auf var(--g-warning) = 3.05:1 < 4.5
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:112:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/lib/__tests__/toast_avatar_kontrast.test.ts:137:3
+✖ AvatarStack (hell): Initialen auf allen Standard-Pastellen (1.305458ms)
+  AssertionError [ERR_ASSERTION]: AvatarStack (hell): var(--g-on-accent) unter 4.5:1 auf 36/36 Pastellen
+  + actual - expected
+  
+  + [
+  +   'hsl(0 30% 65%) = 2.87:1',
+  +   'hsl(10 30% 65%) = 2.67:1',
+  +   'hsl(20 30% 65%) = 2.49:1',
+  +   'hsl(30 30% 65%) = 2.32:1',
+  +   'hsl(40 30% 65%) = 2.16:1',
+  +   'hsl(50 30% 65%) = 2.01:1',
+  +   'hsl(60 30% 65%) = 1.87:1',
+  +   'hsl(70 30% 65%) = 1.91:1',
+  +   'hsl(80 30% 65%) = 1.95:1',
+  +   'hsl(90 30% 65%) = 1.99:1',
+  +   'hsl(100 30% 65%) = 2.02:1',
+  +   'hsl(110 30% 65%) = 2.06:1',
+  +   'hsl(120 30% 65%) = 2.09:1',
+  +   'hsl(130 30% 65%) = 2.08:1',
+  +   'hsl(140 30% 65%) = 2.07:1',
+  +   'hsl(150 30% 65%) = 2.05:1',
+  +   'hsl(160 30% 65%) = 2.04:1',
+  +   'hsl(170 30% 65%) = 2.02:1',
+  +   'hsl(180 30% 65%) = 2.01:1',
+  +   'hsl(190 30% 65%) = 2.17:1',
+  +   'hsl(200 30% 65%) = 2.34:1',
+  +   'hsl(210 30% 65%) = 2.53:1',
+  +   'hsl(220 30% 65%) = 2.74:1',
+  +   'hsl(230 30% 65%) = 2.96:1',
+  +   'hsl(240 30% 65%) = 3.20:1',
+  +   'hsl(250 30% 65%) = 3.13:1',
+  +   'hsl(260 30% 65%) = 3.05:1',
+  +   'hsl(270 30% 65%) = 2.97:1',
+  +   'hsl(280 30% 65%) = 2.89:1',
+  +   'hsl(290 30% 65%) = 2.81:1',
+  +   'hsl(300 30% 65%) = 2.72:1',
+  +   'hsl(310 30% 65%) = 2.75:1',
+  +   'hsl(320 30% 65%) = 2.78:1',
+  +   'hsl(330 30% 65%) = 2.80:1',
+  +   'hsl(340 30% 65%) = 2.83:1',
+  +   'hsl(350 30% 65%) = 2.85:1'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:142:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'hsl(0 30% 65%) = 2.87:1',   'hsl(10 30% 65%) = 2.67:1',
+      'hsl(20 30% 65%) = 2.49:1',  'hsl(30 30% 65%) = 2.32:1',
+      'hsl(40 30% 65%) = 2.16:1',  'hsl(50 30% 65%) = 2.01:1',
+      'hsl(60 30% 65%) = 1.87:1',  'hsl(70 30% 65%) = 1.91:1',
+      'hsl(80 30% 65%) = 1.95:1',  'hsl(90 30% 65%) = 1.99:1',
+      'hsl(100 30% 65%) = 2.02:1', 'hsl(110 30% 65%) = 2.06:1',
+      'hsl(120 30% 65%) = 2.09:1', 'hsl(130 30% 65%) = 2.08:1',
+      'hsl(140 30% 65%) = 2.07:1', 'hsl(150 30% 65%) = 2.05:1',
+      'hsl(160 30% 65%) = 2.04:1', 'hsl(170 30% 65%) = 2.02:1',
+      'hsl(180 30% 65%) = 2.01:1', 'hsl(190 30% 65%) = 2.17:1',
+      'hsl(200 30% 65%) = 2.34:1', 'hsl(210 30% 65%) = 2.53:1',
+      'hsl(220 30% 65%) = 2.74:1', 'hsl(230 30% 65%) = 2.96:1',
+      'hsl(240 30% 65%) = 3.20:1', 'hsl(250 30% 65%) = 3.13:1',
+      'hsl(260 30% 65%) = 3.05:1', 'hsl(270 30% 65%) = 2.97:1',
+      'hsl(280 30% 65%) = 2.89:1', 'hsl(290 30% 65%) = 2.81:1',
+      'hsl(300 30% 65%) = 2.72:1', 'hsl(310 30% 65%) = 2.75:1',
+      'hsl(320 30% 65%) = 2.78:1', 'hsl(330 30% 65%) = 2.80:1',
+      'hsl(340 30% 65%) = 2.83:1', 'hsl(350 30% 65%) = 2.85:1'
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
