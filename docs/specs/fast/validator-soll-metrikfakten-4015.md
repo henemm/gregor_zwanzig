@@ -3,6 +3,7 @@ entity_id: validator_soll_metrikfakten_4015
 type: fast
 created: 2026-12-26
 status: draft
+supersedes: []
 ---
 
 # Mini-Spec: Validator-Soll ohne Produktimport – Metrik-Fakten von Hand (#4015)
@@ -95,4 +96,4 @@ Vor dem Bau `origin/main` holen (#3941 berührt den Katalog parallel).
 - **AC-2:** Given das neue Handregister, When der Drift-Wächter es mit dem Produkt vergleicht, Then ist er grün; When in einer Kopie des Handregisters ein Wert (z. B. ein Spaltenkürzel, eine Ampelgrenze, die Folge zweier Vergleichszeilen oder eine Ampel-Farbe) verfälscht wird, Then wird der Wächter rot und nennt den abweichenden Eintrag.
 - **AC-3:** Given eine Katalogänderung im Produkt (simuliert: Produktwert verfälscht, Handregister unverändert), When der Prüfer sein Soll bildet, Then bleibt das Soll beim Handwert und der Drift-Wächter schlägt an – das Soll wandert nicht mehr mit dem Produkt mit.
 - **AC-4:** Given die bestehenden Tests der beiden Prüfer (Soll aus Konfiguration, Übersichts-Prüfungen, Ampelfarbe, Orte-Standardzeilen), When sie nach dem Umbau laufen, Then sind sie unverändert grün – das Prüfverhalten ist gleich geblieben.
-- **AC-5:** Given eine echt zugestellte Staging-Mail (Orte-Mail und Trip-Briefing), When `email_spec_validator.py` bzw. `briefing_mail_validator.py` nach dem Umbau dagegen laufen, Then bestehen sie wie vorher (Exit 0). (nachgelagert)
+- **AC-5 (nachgelagert):** Given eine echt zugestellte Staging-Mail (Orte-Mail und Trip-Briefing), When `email_spec_validator.py` bzw. `briefing_mail_validator.py` nach dem Umbau dagegen laufen, Then bestehen sie wie vorher (Exit 0).
