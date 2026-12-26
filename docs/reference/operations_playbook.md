@@ -578,7 +578,7 @@ beschreibt die **Betriebs**-Sicherung der Produktivdaten fremder Nutzer.
 |---|---|
 | Quelle | `/var/lib/gregor` (Prod) und `/var/lib/gregor-staging` — beide Datenwurzeln seit #1595 |
 | Wann | **täglich 3:00**, Cron des Users `hem`, `henemm-infra/scripts/backup.sh` |
-| Lokal | `/home/hem/backups/gregor-data_<datum>.tar.gz`, Retention 30 Tage |
+| Lokal | `/home/hem/backups/gregor-data_<datum>.tar`, nur die jüngste Nacht (henemm-infra#467); Stände bis Ende 12.2026 enden auf `.tar.gz` (henemm-infra#228) |
 | Off-site | restic, verschlüsselt, auf den Heimserver über Tailscale (`100.109.86.22:8010`, seit henemm-infra#516/#517; WireGuard abgebaut), **append-only** |
 | Mitgesichert | Server-Config und alle `.env`-Dateien der Projekte |
 | Überwachung | BetterStack-Heartbeat 451531 „Backup (täglich)", Periode 24 h + 2 h Toleranz |
@@ -611,7 +611,8 @@ sudo bash -c 'set -a; . /etc/henemm/restic.env; set +a; \
   restic restore <snapshot-id> --target /var/tmp/restore'
 
 # 3. Archiv entpacken und ansehen, BEVOR irgendetwas ersetzt wird
-sudo tar xzf /var/tmp/restore/home/hem/backups/gregor-data_<datum>.tar.gz -C /var/tmp/restore
+#    Endung .tar, bei Ständen bis Ende 12.2026 .tar.gz; `tar xf` (ohne z) kann beides
+sudo tar xf /var/tmp/restore/home/hem/backups/gregor-data_<datum>.tar -C /var/tmp/restore
 sudo ls /var/tmp/restore/var/lib/gregor/users     # sind alle Nutzer da?
 
 # 4. Erst jetzt Dienste stoppen und den Baum ersetzen
