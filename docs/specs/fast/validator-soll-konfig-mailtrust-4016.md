@@ -2,7 +2,7 @@
 entity_id: validator_soll_konfig_mailtrust_4016
 type: fast
 created: 2026-12-26
-status: draft
+status: implemented
 supersedes: []
 ---
 
