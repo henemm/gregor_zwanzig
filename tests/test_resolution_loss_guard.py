@@ -784,12 +784,6 @@ KNOWN_VIOLATIONS: dict[str, str] = {
         "_METRIC_ID_TO_ENTRY_ATTR.get() → is None → continue. Eine vom Nutzer "
         "gewählte Metrik fällt wortlos aus dem Tagesvergleich."
     ),
-    "src/services/weather_change_detection.py::from_display_config::0": (
-        "NEU (#1405, vormals :429) — from_display_config: get_metric() → "
-        "except KeyError → continue. A1–A9-Mechanik im ALARM-Pfad: eine "
-        "veraltete metric_id im display_config entschärft die Regel still "
-        "(genau der #1262-Fall)."
-    ),
     "src/services/official_alerts/geosphere_warn.py::_extract_alerts::0": (
         "NEU (#1405, vormals :122) — _extract_alerts: except (KeyError, "
         "TypeError, ValueError): continue ohne Log. Zwilling von A12 beim "

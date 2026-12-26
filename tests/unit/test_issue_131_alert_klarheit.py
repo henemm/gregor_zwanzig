@@ -16,14 +16,12 @@ from app.models import (
     ChangeSeverity,
     ForecastMeta,
     GPXPoint,
-    MetricConfig,
     NormalizedTimeseries,
     Provider,
     SegmentWeatherData,
     SegmentWeatherSummary,
     ThunderLevel,
     TripSegment,
-    UnifiedWeatherDisplayConfig,
     WeatherChange,
 )
 
@@ -99,50 +97,6 @@ def test_ac1_detect_changes_attaches_segment_id():
         f"Segment-1-Changes muessen segment_id='1' tragen, got {[c.segment_id for c in changes_1]}"
     assert all(c.segment_id == "2" for c in changes_2), \
         f"Segment-2-Changes muessen segment_id='2' tragen, got {[c.segment_id for c in changes_2]}"
-
-
-def test_ac2_from_display_config_uses_enabled_not_alert_enabled():
-    """AC-2: from_display_config waehlt anhand enabled, nicht alert_enabled."""
-    from services.weather_change_detection import WeatherChangeDetectionService
-
-    display_config = UnifiedWeatherDisplayConfig(
-        trip_id="trip-1",
-        metrics=[
-            MetricConfig(
-                metric_id="visibility",
-                enabled=True,
-                alert_enabled=False,
-                alert_threshold=None,
-            ),
-        ],
-    )
-
-    service = WeatherChangeDetectionService.from_display_config(display_config)
-
-    assert "visibility_min_m" in service._thresholds, \
-        "from_display_config muss alle enabled Metriken aufnehmen, nicht nur alert_enabled"
-    assert service._thresholds["visibility_min_m"] == 1000, \
-        "Threshold muss MetricCatalog default_change_threshold (1000m) sein"
-
-
-def test_ac3_fallback_to_trip_config_without_display_config():
-    """AC-3: Trips ohne display_config behalten 3-Slider-Verhalten."""
-    from app.models import TripReportConfig
-    from services.weather_change_detection import WeatherChangeDetectionService
-
-    report_config = TripReportConfig(
-        trip_id="trip-x",
-        change_threshold_temp_c=5.0,
-        change_threshold_wind_kmh=20.0,
-        change_threshold_precip_mm=10.0,
-    )
-
-    service = WeatherChangeDetectionService.from_trip_config(report_config)
-
-    assert "temp_max_c" in service._thresholds
-    assert service._thresholds["temp_max_c"] == 5.0
-    assert service._thresholds["wind_max_kmh"] == 20.0
-    assert service._thresholds["precip_sum_mm"] == 10.0
 
 
 def test_ac4_format_metric_value_meters_thousands():

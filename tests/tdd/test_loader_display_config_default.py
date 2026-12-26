@@ -261,21 +261,3 @@ class TestLoadAllTripsResilience:
             f"{[t.id for t in trips]}"
         )
         assert trips[0].id == "ok-trip"
-
-
-class TestWeatherChangeDetectionIntegrationWithDefault:
-    """Specs: Default-display_config funktioniert im downstream WeatherChangeDetectionService."""
-
-    def test_change_detection_service_consumes_default_display_config(self):
-        """from_display_config() darf nicht crashen bei Default-Config."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        data = _minimal_trip(aggregation={"profile": "wintersport"})
-        trip = load_trip_from_dict(data)
-
-        # Darf nicht crashen — vorher: AttributeError 'NoneType' has no attribute 'metrics'
-        svc = WeatherChangeDetectionService.from_display_config(trip.display_config)
-
-        # Default hat alert_enabled=False fuer alle → thresholds-Map ist leer.
-        # Das ist erwartet und korrekt: User aktiviert Alerts manuell pro Metric.
-        assert svc is not None
