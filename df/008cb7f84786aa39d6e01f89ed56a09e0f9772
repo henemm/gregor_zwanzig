@@ -1,0 +1,68 @@
+{
+  "verified_commit": "df008cb7f84786aa39d6e01f89ed56a09e0f9772",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging compare-preset send",
+      "evidence": "mail-pruefen compare de/en: Orte-Abo eines Wegwerf-Nutzers (de) bzw. Nutzer en ueber den echten Einzelversand am Kern versendet, Mail zugestellt, email_spec_validator Exit 0 (Marker GZM 262214-7d1592a4 / GZM 262214-cf4c6da6). Versandpfad schreibt letzter_versand ohne Altfeld (Kern-Test am Wirkort).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging Orte-Mail",
+      "evidence": "Orte-Mail DE und EN auf Staging-Stand df008cb7f validiert, keine sichtbare Aenderung; Kanal-Gleichheit lokal per Snapshot-Tests belegt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2..AC-5",
+      "status": "PASS",
+      "url": "CI",
+      "evidence": "Kern-, Go- und Frontend-Tests im PR #4058, alle 6 CI-Checks gruen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "OFFEN",
+      "url": "server",
+      "evidence": "nachgelagert: Datenlauf Staging/Prod mit --nachzaehlen folgt nach Prod-Deploy ueber Server-Sitzung, Zahlen ins Issue.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T22:15:25.549780+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Orte-Mail DE und EN auf Staging df008cb7f echt zugestellt und validiert (Exit 0); AC-7 Datenlauf nachgelagert",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Orte-Mail DE und EN auf Staging df008cb7f echt zugestellt und validiert (Exit 0); AC-7 Datenlauf nachgelagert",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T22:15:25.549780+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
