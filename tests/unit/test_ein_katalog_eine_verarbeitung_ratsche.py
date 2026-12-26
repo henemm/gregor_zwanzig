@@ -356,3 +356,48 @@ def test_regel_e_ohne_git_liefert_grund_statt_stillem_gruen():
                                             stderr="fatal: invalid object name 'origin/main'")
     geladen, grund = lade_main_ausnahmen(kein_git)
     assert geladen is None and MAIN_REF in grund and "invalid object name" in grund
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(repo), *args], check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def _repo_mit_vorgerueckter_main(wurzel: Path, vorher: int, nachher: int) -> Path:
+    """Zweig steht auf Stand ``vorher``; ``origin/main`` ist inzwischen auf ``nachher``
+    gerueckt (ein anderer PR hat den Hoechststand gesenkt)."""
+    repo = wurzel / "r"
+    repo.mkdir()
+    datei = "tests/unit/ein_katalog_ausnahmen.json"
+
+    def schreibe(wert: int) -> None:
+        (repo / "tests/unit").mkdir(parents=True, exist_ok=True)
+        (repo / datei).write_text(json.dumps({"hoechststand": wert, "eintraege": {}}))
+        _git(repo, "add", "-A")
+        _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", str(wert))
+
+    _git(wurzel, "init", "-q", "-b", "main", str(repo))
+    schreibe(vorher)
+    _git(repo, "checkout", "-q", "-b", "zweig")
+    _git(repo, "checkout", "-q", "main")
+    schreibe(nachher)
+    _git(repo, "update-ref", "refs/remotes/origin/main", "main")
+    _git(repo, "checkout", "-q", "zweig")
+    return repo
+
+
+def test_regel_e_vergleicht_gegen_merge_base_nicht_gegen_vorgerueckte_main(tmp_path, ausnahmen):
+    """#4038: Rueckt main waehrend des Laufs vor und senkt den Hoechststand, darf der
+    unveraenderte Zweig nicht rot werden; er wird gegen den Stand verglichen, auf dem er aufbaut."""
+    from functools import partial
+
+    from tests.helpers.katalog_verarbeitung_scan import _git_show, _merge_base
+    repo = _repo_mit_vorgerueckter_main(tmp_path, vorher=298, nachher=284)
+    main, grund = lade_main_ausnahmen(partial(_git_show, repo=repo), partial(_merge_base, repo=repo))
+    assert main is not None, grund
+    assert main["hoechststand"] == 298
+    zweig_liste = {"hoechststand": 298, "eintraege": {}}
+    assert vergleiche_mit_main(zweig_liste, main) == []
+    # Zusicherung bleibt voll: ein Anstieg gegenueber dem Aufbau-Stand ist weiter rot.
+    assert vergleiche_mit_main({"hoechststand": 299, "eintraege": {}}, main)
+

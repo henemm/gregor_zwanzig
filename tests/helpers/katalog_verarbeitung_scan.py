@@ -604,19 +604,28 @@ def lade_ausnahmen(pfad: Path = AUSNAHMEN_PFAD) -> dict:
 
 
 MAIN_REF = "origin/main:tests/unit/ein_katalog_ausnahmen.json"
+_AUSNAHMEN_REL = MAIN_REF.split(":", 1)[1]
 
 
-def _git_show(ref: str) -> str:
-    return subprocess.run(["git", "-C", str(REPO_ROOT), "show", ref], check=True,
+def _git_show(ref: str, repo: Path = REPO_ROOT) -> str:
+    return subprocess.run(["git", "-C", str(repo), "show", ref], check=True,
                           capture_output=True, text=True, timeout=30).stdout
 
 
-def lade_main_ausnahmen(git_show: Callable[[str], str] = _git_show) -> tuple[dict | None, str]:
-    """Die Ausnahmeliste auf ``origin/main`` — oder ``(None, Grund)``, wenn sie
-    nicht lesbar ist (kein git, flacher Klon ohne ``origin/main``, Datei dort
-    noch nicht vorhanden, kaputtes JSON)."""
+def _merge_base(repo: Path = REPO_ROOT) -> str:
+    """Der Hauptstand, auf dem der Zweig aufbaut (#4038): ``origin/main`` ist ueber
+    alle Worktrees geteilt und rueckt waehrend eines Volllaufs vor."""
+    return subprocess.run(["git", "-C", str(repo), "merge-base", "HEAD", "origin/main"],
+                          check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+
+
+def lade_main_ausnahmen(git_show: Callable[[str], str] = _git_show,
+                        merge_base: Callable[[], str] = _merge_base) -> tuple[dict | None, str]:
+    """Die Ausnahmeliste auf dem Merge-Base-Stand von ``origin/main`` — oder
+    ``(None, Grund)``, wenn sie nicht lesbar ist (kein git, flacher Klon ohne
+    ``origin/main``, Datei dort noch nicht vorhanden, kaputtes JSON)."""
     try:
-        return json.loads(git_show(MAIN_REF)), ""
+        return json.loads(git_show(f"{merge_base()}:{_AUSNAHMEN_REL}")), ""
     except (OSError, subprocess.SubprocessError, ValueError) as fehler:
         text = getattr(fehler, "stderr", "") or str(fehler)
         return None, f"{MAIN_REF} nicht lesbar: {text.strip()[:200]}"
