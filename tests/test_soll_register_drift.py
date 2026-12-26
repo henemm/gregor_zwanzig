@@ -33,6 +33,12 @@ die die Pruefer tatsaechlich lesen; keine Import-Anweisung auf ``app.*``,
     wie ``compare_hourly_metric_ids.HOURLY_MERGE_ONLY_METRIC_IDS``.
 ``STUNDEN_WAEHLBAR``: tuple[str, ...]
     wie ``hourly_selectable_metric_ids()`` (in dieser Folge).
+``STUNDEN_VORGABE``: tuple[str, ...]
+    wie ``compare_hourly_metric_ids.HOURLY_DEFAULT_METRIC_IDS`` (in dieser Folge, #4016).
+``AUSBLICK_FEST``: tuple[str, ...]
+    wie ``email.helpers.OUTLOOK_FIXED_METRIC_IDS`` (in dieser Folge, #4016).
+``TRIP_EMAIL_AMPEL``: frozenset[str]
+    wie ``app.metric_catalog.AMPEL_METRIC_IDS`` (#4016).
 ``PRIMAER_PLAETZE``: int
     wie ``channel_layout._PRIMARY_SLOTS``.
 ``METRIK_PRIORITAET``: dict[str, int]
@@ -74,17 +80,19 @@ if str(REPO / "src") not in sys.path:
 
 from app.ampel_templates import AMPEL_TEMPLATES, DEFAULT_TEMPLATE  # noqa: E402
 from app.metric_catalog import (  # noqa: E402
-    _AGGREGATION_ORDER, _METRICS, STELLEN_ZWEI_FORMEN, aggregation_label,
+    _AGGREGATION_ORDER, _METRICS, AMPEL_METRIC_IDS, STELLEN_ZWEI_FORMEN, aggregation_label,
     standard_form, zwei_formen_stellen,
 )
 from output.renderers.channel_layout import _PRIMARY_SLOTS, METRIC_PRIORITY  # noqa: E402
 from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
-    HOURLY_MERGE_ONLY_METRIC_IDS, hourly_selectable_metric_ids,
+    HOURLY_DEFAULT_METRIC_IDS, HOURLY_MERGE_ONLY_METRIC_IDS, hourly_selectable_metric_ids,
 )
 from output.renderers.compare_metric_catalog import COMPARE_METRIC_CATALOG  # noqa: E402
 from output.renderers.email.compare_html import CV2_ZEILEN  # noqa: E402
 from output.renderers.email.design_tokens import _TONE_CSS  # noqa: E402
-from output.renderers.email.helpers import _AMPEL_DOT_COLORS, _PILL_CATALOG_ORDER  # noqa: E402
+from output.renderers.email.helpers import (  # noqa: E402
+    _AMPEL_DOT_COLORS, _PILL_CATALOG_ORDER, OUTLOOK_FIXED_METRIC_IDS,
+)
 
 REGISTER = REPO / ".claude" / "hooks" / "_soll_register.py"
 _SPRACHEN = ("de", "en")
@@ -197,6 +205,28 @@ def test_stunden_waehlbar_gleich_produkt_inklusive_folge():
     hand = list(_register().STUNDEN_WAEHLBAR)
     produkt = hourly_selectable_metric_ids()
     assert hand == produkt, f"Stunden-Auswahl weicht ab: {_folge_abweichung(hand, produkt)}"
+
+
+def test_stunden_vorgabe_gleich_produkt_inklusive_folge():
+    """#4016: Vorgabemenge des Orte-Stundenverlaufs ohne Einstellung."""
+    hand = list(_register().STUNDEN_VORGABE)
+    produkt = list(HOURLY_DEFAULT_METRIC_IDS)
+    assert hand == produkt, f"Stunden-Vorgabe weicht ab: {_folge_abweichung(hand, produkt)}"
+
+
+def test_ausblick_fest_gleich_produkt_inklusive_folge():
+    """#4016: feste Ausblick-Spalten eines nie eingestellten Orte-Abos."""
+    hand = list(_register().AUSBLICK_FEST)
+    produkt = list(OUTLOOK_FIXED_METRIC_IDS)
+    assert hand == produkt, f"Feste Ausblick-Spalten weichen ab: {_folge_abweichung(hand, produkt)}"
+
+
+def test_trip_email_ampel_gleich_produkt():
+    """#4016: Groessen, die die Trip-E-Mail ohne Einstellung Einfach zeigt."""
+    hand = frozenset(_register().TRIP_EMAIL_AMPEL)
+    assert hand == AMPEL_METRIC_IDS, (
+        f"Trip-E-Mail-Ampelgroessen weichen ab: zu viel {sorted(hand - AMPEL_METRIC_IDS)}, "
+        f"fehlt {sorted(AMPEL_METRIC_IDS - hand)}")
 
 
 # --- Kanal-Layout (Kachel-Plaetze) ---------------------------------------------
