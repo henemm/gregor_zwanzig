@@ -567,6 +567,9 @@ _TABLE_RE = re.compile(r'<table[^>]*>(.*?)</table>', re.DOTALL)
 # Groesse wieder eine inhaltlich korrekte Mail hart ablehnen (Muster
 # #1381/#1404/#1420). Ein kuenftiger Katalog-Zuwachs kostet hier keinen
 # Eingriff mehr.
+# #4015 (ADR-0127 Nr. 5) loest die Ableitung ab: das Register steht von Hand in
+# ``_soll_register.py``; einen Katalog-Zuwachs meldet der Drift-Waechter
+# (tests/test_soll_register_drift.py), statt dass das Soll still mitwandert.
 #
 # BEWUSST OHNE AUFFANGZWEIG: ein stiller Rueckfall auf eine Ersatzliste
 # erzeugte genau die harte Fehlablehnung, gegen die diese Ableitung antritt.
@@ -585,14 +588,19 @@ _TABLE_RE = re.compile(r'<table[^>]*>(.*?)</table>', re.DOTALL)
 _REPO_SRC = Path(__file__).resolve().parents[2] / "src"
 if str(_REPO_SRC) not in sys.path:
     sys.path.insert(0, str(_REPO_SRC))
-from app.metric_catalog import aggregation_label as _aggregation_label  # noqa: E402
-from app.metric_catalog import get_metric as _get_metric  # noqa: E402
+# #4015 (ADR-0127 Nr. 5): Metrik-Fakten aus dem Handregister der Pruefer, kein
+# Produktimport (Drift-Waechter tests/test_soll_register_drift.py).
+import _soll_register as _sr  # noqa: E402
 from i18n import t as _t  # noqa: E402
 from i18n import tn as _tn  # noqa: E402
-from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
-    HOURLY_MERGE_ONLY_METRIC_IDS as _HOURLY_MERGE_ONLY,
-    hourly_selectable_metric_ids as _hourly_selectable_metric_ids,
-)
+
+_aggregation_label = _sr.auswertung_wort
+_get_metric = _sr.metrik
+_HOURLY_MERGE_ONLY = _sr.STUNDEN_NUR_VERSCHMELZEN
+
+
+def _hourly_selectable_metric_ids() -> list[str]:
+    return list(_sr.STUNDEN_WAEHLBAR)
 
 
 def _overview_warn_label(lang: str = "de") -> str:

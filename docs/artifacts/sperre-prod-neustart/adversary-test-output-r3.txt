@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-sperre
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 124 items
+
+tests/tdd/test_prod_restart_gate.py .................................... [ 29%]
+........................................................................ [ 87%]
+...............                                                          [ 99%]
+tests/test_settings_hook_pfade.py .                                      [100%]
+
+============================= 124 passed in 6.72s ==============================

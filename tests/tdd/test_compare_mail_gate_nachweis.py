@@ -77,6 +77,9 @@ def _vorlage(tmp_path_factory) -> Path:
         shutil.copy(py, hooks / py.name)
     (repo / ".claude" / "workflows" / "_log").mkdir(parents=True)
     _git(repo, "init")
+    # #4027: kein Hintergrund-Aufraeumen, das beim Kopieren Lock-Dateien loescht.
+    _git(repo, "config", "maintenance.auto", "false")
+    _git(repo, "config", "gc.auto", "0")
     _git(repo, "config", "user.email", "t@t.de")
     _git(repo, "config", "user.name", "Test")
     _git(repo, "add", "-A")
@@ -87,7 +90,9 @@ def _vorlage(tmp_path_factory) -> Path:
 @pytest.fixture
 def repo(_vorlage, tmp_path) -> Path:
     ziel = tmp_path / "repo"
-    shutil.copytree(_vorlage, ziel, symlinks=True)
+    shutil.copytree(
+        _vorlage, ziel, symlinks=True, ignore=shutil.ignore_patterns("*.lock"),
+    )
     state = {"name": _WF, "phase": "phase6_implement", "issue": 3503}
     (ziel / ".claude" / "workflows" / f"{_WF}.json").write_text(json.dumps(state))
     return ziel

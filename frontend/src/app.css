@@ -281,7 +281,7 @@
     --g-good:        #3d6b3a;
     --g-warning:     #c08a1a;
     --g-warn:        #c08a1a;
-    --g-warn-deep:   #8a6210;  /* dunkleres Amber für Pill[warn] FG */
+    --g-warn-deep:   #805a0e;  /* dunkleres Amber für Pill[warn] FG und Warn-Toast (#2901) */
     --g-danger:      #a83232;
     --g-bad:         #a83232;
     /* Wetter */
@@ -308,6 +308,9 @@
        --g-on-accent = Schrift auf einer Akzentflaeche (--g-accent-deep). */
     --g-accent-text: var(--g-accent);
     --g-on-accent:   #ffffff;
+    /* #2901: Schrift auf Pastellflaechen (Avatar-Initialen); Pastell ist modusunabhaengig,
+       darum nur hier definiert und in beiden Modi gueltig. */
+    --g-on-pastel:   #1a1a18;
 
     /* #2400: Status-Paare (Box-Grund / Schrift, Schrift auch als Rand) —
        ersetzen die Tailwind-Statusboxen (bg-green-50, text-red-800 ...). */
