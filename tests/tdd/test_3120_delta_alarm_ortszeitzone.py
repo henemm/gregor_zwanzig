@@ -22,6 +22,7 @@ Projekt-Formatierer `utils.timezone.local_fmt` in der jeweiligen Zone bildet;
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -157,16 +158,31 @@ def _stand(vor: datetime, nach: datetime, tz) -> set[str]:
     return {local_fmt(vor, tz), local_fmt(nach, tz)}
 
 
-def _enthaelt_eine(text: str, kandidaten: set[str]) -> bool:
-    return any(k in text for k in kandidaten)
+# Kontext-Anker der Uhrzeit-Marken (#4054): "Stand" und "Vergleichsbasis" stehen im
+# Text als "Stand: heute HH:MM" bzw. "verglichen mit [gestern ]HH:MM". Die blosse
+# Uhrzeit "HH:MM" taucht daneben in den Stundenzeilen auf (je nach Tageszeit des
+# Laufs deckt sie sich dann zufaellig mit der Stundenzeile der anderen Zone) --
+# gepruefte wird deshalb nur die Uhrzeit HINTER dem Anker, nie irgendein Vorkommen.
+STAND_ANKER = "Stand"
+BASIS_ANKER = "verglichen mit"
+
+
+def _nach_anker(text: str, anker: str, zeiten: set[str]) -> bool:
+    """True, wenn eine der Uhrzeiten `zeiten` unmittelbar hinter `anker` steht
+    (hoechstens ein Tagesbezug wie "heute"/"gestern" dazwischen)."""
+    for z in zeiten:
+        if re.search(re.escape(anker) + r":?\s+(?:[^\s<:|·]+\s+)?" + re.escape(z) + r"(?!\d)", text):
+            return True
+    return False
 
 
 def _marken(vor: datetime, nach: datetime, tz, kanal: str, *, stunden: bool,
-            anker: datetime | None) -> tuple[set[str], set[str]]:
-    """(Pflicht-Marken, Stand-Kandidaten) des Kanals in Zone `tz`: Stundenzeilen
-    "HH:MM |" (Mail, Telegram) bzw. Zeitspanne "@HH-HH" (SMS, Premium-SMS),
-    "verglichen mit HH:MM" (nur Mail); "Stand" (Mail, Telegram) genuegt mit EINEM
-    der Kandidaten (Minutenwechsel waehrend des Laufs)."""
+            anker: datetime | None) -> tuple[set[str], set[str], set[str]]:
+    """(Pflicht-Marken, Stand-Kandidaten, Vergleichsbasis) des Kanals in Zone `tz`:
+    Stundenzeilen "HH:MM |" (Mail, Telegram) bzw. Zeitspanne "@HH-HH" (SMS,
+    Premium-SMS); "Stand" (Mail, Telegram) genuegt mit EINEM der Kandidaten
+    (Minutenwechsel waehrend des Laufs); die Vergleichsbasis (nur Mail) steht hinter
+    "verglichen mit" (Kontext-Anker, siehe `_nach_anker`)."""
     pflicht: set[str] = set()
     if stunden:
         zeiten = [local_fmt(t, tz) for t in BETROFFEN_UTC]
@@ -174,10 +190,9 @@ def _marken(vor: datetime, nach: datetime, tz, kanal: str, *, stunden: bool,
             pflicht.add(f"@{zeiten[0][:2]}-{zeiten[-1][:2]}")
         else:
             pflicht.update(f"{z} |" for z in zeiten)
-    if kanal == "email" and anker is not None:
-        pflicht.add(local_fmt(anker, tz))
+    basis = {local_fmt(anker, tz)} if kanal == "email" and anker is not None else set()
     stand = _stand(vor, nach, tz) if kanal in ("email", "telegram") else set()
-    return pflicht, stand
+    return pflicht, stand, basis
 
 
 def _zone_pruefen(texte: dict[str, str], kanaele, vor, nach, erwartet, verboten, *,
@@ -187,13 +202,18 @@ def _zone_pruefen(texte: dict[str, str], kanaele, vor, nach, erwartet, verboten,
     fehler = []
     for kanal in kanaele:
         text = texte[kanal]
-        pflicht, stand = _marken(vor, nach, erwartet, kanal, stunden=stunden, anker=anker)
+        pflicht, stand, basis = _marken(vor, nach, erwartet, kanal, stunden=stunden, anker=anker)
         fehler += [f"{kanal}: '{m}' (erwartete Zone) fehlt" for m in sorted(pflicht) if m not in text]
-        if stand and not _enthaelt_eine(text, stand):
+        if stand and not _nach_anker(text, STAND_ANKER, stand):
             fehler.append(f"{kanal}: Stand {sorted(stand)} (erwartete Zone) fehlt")
-        falsch_pflicht, falsch_stand = _marken(vor, nach, verboten, kanal, stunden=stunden, anker=anker)
-        fehler += [f"{kanal}: '{m}' (falsche Zone) sichtbar"
-                   for m in sorted(falsch_pflicht | falsch_stand) if m in text]
+        if basis and not _nach_anker(text, BASIS_ANKER, basis):
+            fehler.append(f"{kanal}: Vergleichsbasis {sorted(basis)} (erwartete Zone) fehlt")
+        f_pflicht, f_stand, f_basis = _marken(vor, nach, verboten, kanal, stunden=stunden, anker=anker)
+        fehler += [f"{kanal}: '{m}' (falsche Zone) sichtbar" for m in sorted(f_pflicht) if m in text]
+        if _nach_anker(text, STAND_ANKER, f_stand):
+            fehler.append(f"{kanal}: Stand {sorted(f_stand)} (falsche Zone) sichtbar")
+        if _nach_anker(text, BASIS_ANKER, f_basis):
+            fehler.append(f"{kanal}: Vergleichsbasis {sorted(f_basis)} (falsche Zone) sichtbar")
     return fehler
 
 
@@ -529,3 +549,44 @@ def _lauf_zwei_orte(uid: str) -> int:
     return CompareAlertService(
         settings=settings_fuer(uid), user_id=uid, weather_source=_QuelleZweiOrte(),
     ).check_all_compare_presets()
+
+
+# ---------------------------------------------------------------------------
+# #4054 — uhrzeitunabhaengig: eingefrorene Uhr rund um die kritischen Zeitpunkte
+# ---------------------------------------------------------------------------
+
+#: UTC-Uhrzeiten (volle Stunde + 30 s: Wiener Stand "HH:00"), bei denen die Marke
+#: einer Zone frueher zufaellig mit einer Stundenzeile der anderen Zone kollidierte
+#: (07/08: Stand = NY-Stundenzeile; 17-23: Stand = Zeile der Fremdmetriken im
+#: Test-Alarm) plus Tagesgrenzen und der ~19:00-MEZ-Fall aus dem CI-Lauf.
+EINGEFROREN_UTC = ["00:00:30", "07:00:30", "08:00:30", "17:59:30", "18:00:30",
+                   "19:00:30", "23:59:30"]
+
+
+@pytest.mark.parametrize("uhr", EINGEFROREN_UTC)
+def test_zonen_marken_haengen_nicht_an_der_uhrzeit_des_laufs(env, mit, tmp_path, monkeypatch, uhr):  # noqa: F811
+    """AC-1/AC-3/AC-4 bei eingefrorener Uhr: Versand und Test-Alarm zeigen die
+    erwartete Zone, nie die falsche -- zu jeder Tageszeit des Laufs."""
+    from freezegun import freeze_time
+    from services.alert_test_service import AlertTestService
+
+    heute = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    with freeze_time(f"{heute} {uhr}", tick=True):
+        uid = frisches_profil()
+        anker = datetime.now(timezone.utc) - ANKER_ALTER
+        _aufbau(uid, "America/New_York", anker=anker)
+        vor, nach, n = _lauf(uid)
+        assert n == 1, f"Fixture-Schutz: das Delta muss ausloesen (n={n}, {mit})"
+        fehler = _zone_pruefen(_kanaltexte(mit), KANAELE, vor, nach, NYC, VIE,
+                               stunden=True, anker=anker)
+        assert not fehler, f"{uhr} Versand: " + "; ".join(fehler)
+
+        mit.leeren()  # Test-Alarm getrennt vom Versand pruefen
+        uid2 = frisches_profil()
+        preset = _aufbau(uid2, "America/New_York")
+        _frische_reihe_pflanzen(tmp_path, monkeypatch)
+        vor = datetime.now(timezone.utc)
+        AlertTestService(user_id=uid2, settings=settings_fuer(uid2)).senden(preset)
+        nach = datetime.now(timezone.utc)
+        fehler = _zone_pruefen(_kanaltexte(mit), KANAELE, vor, nach, NYC, VIE, stunden=True)
+        assert not fehler, f"{uhr} Test-Alarm: " + "; ".join(fehler)
