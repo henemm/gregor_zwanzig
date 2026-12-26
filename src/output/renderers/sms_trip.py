@@ -32,7 +32,12 @@ from services.risk_engine import RiskEngine
 from services.weather_metrics import WeatherMetricsService
 from utils.ascii_fold import fold_ascii
 from utils.timezone import local_fmt, local_hour
-from output.metric_format import hail_priority, messwerte, thunder_label_value
+from output.metric_format import (
+    hail_priority,
+    messwerte,
+    stundenwert_zaehlt,
+    thunder_label_value,
+)
 from output.renderers.alert.official_alerts import official_alerts_to_sms_entries
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, build_day_window_points,
@@ -347,20 +352,20 @@ def _segments_to_normalized_forecast(
     ):
         lh = local_hour(dp.ts, tz)
         window_points.append(dp)
-        if dp.precip_1h_mm is not None and dp.precip_1h_mm > 0:
+        if stundenwert_zaehlt("precipitation", dp.precip_1h_mm):
             rain_samples.append(HourlyValue(lh, float(dp.precip_1h_mm)))
-        if dp.wind10m_kmh is not None and dp.wind10m_kmh > 0:
+        if stundenwert_zaehlt("wind", dp.wind10m_kmh):
             wind_samples.append(HourlyValue(lh, float(dp.wind10m_kmh)))
-        if dp.gust_kmh is not None and dp.gust_kmh > 0:
+        if stundenwert_zaehlt("gust", dp.gust_kmh):
             gust_samples.append(HourlyValue(lh, float(dp.gust_kmh)))
         pop = getattr(dp, "pop_pct", None)
-        if pop is not None and pop > 0:
+        if stundenwert_zaehlt("rain_probability", pop):
             pop_samples.append(HourlyValue(lh, float(pop)))
         # Issue #1275 / ADR-0025: Gewitter aus DERSELBEN gefensterten
         # Zeitreihe wie Regen/Wind/Boeen. Ohne diese Zeile bleibt
         # thunder_hourly leer und `TH:` ist strukturell immer "-".
         th_val = thunder_label_value(dp.thunder_level)
-        if th_val > 0:
+        if stundenwert_zaehlt("thunder", th_val):
             thunder_samples.append(HourlyValue(lh, float(th_val)))
         # Issue #1475 S5a: Hagel-Kennzeichen aus DERSELBEN gefensterten
         # Zeitreihe wie die Gewitterstufe -- die ROHEN Werte inkl. `None`
@@ -368,21 +373,21 @@ def _segments_to_normalized_forecast(
         hail_values.append(getattr(dp, "hail_flag", None))
         # Issue #1660 Scheibe B: dieselbe gefensterte Zeitreihe speist die 14
         # neuen Metriken (§3 der Spec).
-        if dp.humidity_pct is not None and dp.humidity_pct > 0:
+        if stundenwert_zaehlt("humidity", dp.humidity_pct):
             humidity_samples.append(HourlyValue(lh, float(dp.humidity_pct)))
-        if dp.dewpoint_c is not None and dp.dewpoint_c > 0:
+        if stundenwert_zaehlt("dewpoint", dp.dewpoint_c):
             dewpoint_samples.append(HourlyValue(lh, float(dp.dewpoint_c)))
-        if dp.cape_jkg is not None and dp.cape_jkg > 0:
+        if stundenwert_zaehlt("cape", dp.cape_jkg):
             cape_samples.append(HourlyValue(lh, float(dp.cape_jkg)))
-        if dp.uv_index is not None and dp.uv_index > 0:
+        if stundenwert_zaehlt("uv_index", dp.uv_index):
             uv_samples.append(HourlyValue(lh, float(dp.uv_index)))
-        if dp.cloud_total_pct is not None and dp.cloud_total_pct > 0:
+        if stundenwert_zaehlt("cloud_total", dp.cloud_total_pct):
             cloud_total_samples.append(HourlyValue(lh, float(dp.cloud_total_pct)))
-        if dp.cloud_low_pct is not None and dp.cloud_low_pct > 0:
+        if stundenwert_zaehlt("cloud_low", dp.cloud_low_pct):
             cloud_low_samples.append(HourlyValue(lh, float(dp.cloud_low_pct)))
-        if dp.cloud_mid_pct is not None and dp.cloud_mid_pct > 0:
+        if stundenwert_zaehlt("cloud_mid", dp.cloud_mid_pct):
             cloud_mid_samples.append(HourlyValue(lh, float(dp.cloud_mid_pct)))
-        if dp.cloud_high_pct is not None and dp.cloud_high_pct > 0:
+        if stundenwert_zaehlt("cloud_high", dp.cloud_high_pct):
             cloud_high_samples.append(HourlyValue(lh, float(dp.cloud_high_pct)))
         if dp.visibility_m is not None:
             visibility_samples.append(HourlyValue(lh, float(dp.visibility_m)))
@@ -408,13 +413,13 @@ def _segments_to_normalized_forecast(
             continue
         agg = seg.aggregated
         hour = local_hour(seg.segment.start_time, tz)
-        if agg.precip_sum_mm is not None and agg.precip_sum_mm > 0:
+        if stundenwert_zaehlt("precipitation", agg.precip_sum_mm):
             rain_samples.append(HourlyValue(hour, float(agg.precip_sum_mm)))
-        if agg.wind_max_kmh is not None and agg.wind_max_kmh > 0:
+        if stundenwert_zaehlt("wind", agg.wind_max_kmh):
             wind_samples.append(HourlyValue(hour, float(agg.wind_max_kmh)))
-        if agg.gust_max_kmh is not None and agg.gust_max_kmh > 0:
+        if stundenwert_zaehlt("gust", agg.gust_max_kmh):
             gust_samples.append(HourlyValue(hour, float(agg.gust_max_kmh)))
-        if agg.pop_max_pct is not None and agg.pop_max_pct > 0:
+        if stundenwert_zaehlt("rain_probability", agg.pop_max_pct):
             pop_samples.append(HourlyValue(hour, float(agg.pop_max_pct)))
         # Issue #1475 S5a: derselbe Fail-soft-Rueckfall wie oben -- Segmente
         # ohne Stunden-Zeitreihe steuern ihr Etappen-Aggregat bei.

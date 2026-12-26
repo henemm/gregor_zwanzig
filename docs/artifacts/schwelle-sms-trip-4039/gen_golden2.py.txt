@@ -1,0 +1,96 @@
+
+import sys, types, importlib
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN
+from app.models import (ForecastDataPoint, ForecastMeta, GPXPoint, NormalizedTimeseries, Provider,
+    SegmentWeatherData, SegmentWeatherSummary, ThunderLevel, TripSegment)
+from app.metric_catalog import SMS_NULLFORM_METRIC_IDS
+import output.renderers.sms_trip as ST
+
+_TZ = ZoneInfo("UTC")
+def _meta():
+    return ForecastMeta(provider=Provider.OPENMETEO, model="test",
+        run=datetime(2026, 8, 10, 0, 0, tzinfo=timezone.utc), grid_res_km=1.0, interp="point_grid")
+
+# Stunden 4..19: Muster je Stunde -> (None, 0, negativ, positiv, Spitze ...)
+N=None
+PAT = {
+ "precip_1h_mm": [N, -0.5, 0.0, 0.0, 0.4, 1.2, N, 0.0, 2.6, 0.8, -1.0, 0.0, 0.3, N, 0.0, 0.0],
+ "wind10m_kmh": [N, -3.0, 0.0, 12.0, 18.0, N, 0.0, 34.0, 22.0, -1.0, 0.0, 15.0, N, 9.0, 0.0, 4.0],
+ "gust_kmh": [N, -2.0, 0.0, 0.0, 25.0, 31.0, N, 48.0, 0.0, -4.0, 30.0, 20.0, N, 0.0, 12.0, 0.0],
+ "pop_pct": [N, -10, 0, 0, 20, 45, N, 70, 0, -5, 30, 0, N, 10, 0, 0],
+ "humidity_pct": [N, -5, 0, 0, 60, 72, N, 88, 0, -1, 65, 0, N, 50, 0, 40],
+ "dewpoint_c": [N, -4.0, 0.0, 0.0, 3.5, 6.0, N, 9.5, 0.0, -2.0, 7.0, 0.0, N, 2.0, 0.0, -1.0],
+ "cape_jkg": [N, -20.0, 0.0, 0.0, 150.0, 400.0, N, 900.0, 0.0, -50.0, 300.0, 0.0, N, 80.0, 0.0, 0.0],
+ "uv_index": [N, -1.0, 0.0, 0.0, 1.5, 4.0, N, 7.2, 0.0, -0.5, 5.0, 0.0, N, 2.0, 0.0, 0.0],
+ "cloud_total_pct":[N, 0, -5, 0, 30, 55, N, 95, 0, -1, 70, 0, N, 20, 0, 10],
+ "cloud_low_pct": [N, -5, 0, 0, 10, 35, N, 80, 0, -1, 40, 0, N, 15, 0, 5],
+ "cloud_mid_pct": [N, -5, 0, 0, 25, 45, N, 60, 0, -1, 50, 0, N, 5, 0, 0],
+ "cloud_high_pct": [N, -5, 0, 0, 40, 65, N, 85, 0, -1, 20, 0, N, 30, 0, 15],
+ "visibility_m": [N, -100, 0, 5000, 12000, N, 800, 20000, 0, -50, 9000, 15000, N, 3000, 0, 7000],
+ "freezing_level_m":[N, 0, -200, 1500, 2200, N, 2800, 3100, 0, -300, 2600, 2400, N, 1900, 0, 1700],
+ "wind_chill_c": [N, -5.0, 0.0, 2.0, 6.0, N, 9.0, 12.0, 0.0, -3.0, 8.0, 4.0, N, 1.0, 0.0, -2.0],
+ "thunder_level":  [N, ThunderLevel.NONE, N, ThunderLevel.NONE, ThunderLevel.LOW, ThunderLevel.MED, N,
+                    ThunderLevel.HIGH, ThunderLevel.NONE, N, ThunderLevel.LOW, ThunderLevel.NONE, N,
+                    ThunderLevel.NONE, ThunderLevel.NONE, ThunderLevel.NONE],
+}
+def _points():
+    pts = []
+    for i, h in enumerate(range(4, 20)):
+        kw = {k: v[i] for k, v in PAT.items()}
+        pts.append(ForecastDataPoint(ts=datetime(2026, 8, 10, h, 0, tzinfo=timezone.utc),
+            t2m_c=10.0 + i * 0.5, **kw))
+    return pts
+
+def _seg(sid, start_h, end_h, points, agg):
+    seg = TripSegment(segment_id=sid,
+        start_point=GPXPoint(lat=47.0, lon=11.0, elevation_m=1500),
+        end_point=GPXPoint(lat=47.1, lon=11.1, elevation_m=1800),
+        start_time=datetime(2026, 8, 10, start_h, 0, tzinfo=timezone.utc),
+        end_time=datetime(2026, 8, 10, end_h, 0, tzinfo=timezone.utc),
+        duration_hours=float(end_h - start_h), distance_km=10.0, ascent_m=500, descent_m=200)
+    return SegmentWeatherData(segment=seg, timeseries=NormalizedTimeseries(meta=_meta(), data=points),
+        aggregated=agg, fetched_at=datetime(2026, 8, 10, 3, 0, tzinfo=timezone.utc), provider="openmeteo")
+
+def scen_hourly():
+    return [_seg(1, 4, 19, _points(), SegmentWeatherSummary(temp_min_c=10.0, temp_max_c=18.0))]
+
+def scen_fallback():
+    return [
+      _seg(1, 6, 9, [], SegmentWeatherSummary(temp_min_c=8.0, temp_max_c=12.0,
+           precip_sum_mm=-1.0, wind_max_kmh=-2.0, gust_max_kmh=-3.0, pop_max_pct=-5)),
+      _seg(2, 9, 12, [], SegmentWeatherSummary(temp_min_c=9.0, temp_max_c=14.0,
+           precip_sum_mm=0.0, wind_max_kmh=0.0, gust_max_kmh=0.0, pop_max_pct=0)),
+      _seg(3, 12, 15, [], SegmentWeatherSummary(temp_min_c=11.0, temp_max_c=16.0,
+           precip_sum_mm=3.4, wind_max_kmh=27.0, gust_max_kmh=41.0, pop_max_pct=60)),
+      _seg(4, 15, 18, [], SegmentWeatherSummary(temp_min_c=10.0, temp_max_c=15.0,
+           precip_sum_mm=None, wind_max_kmh=None, gust_max_kmh=None, pop_max_pct=None)),
+    ]
+
+import copy
+from output.tokens.dto import MetricSpec
+STUNDEN13 = ["precipitation","wind","gust","rain_probability","thunder","humidity","dewpoint","cape","uv_index","cloud_total","cloud_low","cloud_mid","cloud_high"]
+GELB = copy.deepcopy(AMPEL_ALLGEMEIN)
+for m in STUNDEN13:
+    if m == "thunder": continue
+    GELB["metrics"][m] = {"enabled": True, "lower": {"red": None, "orange": None, "yellow": None},
+                          "upper": {"yellow": -1000, "orange": None, "red": None}, "alarm_ab": "never"}
+def specs(mod):
+    from app.metric_catalog import SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC
+    alle = set(SMS_SYMBOL_BY_METRIC) | set(SMS_MULTI_SYMBOLS_BY_METRIC)
+    out = [MetricSpec(symbol=sym, enabled=True) for mid, sym in SMS_SYMBOL_BY_METRIC.items()
+           if mid not in SMS_NULLFORM_METRIC_IDS and mid != "thunder"]
+    out += mod.build_extended_metric_specs(alle)
+    out += [MetricSpec(symbol=s, enabled=True) for syms in SMS_MULTI_SYMBOLS_BY_METRIC.values() for s in syms]
+    return out
+def render(mod, segs, rt, amp):
+    return mod.SMSTripFormatter().format_sms(segs, max_length=2000, stage_name="Etappe 1",
+        report_type=rt, tz=_TZ, disabled_specs=specs(mod), ampel=amp)
+def all_out(mod):
+    out = {}
+    for an, a in (("allg", AMPEL_ALLGEMEIN), ("gelb", GELB)):
+        for s, f in (("hourly", scen_hourly), ("fallback", scen_fallback)):
+            for rt in ("morning", "evening"):
+                out[(an, s, rt)] = render(mod, f(), rt, a)
+    return out

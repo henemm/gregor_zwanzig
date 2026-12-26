@@ -1,0 +1,369 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF........F. [ 68%]
+.......FF..............F.FF......                                        [100%]
+=================================== FAILURES ===================================
+________________ test_ac1_katalogmenge_genau_13_echte_kennungen ________________
+tests/unit/test_stundenwert_zaehlt_4039.py:82: in test_ac1_katalogmenge_genau_13_echte_kennungen
+    from app.metric_catalog import STUNDENWERT_NUR_UEBER_NULL
+E   ImportError: cannot import name 'STUNDENWERT_NUR_UEBER_NULL' from 'app.metric_catalog' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/app/metric_catalog.py)
+___________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cape] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_high] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_low] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_mid] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_total] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-dewpoint] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+___________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-gust] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-humidity] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+______ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-precipitation] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-rain_probability] _____
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-thunder] __________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-uv_index] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+___________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-wind] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cape] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_high] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_low] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_mid] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_total] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-dewpoint] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-gust] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-humidity] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+______ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-precipitation] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+____ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-rain_probability] _____
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-thunder] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-uv_index] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-wind] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cape] __________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_high] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_low] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_mid] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_total] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-dewpoint] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-gust] __________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-humidity] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-precipitation] _____
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+___ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-rain_probability] ____
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-thunder] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-uv_index] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-wind] __________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cape] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_high] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_low] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_mid] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_total] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-dewpoint] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-gust] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-humidity] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+______ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-precipitation] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+____ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-rain_probability] _____
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-thunder] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-uv_index] _________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________ test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-wind] ___________
+tests/unit/test_stundenwert_zaehlt_4039.py:103: in test_ac2_stundenwert_zaehlt_nur_ueber_null
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-visibility] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-freezing_level] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-wind_chill] ________
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-visibility] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-freezing_level] _____
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_______ test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-wind_chill] _______
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-visibility] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+___ test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-freezing_level] ____
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+_____ test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-wind_chill] ______
+tests/unit/test_stundenwert_zaehlt_4039.py:117: in test_ac2_stundenwert_zaehlt_ohne_null_filter
+    from output.metric_format import stundenwert_zaehlt
+E   ImportError: cannot import name 'stundenwert_zaehlt' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/src/output/metric_format.py)
+__________________ test_bestand_entspricht_der_ausnahmeliste ___________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:75: in test_bestand_entspricht_der_ausnahmeliste
+    assert not befunde, "Ratsche Ein Katalog (ADR-0127):\n" + "\n".join(befunde)
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+E     (c) Summe der Ausnahmeliste 284 > hoechststand 269: die Liste darf nicht wachsen.
+E   assert not ['(c) Summe der Ausnahmeliste 284 > hoechststand 269: die Liste darf nicht wachsen.']
+____________ test_neuer_verstoss_im_renderer_macht_die_ratsche_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:148: in test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(a)")
+E   AssertionError: assert (2 == 1)
+E    +  where 2 = len(['(a) NEU: src/output/renderers/neu_renderer.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal... [SCHWELLE] return wind_kmh > 40', '(c) Summe der Ausnahmeliste 284 > hoechststand 269: die Liste darf nicht wachsen.'])
+________ test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen ________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:158: in test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+    assert len(befunde) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len(['(a) NEU: src/core/segment_builder.py [SCHWELLE] hat 4 Funde, gelistet 3. Metrik-Wissen gehoert in den Katalog, Verar...py:99999 [SCHWELLE] if wind > 1:', '(c) Summe der Ausnahmeliste 284 > hoechststand 269: die Liste darf nicht wachsen.'])
+___________ test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot ____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:257: in test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(b)")
+E   AssertionError: assert (2 == 1)
+E    +  where 2 = len(['(b) RUECKGANG: src/app/loader.py [ID_SAMMLUNG] hat 7 Funde, gelistet 8. Ausnahmeliste verkleinern (python -m tests.h...r Rueckgang festgeschrieben ist.', '(c) Summe der Ausnahmeliste 284 > hoechststand 269: die Liste darf nicht wachsen.'])
+____________________ test_erhoehter_hoechststand_macht_rot _____________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:277: in test_erhoehter_hoechststand_macht_rot
+    assert befunde == [befunde[0]] and befunde[0].startswith("(d)")
+E   AssertionError: assert (['(c) Summe d...nur gesenkt.'] == ['(c) Summe d...cht wachsen.']
+E     
+E     Left contains one more item: '(d) hoechststand 270 > festgeschriebener Hoechststand 269: beide werden nur gesenkt.'
+E     Use -v to get more diff)
+____________ test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:288: in test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+    assert [b[:3] for b in befunde] == ["(d)"]
+E   AssertionError: assert ['(c)', '(d)'] == ['(d)']
+E     
+E     At index 0 diff: '(c)' != '(d)'
+E     Left contains one more item: '(d)'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/schwelle-sms-trip-4039-b/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac1_katalogmenge_genau_13_echte_kennungen
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cape]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_high]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_low]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_mid]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-cloud_total]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-dewpoint]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-gust]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-humidity]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-precipitation]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-rain_probability]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-thunder]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-uv_index]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0-False-wind]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cape]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_high]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_low]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_mid]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-cloud_total]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-dewpoint]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-gust]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-humidity]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-precipitation]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-rain_probability]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-thunder]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-uv_index]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[-1-False-wind]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cape]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_high]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_low]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_mid]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-cloud_total]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-dewpoint]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-gust]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-humidity]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-precipitation]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-rain_probability]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-thunder]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-uv_index]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[None-False-wind]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cape]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_high]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_low]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_mid]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-cloud_total]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-dewpoint]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-gust]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-humidity]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-precipitation]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-rain_probability]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-thunder]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-uv_index]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_nur_ueber_null[0.1-True-wind]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-visibility]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-freezing_level]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[0-True-wind_chill]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-visibility]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-freezing_level]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[-5-True-wind_chill]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-visibility]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-freezing_level]
+FAILED tests/unit/test_stundenwert_zaehlt_4039.py::test_ac2_stundenwert_zaehlt_ohne_null_filter[None-False-wind_chill]
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot

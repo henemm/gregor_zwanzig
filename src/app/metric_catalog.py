@@ -838,6 +838,15 @@ _METRICS: list[MetricDefinition] = [
 # Wert" ist (Schneefallgrenze 0 = kein Schneefall); Leser ``metric_format.messwerte``.
 NULL_KEIN_WERT: frozenset = frozenset({"snowfall_limit"})
 
+# Issue #4039 (S6d3a, #4017): Groessen, deren Stundenwert fuer die Stunden-Token
+# der Trip-SMS (Beginn@h, Spitze@h) nur ueber null zaehlt; Leser
+# ``metric_format.stundenwert_zaehlt``.
+STUNDENWERT_NUR_UEBER_NULL: frozenset = frozenset({
+    "precipitation", "wind", "gust", "rain_probability", "thunder",
+    "humidity", "dewpoint", "cape", "uv_index",
+    "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
+})
+
 SMS_NULLFORM_METRIC_IDS: tuple[str, ...] = (
     "humidity",
     "dewpoint",
