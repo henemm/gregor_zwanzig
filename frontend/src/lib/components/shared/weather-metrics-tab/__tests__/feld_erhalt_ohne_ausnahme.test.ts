@@ -3,8 +3,10 @@
 //
 // Der LEBENDE Speicherweg des Reiters Wetter (wetterTabSpeicherung.tripNutzlast/vergleichNutzlast, Stand aus
 // wetterZustand.standAusAbo) lässt an jedem Metrik-Eintrag jedes Feld stehen, das die Bedienung nicht ändert — auch
-// Altfelder ohne lebende Bedienung (`sms_threshold`, `format_mode`, `morning_enabled`, `evening_enabled`,
+// Altfelder ohne lebende Bedienung (`format_mode`, `morning_enabled`, `evening_enabled`,
 // `use_friendly_format`) und künftige, dem Frontend unbekannte.
+// Issue #4023 (Spec docs/specs/fast/fix-4023-sms-threshold.md, AC-2): EINZIGE Ausnahme ist `sms_threshold` — wirkungslos
+// seit #2792/#3819, fällt beim Speichern an jedem Metrik-Eintrag gezielt weg (mit und ohne Bedienung).
 // Bestand: `tests/fixtures/einstellung_auslieferung/golden_c.json` (INPUT, keine eingefrorene Erwartung).
 // Pfadregel #1409: alle Pfade relativ zu DIESER Datei.
 
@@ -27,7 +29,10 @@ const golden = (name: string): { display_config: { metrics: Eintrag[] } & Record
 
 /** #2988: dieselben Vorlagen wie die Auflösung (Python-Kern). */
 const VORLAGEN = vorlagenAusTemplates(live().templates);
-const TRAEGER = ['morning_enabled', 'evening_enabled', 'format_mode', 'sms_threshold'] as const;
+const TRAEGER = ['morning_enabled', 'evening_enabled', 'format_mode'] as const;
+const WEG = 'sms_threshold';
+/** Erwartung unabhängig vom Code: Eintrag ohne `sms_threshold`. */
+const ohneWeg = (m: Eintrag): Eintrag => Object.fromEntries(Object.entries(m).filter(([k]) => k !== WEG));
 type Geste = (s: WetterStand) => WetterStand;
 const GESTEN: Record<string, Geste> = {
 	'ohne Aenderung': (s) => s,
@@ -46,7 +51,7 @@ const nachId = (liste: Eintrag[]) => new Map(liste.map((m) => [m.metric_id as st
 
 describe('#3020 AC-2 Trip: Eintragsfelder überleben das Speichern aus dem Reiter Wetter', () => {
 	for (const [name, geste] of Object.entries(GESTEN)) {
-		test(`display_config.metrics: morning_enabled/evening_enabled/format_mode/sms_threshold überleben das Speichern (${name})`, () => {
+		test(`display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (${name})`, () => {
 			const abo = { id: 'golden-c', ...golden('golden_c.json') };
 			const gebaut = nachId(tripMetriken(abo, geste));
 			const bestand = abo.display_config.metrics;
@@ -58,40 +63,52 @@ describe('#3020 AC-2 Trip: Eintragsfelder überleben das Speichern aus dem Reite
 			}
 		});
 
+		test(`#4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (${name})`, () => {
+			const abo = { id: 'golden-c', ...golden('golden_c.json') };
+			assert.ok(abo.display_config.metrics.some((m) => m[WEG] !== undefined), `Vakuum-Schutz: golden_c trägt kein ${WEG}`);
+			const mit = tripMetriken(abo, geste).filter((m) => WEG in m).map((m) => m.metric_id);
+			assert.deepEqual(mit, [], `${WEG} noch in der Nutzlast: ${mit}`);
+		});
+
 		test(`jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (${name})`, () => {
 			const abo = { id: 'golden-c', ...golden('golden_c.json') };
 			for (const m of abo.display_config.metrics) m.kuenftiges_feld = { tief: [m.metric_id] };
 			const gebaut = nachId(tripMetriken(abo, geste));
 			for (const original of abo.display_config.metrics) {
 				const abgewaehlt = name === 'andere Metrik abgewaehlt' && original.metric_id === 'wind';
-				assert.deepEqual(gebaut.get(original.metric_id as string), abgewaehlt ? { ...original, enabled: false } : original);
+				const erwartet = ohneWeg(original);
+				assert.deepEqual(gebaut.get(original.metric_id as string), abgewaehlt ? { ...erwartet, enabled: false } : erwartet);
 			}
 		});
 	}
 
-	test('abwählen und wieder hinzufügen: sms_threshold und übrige Felder des Eintrags bleiben', () => {
+	test('abwählen und wieder hinzufügen: übrige Felder des Eintrags bleiben, sms_threshold fällt weg', () => {
 		const abo = { id: 'golden-c', ...golden('golden_c.json') };
 		const aus = { ...abo, display_config: { ...abo.display_config, metrics: tripMetriken(abo, (s) => ohneMetrik(s, 'precipitation')) } };
 		const an = nachId(tripMetriken(aus, (s) => mitMetrik(s, 'precipitation', 'route'))).get('precipitation');
 		const original = abo.display_config.metrics.find((m) => m.metric_id === 'precipitation')!;
 		assert.equal(original.sms_threshold, 0.1, 'Messaufbau: Schwelle gespeichert');
-		assert.deepEqual({ ...an, order: undefined, bucket: undefined }, { ...original, order: undefined, bucket: undefined });
+		assert.deepEqual({ ...an, order: undefined, bucket: undefined }, { ...ohneWeg(original), order: undefined, bucket: undefined });
 	});
 
-	test('zwei Nutzer mit verschiedenen Schwellen: jede Nutzlast trägt nur die eigenen Werte', () => {
+	test('zwei Nutzer mit verschiedenen Werten: jede Nutzlast trägt nur die eigenen Felder, keine Schwelle', () => {
 		const abo = (user_id: string, schwelle: number) => {
 			const a = { id: `trip-${user_id}`, user_id, ...golden('golden_c.json') };
-			a.display_config.metrics.find((m) => m.metric_id === 'precipitation')!.sms_threshold = schwelle;
+			const e = a.display_config.metrics.find((m) => m.metric_id === 'precipitation')!;
+			e.sms_threshold = schwelle;
+			e.kuenftiges_feld = `eigen-${user_id}`;
 			return a;
 		};
 		const [anna, bruno] = [abo('gz3020-anna', 1.5), abo('gz3020-bruno', 7)];
 		const standA = standAusAbo('route', anna as AboSicht, aufgeloestVon(anna));
 		const standB = standAusAbo('route', bruno as AboSicht, aufgeloestVon(bruno)); // B öffnet, bevor A speichert
-		const schwelle = (a: unknown, s: WetterStand) =>
+		const eintrag = (a: unknown, s: WetterStand) =>
 			nachId(
 				tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => VORLAGEN, abo: () => a as AboSicht }).weatherConfig.metrics as Eintrag[]
-			).get('precipitation')!.sms_threshold;
-		assert.deepEqual([schwelle(anna, standA), schwelle(bruno, standB)], [1.5, 7]);
+			).get('precipitation')!;
+		const [a, b] = [eintrag(anna, standA), eintrag(bruno, standB)];
+		assert.deepEqual([a.kuenftiges_feld, b.kuenftiges_feld], ['eigen-gz3020-anna', 'eigen-gz3020-bruno']);
+		assert.deepEqual([WEG in a, WEG in b], [false, false], 'sms_threshold fällt bei beiden Nutzern weg');
 	});
 });
 
@@ -119,10 +136,11 @@ describe('#3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern
 		}).display_config as Record<string, unknown>;
 	}
 
-	test('ohne Änderung und mit neuer Metrik: Bestandseinträge vollständig und in ihrer Folge', () => {
-		assert.deepEqual(nutzlast((s) => s).active_metrics, ABO.display_config.active_metrics);
+	test('ohne Änderung und mit neuer Metrik: Bestandseinträge vollständig (ohne sms_threshold) und in ihrer Folge', () => {
+		const ohne = ABO.display_config.active_metrics.map((m) => ohneWeg(m));
+		assert.deepEqual(nutzlast((s) => s).active_metrics, ohne);
 		assert.deepEqual(nutzlast((s) => mitMetrik(s, 'gust', 'vergleich')).active_metrics, [
-			...ABO.display_config.active_metrics,
+			...ohne,
 			{ metric_id: 'gust', aggregation: 'max' }
 		]);
 	});

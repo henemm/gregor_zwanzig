@@ -147,7 +147,7 @@ def test_1_ac1_fenstergroesse_aus_dem_katalog_ist_an_allen_drei_stellen_gesperrt
 
 
 # ---------------------------------------------------------------------------
-# Test 2 (AC-3): sms_threshold ohne Wirkung, bleibt aber gespeichert
+# Test 2 (AC-3): sms_threshold ohne Wirkung; seit #4023 beim Speichern verworfen
 # ---------------------------------------------------------------------------
 
 _SCHWELLEN = {"wind": 25.0, "precipitation": 0.5, "gust": 40.0, "uv_index": 3.0}
@@ -182,11 +182,12 @@ def test_2_ac3_trip_mail_mit_und_ohne_sms_threshold_gleich(monkeypatch, report_t
         assert golden._normalisiert(b[kanal]) == golden._normalisiert(a[kanal]), kanal
 
 
-def test_2_ac3_speichern_erhaelt_sms_threshold_im_bestand(tmp_path):
-    """AC-3/AC-8. GIVEN eine Bestands-Tripdatei mit ``sms_threshold`` /
-    WHEN sie ueber den Schreibweg (``load_trip``/``save_trip``, echte
-    ``user_id``) gespeichert wird / THEN steht ``sms_threshold`` unveraendert
-    im Bestand."""
+def test_2_ac3_speichern_verwirft_sms_threshold_im_bestand(tmp_path):
+    """AC-3/AC-8, seit #4023 (Spec fix-4023-sms-threshold AC-1) umgestellt:
+    GIVEN eine Bestands-Tripdatei mit ``sms_threshold`` / WHEN sie ueber den
+    Schreibweg (``load_trip``/``save_trip``, echte ``user_id``) gespeichert wird /
+    THEN steht ``sms_threshold`` in keinem Metrik-Eintrag mehr, die uebrigen
+    Felder der Eintraege bleiben."""
     from app.loader import load_trip, save_trip
     from tests.tdd import test_3237_golden_vier_kanaele as golden
 
@@ -196,16 +197,17 @@ def test_2_ac3_speichern_erhaelt_sms_threshold_im_bestand(tmp_path):
     pfad = tmp_path / "users" / uid / "briefings" / f"{trip_id}.json"
     pfad.parent.mkdir(parents=True)
     pfad.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+    assert any("sms_threshold" in e for e in daten["display_config"]["metrics"]), "Testaufbau"
 
     trip = load_trip(trip_id, data_dir=tmp_path, user_id=uid)
     assert trip is not None
     save_trip(trip, uid, data_dir=tmp_path)
 
     nachher = json.loads(pfad.read_text(encoding="utf-8"))
-    gespeichert = {e["metric_id"]: e.get("sms_threshold")
-                   for e in nachher["display_config"]["metrics"] if e["metric_id"] in _SCHWELLEN}
-    erwartet = {m: v for m, v in _SCHWELLEN.items() if m in gespeichert}
-    assert erwartet and gespeichert == erwartet, (gespeichert, erwartet)
+    noch = [e["metric_id"] for e in nachher["display_config"]["metrics"] if "sms_threshold" in e]
+    assert noch == [], f"sms_threshold nach Speichern noch in: {noch}"
+    vorher_ids = [e["metric_id"] for e in daten["display_config"]["metrics"]]
+    assert [e["metric_id"] for e in nachher["display_config"]["metrics"]] == vorher_ids
 
 
 # ---------------------------------------------------------------------------
