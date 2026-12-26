@@ -3,6 +3,7 @@ entity_id: fix_3907_orte_mail_ein_ort
 type: fast
 created: 2026-12-25
 status: draft
+supersedes: []
 ---
 
 # Mini-Spec: fix-3907-orte-mail-ein-ort
