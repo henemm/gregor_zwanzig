@@ -933,7 +933,7 @@ Ergänzt je Trip/Vergleich unter `<root>/<uid>/briefings/*.json` `display_config
 (Vorlage aus `preset_name` bzw. `profil`, grünes Fenster aus `corridors` mit `mark`,
 Rückfall `ideal_ranges`), setzt `horizons` auf alle Tage und schaltet bei CAPE-Auswahl
 Gewitter an. Nur berichtet, nie verändert: Δ-Bereiche (`notify` ohne `mark`),
-`sms_threshold`, eigene Vorlagen (`metric_presets.json`); Alarmfelder bleiben unberührt.
+`sms_threshold` (seit #4023 beim Speichern verworfen und per Datenlauf `migrate_3277_altfelder.py` entfernt), eigene Vorlagen (`metric_presets.json`); Alarmfelder bleiben unberührt.
 Reihenfolge: nach S1a (Lese-Code), vor S1c. **Erst Staging, dann Prod**, je Host zuerst
 den Probelauf lesen, dann `--execute`:
 
@@ -975,7 +975,7 @@ Sicherung als `tar.gz` je Nutzer; Sperre und atomares Schreiben wie `migrate_279
 
 ## Altfelder entfernen (#3351)
 
-Entfernt die zehn seit #3277 wirkungslosen Altfelder (`ALTFELDER` in `src/app/loader.py`) aus allen Abos (`<root>/<uid>/briefings/*.json`, Trip und Vergleich) auf oberster Ebene, in `display_config` und `report_config`, sowie je Eintrag aus der toten Altdatei `compare_presets.json` (wird nicht gelöscht). Alles andere bleibt unverändert (Read-Modify-Write mit Merge, ADR-0101). **Fail-closed:** ein Abo mit Altfeldern, aber ohne `display_config.placements.rows` oder `.outlook_reports` (oder unlesbar), ist BLOCKIERT; ohne `--blockierte-auslassen` endet der Lauf mit Exit 2 vor jeder Sicherung und jedem Schreiben. Lauf als Dienstnutzer, Reihenfolge **erst Staging, dann Prod**, je Umgebung Probelauf, Ausführen, Nachzählung:
+Entfernt die zehn seit #3277 wirkungslosen Altfelder (`ALTFELDER` in `src/app/loader.py`) aus allen Abos (`<root>/<uid>/briefings/*.json`, Trip und Vergleich) auf oberster Ebene, in `display_config` und `report_config`, sowie je Eintrag aus der toten Altdatei `compare_presets.json` (wird nicht gelöscht); seit #4023 zusätzlich `sms_threshold` (`METRIK_ALTFELDER`) aus jedem Eintrag von `display_config.metrics` (Fund-Ebene `display_config.metrics`; dieses Feld allein blockiert nicht, die placements-Prüfung gilt nur für die zehn Altfelder). Alles andere bleibt unverändert (Read-Modify-Write mit Merge, ADR-0101). **Fail-closed:** ein Abo mit Altfeldern, aber ohne `display_config.placements.rows` oder `.outlook_reports` (oder unlesbar), ist BLOCKIERT; ohne `--blockierte-auslassen` endet der Lauf mit Exit 2 vor jeder Sicherung und jedem Schreiben. Lauf als Dienstnutzer, Reihenfolge **erst Staging, dann Prod**, je Umgebung Probelauf, Ausführen, Nachzählung:
 
 ```bash
 # Staging (blockiertes Test-Abo bleibt bewusst unverändert)

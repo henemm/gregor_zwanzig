@@ -21,7 +21,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WT = path.resolve(HERE, '..');
 
 // cloud_mid nur morgens, gust nur abends (beide `enabled:false` mit Flag), wind morgens an / abends aus
-// (bleibt unberührt), thunder ohne Flags. Zusatzfelder prüfen, dass Abwahl nur die Flags entfernt.
+// (bleibt unberührt), thunder ohne Flags. Zusatzfelder prüfen, dass Abwahl nur die Flags entfernt;
+// `sms_threshold` an gust fällt seit #4023 beim Speichern immer weg.
 const BESTAND = [
 	{ metric_id: 'cloud_mid', enabled: false, order: 0, bucket: 'primary', morning_enabled: true, format_mode: 'raw' },
 	{ metric_id: 'gust', enabled: false, order: 1, bucket: 'primary', evening_enabled: true, sms_threshold: 40 },
@@ -93,7 +94,8 @@ describe('#3364 Bericht-Flags im Reiter Wetter (Trip)', () => {
 			const e = eintrag(m.nutzlast(x, m.Z.ohneMetrik(s, 'gust')), 'gust');
 			assert.equal(e.enabled, false);
 			for (const f of FLAGS) assert.ok(!(f in e), `Schlüssel ${f} steht noch im abgewählten Eintrag: ${JSON.stringify(e)}`);
-			assert.deepEqual(ohne(e, ['enabled', ...FLAGS]), ohne(BESTAND[1], ['enabled', ...FLAGS]), 'übrige Felder unverändert');
+			// #4023 AC-2: sms_threshold fällt beim Speichern weg, alle übrigen Felder bleiben.
+			assert.deepEqual(ohne(e, ['enabled', ...FLAGS]), ohne(BESTAND[1], ['enabled', ...FLAGS, 'sms_threshold']), 'übrige Felder unverändert, sms_threshold weg');
 			const n = m.orakel(nutzer, m.speichere(x, m.Z.ohneMetrik(s, 'gust')));
 			for (const rt of ['morning', 'evening']) assert.ok(!m.eigene(n.listen[rt].email).includes('gust'), `nach „−“ steht gust noch im Briefing ${rt}`);
 		});
@@ -121,7 +123,7 @@ describe('#3364 Bericht-Flags im Reiter Wetter (Trip)', () => {
 			const metrics = m.nutzlast(x, m.Z.ohneMetrik(s, 'thunder'));
 			assert.deepEqual(eintrag(metrics, 'wind'), BESTAND[2], 'wind: Flags und Felder unverändert');
 			assert.deepEqual(eintrag(metrics, 'cloud_mid'), BESTAND[0], 'cloud_mid (nur morgens, unberührt): Eintrag unverändert');
-			assert.deepEqual(eintrag(metrics, 'gust'), BESTAND[1], 'gust (nur abends, unberührt): Eintrag unverändert');
+			assert.deepEqual(eintrag(metrics, 'gust'), ohne(BESTAND[1], ['sms_threshold']), 'gust (nur abends, unberührt): Eintrag unverändert bis auf das verworfene sms_threshold (#4023)');
 		});
 	}
 

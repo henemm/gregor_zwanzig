@@ -98,14 +98,12 @@ _METRIKEN = ("temperature", "temperature_day_low", "temperature_day_high", "gust
 
 
 def _dc(vorlage: str | None, *metriken: str):
-    """Abo-Konfiguration; die Böen tragen eine alte ``sms_threshold`` 20,
-    die nach E1 nicht mehr wirken darf (AC-7)."""
+    """Abo-Konfiguration; die frueher gespeicherte Böen-``sms_threshold`` 20
+    wirkt seit E1 nicht mehr (AC-7) und ist seit #4023 kein Modellfeld mehr."""
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
     return UnifiedWeatherDisplayConfig(
         trip_id="s1c4b", preset_name=vorlage,
-        metrics=[MetricConfig(metric_id=m, enabled=True,
-                              sms_threshold=20.0 if m == "gust" else None)
-                 for m in (metriken or _METRIKEN)],
+        metrics=[MetricConfig(metric_id=m, enabled=True) for m in (metriken or _METRIKEN)],
     )
 
 
