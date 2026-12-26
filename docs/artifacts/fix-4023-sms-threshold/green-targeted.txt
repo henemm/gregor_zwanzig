@@ -264,59 +264,82 @@ PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC4NoFollow
 PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC4NoFollowUpDayKeepsNullForm::test_gap_and_no_follow_up_day_are_distinguishable
 PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_th_plus_ignores_configured_sms_threshold
 PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_configured_threshold_still_lets_strong_thunder_through
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_4023_gespeicherte_schwelle_aendert_kein_zeichen[low]
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_4023_gespeicherte_schwelle_aendert_kein_zeichen[high]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[html]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[plain]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[compact]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[html]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[plain]
 PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[compact]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_4023_gespeicherte_schwelle_aendert_kein_zeichen[html]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_4023_gespeicherte_schwelle_aendert_kein_zeichen[plain]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_4023_gespeicherte_schwelle_aendert_kein_zeichen[compact]
 PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_sms_zeigt_nur_die_sms_eigene_auswahl
 PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_sms_folgt_nicht_dem_email_layout
 PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_ohne_sms_layout_gilt_weiterhin_die_globale_auswahl
 PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_globaler_sms_schwellwert_wirkt_nicht_mehr_auch_bei_sms_eigener_auswahl
 
 ### Frontend (npm test -- <Dateien>)
-  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (ohne Aenderung) (627.890959ms)
-  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (ohne Aenderung) (1.519209ms)
-  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (ohne Aenderung) (1.361125ms)
-  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (andere Metrik abgewaehlt) (1.358625ms)
-  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (andere Metrik abgewaehlt) (0.392292ms)
-  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (andere Metrik abgewaehlt) (0.376833ms)
-  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Metrik hinzugefuegt) (0.381958ms)
-  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Metrik hinzugefuegt) (0.34975ms)
-  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Metrik hinzugefuegt) (0.470542ms)
-  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Tagesfenster geaendert) (0.310166ms)
-  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Tagesfenster geaendert) (0.309917ms)
-  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Tagesfenster geaendert) (0.275917ms)
-  ✔ abwählen und wieder hinzufügen: übrige Felder des Eintrags bleiben, sms_threshold fällt weg (3.5875ms)
-  ✔ zwei Nutzer mit verschiedenen Werten: jede Nutzlast trägt nur die eigenen Felder, keine Schwelle (3.363292ms)
-✔ #3020 AC-2 Trip: Eintragsfelder überleben das Speichern aus dem Reiter Wetter (643.206292ms)
-  ✔ ohne Änderung und mit neuer Metrik: Bestandseinträge vollständig (ohne sms_threshold) und in ihrer Folge (0.578375ms)
-  ✔ fremde display_config-Schlüssel fahren nicht mit (der Server mischt, nichts wird ersetzt) (0.120167ms)
-✔ #3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern aus dem Reiter Wetter (0.76625ms)
-  ✔ AC-1 (bericht-flags-a): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (2544.459208ms)
-  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1860.468833ms)
-  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1355.011583ms)
-  ✔ AC-3 (bericht-flags-a): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1456.926333ms)
-  ✔ AC-4 (bericht-flags-a): unveränderte Einträge behalten ihre Flags beim Speichern (4.741583ms)
-  ✔ AC-1 (bericht-flags-b): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (1548.831417ms)
-  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1637.414917ms)
-  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1421.249958ms)
-  ✔ AC-3 (bericht-flags-b): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1698.237791ms)
-  ✔ AC-4 (bericht-flags-b): unveränderte Einträge behalten ihre Flags beim Speichern (5.043ms)
-  ✔ zwei Nutzer: die Abwahl bei Nutzer A ändert das Abo von Nutzer B nicht (1615.877334ms)
-✔ #3364 Bericht-Flags im Reiter Wetter (Trip) (15151.013125ms)
-  ✔ deaktivierter Bestandseintrag in der Auswahl wandert ans Ende und behaelt seine Felder (2.576333ms)
-  ✔ wieder aufgenommene und echt neue Metriken stehen hinten in Auswahl-Reihenfolge (0.154709ms)
-  ✔ nicht ausgewaehlter deaktivierter Eintrag bleibt an seinem Platz deaktiviert (0.087583ms)
-  ✔ unveraenderte Auswahl aendert die Reihenfolge nicht (0.091166ms)
-  ✔ entfernte Metrik bleibt an ihrem Platz, nur deaktiviert (0.079333ms)
-✔ F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten (3.700417ms)
-ℹ tests 32
-ℹ suites 4
-ℹ pass 32
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (ohne Aenderung) (874.7335ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (ohne Aenderung) (0.89ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (ohne Aenderung) (0.553875ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (andere Metrik abgewaehlt) (2.001542ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (andere Metrik abgewaehlt) (0.750583ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (andere Metrik abgewaehlt) (0.904959ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Metrik hinzugefuegt) (1.344375ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Metrik hinzugefuegt) (0.386125ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Metrik hinzugefuegt) (1.32425ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Tagesfenster geaendert) (0.806ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Tagesfenster geaendert) (0.550417ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Tagesfenster geaendert) (0.659167ms)
+  ✔ abwählen und wieder hinzufügen: übrige Felder des Eintrags bleiben, sms_threshold fällt weg (1.650917ms)
+  ✔ zwei Nutzer mit verschiedenen Werten: jede Nutzlast trägt nur die eigenen Felder, keine Schwelle (2.307625ms)
+✔ #3020 AC-2 Trip: Eintragsfelder überleben das Speichern aus dem Reiter Wetter (890.511792ms)
+  ✔ ohne Änderung und mit neuer Metrik: Bestandseinträge vollständig (ohne sms_threshold) und in ihrer Folge (0.807792ms)
+  ✔ #4023 AC-2: sms_threshold aus display_config.metrics des Orte-Abos steht nicht in der Nutzlast (ohne Aenderung) (0.501625ms)
+  ✔ #4023 AC-2: sms_threshold aus display_config.metrics des Orte-Abos steht nicht in der Nutzlast (andere Metrik abgewaehlt) (0.928041ms)
+  ✔ #4023 AC-2: sms_threshold aus display_config.metrics des Orte-Abos steht nicht in der Nutzlast (Metrik hinzugefuegt) (0.282292ms)
+  ✔ #4023 AC-2: sms_threshold aus display_config.metrics des Orte-Abos steht nicht in der Nutzlast (Tagesfenster geaendert) (0.446167ms)
+  ✔ fremde display_config-Schlüssel fahren nicht mit (der Server mischt, nichts wird ersetzt) (0.2865ms)
+✔ #3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern aus dem Reiter Wetter (3.581875ms)
+  ✔ AC-1 (bericht-flags-a): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (4293.982541ms)
+  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1162.843209ms)
+  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1643.964875ms)
+  ✔ AC-3 (bericht-flags-a): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1444.14425ms)
+  ✔ AC-4 (bericht-flags-a): unveränderte Einträge behalten ihre Flags beim Speichern (5.102875ms)
+  ✔ AC-1 (bericht-flags-b): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (1682.726625ms)
+  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1469.5365ms)
+  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1749.47275ms)
+  ✔ AC-3 (bericht-flags-b): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1915.394917ms)
+  ✔ AC-4 (bericht-flags-b): unveränderte Einträge behalten ihre Flags beim Speichern (6.6065ms)
+  ✔ zwei Nutzer: die Abwahl bei Nutzer A ändert das Abo von Nutzer B nicht (2004.489416ms)
+✔ #3364 Bericht-Flags im Reiter Wetter (Trip) (17381.502125ms)
+  ✔ wetterZustand: mitAlarmAb / mitEntwurf / mitEigenerVorlage mit Proxy-Stand (657.463958ms)
+  ✔ ampelModell: alarmAbFuerAlle und vorlagenAusTemplates mit Proxy-Eingabe (6.286834ms)
+  ✔ amtlicheWarnungen: amtlicheWarnungenFelder mit Proxy-Abo behaelt sources (1.293334ms)
+  ✔ ampelSchreiben: Trip-, Vergleichs- und Vorlagen-Payload mit Proxy-Eingaben (1.661583ms)
+  ✔ Trip-Speicherer: tripNutzlast mit Proxy-Stand und Proxy-Abo (wie WetterTab.svelte) (0.819084ms)
+✔ C1: Modell-Funktionen klonen Svelte-$state-Proxys (Stand und Abo aus dem Browser) (668.399667ms)
+  ✔ „Alarm ab" an Boeen ⇒ genau ein PUT 200, Ampel auf dem Server (521.613ms)
+✔ C1: Vergleichs-Speicherer setzt mit Svelte-Proxys den PUT ab (521.718875ms)
+  ✔ Hub und Anlegen: Fehlerzustand statt stiller leerer Zeilen, danach „Erneut laden" (2248.867667ms)
+✔ F001: Vergleichs-Katalog scheitert ⇒ Ladefehler (AC-9), kein Schreiben; „Erneut laden" heilt (2249.759167ms)
+  ✔ [„snow_depth_cm", {snow_depth}, {wind}] ⇒ [{snow_depth}, {wind}] (erstes Vorkommen, Reihenfolge) (1.387875ms)
+✔ Nebenbefund: gleiche Metrik in Alt- und Neuformat ⇒ ein Eintrag beim Schreiben (1.505417ms)
+  ✔ NaN in Grenzen bleibt NaN (0.175333ms)
+✔ F002: klon erhaelt NaN und undefined (keine JSON-Rundreise) (0.295708ms)
+  ✔ deaktivierter Bestandseintrag in der Auswahl wandert ans Ende und behaelt seine Felder (2.397625ms)
+  ✔ wieder aufgenommene und echt neue Metriken stehen hinten in Auswahl-Reihenfolge (0.303208ms)
+  ✔ nicht ausgewaehlter deaktivierter Eintrag bleibt an seinem Platz deaktiviert (0.165833ms)
+  ✔ unveraenderte Auswahl aendert die Reihenfolge nicht (0.097792ms)
+  ✔ entfernte Metrik bleibt an ihrem Platz, nur deaktiviert (0.081ms)
+✔ F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten (4.436917ms)
+ℹ tests 45
+ℹ suites 9
+ℹ pass 45
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 15331.6155
+ℹ duration_ms 17714.358125

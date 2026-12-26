@@ -254,7 +254,6 @@ function bisherigeZeilen(e: VergleichSpeicherEingabe, folge: string[]): (Verglei
 export function vergleichSpeicherPayload(e: VergleichSpeicherEingabe) {
 	const warn = amtlicheWarnungenFelder(e.warnungenAn, e.warnFelder);
 	const { active_metrics: _bestand, ...rest } = klon(e.displayConfig ?? {});
-	if (Array.isArray(rest.metrics)) rest.metrics = rest.metrics.map(ohneMetrikAltfeld); // #4023 AC-2
 	const folge = getCompareDefaultOrder();
 	// #2989 AC-5: nie eingestellt + Standardfolge ungeladen ⇒ keine Liste schreiben (kein Nachladen).
 	const ohneListe = nieEingestelltUnveraendert(e) || (!Array.isArray(e.displayConfig?.active_metrics) && folge === null);
