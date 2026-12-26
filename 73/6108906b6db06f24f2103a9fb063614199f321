@@ -1,0 +1,70 @@
+{
+  "verified_commit": "736108906b6db06f24f2103a9fb063614199f321",
+  "findings": [
+    {
+      "ac": "Staging",
+      "status": "PASS",
+      "detail": "Staging-Checkout steht auf 736108906; / 401 (Login), /api/health 200",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "detail": "Orte-Mail DE und EN echt zugestellt, email_spec_validator Exit 0 (mail-pruefen compare / compare en)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "detail": "Orte-UI auf Staging: spec-run orte-ein-ort-3587 2 passed, 2 skipped; Frontend ohne ScoreToggle laeuft",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "OPEN",
+      "detail": "Abwesenheit von winner/score in GET /api/compare auf Staging nicht direkt gemessen (kein Pruefbefehl dafuer); belegt durch Zwei-Nutzer-Kerntest test_feat_3829_winner_score_entfernt.py, CI gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3/4/5/7/8",
+      "status": "PASS",
+      "detail": "Kern-Tests und Waechter in CI 6/6 gruen (Merge-Commit 736108906)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T13:01:51.654040+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging auf 736108906; Orte-Mail DE+EN Validator Exit 0; Orte-UI-Abnahme gruen; AC-1 API-Feldabwesenheit nur per Kerntest belegt (offen auf Staging)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging auf 736108906; Orte-Mail DE+EN Validator Exit 0; Orte-UI-Abnahme gruen; AC-1 API-Feldabwesenheit nur per Kerntest belegt (offen auf Staging)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T13:01:51.654040+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
