@@ -638,6 +638,22 @@ def stunden_marke_erlaubt(metric_id: object) -> bool:
     return metric_id in STUNDEN_MARKE
 
 
+def stundenwert_zaehlt(metric_id: object, wert: object) -> bool:
+    """Zaehlt ein Stundenwert fuer die Stunden-Token (Beginn@h, Spitze@h)?
+
+    ``None`` zaehlt nie; Groessen in ``STUNDENWERT_NUR_UEBER_NULL`` (Katalog)
+    nur ueber null; alle anderen (z. B. Sichtweite, Nullgradgrenze, gefuehlte
+    Temperatur) mit jedem Wert. Issue #4039.
+    """
+    from app.metric_catalog import STUNDENWERT_NUR_UEBER_NULL
+
+    if wert is None:
+        return False
+    if metric_id in STUNDENWERT_NUR_UEBER_NULL:
+        return wert > 0
+    return True
+
+
 
 
 # THUNDER_LABEL_DE liegt seit #2176 in `app/thunder_scale.py` (Domaenenschicht)

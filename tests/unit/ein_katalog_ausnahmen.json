@@ -132,9 +132,6 @@
     "src/output/renderers/orte_sms.py": {
       "SCHWELLE": 1
     },
-    "src/output/renderers/sms_trip.py": {
-      "SCHWELLE": 15
-    },
     "src/output/renderers/trip_report.py": {
       "ID_VERZWEIGUNG": 5
     },
