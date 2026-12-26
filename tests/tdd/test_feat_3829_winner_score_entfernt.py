@@ -155,6 +155,24 @@ def test_ac1_compare_uebrige_felder_bleiben(client, zwei_nutzer):
         assert feld in ort, f"Ortsfeld {feld!r} fehlt: {sorted(ort)}"
 
 
+def test_ac1_compare_nimmt_activity_profile_weiter_an(client, zwei_nutzer):
+    """#3829/F001: ersetzt ``test_compare_accepts_activity_profile`` aus dem
+    geloeschten ``test_sport_aware_scoring.py``. Der Parameter
+    ``activity_profile`` bleibt gueltig (200, kein 422), obwohl er nach dem
+    Score-Rueckbau keine Bewertung mehr steuert; die Antwort traegt die Orte
+    des eigenen Nutzers, ohne `winner`/`score`."""
+    with freeze_time(H.JETZT):
+        resp = client.get(
+            f"/api/compare?location_ids=*&user_id={NUTZER_A}&activity_profile=wandern"
+            f"&target_date={H.ZIELTAG.isoformat()}&time_window_start=9&time_window_end=16"
+        )
+    assert resp.status_code == 200, f"{resp.status_code} {resp.text[:300]}"
+    daten = resp.json()
+    assert [o["id"] for o in daten["locations"]] == ["a-huette", "a-alm"], daten["locations"]
+    assert "winner" not in daten
+    assert not [o["id"] for o in daten["locations"] if "score" in o]
+
+
 # =============================================================================
 # AC-2 — konfigurierte Ortsreihenfolge, nicht nach (frueherem) Score sortiert
 # =============================================================================

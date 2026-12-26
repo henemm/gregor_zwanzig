@@ -424,7 +424,8 @@ class ComparisonEngine:
                 metrics["snow_depth_cm"] = snow_depth
                 metrics["snow_new_cm"] = snow_new
 
-                # Thunder/CAPE/PoP for wandern scoring
+                # Thunder/PoP je Ort (Ergebnisfelder thunder_level_max/pop_max_pct;
+                # #3829: kein Score mehr, `profile` wird nur noch durchgereicht)
                 thunder_levels = [dp.thunder_level for dp in filtered_data if dp.thunder_level is not None]
                 if thunder_levels:
                     # Issue #1474 Adversary-Folgeaudit: die vormals lokale
