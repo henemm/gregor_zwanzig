@@ -1,0 +1,720 @@
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building gregor-zwanzig @ file://~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-sperre
+      Built gregor-zwanzig @ file://~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-sperre
+Installed 59 packages in 55ms
+F.......................................................FFFFFFFFFFFFFFFF [ 86%]
+F.FFFFFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+___________ test_ac1_sudo_restart_prod_blockt_mit_notausweg_hinweis ____________
+
+    def test_ac1_sudo_restart_prod_blockt_mit_notausweg_hinweis():
+        res = _run("sudo systemctl restart gregor-api")
+        assert res.returncode == 2, res.stderr
+>       assert "PROD_NEUSTART=ja" in res.stderr
+E       assert 'PROD_NEUSTART=ja' in ".venv/bin/python: can't open file '~/...nzig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n"
+E        +  where ".venv/bin/python: can't open file '~/...nzig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n" = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").stderr
+
+tests/tdd/test_prod_restart_gate.py:59: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-api-staging] _
+
+command = 'sudo systemctl restart gregor-api-staging'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('sudo systemctl restart gregor-api-staging', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-spe...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-python-staging] _
+
+command = 'sudo systemctl restart gregor-python-staging'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('sudo systemctl restart gregor-python-staging', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-frontend-staging] _
+
+command = 'sudo systemctl restart gregor-frontend-staging'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('sudo systemctl restart gregor-frontend-staging', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustar...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging] _
+
+command = 'sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging', "~/Developer/greg...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[systemctl status gregor-api] _
+
+command = 'systemctl status gregor-api'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('systemctl status gregor-api', ".venv/bin/...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl start gregor-api] _
+
+command = 'sudo systemctl start gregor-api'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('sudo systemctl start gregor-api', ".venv/...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[journalctl -u gregor-api -n 50] _
+
+command = 'journalctl -u gregor-api -n 50'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('journalctl -u gregor-api -n 50', ".venv/b...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[~/henemm-infra/scripts/deploy-gregor-prod.sh] _
+
+command = '~/henemm-infra/scripts/deploy-gregor-prod.sh'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('~/henemm-infra/scripts/deploy-gregor-prod.sh', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[deploy-gregor-prod.sh && systemctl status gregor-api] _
+
+command = 'deploy-gregor-prod.sh && systemctl status gregor-api'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('deploy-gregor-prod.sh && systemctl status gregor-api', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-n...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac4_staging_status_start_journal_deploy_frei[ssh henemm sudo systemctl restart gregor-api-staging] _
+
+command = 'ssh henemm sudo systemctl restart gregor-api-staging'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "sudo systemctl restart gregor-api-staging",
+            "sudo systemctl restart gregor-python-staging",
+            "sudo systemctl restart gregor-frontend-staging",
+            "sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging",
+            "systemctl status gregor-api",
+            "sudo systemctl start gregor-api",
+            "journalctl -u gregor-api -n 50",
+            "~/henemm-infra/scripts/deploy-gregor-prod.sh",
+            "deploy-gregor-prod.sh && systemctl status gregor-api",
+            "ssh henemm sudo systemctl restart gregor-api-staging",
+        ],
+    )
+    def test_ac4_staging_status_start_journal_deploy_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('ssh henemm sudo systemctl restart gregor-api-staging', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-n...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:119: AssertionError
+_ test_ac5_textfundstellen_frei[grep "systemctl restart gregor-api" docs/reference/operations_playbook.md] _
+
+command = 'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md',
+            "echo 'sudo systemctl restart gregor-api'",
+            'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"',
+            'git commit -m "fix: systemctl stop gregor-python wird gesperrt"',
+            "rg -n 'systemctl (stop|restart) gregor-api' .claude",
+        ],
+    )
+    def test_ac5_textfundstellen_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('grep "systemctl restart gregor-api" docs/reference/operations_playbook.md', "~/Developer/gregor_zwanzig/.cl...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:135: AssertionError
+___ test_ac5_textfundstellen_frei[echo 'sudo systemctl restart gregor-api'] ____
+
+command = "echo 'sudo systemctl restart gregor-api'"
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md',
+            "echo 'sudo systemctl restart gregor-api'",
+            'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"',
+            'git commit -m "fix: systemctl stop gregor-python wird gesperrt"',
+            "rg -n 'systemctl (stop|restart) gregor-api' .claude",
+        ],
+    )
+    def test_ac5_textfundstellen_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ("echo 'sudo systemctl restart gregor-api'", "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neustart-sper...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:135: AssertionError
+_ test_ac5_textfundstellen_frei[gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"] _
+
+command = 'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md',
+            "echo 'sudo systemctl restart gregor-api'",
+            'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"',
+            'git commit -m "fix: systemctl stop gregor-python wird gesperrt"',
+            "rg -n 'systemctl (stop|restart) gregor-api' .claude",
+        ],
+    )
+    def test_ac5_textfundstellen_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"', "~/Developer/gregor_zwanzig...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:135: AssertionError
+_ test_ac5_textfundstellen_frei[git commit -m "fix: systemctl stop gregor-python wird gesperrt"] _
+
+command = 'git commit -m "fix: systemctl stop gregor-python wird gesperrt"'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md',
+            "echo 'sudo systemctl restart gregor-api'",
+            'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"',
+            'git commit -m "fix: systemctl stop gregor-python wird gesperrt"',
+            "rg -n 'systemctl (stop|restart) gregor-api' .claude",
+        ],
+    )
+    def test_ac5_textfundstellen_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('git commit -m "fix: systemctl stop gregor-python wird gesperrt"', "~/Developer/gregor_zwanzig/.claude/workt...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:135: AssertionError
+_ test_ac5_textfundstellen_frei[rg -n 'systemctl (stop|restart) gregor-api' .claude] _
+
+command = "rg -n 'systemctl (stop|restart) gregor-api' .claude"
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            'grep "systemctl restart gregor-api" docs/reference/operations_playbook.md',
+            "echo 'sudo systemctl restart gregor-api'",
+            'gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"',
+            'git commit -m "fix: systemctl stop gregor-python wird gesperrt"',
+            "rg -n 'systemctl (stop|restart) gregor-api' .claude",
+        ],
+    )
+    def test_ac5_textfundstellen_frei(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ("rg -n 'systemctl (stop|restart) gregor-api' .claude", "~/Developer/gregor_zwanzig/.claude/worktrees/3998-ne...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:135: AssertionError
+_ test_ac6_notausweg_erlaubt[PROD_NEUSTART=ja sudo systemctl restart gregor-api] _
+
+command = 'PROD_NEUSTART=ja sudo systemctl restart gregor-api'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "PROD_NEUSTART=ja sudo systemctl restart gregor-api",
+            "PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend",
+        ],
+    )
+    def test_ac6_notausweg_erlaubt(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('PROD_NEUSTART=ja sudo systemctl restart gregor-api', "~/Developer/gregor_zwanzig/.claude/worktrees/3998-neu...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:148: AssertionError
+_ test_ac6_notausweg_erlaubt[PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend] _
+
+command = 'PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend'
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "PROD_NEUSTART=ja sudo systemctl restart gregor-api",
+            "PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend",
+        ],
+    )
+    def test_ac6_notausweg_erlaubt(command):
+        res = _run(command)
+>       assert res.returncode == 0, (command, res.stderr)
+E       AssertionError: ('PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend', "~/Developer/gregor_zwanzig...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         ")
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:148: AssertionError
+______________ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[] ______________
+
+stdin = ''
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+_________ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[kein json] __________
+
+stdin = 'kein json'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+_____________ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[[]] _____________
+
+stdin = '[]'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+___ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash"}] ____
+
+stdin = '{"tool_name": "Bash"}'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+_ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {}}] _
+
+stdin = '{"tool_name": "Bash", "tool_input": {}}'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+_ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {"command": 42}}] _
+
+stdin = '{"tool_name": "Bash", "tool_input": {"command": 42}}'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+_ test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}] _
+
+stdin = '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}'
+
+    @pytest.mark.parametrize(
+        "stdin",
+        [
+            "",
+            "kein json",
+            "[]",
+            '{"tool_name": "Bash"}',
+            '{"tool_name": "Bash", "tool_input": {}}',
+            '{"tool_name": "Bash", "tool_input": {"command": 42}}',
+            '{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}',
+        ],
+    )
+    def test_ac7_ungueltige_eingabe_exit0_ohne_traceback(stdin):
+        res = _run_raw(stdin)
+>       assert res.returncode == 0, res.stderr
+E       AssertionError: .venv/bin/python: can't open file '.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['.venv/bin/python', ...zig/.claude/worktrees/3998-neustart-sperre/.claude/hooks/prod_restart_gate.py': [Errno 2] No such file or directory\n").returncode
+
+tests/tdd/test_prod_restart_gate.py:171: AssertionError
+______________ test_ac8_settings_verdrahtet_mit_existenzpruefung _______________
+
+    def test_ac8_settings_verdrahtet_mit_existenzpruefung():
+>       befehl = _settings_befehl()
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_prod_restart_gate.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _settings_befehl() -> str:
+        settings = json.loads(SETTINGS.read_text())
+        eintraege = [
+            hook["command"]
+            for block in settings["hooks"]["PreToolUse"]
+            if block.get("matcher") == "Bash"
+            for hook in block.get("hooks", [])
+            if "prod_restart_gate.py" in hook.get("command", "")
+        ]
+>       assert len(eintraege) == 1, eintraege
+E       AssertionError: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/tdd/test_prod_restart_gate.py:51: AssertionError
+_________ test_ac8_settings_eintrag_blockt_und_fehlende_datei_ist_frei _________
+
+tmp_path = PosixPath('<tmp>
+
+    def test_ac8_settings_eintrag_blockt_und_fehlende_datei_ist_frei(tmp_path):
+        """Der echte settings-Befehl: mit Datei blockt er, ohne Datei laeuft er durch."""
+>       befehl = _settings_befehl()
+                 ^^^^^^^^^^^^^^^^^^
+
+tests/tdd/test_prod_restart_gate.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _settings_befehl() -> str:
+        settings = json.loads(SETTINGS.read_text())
+        eintraege = [
+            hook["command"]
+            for block in settings["hooks"]["PreToolUse"]
+            if block.get("matcher") == "Bash"
+            for hook in block.get("hooks", [])
+            if "prod_restart_gate.py" in hook.get("command", "")
+        ]
+>       assert len(eintraege) == 1, eintraege
+E       AssertionError: []
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/tdd/test_prod_restart_gate.py:51: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac1_sudo_restart_prod_blockt_mit_notausweg_hinweis
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-api-staging]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-python-staging]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-frontend-staging]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl restart gregor-api-staging gregor-python-staging gregor-frontend-staging]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[systemctl status gregor-api]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[sudo systemctl start gregor-api]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[journalctl -u gregor-api -n 50]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[~/henemm-infra/scripts/deploy-gregor-prod.sh]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[deploy-gregor-prod.sh && systemctl status gregor-api]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac4_staging_status_start_journal_deploy_frei[ssh henemm sudo systemctl restart gregor-api-staging]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac5_textfundstellen_frei[grep "systemctl restart gregor-api" docs/reference/operations_playbook.md]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac5_textfundstellen_frei[echo 'sudo systemctl restart gregor-api']
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac5_textfundstellen_frei[gh issue comment 3998 --body "sudo systemctl restart gregor-api blockt jetzt"]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac5_textfundstellen_frei[git commit -m "fix: systemctl stop gregor-python wird gesperrt"]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac5_textfundstellen_frei[rg -n 'systemctl (stop|restart) gregor-api' .claude]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac6_notausweg_erlaubt[PROD_NEUSTART=ja sudo systemctl restart gregor-api]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac6_notausweg_erlaubt[PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[kein json]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[[]]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash"}]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {}}]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {"command": 42}}]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac7_ungueltige_eingabe_exit0_ohne_traceback[{"tool_name": "Bash", "tool_input": {"command": "echo \\"offen"}}]
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac8_settings_verdrahtet_mit_existenzpruefung
+FAILED tests/tdd/test_prod_restart_gate.py::test_ac8_settings_eintrag_blockt_und_fehlende_datei_ist_frei

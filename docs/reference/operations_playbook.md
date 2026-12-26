@@ -602,6 +602,11 @@ bloß *geschrieben*. Bleibt der Ping aus, alarmiert BetterStack.
 Der Restore-Test unten macht die Schritte 1–3 bereits nachweislich; für den Ernstfall
 kommen nur Dienststopp und das Ersetzen des Baums dazu.
 
+**Prod-Neustart-Sperre (#3998):** Aus einer Claude-Sitzung blockt der Hook `prod_restart_gate.py`
+jedes `systemctl stop/restart/kill/…` auf `gregor-api`, `gregor-python`, `gregor-frontend`. Für einen
+gewollten Eingriff (Restore, Rollback) dem Befehl `PROD_NEUSTART=ja ` voranstellen, wie in Schritt 4.
+Die reguläre Auslieferung über `deploy-gregor-prod.sh` ist nicht betroffen.
+
 ```bash
 # 1. Snapshot suchen (als root, restic-Zugangsdaten liegen in /etc/henemm/restic.env)
 sudo bash -c 'set -a; . /etc/henemm/restic.env; set +a; restic snapshots --tag offsite'
@@ -616,7 +621,7 @@ sudo tar xf /var/tmp/restore/home/hem/backups/gregor-data_<datum>.tar -C /var/tm
 sudo ls /var/tmp/restore/var/lib/gregor/users     # sind alle Nutzer da?
 
 # 4. Erst jetzt Dienste stoppen und den Baum ersetzen
-sudo systemctl stop gregor-python gregor-api gregor-frontend
+PROD_NEUSTART=ja sudo systemctl stop gregor-python gregor-api gregor-frontend
 sudo mv /var/lib/gregor /var/lib/gregor.kaputt-$(date -u +%FT%TZ)
 sudo mv /var/tmp/restore/var/lib/gregor /var/lib/gregor
 sudo systemctl start gregor-python gregor-api gregor-frontend
