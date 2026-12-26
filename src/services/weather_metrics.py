@@ -25,11 +25,6 @@ from i18n import Lang, t
 # DNI-based Weather Emoji (SPEC: weather_emoji_dni.md v1.0)
 # =============================================================================
 
-# DNI thresholds (W/m²) — based on WMO sunshine definition (DNI > 120)
-_DNI_FULL_SUN = 600
-_DNI_MOSTLY_SUNNY = 300
-_DNI_PARTLY_SUNNY = 120
-
 # WMO precipitation/fog/thunder codes → emoji (priority 1)
 _WMO_PRECIP_EMOJI: dict[int, str] = {
     45: "🌫️", 48: "🌫️",                       # Fog
@@ -85,25 +80,15 @@ def get_weather_emoji(
 
 
 def _night_emoji(cloud_pct: Optional[int]) -> str:
-    """Night emoji based on cloud cover."""
-    if cloud_pct is None or cloud_pct < 40:
-        return "🌙"
-    if cloud_pct < 80:
-        return "🌙☁️"
-    return "☁️"
+    """Night emoji based on cloud cover (Skala im Katalog, #4042)."""
+    from output.metric_format import nacht_emoji
+    return nacht_emoji(cloud_pct)
 
 
 def _dni_emoji(dni_wm2: float) -> str:
-    """Day emoji based on Direct Normal Irradiance."""
-    if dni_wm2 >= _DNI_FULL_SUN:
-        return "☀️"
-    if dni_wm2 >= _DNI_MOSTLY_SUNNY:
-        return "🌤️"
-    if dni_wm2 >= _DNI_PARTLY_SUNNY:
-        return "⛅"
-    if dni_wm2 > 0:
-        return "🌥️"
-    return "☁️"
+    """Day emoji based on Direct Normal Irradiance (Skala im Katalog, #4042)."""
+    from output.metric_format import dni_emoji
+    return dni_emoji(dni_wm2)
 
 
 def _cloud_pct_emoji(cloud_pct: Optional[int]) -> str:
@@ -341,22 +326,8 @@ class WeatherMetricsService:
         Returns:
             Weather symbol emoji
         """
-        # Precipitation takes priority
-        if precip_mm is not None and precip_mm > 0.5:
-            if temp_c is not None and temp_c < 0:
-                return "❄️"  # Snow
-            return "🌧️"  # Rain
-
-        # Cloud-based symbol
-        if cloud_total_pct is None:
-            return "?"
-        if cloud_total_pct < 20:
-            return "☀️"  # Sunny
-        if cloud_total_pct < 50:
-            return "⛅"  # Partly cloudy
-        if cloud_total_pct < 80:
-            return "🌥️"  # Mostly cloudy
-        return "☁️"  # Overcast
+        from output.metric_format import wetter_symbol
+        return wetter_symbol(cloud_total_pct, precip_mm, temp_c)
 
     def compute_basis_metrics(
         self,

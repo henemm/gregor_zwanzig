@@ -1409,6 +1409,37 @@ WOLKEN_STUFEN: tuple[tuple[Optional[float], str, str], ...] = (
     (None, "☁️", "api.skala.wolken.bedeckt"),
 )
 
+# Issue #4042 (S6d3d, #4017): Wetter-Emoji-Grenzen als Daten; Leser
+# ``metric_format.nacht_emoji`` / ``dni_emoji`` / ``wetter_symbol``.
+# Nacht nach Wolken %: Obergrenze (ausschliesslich, ``None`` = Rest), Emoji.
+NACHT_EMOJI_STUFEN: tuple[tuple[Optional[float], str], ...] = (
+    (40, "🌙"),
+    (80, "🌙☁️"),
+    (None, "☁️"),
+)
+# Tag nach Direktstrahlung W/m2: Untergrenze, ob sie selbst NICHT zaehlt
+# (strikt), Emoji; ``None`` = Rest.
+DNI_EMOJI_STUFEN: tuple[tuple[Optional[float], bool, str], ...] = (
+    (600, False, "☀️"),
+    (300, False, "🌤️"),
+    (120, False, "⛅"),
+    (0, True, "🌥️"),
+    (None, False, "☁️"),
+)
+# Wettersymbol des Altwegs (compare.py): Wolken %, Obergrenze ausschliesslich.
+SYMBOL_WOLKEN_STUFEN: tuple[tuple[Optional[float], str], ...] = (
+    (20, "☀️"),
+    (50, "⛅"),
+    (80, "🌥️"),
+    (None, "☁️"),
+)
+# Niederschlag ueber dieser Menge (mm) schlaegt die Wolken; unter dieser
+# Temperatur (Grad C) faellt er als Schnee.
+SYMBOL_NIEDERSCHLAG_UEBER_MM = 0.5
+SYMBOL_SCHNEE_UNTER_C = 0
+SYMBOL_REGEN = "🌧️"
+SYMBOL_SCHNEE = "❄️"
+
 # Orte-Telegram: Einfach traegt bei diesen Groessen die Stunden-Marke ``@h``
 # (Spec feat_3122 Nr. 4, letzter Satz); Leser ab Scheibe C.
 STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_probability"})
