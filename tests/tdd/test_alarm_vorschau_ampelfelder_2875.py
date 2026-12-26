@@ -158,7 +158,7 @@ def _weather_change(werte: dict, felder: dict, segment_id: str = "") -> WeatherC
     )
 
 
-def _trip_orakel(uid: str, change: WeatherChange) -> dict:
+def _trip_orakel(uid: str, change: WeatherChange, lang: str = "de") -> dict:
     """Projektion + Renderer auf den echten Segmenten des Bezugstags (ohne Anker
     gibt es keine Stundenreihe), Ampel des Trips mit Bezug wie im Versand."""
     from api.routers.validator import SegmentTimePayload, _load_trip_for_validator
@@ -184,9 +184,10 @@ def _trip_orakel(uid: str, change: WeatherChange) -> dict:
         ampel=ampel_mit_bezug(resolve_ampel(trip), bezug_fuer(trip.get_stage_for_date(tag))),
         now_utc=_reference_now(trip, tag, jetzt),
     )
-    html, plain = render_email(msg)
-    return {"subject": render_subject(msg), "email_html": html, "email_plain": plain,
-            "telegram": render_telegram(msg), "sms": render_sms(msg)}
+    html, plain = render_email(msg, lang=lang)
+    return {"subject": render_subject(msg, lang=lang), "email_html": html,
+            "email_plain": plain, "telegram": render_telegram(msg, lang=lang),
+            "sms": render_sms(msg)}
 
 
 def _post(client, weg: str, uid: str, body: dict, entity_id: str = TRIP_ID):
@@ -232,25 +233,29 @@ def _vergleich_referenz(preset: dict, body: dict, uid: str, wire) -> dict:  # no
 # ─────────────────────────────── AC-1 / AC-2 / AC-3 (Trip) ───────────────────
 
 
+@pytest.mark.parametrize("sprache", ["de", "en"])
 @pytest.mark.parametrize("weg", ["trip", "route"])
 @pytest.mark.parametrize("fall", list(FAELLE))
-def test_trip_vorschau_zeigt_ampel_satz_wie_renderer(client, nutzer, weg, fall):
-    """AC-1/AC-2/AC-3 GIVEN ein Trip des Nutzers und ein ``changes``-Eintrag mit
-    Ampel-Feldern / WHEN Trip-Route bzw. ``kind=route`` / THEN Betreff, Mail
-    (HTML+Text), Telegram und SMS = Renderer-Orakel; Ampel-Satz und Farbpaar."""
+def test_trip_vorschau_zeigt_ampel_satz_wie_renderer(client, nutzer, weg, fall, sprache):
+    """AC-1/AC-2/AC-3 GIVEN ein Trip des Nutzers (Kontosprache de bzw. en) und
+    ein ``changes``-Eintrag mit Ampel-Feldern / WHEN Trip-Route bzw.
+    ``kind=route`` / THEN Betreff, Mail (HTML+Text), Telegram und SMS =
+    Renderer-Orakel in der Kontosprache; Ampel-Satz und Farbpaar."""
     werte, felder, farbpaar, saetze = FAELLE[fall]
-    uid = nutzer["de"]
+    uid = nutzer[sprache]
     got, ref = _stable(
-        lambda: _trip_orakel(uid, _weather_change(werte, felder, "1")),
+        lambda: _trip_orakel(uid, _weather_change(werte, felder, "1"), sprache),
         lambda: _ok(_post(client, weg, uid, _trip_body(_change(fall)))),
     )
     for kanal in TRIP_KANAELE:
         assert got[kanal] == ref[kanal], (
             f"{weg}/{fall}: Kanal {kanal} weicht vom Renderer-Orakel ab.\n"
             f"Vorschau: {got[kanal]!r}\nOrakel:   {ref[kanal]!r}")
-    for satz in saetze["de"]:
-        assert satz in got["email_plain"], f"{weg}/{fall}: {satz!r} fehlt: {got['email_plain']!r}"
-        assert satz in got["telegram"], f"{weg}/{fall}: {satz!r} fehlt: {got['telegram']!r}"
+    for satz in saetze[sprache]:
+        assert satz in got["email_plain"], (
+            f"[{sprache}] {weg}/{fall}: {satz!r} fehlt: {got['email_plain']!r}")
+        assert satz in got["telegram"], (
+            f"[{sprache}] {weg}/{fall}: {satz!r} fehlt: {got['telegram']!r}")
     assert farbpaar in got["sms"], f"{weg}/{fall}: Farbpaar {farbpaar} fehlt: {got['sms']!r}"
 
 
