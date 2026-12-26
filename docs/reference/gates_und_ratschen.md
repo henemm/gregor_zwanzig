@@ -1072,6 +1072,19 @@ ist technisch nicht zu verhindern und ein Regelverstoß, den der Diff zeigt.
 *Regel-Budget: Prüfdatum 2027-02-27. Fang = eine Regenerierung, die ohne den Wächter ungeprüft als
 neue Baseline eingefroren worden wäre.*
 
+## Prod-Neustart-Sperre `prod_restart_gate.py` (#3998, seit 2026-12-25)
+
+PreToolUse-Bash-Hook neben `prod_send_gate.py`: blockt `systemctl stop|restart|try-restart|kill|disable|mask`
+auf `gregor-api`, `gregor-python`, `gregor-frontend` (mit/ohne `.service`, Listen, Muster wie `gregor-*`
+oder `gregor-{api,python}`), auch hinter `sudo`, `ssh <host>`, `sh -c "…"` und in mit `;`, `&&`, `||`, `|`
+verketteten Befehlen. Gezählt wird nur ein Teilbefehl, dessen Programm `systemctl` ist; Textfundstellen
+(`grep`, `echo`, `gh --body`, `git commit -m`) bleiben frei, ebenso alle `-staging`-Dienste, `status`,
+`start`, `journalctl` und `deploy-gregor-prod.sh`. Anlass: ein Tippfehler (Staging gemeint, Prod getroffen),
+Analyse henemm-infra#189. Schutz vor Versehen, nicht vor Absicht.
+
+**Notausweg:** dem Befehl `PROD_NEUSTART=ja ` voranstellen (Rollback, Restore). Fehlertolerant: ungültige
+Eingabe oder interner Fehler ⇒ Exit 0. Tests: `tests/tdd/test_prod_restart_gate.py`.
+
 ## Aktive Hooks in `.claude/settings.json` — Kurzreferenz (Stand 2026-10-21)
 
 Vollständige Liste der im Repo verdrahteten Hooks. Alle stehen in der geschützten Form
@@ -1084,6 +1097,7 @@ liegen **nicht** in `.claude/hooks/`.
 |---|---|---|---|
 | PreToolUse Bash | `renderer_mail_gate.py` | blockt Commit an Mail-Inhalts-Dateien ohne frischen Matrix-Test + Validator | oben „Renderer-Commit-Gate" |
 | PreToolUse Bash | `prod_send_gate.py` | blockt Bash-Kommandos, die einen echten Versand gegen Prod auslösen (Send-Pfad + Prod-Ziel Port 8000/8090 bzw. `gregor20.henemm.com` ohne `staging.` + kein reines GET) oder direkt `smtp.resend.com` ansprechen; eigener Notausgang: der PO tippt allein `prod-versand freigeben` → genau ein Prod-Versand in dieser Sitzung (an `session_id` gebunden, 1 h, Datei `<Haupt-Repo>/.claude/prod_send_release.json`); das allgemeine `override` öffnet dieses Gate nicht | #1148, #2125, Specs `gate_1148_prod_send_deny.md`, `gate_2125_prod_send_release.md` |
+| PreToolUse Bash | `prod_restart_gate.py` | blockt `systemctl` stop/restart/try-restart/kill/disable/mask auf den drei Prod-Diensten (auch über `sudo`, `ssh`, `sh -c`, Verkettung); Notausweg `PROD_NEUSTART=ja` vorangestellt | oben „Prod-Neustart-Sperre", #3998 |
 | PreToolUse Bash | `broad_test_run_gate.py` | blockt `uv run pytest` ohne benannte Testdateien | oben „Breiter Testlauf gesperrt" |
 | PreToolUse Bash | `tmp_redirect_gate.py` | blockt Schreibziele (`>`, `>>`, `tee`, `--output`, `--junitxml`) in `/tmp`, `/var/tmp`, `/dev/shm` außerhalb des privaten Scratchpads `/tmp/claude-<uid>/`; Lesen, Projekt, `/dev/null` frei; fail-open; Prüfdatum 2027-02-25 | #1688 (Klartext-Lecks #1380 entstanden über `> /tmp/pytest_*.log`), `tests/tdd/test_tmp_redirect_gate.py` |
 | PreToolUse Bash | `touched_tests_gate.py` | blockt Commit, der einen Test der berührten Dateien rot macht | oben „#1481 A" |

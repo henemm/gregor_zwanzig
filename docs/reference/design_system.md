@@ -91,6 +91,7 @@ ist auf Trip- und Vergleichsseiten durch diese Tokens ersetzt (#2881).
 |---|---|---|---|
 | `--g-accent-text` | `var(--g-accent)` | `#e07a4a` | Akzent als Textfarbe (aktive Reiter-Beschriftung, Preset-Link) |
 | `--g-on-accent` | `#ffffff` | `#141412` | Schrift auf einer Akzentfläche (`--g-accent-deep`) |
+| `--g-on-pastel` | `#1a1a18` | `#1a1a18` | Schrift auf Pastellflächen (Avatar-Initialen, #2901) |
 | `--g-ok-bg` / `--g-ok-fg` | `#f0fdf4` / `#166534` | `#16281a` / `#6fbf6a` | Erfolgs-Box (Grund / Schrift und Rand) |
 | `--g-warn-bg` / `--g-warn-fg` | `#fffbeb` / `#92400e` | `#2b2312` / `#e0a83a` | Hinweis-Box |
 | `--g-danger-bg` / `--g-danger-fg` | `#fef2f2` / `#991b1b` | `#2e1a1a` / `#ee7a7a` | Fehler-Box |

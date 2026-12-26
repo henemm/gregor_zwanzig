@@ -122,9 +122,8 @@ function fall(key: string, modus: Modus): { fg: string; bg: string } {
 
 /** Bekannte Altbefunde im HELLMODUS (vor #2400, AC-6 „hell unveraendert"): als todo gemeldet,
  *  nicht still gruen. Die Liste darf nur sinken. */
-const BEKANNT: Record<string, string> = {
-	'warn|flaeche (hell)': 'Altbefund: --g-warn-deep auf 12-%-Amber ueber Papier = 4,46:1 (eigenes Ticket)'
-};
+// Liste darf nur sinken; leer seit #2901.
+const BEKANNT: Record<string, string> = {};
 
 describe('F001: Schrift auf jedem Pill-Ton >= 4,5:1 in hell und dunkel (app.css-Kaskade)', () => {
 	test('Messaufbau: Pill-Toene gefunden (Flaeche und umrandet)', () => {
