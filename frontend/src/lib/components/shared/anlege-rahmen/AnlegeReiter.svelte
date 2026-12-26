@@ -174,7 +174,7 @@
 		text-transform: uppercase;
 		padding: 1px 5px;
 		border-radius: 3px;
-		background: rgba(196, 90, 42, 0.1);
+		background: var(--g-sidebar-active-bg);
 		color: var(--g-accent-deep);
 	}
 </style>

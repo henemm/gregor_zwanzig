@@ -214,7 +214,7 @@
 						<div
 							data-testid="admin-open-request"
 							class="inline-block rounded-md px-2 py-1 text-sm font-semibold"
-							style="background: rgba(196,90,42,0.12); color: var(--g-accent-deep);"
+							style="background: var(--g-accent-tint-strong); color: var(--g-accent-deep);"
 						>
 							{$t('admin.nutzer.offener_antrag', { level: tierLabel(u.requested_tier) })}
 							{#if u.requested_at}{$t('admin.nutzer.seit', { zeit: formatTime(u.requested_at) })}{/if}

@@ -40,7 +40,7 @@
 				href={`#${it.id}`}
 				onclick={() => onNavigate?.(it.id)}
 				style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--g-r-3);background:{isActive
-					? 'rgba(196,90,42,0.10)'
+					? 'var(--g-sidebar-active-bg)'
 					: 'transparent'};color:{isActive
 					? 'var(--g-accent-deep)'
 					: 'var(--g-ink-2)'};font-size:13px;font-weight:{isActive
@@ -62,7 +62,7 @@
 						style="font-family:var(--g-font-mono);font-size:10px;color:{isActive
 							? 'var(--g-accent-deep)'
 							: 'var(--g-ink-muted)'};background:{isActive
-							? 'rgba(196,90,42,0.12)'
+							? 'var(--g-accent-tint-strong)'
 							: 'rgba(26,26,24,0.05)'};padding:1px 6px;border-radius:var(--g-r-pill);font-weight:600;letter-spacing:0.02em"
 					>{count}</span>
 				{/if}

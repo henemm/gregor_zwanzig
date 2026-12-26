@@ -17,7 +17,7 @@
 		height = 24,
 		active = false,
 		stroke = 'currentColor',
-		fill = 'rgba(196,90,42,0.10)',
+		fill = 'var(--g-sidebar-active-bg)',
 		showArea = false
 	}: Props = $props();
 
