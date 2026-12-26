@@ -18,7 +18,6 @@ from typing import Any, Dict, List, Optional, TYPE_CHECKING
 from app.cloud_cover import HOCHLAGE_SCHWELLE_M
 from app.user import ComparisonResult, LocationResult, SavedLocation
 from i18n import resolve_user_lang, t
-from services.comparison_scoring import calculate_score
 from services.weather_metrics import WeatherMetricsService, summarize_points
 from utils.timezone import local_dt, location_tz, to_utc
 from validation.ground_truth import BergfexScraper
@@ -337,11 +336,6 @@ class ComparisonEngine:
 
                 # Filter by target date and time window (Issue #1361/#1372
                 # S1b: inkl. Mitternachts-Uebergang, AC-3).
-                # Window length (inclusive) drives the sunshine SHARE bonus (#366)
-                window_hours = (
-                    end_hour - start_hour + 1 if start_hour <= end_hour
-                    else (24 - start_hour) + end_hour + 1
-                )
                 filtered_data = _filter_by_target_date_and_window(
                     raw_data, target_date, start_hour, end_hour, tz,
                 )
@@ -446,10 +440,6 @@ class ComparisonEngine:
                 if pops:
                     metrics["pop_max_pct"] = max(pops)
 
-                # Calculate score (profile-aware)
-                effective_profile = profile or getattr(loc, 'activity_profile', None)
-                score = calculate_score(metrics, profile=effective_profile, window_hours=window_hours)
-
                 # Issue #1034 — amtliche Warnungen, additiv, nur im Erfolgszweig.
                 # Issue #1040: strukturell kein Fetch bei official_alerts_enabled=False.
                 official_alert_query = None
@@ -473,7 +463,6 @@ class ComparisonEngine:
 
                 results.append(LocationResult(
                     location=loc,
-                    score=score,
                     official_alerts=official_alerts,
                     official_alerts_unavailable=official_alerts_unavailable,
                     official_alert_query=official_alert_query,
@@ -521,7 +510,7 @@ class ComparisonEngine:
 
         # Issue #1359 Scheibe 2: keine Score-Sortierung mehr — `results` entsteht
         # bereits in der Reihenfolge des `locations`-Arguments (= konfigurierte
-        # Orts-Reihenfolge). `score` bleibt berechnet, wird aber nicht sortiert.
+        # Orts-Reihenfolge).
 
         return ComparisonResult(
             locations=results,
@@ -555,7 +544,6 @@ def fetch_forecast_for_location(
         if fetch_error is not None:
             result["error"] = fetch_error
             result["error_code"] = fehler_code
-            result["score"] = 0
             return result
         # Issue #1563: Herkunft je Ort (Vertretungshinweis im Ortsvergleich).
         result["forecast_meta"] = forecast.meta
@@ -689,10 +677,7 @@ def fetch_forecast_for_location(
                 forecast.data, settings=settings or Settings()
             )
 
-        result["score"] = calculate_score(result, profile=getattr(loc, 'activity_profile', None) if 'loc' in dir() else None)
-
     except Exception as e:
         result["error"] = _abruf_fehlertext(str(e) or type(e).__name__, user_id)
-        result["score"] = 0
 
     return result

@@ -297,7 +297,7 @@ def _compare_mail(punkte: list[ForecastDataPoint], *,
     ort = LocationResult(
         location=SavedLocation(id="ort-a", name="Ort A", lat=_LAT, lon=_LON,
                                elevation_m=1000, timezone="UTC"),
-        score=50, hourly_data=punkte, outlook_hourly_data=punkte,
+        hourly_data=punkte, outlook_hourly_data=punkte,
     )
     ergebnis = ComparisonResult(
         locations=[ort], time_window=(4, 19), target_date=_MORGEN,

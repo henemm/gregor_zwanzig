@@ -149,7 +149,6 @@ def _install_recording_engine(monkeypatch, calls: _EngineCalls) -> None:
                 locations=[
                     LocationResult(
                         location=loc,
-                        score=90 - 7 * i,
                         temp_max=22.0 + i,
                         temp_min=12.0 + i,
                         wind_max=11.0,

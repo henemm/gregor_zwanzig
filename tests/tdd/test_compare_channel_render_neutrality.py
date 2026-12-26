@@ -76,7 +76,6 @@ def _result_three_locations() -> ComparisonResult:
     locations = [
         LocationResult(
             location=_loc(f"loc-{i}", name),
-            score=SCORES[i],
             temp_max=12.5 + i,
             temp_min=5.5,
             wind_max=8.0,

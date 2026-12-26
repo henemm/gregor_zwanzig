@@ -35,7 +35,7 @@ def _loc(loc_id: str, name: str) -> SavedLocation:
 
 def _loc_result(loc_id: str, name: str) -> LocationResult:
     return LocationResult(
-        location=_loc(loc_id, name), score=1,
+        location=_loc(loc_id, name),
         temp_max=20.0, wind_max=15.0, cloud_avg=40, sunny_hours=5,
         official_alerts=[],
     )

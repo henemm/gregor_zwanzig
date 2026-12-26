@@ -67,7 +67,7 @@ def _lr(name: str, idx: int, meta=None, error=None) -> LocationResult:
                                 wind10m_kmh=10.0, gust_kmh=20.0,
                                 cloud_total_pct=40, precip_1h_mm=0.0)
               for h in range(8)]
-    kw = dict(location=_loc(name, idx), score=0, temp_min=4.0, temp_max=11.0,
+    kw = dict(location=_loc(name, idx), temp_min=4.0, temp_max=11.0,
               wind_max=10.0, gust_max=20.0, cloud_avg=40, hourly_data=hourly)
     if error:
         kw.update(error=error, hourly_data=[])

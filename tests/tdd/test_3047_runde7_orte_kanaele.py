@@ -62,7 +62,7 @@ def _ergebnis(locations, kwargs):
     for i, loc in enumerate(list(locations)):
         w = _WERTE[loc.id]
         res.append(LocationResult(
-            location=loc, score=90 - 7 * i, temp_max=w["temp_max"], temp_min=w["temp_min"],
+            location=loc, temp_max=w["temp_max"], temp_min=w["temp_min"],
             wind_max=w["wind_max"], gust_max=w["gust_max"], cloud_avg=w["cloud_avg"],
             sunny_hours=w["sunny_hours"], snow_depth_cm=w["snow_depth_cm"],
             snow_new_cm=w["snow_new_cm"], wind_direction_avg=250 + 20 * i,

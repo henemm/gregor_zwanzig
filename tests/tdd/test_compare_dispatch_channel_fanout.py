@@ -155,7 +155,6 @@ def _install_engine_and_snapshot_seams(monkeypatch) -> None:
                 locations=[
                     LocationResult(
                         location=loc,
-                        score=90 - 7 * i,
                         temp_max=22.0 + i,
                         temp_min=12.0,
                         wind_max=11.0,

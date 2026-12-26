@@ -83,7 +83,7 @@ def _naht(monkeypatch, haken):
             teile = []
             for ort in orte:
                 haken(ort)
-                teile.append(LocationResult(location=ort, score=50, temp_max=20.0))
+                teile.append(LocationResult(location=ort, temp_max=20.0))
             return ComparisonResult(
                 locations=teile, time_window=kwargs.get("time_window", (9, 16)),
                 target_date=kwargs.get("target_date", ZIELDATUM),

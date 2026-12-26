@@ -15,7 +15,6 @@ class ActivityProfile(str, Enum):
     Dieses Enum ist ein semantisches Label — KEIN Behavior-Key.
     Die zugehoerigen Dispatch-Tabellen sind unabhaengig:
     - src/app/trip.py::AggregationConfig.for_profile (Aggregations-Semantik)
-    - src/web/pages/compare.py::calculate_score      (Scoring-Semantik)
 
     Bei Erweiterung um neue Sportarten MUSS die Go-Whitelist in
     internal/handler/subscription.go synchronisiert werden.

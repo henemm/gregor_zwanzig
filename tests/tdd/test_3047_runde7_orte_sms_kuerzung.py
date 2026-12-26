@@ -86,7 +86,7 @@ def _ergebnis(locations, kwargs):
                  cloud_avg=30 + i, sunny_hours=5.0 + i, snow_depth_cm=0.0, snow_new_cm=0.0,
                  precip_1h=1.5, pop=10 + i)
         res.append(LocationResult(
-            location=loc, score=90 - i, temp_max=w["temp_max"], temp_min=w["temp_min"],
+            location=loc, temp_max=w["temp_max"], temp_min=w["temp_min"],
             wind_max=w["wind_max"], gust_max=w["gust_max"], cloud_avg=w["cloud_avg"],
             sunny_hours=w["sunny_hours"], snow_depth_cm=w["snow_depth_cm"],
             snow_new_cm=w["snow_new_cm"], wind_direction_avg=250, precip_sum_mm=3.5 + i,

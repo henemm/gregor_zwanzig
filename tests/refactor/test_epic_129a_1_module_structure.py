@@ -5,9 +5,12 @@ Test-Manifest: docs/specs/tests/epic_129a_1_compare_helpers_tests.md
 
 Diese Tests pruefen die neue Modul-Struktur nach dem (abgeschlossenen) Refactor
 über echte Imports und das Vorhandensein der öffentlichen Symbole:
-  - test_comparison_scoring (AC-2 a) -> services.comparison_scoring.calculate_score
   - test_comparison_engine  (AC-2 b) -> ComparisonEngine + Helper
   - test_comparison_renderers (AC-2 c) -> render_comparison_{html,text}
+
+Issue #3829: test_comparison_scoring (AC-2 a) entfernt — das Modul
+services.comparison_scoring (calculate_score) ist als wirkungsloser Rest
+ersatzlos entfallen; den Ausschluss haelt tests/test_altfeld_namen_sperre.py.
 
 Issue #1250 Scheibe 0: test_compare_subscription (AC-3) entfernt — Legacy-
 Drittstack CompareSubscription stillgelegt (#1131).
@@ -21,14 +24,6 @@ web.pages.compare) ist implizit erfüllt: das alte Modul existiert nicht mehr
 (SvelteKit-Rework, Issue #355), ein Import darauf würde sofort fehlschlagen.
 """
 import importlib
-
-
-def test_comparison_scoring():
-    """AC-2 (scoring): services.comparison_scoring.calculate_score muss existieren."""
-    mod = importlib.import_module("services.comparison_scoring")
-    assert hasattr(mod, "calculate_score"), (
-        "services.comparison_scoring.calculate_score fehlt"
-    )
 
 
 def test_comparison_engine():

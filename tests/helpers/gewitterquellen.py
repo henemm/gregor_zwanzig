@@ -273,7 +273,7 @@ def orte_ergebnis(meta):
         return LocationResult(
             location=SavedLocation(id=f"loc-{nr}", name=name, lat=47.0 + nr, lon=11.0,
                                    elevation_m=1000, timezone="Europe/Vienna"),
-            score=0, temp_min=4.0, temp_max=11.0, wind_max=10.0, gust_max=20.0,
+            temp_min=4.0, temp_max=11.0, wind_max=10.0, gust_max=20.0,
             cloud_avg=40, hourly_data=stunden, forecast_meta=ort_meta)
 
     return ComparisonResult(

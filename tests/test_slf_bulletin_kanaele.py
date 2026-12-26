@@ -165,7 +165,7 @@ def _compare_mail(alerts: list) -> tuple[str, str]:
     def _loc(loc_id: str, name: str, dy: float, warns: list) -> LocationResult:
         saved = SavedLocation(id=loc_id, name=name, lat=lat + dy, lon=lon, elevation_m=1800)
         dp = ForecastDataPoint(ts=datetime(2026, 3, 1, 9, 0), t2m_c=-3.0)
-        return LocationResult(location=saved, score=70, official_alerts=list(warns), hourly_data=[dp])
+        return LocationResult(location=saved, official_alerts=list(warns), hourly_data=[dp])
 
     result = ComparisonResult(
         locations=[_loc("loc-ch", "Muenstertal", 0.0, alerts), _loc("loc-frei", "Talort", 0.3, [])],

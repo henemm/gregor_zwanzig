@@ -206,7 +206,6 @@ def _projection(result):
         out.append({
             "id": lr.location.id,
             "error": lr.error,
-            "score": lr.score,
             "temp_min": lr.temp_min,
             "temp_max": lr.temp_max,
             "wind_max": lr.wind_max,

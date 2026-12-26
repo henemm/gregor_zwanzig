@@ -28,8 +28,6 @@
 	"bausteine.alarme.ausgeloest": "{anzahl} ausgelöst",
 	"bausteine.alarme.keine": "Keine",
 	"bausteine.alarme.schwellen": "Schwellen →",
-	"bausteine.metriken.im_score": "Im Score",
-	"bausteine.metriken.nicht_im_score": "Nicht im Score",
 	"bausteine.versand.heute": "Versand · heute",
 	"bausteine.versand.was_geht_raus": "Was geht raus ·",
 	"bausteine.versand.alle_kanaele_ok": "Alle Kanäle ok",

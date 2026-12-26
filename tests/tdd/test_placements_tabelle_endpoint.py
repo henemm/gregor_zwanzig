@@ -923,7 +923,8 @@ def test_t7_antwort_haengt_nicht_am_tag_des_abrufs(client, kind, kennung):
 #: #3901: VERSION 4 = neue Felder am ForecastMeta (extension_*), Inhalte unveraendert.
 #: #3903: VERSION 5 = neues Feld an Punkt und Tagesaggregat (thunder_gap), Inhalte unveraendert.
 #: #3908: VERSION 6 = neues Meta-Feld extension_lpi_hours, Inhalte unveraendert.
-BEISPIEL_FINGERABDRUCK = {7: "8c3027d9b40e1fb93bedd74fa3156b3b62a7b6d0515fc70da63eebeb003897fe"}
+#: #3829: VERSION 8 = Feld LocationResult.score entfallen, Inhalte unveraendert.
+BEISPIEL_FINGERABDRUCK = {8: "fdaf0449cad6b12d8d3c36ff57508a2681c89395aba684abb835dd833e0cbf8b"}
 
 
 def _beispiel_fingerabdruck() -> str:

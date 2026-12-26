@@ -976,7 +976,7 @@ def _find_partial_success_blind_violations(path: Path) -> dict[str, str]:
       ``TripDispatchStrategy.dispatch_one`` MÜSSEN strukturell durchfallen —
       ein Wächter, der die eigene Referenz-Implementierung anmeckert, ist nie
       grün zu bekommen. Ebenso die geprüft harmlosen Zählschleifen in
-      ``comparison_scoring.py``, ``trip_segments.py``, ``warn_egress.py`` und
+      ``trip_segments.py``, ``warn_egress.py`` und
       ``massif_closure.py`` (dort zählt kein undurchsichtiger Aufruf,
       sondern ein Feldzugriff/Vergleich) sowie — NEU Version 1.2 — die
       Aggregationsfunktionen in ``weather_metrics.py`` und

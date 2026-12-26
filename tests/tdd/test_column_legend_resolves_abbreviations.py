@@ -140,7 +140,7 @@ def _comparison_result() -> ComparisonResult:
                 id=name.lower(), name=name,
                 lat=43.1 + idx * 0.1, lon=5.9, elevation_m=20,
             ),
-            score=70 - idx, temp_max=31.0, wind_max=18.0,
+            temp_max=31.0, wind_max=18.0,
             sunny_hours=7.0, cloud_avg=30, official_alerts=[],
             hourly_data=[_compare_dp(7), _compare_dp(12), _compare_dp(16)],
         )

@@ -7,6 +7,7 @@ status: draft
 version: "1.0"
 workflow: feat-3829-wirkungslose-felder
 tags: [rueckbau, aufraeumen, epic-3260, scheibe-a]
+supersedes: []
 ---
 
 # Wirkungslose Reste, Scheibe A: `winner`/`score` und `comparison_scoring` entfernen

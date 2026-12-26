@@ -194,7 +194,7 @@ def template_id_for(subscription: Any) -> str:
 
 
 # Issue #2796 S4a (ADR-0108 P3): Vorlage -> Bewertungsprofil des Orts-Vergleichs
-# (``calculate_score``, Top-Ort). Allgemeine/sonstige/unbekannte Vorlagen geben
+# (``ComparisonEngine.run(profile=...)``). Allgemeine/sonstige/unbekannte Vorlagen geben
 # KEINE Vorgabe (Nachtrag v1.1, F1): dann bewertet die Engine nach dem eigenen
 # Aktivitaetsprofil des Orts (``profile or loc.activity_profile``), sonst Allgemein.
 _VORLAGE_ZU_PROFIL = {

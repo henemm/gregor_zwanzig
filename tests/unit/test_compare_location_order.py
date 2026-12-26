@@ -72,11 +72,10 @@ def _dp(hour: int) -> ForecastDataPoint:
     )
 
 
-def _loc_result(loc_id: str, name: str, score: int = 1) -> LocationResult:
+def _loc_result(loc_id: str, name: str) -> LocationResult:
     return LocationResult(
         location=SavedLocation(id=loc_id, name=name, lat=47.0, lon=11.0,
                                elevation_m=600),
-        score=score,
         temp_max=20.0, temp_min=10.0, wind_max=15.0, gust_max=25.0,
         cloud_avg=40, sunny_hours=5,
         hourly_data=[_dp(h) for h in range(9, 14)],
@@ -223,9 +222,9 @@ class TestAC5ScoreDoesNotReorderRenderedOutput:
     der pro Ort ``fetch_forecast_for_location`` -> Open-Meteo aufruft und
     deshalb NICHT netzfrei im Kern testbar ist (s. Modul-Docstring / Bericht).
     Geprueft wird stattdessen die Ebene DARUNTER -- der Renderer -- mit einem
-    fertigen ``ComparisonResult``: der Renderer darf die Reihenfolge nicht nach
-    ``LocationResult.score`` umstellen. Der konfiguriert erste Ort traegt hier
-    absichtlich den SCHLECHTESTEN Score; er muss trotzdem vorne bleiben.
+    fertigen ``ComparisonResult``: der Renderer darf die Reihenfolge nicht
+    umstellen (``LocationResult.score`` ist mit #3829 entfallen). Der konfiguriert
+    erste Ort ist alphabetisch nicht vorn; er muss trotzdem vorne bleiben.
 
     Heute RED, weil der alphabetische Sortier-Helfer den (score-schlechten,
     aber konfiguriert ersten) 'Zillertal' ans Ende schiebt."""
@@ -236,9 +235,9 @@ class TestAC5ScoreDoesNotReorderRenderedOutput:
         # (Innsbruck) einen ANDEREN ersten Ort ergaeben als die Konfiguration.
         return ComparisonResult(
             locations=[
-                _loc_result("z", "Zillertal", score=10),   # schlechtester Score, konfiguriert vorne
-                _loc_result("i", "Innsbruck", score=90),
-                _loc_result("s", "Stubai", score=50),
+                _loc_result("z", "Zillertal"),   # frueher schlechtester Score, konfiguriert vorne
+                _loc_result("i", "Innsbruck"),
+                _loc_result("s", "Stubai"),
             ],
             time_window=(0, 23),
             target_date=date(2026, 7, 24),

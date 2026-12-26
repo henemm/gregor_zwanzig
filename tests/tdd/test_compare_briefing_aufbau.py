@@ -222,7 +222,7 @@ def _engine_naht(monkeypatch, calls: _EngineCalls) -> None:
                     ergebnisse.append(LocationResult(location=loc, error="provider down"))
                     continue
                 ergebnisse.append(LocationResult(
-                    location=loc, score=score, temp_max=tmax, temp_min=tmin,
+                    location=loc, temp_max=tmax, temp_min=tmin,
                     wind_max=11.0, gust_max=19.0, cloud_avg=35, sunny_hours=6,
                     official_alerts=[],
                     hourly_data=[_dp(9, tmin), _dp(12, tmax), _dp(15, tmax - 1)],

@@ -707,7 +707,7 @@ def _zwei_nutzer_engine(monkeypatch, gesehen: list) -> None:
                     valid_to=datetime(2026, 7, 8, 18, tzinfo=timezone.utc), region_label="Region")
                 temp, wind = WERTE[loc.id][:2]
                 out.append(LocationResult(
-                    location=loc, score=50, temp_max=temp, temp_min=temp, wind_max=wind,
+                    location=loc, temp_max=temp, temp_min=temp, wind_max=wind,
                     gust_max=wind + 10, cloud_avg=50, sunny_hours=4, official_alerts=[warnung],
                     hourly_data=stunden, outlook_hourly_data=ausblick))
             return ComparisonResult(

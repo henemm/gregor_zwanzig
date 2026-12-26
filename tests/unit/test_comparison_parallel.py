@@ -88,7 +88,7 @@ def _baustein(monkeypatch, protokoll: _Protokoll, haken=None, stempel=None):
                     haken(ort)
             return ComparisonResult(
                 locations=[
-                    LocationResult(location=o, score=50, temp_max=20.0) for o in orte
+                    LocationResult(location=o, temp_max=20.0) for o in orte
                 ],
                 time_window=kwargs.get("time_window", (4, 19)),
                 target_date=kwargs.get("target_date", ZIELDATUM),

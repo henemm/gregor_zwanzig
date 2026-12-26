@@ -481,7 +481,7 @@ def _compare_location(level: ThunderLevel):
         location=SavedLocation(
             id="testort", name="Testort", lat=42.0, lon=9.0, elevation_m=800,
         ),
-        score=50, hourly_data=[dp],
+        hourly_data=[dp],
     )
     return ComparisonResult(
         locations=[loc], time_window=(0, 23), target_date=date(2026, 7, 8),

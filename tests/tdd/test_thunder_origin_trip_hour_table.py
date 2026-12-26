@@ -409,7 +409,7 @@ def _compare_gewitter_zelle(einfach: bool, *, text: bool = False) -> str:
     ort = LocationResult(
         location=SavedLocation(id="alpenort", name="Alpenort", lat=_LAT,
                                lon=_LON, elevation_m=1000),
-        score=50, hourly_data=punkte,
+        hourly_data=punkte,
     )
     ergebnis = ComparisonResult(
         locations=[ort], time_window=(12, 20), target_date=date(2026, 8, 6),

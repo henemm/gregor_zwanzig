@@ -62,7 +62,7 @@ def rig(tmp_path, monkeypatch):
             orte = kwargs.get("locations") or (args[0] if args else [])
             return ComparisonResult(
                 locations=[LocationResult(
-                    location=loc, score=80, temp_max=20.0, temp_min=10.0, wind_max=10.0,
+                    location=loc, temp_max=20.0, temp_min=10.0, wind_max=10.0,
                     gust_max=18.0, cloud_avg=30, sunny_hours=6, official_alerts=[],
                     hourly_data=[_dp(9), _dp(12)]) for loc in orte],
                 time_window=kwargs.get("time_window", (9, 16)),
@@ -152,9 +152,8 @@ def test_profile_for_template_zuordnung(vorlage, profil):
 
 
 def _wirksam(vorgabe, ort_profil):
-    """Regel der Engine je Ort: Vorgabe, sonst Ortsprofil, sonst Allgemein
-    (``comparison_engine``: ``profile or loc.activity_profile``; ``calculate_score``:
-    ``profile or ALLGEMEIN``)."""
+    """Zuordnungsregel je Ort: Vorgabe, sonst Ortsprofil, sonst Allgemein
+    (``profile or loc.activity_profile``, sonst ``ALLGEMEIN``)."""
     return vorgabe or ort_profil or ActivityProfile.ALLGEMEIN
 
 
@@ -294,13 +293,14 @@ def test_ac8_zwei_nutzer_je_eigene_vorlage_eigene_empfaenger_daten_unveraendert(
 @pytest.fixture
 def echte_engine(tmp_path, monkeypatch):
     """ECHTE ComparisonEngine mit aufgezeichnetem Wetter (offline
-    ``FixtureProvider``, ``GZ_TEST_FIXTURE_DIR``). Mitgeschrieben wird das
-    Profil, mit dem ``calculate_score`` je Ort WIRKLICH bewertet -- die echte
-    Funktion wird aufgerufen, ihr Ergebnis unveraendert zurueckgegeben."""
+    ``FixtureProvider``, ``GZ_TEST_FIXTURE_DIR``).
+
+    Issue #3829: Die frueher mitgeschriebene Bewertung je Ort
+    (``calculate_score``) ist als wirkungsloser Rest entfallen; geprueft
+    bleibt, was der Nutzer sieht (die Vorlage in der Mail)."""
     from pathlib import Path
 
     from app import loader as app_loader
-    import services.comparison_engine as ce_mod
     import services.scheduler_dispatch_service as sds_mod
     from services.weather_cache import reset_shared_weather_cache_for_tests
 
@@ -310,26 +310,15 @@ def echte_engine(tmp_path, monkeypatch):
     monkeypatch.setenv("GZ_TEST_FIXTURE_DIR", str(fixtures))
     reset_shared_weather_cache_for_tests()
     monkeypatch.setattr(sds_mod, "_write_compare_alert_snapshots", lambda *a, **k: None)
-    gesehen: list = []
-    echt = ce_mod.calculate_score
-
-    def mitschreiben(metrics, profile=None, window_hours=None):
-        # Nur die Rang-Bewertung je Ort (``run``, mit Fensterlaenge) -- der
-        # Einzelabruf ``fetch_forecast_for_location`` bewertet ohne Fenster.
-        if window_hours is not None:
-            gesehen.append(profile)
-        return echt(metrics, profile=profile, window_hours=window_hours)
-
-    monkeypatch.setattr(ce_mod, "calculate_score", mitschreiben)
-    return {"tmp": tmp_path, "profile": gesehen}
+    return {"tmp": tmp_path}
 
 
 @pytest.mark.parametrize("vorlage", [None, "allgemein"])
 def test_v11_allgemeine_vorlage_laesst_das_ortsprofil_wirken(echte_engine, vorlage):
     """Nachtrag v1.1 (F1) / AC-6: ohne Vorlage (und ohne ``profil``) bzw. mit
-    Vorlage „allgemein" gibt der Versand KEINE Vorgabe -- der Ort mit eigenem
-    Profil WANDERN wird nach WANDERN bewertet, der Ort ohne eigenes Profil
-    nach ALLGEMEIN. Die Mail nennt die Vorlage „Allgemein"."""
+    Vorlage „allgemein" gibt der Versand KEINE Vorgabe; die Mail nennt die
+    Vorlage „Allgemein". (Die Bewertung je Ort nach Profil ist mit #3829
+    als wirkungsloser Rest entfallen.)"""
     from datetime import date as _date
 
     from freezegun import freeze_time
@@ -351,8 +340,6 @@ def test_v11_allgemeine_vorlage_laesst_das_ortsprofil_wirken(echte_engine, vorla
             target_date=_date(2026, 10, 29), tage_ab_ortstag=0, on_demand=True, lang="de",
             mail_sink=lambda subject, body: mails.append(body),
         )
-    assert sorted(p.value for p in echte_engine["profile"]) == ["allgemein", "wandern"], (
-        echte_engine["profile"])
     assert len(mails) == 1
     _mail_nennt_vorlage(mails[0], "de", "Allgemein")
 

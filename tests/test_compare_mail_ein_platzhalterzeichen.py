@@ -27,12 +27,12 @@ def _loc(i, name):
 
 def _result():
     ok = [
-        LocationResult(location=_loc(f"o{n}", f"Ort{n}"), score=50,
+        LocationResult(location=_loc(f"o{n}", f"Ort{n}"),
                        wind_max=20.0, gust_max=30.0, cloud_avg=40, temp_max=5.0,
                        sunny_hours=3, snow_depth_cm=50.0, snow_new_cm=2.0)
         for n in (1, 2)
     ]
-    leer = LocationResult(location=_loc("o3", "Ort3"), score=0, error="Timeout")
+    leer = LocationResult(location=_loc("o3", "Ort3"), error="Timeout")
     return ComparisonResult(locations=ok + [leer], time_window=(9, 16),
                             target_date=date.today(), created_at=datetime.now())
 

@@ -513,7 +513,6 @@ export interface CompareMetrics {
 
 export interface CompareRow {
 	location_id: string;
-	score: number;
 	rank: number;
 	metrics: CompareMetrics;
 }

@@ -714,7 +714,6 @@ const AUSNAHMEN: Ausnahmen = {
 	'lib/components/molecules/Field.svelte': { n: 8, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/Infobox.svelte': { n: 5, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/QuickAction.svelte': { n: 8, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
-	'lib/components/molecules/ScoreToggle.svelte': { n: 6, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/SetupResumeCard.svelte': { n: 17, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/StagePill.svelte': { n: 6, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },
 	'lib/components/molecules/Stat.svelte': { n: 11, grund: 'Bestand vor ADR-0112 (harte Maße/Farben)' },

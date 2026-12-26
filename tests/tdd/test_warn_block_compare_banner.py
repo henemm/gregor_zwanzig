@@ -40,7 +40,7 @@ def _loc_result(loc_id: str, name: str, lat: float, *, alert):
     loc = SavedLocation(id=loc_id, name=name, lat=lat, lon=5.0, elevation_m=100)
     dp = ForecastDataPoint(ts=datetime(2026, 7, 11, 9, 0), t2m_c=28.0)
     return LocationResult(
-        location=loc, score=70,
+        location=loc,
         official_alerts=[alert] if alert else [],
         hourly_data=[dp],
     )

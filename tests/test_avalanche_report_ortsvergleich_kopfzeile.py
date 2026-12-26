@@ -60,7 +60,7 @@ def _zwei_orte_kopfzeile(erst: tuple[str, list], zweit: tuple[str, list]) -> lis
         saved = SavedLocation(id=f"loc-{idx}", name=name, lat=46.94 + idx * 0.3, lon=12.68,
                               elevation_m=1800)
         dp = ForecastDataPoint(ts=datetime(2026, 2, 20, 9, 0), t2m_c=-3.0)
-        return LocationResult(location=saved, score=70, official_alerts=list(warns), hourly_data=[dp])
+        return LocationResult(location=saved, official_alerts=list(warns), hourly_data=[dp])
 
     result = ComparisonResult(
         locations=[_loc(0, *erst), _loc(1, *zweit)],

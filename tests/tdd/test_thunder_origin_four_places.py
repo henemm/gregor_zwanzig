@@ -299,7 +299,7 @@ def _ort(name: str, punkte: list, *, lat: float = _LAT, lon: float = _LON,
     return LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=lat, lon=lon,
                                elevation_m=1000),
-        score=50, hourly_data=punkte, **felder,
+        hourly_data=punkte, **felder,
     )
 
 

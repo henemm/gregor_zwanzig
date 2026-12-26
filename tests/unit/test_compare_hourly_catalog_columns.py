@@ -72,7 +72,7 @@ def _result() -> ComparisonResult:
     loc = LocationResult(
         location=SavedLocation(id="a", name="Innsbruck", lat=47.0, lon=11.0,
                                elevation_m=600),
-        score=1, temp_max=20.0, wind_max=15.0, cloud_avg=40, sunny_hours=5,
+        temp_max=20.0, wind_max=15.0, cloud_avg=40, sunny_hours=5,
         official_alerts=[],
     )
     loc.hourly_data = [_dp()]

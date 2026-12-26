@@ -71,7 +71,7 @@ def zwei_nutzer_orte(monkeypatch):
 
     def _engine_run(locations, time_window, target_date, **kwargs):
         return ComparisonResult(
-            locations=[LocationResult(location=loc, score=1) for loc in locations],
+            locations=[LocationResult(location=loc) for loc in locations],
             time_window=time_window,
             target_date=target_date,
         )

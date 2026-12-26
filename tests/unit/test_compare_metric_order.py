@@ -54,7 +54,6 @@ def _loc_result(loc_id: str, name: str, alerts: list | None = None) -> LocationR
     """Ort mit allen 26 Uebersichts-Metriken befuellbar/ableitbar."""
     return LocationResult(
         location=_loc(loc_id, name),
-        score=1,
         temp_max=20.0, temp_min=10.0,
         wind_max=15.0, gust_max=30.0,
         wind_direction_avg=180,

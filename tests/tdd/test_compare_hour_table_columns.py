@@ -40,7 +40,6 @@ def _dp(hour: int, *, t2m_c: float, wind10m_kmh: float, visibility_m: float) -> 
 def _result() -> ComparisonResult:
     toulon = LocationResult(
         location=SavedLocation(id="toulon", name="Toulon", lat=43.1, lon=5.9, elevation_m=20),
-        score=70,
         temp_max=31.0,
         wind_max=18.0,
         sunny_hours=7.0,
@@ -54,7 +53,6 @@ def _result() -> ComparisonResult:
     )
     hyeres = LocationResult(
         location=SavedLocation(id="hyeres", name="Hyères", lat=43.1, lon=6.1, elevation_m=10),
-        score=65,
         temp_max=29.0,
         wind_max=22.0,
         sunny_hours=6.0,
