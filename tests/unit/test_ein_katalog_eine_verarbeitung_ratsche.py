@@ -318,6 +318,10 @@ def test_harmlose_vergleiche_in_ts_und_go_melden_nichts(tmp_path):
 
 # ------------------------------------------------------------- Regel e (main)
 
+def _BASIS() -> str:
+    return "abc123"
+
+
 def _main_liste(daten: dict):
     return lambda ref: json.dumps(daten)
 
@@ -326,7 +330,7 @@ def test_regel_e_hoechststand_ueber_main_macht_rot(ausnahmen):
     main = copy.deepcopy(ausnahmen)
     erhoeht = copy.deepcopy(ausnahmen)
     erhoeht["hoechststand"] += 1
-    geladen, _ = lade_main_ausnahmen(_main_liste(main))
+    geladen, _ = lade_main_ausnahmen(_main_liste(main), _BASIS)
     assert vergleiche_mit_main(ausnahmen, geladen) == []
     befunde = vergleiche_mit_main(erhoeht, geladen)
     assert len(befunde) == 1 and befunde[0].startswith("(e) hoechststand")
@@ -337,7 +341,7 @@ def test_regel_e_hoehere_anzahl_als_main_macht_rot(ausnahmen):
     art = next(iter(ausnahmen["eintraege"][datei]))
     erhoeht = copy.deepcopy(ausnahmen)
     erhoeht["eintraege"][datei][art] += 1
-    geladen, _ = lade_main_ausnahmen(_main_liste(ausnahmen))
+    geladen, _ = lade_main_ausnahmen(_main_liste(ausnahmen), _BASIS)
     befunde = vergleiche_mit_main(erhoeht, geladen)
     assert len(befunde) == 1 and befunde[0].startswith(f"(e) {datei} [{art}]")
 
@@ -346,7 +350,7 @@ def test_regel_e_neuer_eintrag_ohne_main_pendant_bleibt_erlaubt(ausnahmen):
     """Neue Eintraege faengt Regel a/d; e vergleicht nur bestehende Eintraege."""
     erweitert = copy.deepcopy(ausnahmen)
     erweitert["eintraege"]["src/neu.py"] = {SCHWELLE: 1}
-    geladen, _ = lade_main_ausnahmen(_main_liste(ausnahmen))
+    geladen, _ = lade_main_ausnahmen(_main_liste(ausnahmen), _BASIS)
     assert vergleiche_mit_main(erweitert, geladen) == []
 
 
@@ -354,7 +358,7 @@ def test_regel_e_ohne_git_liefert_grund_statt_stillem_gruen():
     def kein_git(ref):
         raise subprocess.CalledProcessError(128, ["git", "show", ref],
                                             stderr="fatal: invalid object name 'origin/main'")
-    geladen, grund = lade_main_ausnahmen(kein_git)
+    geladen, grund = lade_main_ausnahmen(kein_git, _BASIS)
     assert geladen is None and MAIN_REF in grund and "invalid object name" in grund
 
 
