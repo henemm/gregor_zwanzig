@@ -16,6 +16,8 @@
 // (ADR-0034: kennzeichnen statt weglassen) — versteckt waere vorgespiegelte
 // Abwesenheit statt ehrlicher Sperre.
 
+import { tr } from '../../i18n/index.ts';
+
 export interface OfflineGate {
 	/** Bedienelement gesperrt. */
 	disabled: boolean;
@@ -35,20 +37,22 @@ export interface Verbindungszustand {
 	ausSpeicher?: boolean;
 }
 
+/**
+ * Katalogschluessel der Sperr-Texte (#3791, ADR-0104): die Texte selbst stehen
+ * im Katalog (`messages/{de,en}/layout.json`), aufgeloest wird beim Ableiten,
+ * damit die Oberflaechensprache gilt.
+ */
 /** AC-9: die Ansicht kommt aus dem Gerätespeicher. */
-export const OFFLINE_HINT_AUS_SPEICHER =
-	'Ohne Verbindung — diese Ansicht kommt aus dem Gerätespeicher und lässt sich nur ansehen. ' +
-	'Änderungen sind erst wieder möglich, wenn der Server erreichbar ist.';
+export const OFFLINE_HINT_AUS_SPEICHER = 'bausteine.offline.hint_aus_speicher';
 
 /** AC-11: live geladen, dann Netzverlust. */
-export const OFFLINE_HINT_NETZ_WEG =
-	'Keine Verbindung zum Server — Änderungen lassen sich gerade nicht speichern und sind deshalb gesperrt.';
+export const OFFLINE_HINT_NETZ_WEG = 'bausteine.offline.hint_netz_weg';
 
 /** Kurzform am Element (AC-9), Fall „Ansicht aus dem Gerätespeicher". */
-export const OFFLINE_KURZ_AUS_SPEICHER = 'Gesperrt — aus dem Gerätespeicher, nur ansehen';
+export const OFFLINE_KURZ_AUS_SPEICHER = 'bausteine.offline.kurz_aus_speicher';
 
 /** Kurzform am Element (AC-9), Fall „Netz weg" (AC-11). */
-export const OFFLINE_KURZ_NETZ_WEG = 'Gesperrt — ohne Verbindung nicht speicherbar';
+export const OFFLINE_KURZ_NETZ_WEG = 'bausteine.offline.kurz_netz_weg';
 
 export function deriveOfflineGate(
 	zustand: Verbindungszustand | null | undefined
@@ -61,12 +65,16 @@ export function deriveOfflineGate(
 	if (zustand.ausSpeicher === true) {
 		return {
 			disabled: true,
-			hint: OFFLINE_HINT_AUS_SPEICHER,
-			kurz: OFFLINE_KURZ_AUS_SPEICHER
+			hint: tr(OFFLINE_HINT_AUS_SPEICHER),
+			kurz: tr(OFFLINE_KURZ_AUS_SPEICHER)
 		};
 	}
 	if (zustand.offline === true) {
-		return { disabled: true, hint: OFFLINE_HINT_NETZ_WEG, kurz: OFFLINE_KURZ_NETZ_WEG };
+		return {
+			disabled: true,
+			hint: tr(OFFLINE_HINT_NETZ_WEG),
+			kurz: tr(OFFLINE_KURZ_NETZ_WEG)
+		};
 	}
 	return { disabled: false, hint: null, kurz: null };
 }

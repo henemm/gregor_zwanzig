@@ -80,5 +80,9 @@
 	"bausteine.darstellung.simplified": "Simple",
 	"bausteine.darstellung.simplified_kurz": "Simp.",
 	"bausteine.einstelltabelle.zeilen_sortieren": "Row order",
-	"bausteine.einstelltabelle.zeile_verschieben": "Move {name}: drag, or press Space to grab and use the arrow keys to move"
+	"bausteine.einstelltabelle.zeile_verschieben": "Move {name}: drag, or press Space to grab and use the arrow keys to move",
+	"bausteine.offline.hint_aus_speicher": "No connection — this view comes from the device storage and is read-only. Changes are possible again once the server is reachable.",
+	"bausteine.offline.hint_netz_weg": "No connection to the server — changes cannot be saved right now and are therefore locked.",
+	"bausteine.offline.kurz_aus_speicher": "Locked — from device storage, view only",
+	"bausteine.offline.kurz_netz_weg": "Locked — cannot be saved without a connection"
 }

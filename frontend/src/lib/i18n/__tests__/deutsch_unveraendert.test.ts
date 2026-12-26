@@ -224,6 +224,11 @@ const NEU_IN_F12 = F12_ANKER.map(([k]) => k);
 /** #2764 (F13) AUSDRUCK_OFFEN: Name-Rueckfall der Karte (wertebereiche.symbolzeile.* stehen in F5_ANKER). */
 const NEU_IN_F13 = ['bausteine.karte.ohne_namen'];
 const NEU_IN_FOLGEPAKETEN = [
+	// #3791 Offline-Sperrtexte aus dem Katalog (statt fest in offlineGate.ts)
+	'bausteine.offline.hint_aus_speicher',
+	'bausteine.offline.hint_netz_weg',
+	'bausteine.offline.kurz_aus_speicher',
+	'bausteine.offline.kurz_netz_weg',
 	// #3653 SMS-Antworten auf Befehle (SMS-Befehlseingang #3652)
 	'konto.kontingent.sms_antworten_zeile',
 	// #2966 Warnung im Reiter Wetter als zwei Absätze (Satz 1 | Sätze 2 und 3, Wortlaut unverändert)
