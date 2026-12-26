@@ -30,7 +30,7 @@ from app.loader import ALTFELDER
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "migrate_3277_altfelder.py"
 EBENEN = ("display_config", "report_config")
 
-#: Alle zehn Altfelder mit unterscheidbaren Werten.
+#: Alle elf Altfelder (#3277 + #4022) mit unterscheidbaren Werten.
 ALT = {name: {"alt": i} for i, name in enumerate(ALTFELDER)}
 
 TABELLE = {"version": 1, "rows": [
@@ -349,10 +349,66 @@ def test_ac10_seit_planung_geaenderte_datei_bleibt_und_wiederholung_bereinigt(ro
 
 # --- AC-11: importierte Liste vollstaendig abgedeckt -------------------------
 
-def test_ac11_jedes_der_zehn_felder_wird_je_ebene_entfernt(root):
-    assert len(ALTFELDER) == 10
+def test_ac11_jedes_der_elf_felder_wird_je_ebene_entfernt(root):
+    assert len(ALTFELDER) == 11
     pfad = root / "alice" / "briefings" / "trip-a.json"
     erwartet = [n for n in ALTFELDER] + [f"{e}.{n}" for e in EBENEN for n in ALTFELDER]
     assert sorted(_altfunde(_lies(pfad))) == sorted(erwartet), "Testdaten tragen nicht alle Felder"
     _lauf(root, "--ausfuehren")
     assert _altfunde(_lies(pfad)) == []
+
+
+# --- #4022 AC-3: top_ort_letzter_versand, zwei Nutzer -------------------------
+
+TOP_ORT_4022 = "top_ort_letzter_versand"
+
+
+def _abo_4022(cid: str, uid: str) -> dict:
+    """Bestandsabo VOR #4022: nur das neue Altfeld, sonst sauber (Tabelle voll)."""
+    return {"id": cid, "name": f"Orte {uid}", "kind": "vergleich", "user_id": uid,
+            "location_ids": ["ort-a", "ort-b"], "empfaenger": [f"{uid}@example.invalid"],
+            "letzter_versand": "2026-12-01T06:00:00Z", TOP_ORT_4022: "Ort A",
+            "fremd_4022": {"bleibt": ["x", 1]},
+            "display_config": {"placements": copy.deepcopy(TABELLE), "telegram_style": "kurzform"}}
+
+
+def _ohne_top_ort_text(obj) -> str:
+    """Erwarteter Dateitext, unabhaengig vom Skript: gleiche Formatierung, nur
+    der Schluessel fehlt."""
+    if isinstance(obj, list):
+        obj = [{k: v for k, v in a.items() if k != TOP_ORT_4022} for a in obj]
+    else:
+        obj = {k: v for k, v in obj.items() if k != TOP_ORT_4022}
+    return json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
+
+
+def test_4022_ac3_datenlauf_entfernt_top_ort_bei_zwei_nutzern(tmp_path):
+    """GIVEN Nutzer A und B mit je einem Orte-Abo (Briefing) und der Altdatei
+    compare_presets.json, alle mit ``top_ort_letzter_versand`` / WHEN
+    ``--ausfuehren`` / THEN Feld bei beiden entfernt, je eine Sicherung, uebriger
+    Dateitext byte-gleich bis auf den Schluessel, ``--nachzaehlen`` Exit 0."""
+    root = tmp_path / "users"
+    backup = tmp_path / "sicherung"
+    erwartet = {}
+    for uid in ("nutzer-a4022", "nutzer-b4022"):
+        abo = _abo_4022(f"cmp-{uid}", uid)
+        alt = [{"id": f"cp-{uid}", "name": "Altdatei", "location_ids": ["ort-a"],
+                TOP_ORT_4022: "Ort B", "fremd_4022": 1}]
+        for pfad, obj in ((root / uid / "briefings" / f"cmp-{uid}.json", abo),
+                          (root / uid / "compare_presets.json", alt)):
+            _schreibe(pfad, obj)
+            erwartet[pfad] = _ohne_top_ort_text(obj)
+
+    _lauf(root, "--nachzaehlen", code=1)  # Vorbedingung: Altfeld ist da
+    _lauf(root, "--ausfuehren", "--backup-dir", str(backup))
+
+    for pfad, text in erwartet.items():
+        assert pfad.read_text(encoding="utf-8") == text, pfad
+    sicherungen = sorted(p.name for p in backup.glob("*.tar.gz"))
+    assert len(sicherungen) == 2 and all(
+        any(uid in s for s in sicherungen) for uid in ("nutzer-a4022", "nutzer-b4022")), sicherungen
+    for s in backup.glob("*.tar.gz"):
+        with tarfile.open(s) as tar:
+            inhalt = [tar.extractfile(m).read().decode() for m in tar.getmembers() if m.isfile()]
+        assert inhalt and all(TOP_ORT_4022 in i for i in inhalt), s
+    _lauf(root, "--nachzaehlen")

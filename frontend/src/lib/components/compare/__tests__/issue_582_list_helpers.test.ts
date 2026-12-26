@@ -40,7 +40,6 @@ function makePreset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 		hour_to: 9,
 		empfaenger: ['urlauber@example.com'],
 		letzter_versand: undefined,
-		top_ort_letzter_versand: null,
 		created_at: '2026-01-01T00:00:00Z',
 		display_config: {},
 		...overrides

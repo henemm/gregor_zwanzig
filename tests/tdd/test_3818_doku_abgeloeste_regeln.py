@@ -316,18 +316,16 @@ def test_ac8_api_contract_kein_winner_kein_ranking_section_18_verweist_auf_10_1(
     """GIVEN api_contract.md beschreibt `winner`, `empfaenger_count` und
     `top_ort_letzter_versand` als höchstbewerteten Ort
     WHEN der Vertrag gelesen wird
-    THEN ist `top_ort_letzter_versand` der erste Ort (kein Ranking), Abschnitt 18
-    antwortet nicht mehr mit `winner` und verweist auf Section 10.1.
+    THEN gibt es keine Feldzeile `top_ort_letzter_versand` mehr (Feld seit #4022
+    entfernt, also auch kein Ranking), Abschnitt 18 antwortet nicht mehr mit
+    `winner` und verweist auf Section 10.1.
     """
     text = _text(API_CONTRACT)
     assert "highest-ranked" not in text.lower()
     assert '"winner":"<top_location>"' not in text
 
     zeilen = [z for z in text.splitlines() if re.match(r"^\|\s*top_ort_letzter_versand\s*\|", z)]
-    assert zeilen, "Feldzeile top_ort_letzter_versand fehlt"
-    for z in zeilen:
-        assert "Score" not in z, z
-        assert re.search(r"erste[nr]? Ort", z), f"top_ort_letzter_versand nicht als erster Ort: {z}"
+    assert not zeilen, f"Feldzeile top_ort_letzter_versand noch vorhanden (#4022): {zeilen}"
 
     s18 = _abschnitt(text, "## 18)", r"^## ")
     assert '"winner":' not in s18, "Abschnitt 18 antwortet noch mit winner"

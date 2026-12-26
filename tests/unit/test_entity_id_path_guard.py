@@ -182,7 +182,7 @@ def test_save_compare_preset_status_schreibt_nicht_in_fremdes_verzeichnis(
     root, _bob_user_json, _bob_dir = zwei_nutzer
 
     ergebnis = save_compare_preset_status(
-        "alice", ATTACK_ID, "Angreifer-Ort", data_root=str(root),
+        "alice", ATTACK_ID, data_root=str(root),
     )
 
     assert ergebnis is None, "Guard darf keinen Wert und keine Ausnahme liefern"

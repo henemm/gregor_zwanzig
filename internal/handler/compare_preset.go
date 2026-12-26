@@ -207,9 +207,10 @@ func CreateComparePresetHandler(s *store.Store, pythonURL string) http.HandlerFu
 		preset.ID = newComparePresetID()
 		preset.UserID = userID
 		preset.CreatedAt = time.Now().UTC()
-		// LetzterVersand + TopOrtLetzterVersand bleiben nil (server-managed).
+		// LetzterVersand bleibt nil (server-managed). Issue #4022: der erste
+		// Ort wird nicht mehr gespeichert; ein Client-Wert faellt beim Decode
+		// weg (kein Modellfeld).
 		preset.LetzterVersand = nil
-		preset.TopOrtLetzterVersand = nil
 		// Issue #1250 Scheibe 2 (Adversary-Fund F002 MEDIUM): paused_at ist
 		// server-verwaltet — ein Client koennte sonst mit schedule="manual"
 		// einen gefaelschten Zeitstempel unterschieben. Immer aus schedule
@@ -345,7 +346,6 @@ func applyComparePresetPatch(original model.ComparePreset, id string, patch []by
 	p.UserID = original.UserID
 	p.CreatedAt = original.CreatedAt
 	p.LetzterVersand = original.LetzterVersand
-	p.TopOrtLetzterVersand = original.TopOrtLetzterVersand
 	p.PausedAt = original.PausedAt
 	p.ArchivedAt = original.ArchivedAt
 	p.Kind = original.Kind

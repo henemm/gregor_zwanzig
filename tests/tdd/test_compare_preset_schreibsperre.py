@@ -53,7 +53,7 @@ def test_ac14_status_und_pause_parallel_behalten_beide_felder():
 
             def status():
                 barriere.wait()
-                save_compare_preset_status(UID, PID, "Ort A")
+                save_compare_preset_status(UID, PID)
 
             def pause():
                 barriere.wait()
@@ -111,7 +111,7 @@ def test_ac11_compare_schreiber_sind_atomar_leser_sieht_nie_halbe_datei():
     t.start()
     try:
         for _ in range(40):
-            save_compare_preset_status(UID, PID, "Ort A")
+            save_compare_preset_status(UID, PID)
             save_compare_preset_pause(UID, PID)
             resume_compare_preset(UID, PID)
     finally:
@@ -138,7 +138,7 @@ def test_ac10_compare_status_und_pause_bei_fristablauf_geben_false_und_schreiben
     vorher = pfad.read_bytes()
 
     with fremde_sperre(lock_pfad(UID, PID)):
-        r_status = save_compare_preset_status(UID, PID, "Ort A")
+        r_status = save_compare_preset_status(UID, PID)
         r_pause = save_compare_preset_pause(UID, PID)
 
     assert r_status is False
@@ -182,7 +182,7 @@ def test_ac12_compare_nutzer_b_schreibt_durch_waehrend_nutzer_a_gesperrt_ist():
         fertig = threading.Event()
 
         def schreibe_b():
-            save_compare_preset_status("nutzer-b", PID, "Ort B")
+            save_compare_preset_status("nutzer-b", PID)
             fertig.set()
 
         t = threading.Thread(target=schreibe_b, daemon=True)
@@ -190,7 +190,7 @@ def test_ac12_compare_nutzer_b_schreibt_durch_waehrend_nutzer_a_gesperrt_ist():
         assert fertig.wait(3), "Nutzer B wurde von Nutzer A's Sperre blockiert"
 
     t.join(2)
-    assert _lese(pb)["top_ort_letzter_versand"] == "Ort B"
+    assert _lese(pb)["letzter_versand"]
     assert pa.read_bytes() == a_vorher
     assert (pb.parent / f"{PID}.json.lock").exists()
 

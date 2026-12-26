@@ -48,7 +48,6 @@ function makePreset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 		empfaenger: ['urlauber@example.com'],
 		forecast_hours: 48,
 		letzter_versand: undefined,
-		top_ort_letzter_versand: null,
 		created_at: '2026-01-01T00:00:00Z',
 		corridors: [{ metric: 'snow_depth_cm', range: [20, null], notify: true, mark: true, prio: 'hoch' }],
 		display_config: {
