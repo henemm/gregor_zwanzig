@@ -6,7 +6,7 @@
 // Werkzeug-Klasse (Ausnahme `# doc-compliance-test` der Test-Politik): die Sperre liest
 // Produktions-Quelltext als DATEN. Dateimenge: rekursiv frontend/src, .ts/.svelte/.js, ohne
 // `__tests__/`, `*.test.ts`/`*.spec.ts`, `*Pruefstand.ts`, `*Anker.ts`. Kommentare (`//`, `/* */`,
-// `<!-- -->`) zaehlen nicht; Treffer wortgenau (`\bname\b`) auf die zehn Namen aus `ALTFELDER`
+// `<!-- -->`) zaehlen nicht; Treffer wortgenau (`\bname\b`) auf die elf Namen aus `ALTFELDER`
 // (src/app/loader.py). ERLAUBT = (Datei, Name) -> (Grund >= 20 Zeichen, Ablaufdatum); startet leer.
 //
 // RED heute (Ist-Stand vor dem Rueckbau): der Scan findet Altnamen in types.ts, pickEigenfelder.ts,
@@ -28,7 +28,7 @@ import { fileURLToPath } from 'node:url';
 const SRC = fileURLToPath(new URL('../', import.meta.url)); // frontend/src/
 const WURZEL = fileURLToPath(new URL('../../../', import.meta.url)); // Repo-Wurzel
 
-/** Die zehn Altfelder (Spec #3122 Teil A Nr. 8, ADR-0124 Nr. 6) — muss `ALTFELDER` gleichen (AC-7). */
+/** Die zehn Altfelder (Spec #3122 Teil A Nr. 8, ADR-0124 Nr. 6), dazu seit #4022 `top_ort_letzter_versand` — muss `ALTFELDER` gleichen (AC-7). */
 export const ALTFELD_NAMEN: readonly string[] = [
 	'channel_layouts',
 	'channel_layouts_per_report',
@@ -39,7 +39,8 @@ export const ALTFELD_NAMEN: readonly string[] = [
 	'hourly_metric_formats',
 	'show_outlook',
 	'multi_day_trend_reports',
-	'outlook_enabled'
+	'outlook_enabled',
+	'top_ort_letzter_versand'
 ];
 
 type Ausnahmen = Record<string, { grund: string; ablauf: string }>;
@@ -191,10 +192,10 @@ describe('#3298 AC-6: Selbstnachweis mit synthetischem Quelltext (Werkzeug, scho
 });
 
 describe('#3298 AC-7: Namensliste == ALTFELDER in src/app/loader.py (Werkzeug, schon gruen)', () => {
-	test('beide Mengen identisch, zehn Namen', () => {
+	test('beide Mengen identisch, elf Namen', () => {
 		const loader = loaderAltfelder();
-		assert.equal(loader.length, 10, `ALTFELDER hat ${loader.length} Namen`);
-		assert.equal(new Set(ALTFELD_NAMEN).size, 10);
+		assert.equal(loader.length, 11, `ALTFELDER hat ${loader.length} Namen`);
+		assert.equal(new Set(ALTFELD_NAMEN).size, 11);
 		assert.deepEqual(abweichung(ALTFELD_NAMEN, loader), []);
 	});
 
