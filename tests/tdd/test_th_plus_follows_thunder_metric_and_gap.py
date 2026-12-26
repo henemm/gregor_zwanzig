@@ -34,7 +34,7 @@ from typing import Optional
 
 import pytest
 
-from app.models import MetricConfig, ThunderLevel, UnifiedWeatherDisplayConfig
+from app.models import MetricConfig, ThunderLevel
 from app.trip import AggregationConfig, Stage, Trip, Waypoint
 from output.renderers.sms_trip import SMSTripFormatter
 from output.renderers.trip_report import TripReportFormatter
@@ -63,14 +63,19 @@ _TOMORROW_LOW = {
 
 
 def _dc(*metric_ids: str, thunder_sms_threshold: Optional[float] = None):
-    """Displaykonfiguration mit genau den genannten Metriken aktiv.
-    ``thunder_sms_threshold`` erreicht das Modell seit #4023 nicht mehr
-    (Feld entfernt, gespeicherte Werte werden beim Laden verworfen)."""
-    del thunder_sms_threshold
-    return UnifiedWeatherDisplayConfig(
-        trip_id="i1482",
-        metrics=[MetricConfig(metric_id=m, enabled=True) for m in metric_ids],
-    )
+    """Displaykonfiguration mit genau den genannten Metriken aktiv, geladen
+    wie ein echter Trip ueber den Loader (``_parse_display_config``). Mit
+    ``thunder_sms_threshold`` traegt der gespeicherte Gewitter-Eintrag die
+    alte ``sms_threshold`` (seit #4023 kein Modellfeld, beim Laden verworfen)."""
+    from app.loader import _metric_to_dict, _parse_display_config
+
+    eintraege = [_metric_to_dict(MetricConfig(metric_id=m, enabled=True)) for m in metric_ids]
+    if thunder_sms_threshold is not None:
+        for e in eintraege:
+            if e["metric_id"] == "thunder":
+                e["sms_threshold"] = thunder_sms_threshold
+        assert any("sms_threshold" in e for e in eintraege), "Messaufbau: kein Gewitter-Eintrag"
+    return _parse_display_config({"trip_id": "i1482", "metrics": eintraege})
 
 
 def _trip_sms(report_type: str, display_config, thunder_forecast=None) -> str:
@@ -340,8 +345,8 @@ class TestAC6ConfiguredThresholdAppliesToThPlus:
         """
         GIVEN: derselbe Schwellwert 2.0, Folge-Etappe mit Gewitter HIGH (3.0)
         WHEN:  das Briefing gerendert wird
-        THEN:  'TH+:H@15' erscheint — der Schwellwert unterdrueckt nicht
-               pauschal, sondern nur unterhalb der Schwelle
+        THEN:  'TH+:H@15' erscheint — die gespeicherte Schwelle wirkt nicht
+               (Zeichengleichheit mit/ohne: ``test_4023_*`` unten)
         """
         sms = _trip_sms(
             "morning",
@@ -353,6 +358,17 @@ class TestAC6ConfiguredThresholdAppliesToThPlus:
             f"Starkes Gewitter am Folgetag liegt ueber der konfigurierten "
             f"Schwelle und muss erscheinen.\nSMS: {sms}"
         )
+
+    @pytest.mark.parametrize("folgetag", ["low", "high"])
+    def test_4023_gespeicherte_schwelle_aendert_kein_zeichen(self, folgetag):
+        """#4023 AC-5: dieselbe Konfiguration einmal mit gespeicherter
+        Gewitter-``sms_threshold`` 2.0, einmal ohne, beide ueber den Loader
+        geladen -- die Trip-SMS ist zeichengleich."""
+        vorhersage = _TOMORROW_LOW if folgetag == "low" else _TOMORROW_HIGH
+        mit = _trip_sms("morning", _dc("temperature", "thunder", thunder_sms_threshold=2.0),
+                        thunder_forecast=vorhersage)
+        ohne = _trip_sms("morning", _dc("temperature", "thunder"), thunder_forecast=vorhersage)
+        assert mit == ohne, f"gespeicherte Schwelle aendert die SMS:\n{mit}\n{ohne}"
 
 
 if __name__ == "__main__":  # pragma: no cover

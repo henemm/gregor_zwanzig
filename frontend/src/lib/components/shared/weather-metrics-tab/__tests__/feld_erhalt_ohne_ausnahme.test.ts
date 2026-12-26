@@ -125,13 +125,13 @@ describe('#3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern
 			hourly_metrics: ['wind']
 		}
 	};
-	function nutzlast(geste: Geste) {
-		const stand = geste(standAusAbo('vergleich', ABO as unknown as AboSicht, aufgeloestVon(ABO)));
+	function nutzlast(geste: Geste, abo: object = ABO) {
+		const stand = geste(standAusAbo('vergleich', abo as unknown as AboSicht, aufgeloestVon(abo)));
 		return vergleichNutzlast({
 			client: null as never,
 			stand: () => stand,
 			vorlagen: () => VORLAGEN,
-			abo: () => ABO as unknown as AboSicht,
+			abo: () => abo as unknown as AboSicht,
 			aggregationFuer: () => 'max'
 		}).display_config as Record<string, unknown>;
 	}
@@ -144,6 +144,22 @@ describe('#3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern
 			{ metric_id: 'gust', aggregation: 'max' }
 		]);
 	});
+
+	for (const [name, geste] of Object.entries(GESTEN)) {
+		test(`#4023 AC-2: sms_threshold aus display_config.metrics des Orte-Abos steht nicht in der Nutzlast (${name})`, () => {
+			const abo = {
+				...ABO,
+				display_config: {
+					...ABO.display_config,
+					metrics: [{ metric_id: 'wind', enabled: true, morning_enabled: true, format_mode: 'raw', sms_threshold: 9, kuenftiges_feld: 'k' }]
+				}
+			};
+			const gesendet = nutzlast(geste, abo);
+			assert.ok(!JSON.stringify(gesendet).includes(WEG), `${WEG} in der Nutzlast: ${JSON.stringify(gesendet)}`);
+			// Der Reiter sendet `display_config.metrics` gar nicht (Server mischt feldweise); die Einträge behalten ihre Felder im Bestand.
+			assert.ok(!('metrics' in gesendet), 'display_config.metrics fährt nicht mit');
+		});
+	}
 
 	test('fremde display_config-Schlüssel fahren nicht mit (der Server mischt, nichts wird ersetzt)', () => {
 		assert.deepEqual(Object.keys(nutzlast((s) => ohneMetrik(s, 'wind'))).sort(), ['active_metrics', 'ampel']);

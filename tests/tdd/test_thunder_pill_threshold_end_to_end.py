@@ -26,6 +26,10 @@ unterschiedliche Zeichenketten, der Wortlaut "Gewitter ab" bleibt aber in
 allen drei Formen unveraendert, da ``pill_html()`` (html.escape) und
 ``_ascii()`` (compact) keinen der beiden Woerter veraendern).
 
+Seit #4023 ist ``MetricConfig.sms_threshold`` entfernt: die Schwelle steht
+nur noch als gespeichertes JSON im Metrik-Eintrag und geht durch den echten
+Loader (``_parse_display_config``), der sie verwirft.
+
 Keine Mocks -- echte ``ForecastDataPoint``-Stundenreihe, echte
 ``UnifiedWeatherDisplayConfig``, echte ``render_html``/``render_plain``/
 ``render_compact``-Aufrufe.
@@ -33,6 +37,7 @@ Keine Mocks -- echte ``ForecastDataPoint``-Stundenreihe, echte
 from __future__ import annotations
 
 import re
+import dataclasses
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -102,11 +107,22 @@ def _segment_reaching_med() -> SegmentWeatherData:
 
 def _dc_with_thunder_threshold(threshold):
     """Vollstaendige UnifiedWeatherDisplayConfig (alle Metriken wie im
-    Editor). Seit #4023 gibt es ``MetricConfig.sms_threshold`` nicht mehr:
-    eine gespeicherte Schwelle wird beim Laden verworfen, ``threshold``
-    erreicht das Modell also nie (genau der Weg eines echten Trips)."""
-    del threshold
-    return build_default_display_config()
+    Editor), geladen wie ein echter Trip: die Metrik-Eintraege gehen als
+    gespeichertes JSON durch den Loader (``_parse_display_config``). Bei
+    ``threshold`` traegt der Gewitter-Eintrag die alte, gespeicherte
+    ``sms_threshold`` (seit #4023 kein Modellfeld mehr, wird beim Laden
+    verworfen)."""
+    from app.loader import _metric_to_dict, _parse_display_config
+
+    basis = build_default_display_config()
+    eintraege = [_metric_to_dict(mc) for mc in basis.metrics]
+    if threshold is not None:
+        for e in eintraege:
+            if e["metric_id"] == "thunder":
+                e["sms_threshold"] = threshold
+        assert any("sms_threshold" in e for e in eintraege), "Messaufbau: kein Gewitter-Eintrag"
+    geladen = _parse_display_config({"trip_id": basis.trip_id, "metrics": eintraege})
+    return dataclasses.replace(basis, metrics=geladen.metrics)
 
 
 def _render_html(dc) -> str:
@@ -196,11 +212,10 @@ def test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentenc
 
 @pytest.mark.parametrize("renderer_name", ["html", "plain", "compact"])
 def test_unconfigured_threshold_still_shows_gewitter_ab_sentence(renderer_name):
-    """Gegenprobe (derselbe Trip OHNE eigene Einstellung): der Standardwert
-    (1.0, 'ab leicht') liegt unter MED -- der Satz MUSS in allen drei
-    Renderern erscheinen. Beweist, dass die Unterdrueckung oben tatsaechlich
-    an der eingestellten Schwelle haengt, nicht an einem strukturellen
-    Defekt, der den Satz immer unterdrueckt."""
+    """Gegenprobe (derselbe Trip OHNE gespeicherte Schwelle): die Ampel
+    (Gewitter ab „leicht") liegt unter MED -- der Satz MUSS in allen drei
+    Renderern erscheinen. Dass die gespeicherte Schwelle kein Zeichen
+    aendert, belegt ``test_4023_gespeicherte_schwelle_aendert_kein_zeichen``."""
     dc = _dc_with_thunder_threshold(None)
     output = _RENDER_FUNCS[renderer_name](dc)
     assert _UHRZEIT_SATZ_RE.search(output) is not None, (
@@ -209,3 +224,13 @@ def test_unconfigured_threshold_still_shows_gewitter_ab_sentence(renderer_name):
         f"'Gewitter ab' bei einer Stundenreihe zeigen, die MED erreicht.\n"
         f"{renderer_name}:\n{output}"
     )
+
+
+@pytest.mark.parametrize("renderer_name", ["html", "plain", "compact"])
+def test_4023_gespeicherte_schwelle_aendert_kein_zeichen(renderer_name):
+    """#4023 AC-5: derselbe Trip einmal mit gespeicherter Gewitter-
+    ``sms_threshold`` 3.0, einmal ohne, beide ueber den Loader geladen --
+    die Ausgabe jedes Renderer-Einstiegs ist zeichengleich."""
+    mit = _RENDER_FUNCS[renderer_name](_dc_with_thunder_threshold(3.0))
+    ohne = _RENDER_FUNCS[renderer_name](_dc_with_thunder_threshold(None))
+    assert mit == ohne, f"{renderer_name}: gespeicherte Schwelle aendert die Ausgabe"
