@@ -42,7 +42,7 @@
 				style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--g-r-3);background:{isActive
 					? 'var(--g-sidebar-active-bg)'
 					: 'transparent'};color:{isActive
-					? 'var(--g-accent-deep)'
+					? 'var(--g-sidebar-active-fg)'
 					: 'var(--g-ink-2)'};font-size:13px;font-weight:{isActive
 					? 600
 					: 500};text-decoration:none;cursor:pointer;transition:background 120ms"
@@ -60,7 +60,7 @@
 				{#if count != null}
 					<span
 						style="font-family:var(--g-font-mono);font-size:10px;color:{isActive
-							? 'var(--g-accent-deep)'
+							? 'var(--g-sidebar-active-fg)'
 							: 'var(--g-ink-muted)'};background:{isActive
 							? 'var(--g-accent-tint-strong)'
 							: 'rgba(26,26,24,0.05)'};padding:1px 6px;border-radius:var(--g-r-pill);font-weight:600;letter-spacing:0.02em"

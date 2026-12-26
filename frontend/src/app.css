@@ -405,9 +405,11 @@
     --g-nav-highlight:  rgba(255, 255, 255, 0.06);
     --g-nav-active:     rgba(224, 122, 74, 0.18);
     /* Aktiver Seitenleisten-Eintrag: --g-accent-deep (#e07a4a) auf Toenung ueber
-       --g-paper-deep laege bei 4,38:1 — hellere Akzentschrift: 5,19:1. */
+       --g-paper-deep laege bei 4,38:1 — hellere Akzentschrift: 5,47:1.
+       #4035: der Zaehler-Chip der BrandSidebar liegt mit eigener Toenung auf dem Eintrag
+       (gestapelt 4,62:1; #ec9468 haette dort nur 4,38:1 erreicht). */
     --g-sidebar-active-bg: rgba(224, 122, 74, 0.12);
-    --g-sidebar-active-fg: #ec9468;
+    --g-sidebar-active-fg: #ee9a70;
 
     /* Schatten: schwarz mit hoeherer Deckung */
     --g-elev-1:   0 1px 3px rgba(0, 0, 0, 0.35);
