@@ -293,3 +293,81 @@ def test_ac3_trip_sms_zeichengleich_vorher_nachher(ampel, szenario, report_type)
         ampel=_AMPELN[ampel],
     )
     assert sms == _ERWARTET[(ampel, szenario, report_type)]
+
+
+# --------------------------------------------------------------------------
+# AC-4 (Wirkung im Renderer): die gesammelten Stundenreihen selbst
+# --------------------------------------------------------------------------
+# Adversary-Befund F001: Gewitter, Luftfeuchte, CAPE und Bewoelkung mittel/hoch
+# erscheinen im SMS-Text nie als Beginn@h/Spitze@h, eine falsche Kennung an
+# diesen Stellen bliebe im Golden unsichtbar. Darum wird hier die Stundenreihe
+# geprueft, die der Renderer an die Token-Schicht uebergibt (``DailyForecast``
+# aus ``_segments_to_normalized_forecast``): sie enthaelt genau die Stunden mit
+# Wert ueber null -- erwartet unabhaengig aus den Eingaben berechnet.
+
+#: Eingabefeld -> Stundenreihe im DailyForecast (alle 13 Stellen der Schleife).
+_FELD_ZU_REIHE = {
+    "precip_1h_mm": "rain_hourly",
+    "wind10m_kmh": "wind_hourly",
+    "gust_kmh": "gust_hourly",
+    "pop_pct": "pop_hourly",
+    "thunder_level": "thunder_hourly",
+    "humidity_pct": "humidity_hourly",
+    "dewpoint_c": "dewpoint_hourly",
+    "cape_jkg": "cape_hourly",
+    "uv_index": "uv_hourly",
+    "cloud_total_pct": "cloud_total_hourly",
+    "cloud_low_pct": "cloud_low_hourly",
+    "cloud_mid_pct": "cloud_mid_hourly",
+    "cloud_high_pct": "cloud_high_hourly",
+}
+
+_GEWITTER_WERT = {ThunderLevel.NONE: 0, ThunderLevel.LOW: 1, ThunderLevel.MED: 2,
+                  ThunderLevel.HIGH: 3}
+
+
+def _erwartete_reihe(feld: str) -> tuple:
+    from output.tokens.dto import HourlyValue
+
+    reihe = []
+    for i, h in enumerate(range(4, 20)):
+        roh = _STUNDEN[feld][i]
+        wert = _GEWITTER_WERT.get(roh, 0) if feld == "thunder_level" else roh
+        if wert is not None and wert > 0:
+            reihe.append(HourlyValue(h, float(wert)))
+    return tuple(reihe)
+
+
+@pytest.mark.parametrize("feld", sorted(_FELD_ZU_REIHE))
+def test_ac4_stundenreihe_nur_werte_ueber_null(feld):
+    """
+    GIVEN eine Etappe mit Stundenreihe, je Metrik Stunden leer, negativ, 0 und
+          positiv
+    WHEN  der Renderer daraus die Tagesprognose baut
+    THEN  traegt die Stundenreihe der Metrik genau die Stunden mit Wert ueber
+          null (leer, negativ und 0 fehlen), mit dem Eingabewert.
+    """
+    from output.renderers.sms_trip import _segments_to_normalized_forecast
+
+    fc = _segments_to_normalized_forecast(_mit_stundenreihe(), tz=_TZ, night_weather=None)
+    erhalten = tuple(sorted(getattr(fc.days[0], _FELD_ZU_REIHE[feld])))
+    erwartet = _erwartete_reihe(feld)
+    assert erwartet, f"Testaufbau: {feld} braucht positive Stunden"
+    assert erhalten == erwartet, f"{feld}: erwartet={erwartet}, erhalten={erhalten}"
+
+
+@pytest.mark.parametrize("reihe, wert", [
+    ("rain_hourly", 3.4), ("wind_hourly", 27.0), ("gust_hourly", 41.0), ("pop_hourly", 60.0),
+])
+def test_ac4_rueckfall_nur_aggregat_ueber_null(reihe, wert):
+    """
+    GIVEN vier Etappen ohne Stundenreihe mit Aggregat negativ, 0, positiv, leer
+    WHEN  der Renderer daraus die Tagesprognose baut (Fail-soft-Rueckfall)
+    THEN  traegt die Stundenreihe nur das positive Aggregat am Etappen-Start
+          (12 Uhr).
+    """
+    from output.renderers.sms_trip import _segments_to_normalized_forecast
+    from output.tokens.dto import HourlyValue
+
+    fc = _segments_to_normalized_forecast(_ohne_stundenreihe(), tz=_TZ, night_weather=None)
+    assert tuple(getattr(fc.days[0], reihe)) == (HourlyValue(12, wert),)
