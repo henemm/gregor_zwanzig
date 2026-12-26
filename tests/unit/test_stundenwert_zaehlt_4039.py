@@ -39,7 +39,7 @@ from app.metric_catalog import (
     SMS_MULTI_SYMBOLS_BY_METRIC,
     SMS_NULLFORM_METRIC_IDS,
     SMS_SYMBOL_BY_METRIC,
-    get_all_metrics,
+    get_metric,
 )
 from app.models import (
     ForecastDataPoint,
@@ -65,7 +65,19 @@ _NUR_UEBER_NULL = frozenset({
 #: Klasse (b): negative Werte gueltig, kein Null-Filter (AC-2).
 _OHNE_NULL_FILTER = ("visibility", "freezing_level", "wind_chill")
 
-_KATALOG_IDS = frozenset(m.id for m in get_all_metrics())
+# Echte Katalog-Kennung = im Katalog definiert, auch wenn nicht waehlbar
+# (``cape`` ist ``selectable=False``, fehlt also in get_all_metrics()).
+def _ist_katalog_kennung(metric_id: str) -> bool:
+    try:
+        get_metric(metric_id)
+    except KeyError:
+        return False
+    return True
+
+
+_KATALOG_IDS = frozenset(
+    mid for mid in _NUR_UEBER_NULL | set(_OHNE_NULL_FILTER) if _ist_katalog_kennung(mid)
+)
 
 
 # --------------------------------------------------------------------------
@@ -77,7 +89,7 @@ def test_ac1_katalogmenge_genau_13_echte_kennungen():
     GIVEN der Katalog ``app.metric_catalog``
     WHEN  ``STUNDENWERT_NUR_UEBER_NULL`` gelesen wird
     THEN  ist sie eine frozenset mit genau den 13 Kennungen der Spec, und jede
-          ist eine echte Katalog-Kennung (geprueft gegen get_all_metrics()).
+          ist eine echte Katalog-Kennung (geprueft gegen get_metric()).
     """
     from app.metric_catalog import STUNDENWERT_NUR_UEBER_NULL
 
