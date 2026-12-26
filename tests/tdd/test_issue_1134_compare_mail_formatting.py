@@ -46,7 +46,7 @@ def _loc_with_alerts(loc_id: str, name: str, alerts: list[OfficialAlert]) -> Loc
     amtlichen Warnungen."""
     loc = SavedLocation(id=loc_id, name=name, lat=42.15, lon=9.05, elevation_m=800)
     dp = ForecastDataPoint(ts=datetime(2026, 7, 9, 9, 0), t2m_c=34.0)
-    return LocationResult(location=loc, score=70, official_alerts=alerts, hourly_data=[dp])
+    return LocationResult(location=loc, official_alerts=alerts, hourly_data=[dp])
 
 
 # ---------------------------------------------------------------------------

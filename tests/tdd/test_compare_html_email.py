@@ -39,7 +39,6 @@ def _make_result(
 
     lr_win = LocationResult(
         location=loc_win,
-        score=winner_score,
         snow_depth_cm=145.0,
         snow_new_cm=18.0,
         sunny_hours=6,
@@ -52,7 +51,6 @@ def _make_result(
     )
     lr_run = LocationResult(
         location=loc_run,
-        score=runner_score,
         snow_depth_cm=60.0,
         snow_new_cm=4.0,
         sunny_hours=2,
@@ -147,7 +145,6 @@ class TestCompareHTMLRenderer:
         loc_err = _make_location("loc-err", "Ausgefallener Ort")
         lr_err = LocationResult(
             location=loc_err,
-            score=0,
             error="Provider-Timeout: OpenMeteo nicht erreichbar",
         )
         result = ComparisonResult(

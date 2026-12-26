@@ -391,7 +391,7 @@ class TestAC2SharedRendererNoDuplicate:
         from app.models import ForecastDataPoint
         from datetime import datetime as _dt
         dp = ForecastDataPoint(ts=_dt(2026, 7, 8, 9, 0), t2m_c=25.0)
-        lr = LocationResult(location=loc, score=80, official_alerts=[alert], hourly_data=[dp])
+        lr = LocationResult(location=loc, official_alerts=[alert], hourly_data=[dp])
         result = ComparisonResult(locations=[lr], time_window=(9, 16), target_date=date.today())
 
         html = render_compare_html(result, profile=ActivityProfile.ALLGEMEIN, preset=PRESET_ALLGEMEIN)

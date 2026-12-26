@@ -159,7 +159,7 @@ def _compare_result(mit_neuen_feldern: bool) -> ComparisonResult:
     loc = SavedLocation(id="loc-1", name="Karnischer Hoehenweg", lat=46.40, lon=12.52, elevation_m=1800)
     ts = _reihe(mit_neuen_feldern)
     lr = LocationResult(
-        location=loc, score=50, temp_max=20.0, temp_min=10.0, wind_max=15.0,
+        location=loc, temp_max=20.0, temp_min=10.0, wind_max=15.0,
         gust_max=25.0, cloud_avg=50, sunny_hours=3, official_alerts=[],
         hourly_data=ts.data,
     )

@@ -224,27 +224,9 @@ describe('AC-5: CompareStatusRow — konsistente Empfänger-Pille', () => {
 // nirgends eingebunden (reiner Barrel-Re-Export); die Zeithorizont-Chips gibt es
 // als Oberflaeche nicht mehr.
 
-describe('AC-8: ScoreToggle — neues Molecule', () => {
-	test('ScoreToggle.svelte existiert in molecules/', () => {
-		assert.ok(
-			hasMol('ScoreToggle.svelte'),
-			'molecules/ScoreToggle.svelte fehlt — noch nicht implementiert'
-		);
-	});
-	test('ScoreToggle on=true: accent-tint + accent-deep', () => {
-		const src = readMol('ScoreToggle.svelte');
-		assert.ok(/g-accent-tint/.test(src), 'ScoreToggle on=true: --g-accent-tint fehlt');
-		assert.ok(/g-accent-deep/.test(src), 'ScoreToggle on=true: --g-accent-deep fehlt');
-	});
-	test('ScoreToggle on=false: g-rule + paper-deep', () => {
-		const src = readMol('ScoreToggle.svelte');
-		assert.ok(/g-paper-deep/.test(src), 'ScoreToggle on=false: --g-paper-deep fehlt');
-	});
-	test('ScoreToggle in molecules/index.ts exportiert', () => {
-		const idx = readMol('index.ts');
-		assert.ok(/ScoreToggle/.test(idx), 'molecules/index.ts: ScoreToggle nicht exportiert');
-	});
-});
+// AC-8 (ScoreToggle) entfernt mit #3829: die Molecule war nirgends eingebunden
+// (reiner Barrel-Re-Export), `score` ist als wirkungsloses Feld entfallen.
+// Den Rückbau bewacht tests/tdd/test_feat_3829_rueckbau_waechter.py (AC-6).
 
 // AC-9 (CompareChannelSwitch) und AC-10–13 (Compare-Briefing-Vorschau-Molecules)
 // entfallen: die Briefing-Vorschau ist ersatzlos entfernt (#2283 AC-14, #1743 F003,
@@ -307,23 +289,7 @@ describe('#2283 AC-14: CompareBriefingPreview, ComparePreviewMissing, CompareSms
 // #3020 R2: OutboxCard, AlertsCard, PresetRail und MetricOffShelf sind gelöscht (kein Importeur außer dem Barrel).
 // AC-16 bis AC-19 haben damit keinen Prüfling mehr; ihre Löschung bewacht rework_3020_rueckbau_waechter.test.ts (AC-7).
 
-describe('AC-20: molecules/index.ts — alle neuen Molecules exportiert', () => {
-	const ALL_NEW_MOLECULES = [
-		// 'StageCascadeNotice' entfällt seit #1375 (tote Zweitfassung, s.o.),
-		// 'HorizonChips' seit #2794 S3a Teil-PR 4a (AC-31).
-		'ScoreToggle',
-		// CompareBriefingPreview, CompareSmsPreview, ComparePreviewMissing entfallen
-		// mit #2283 AC-14, CompareChannelSwitch und CompareChatBubble mit #1743 F003
-		// (Gegenprobe: Block „#2283 AC-14" oben).
-	];
-
-	for (const name of ALL_NEW_MOLECULES) {
-		test(`molecules/index.ts exportiert ${name}`, () => {
-			const idx = readMol('index.ts');
-			assert.ok(
-				new RegExp(`\\b${name}\\b`).test(idx),
-				`molecules/index.ts exportiert ${name} nicht`
-			);
-		});
-	}
-});
+// AC-20 (Barrel-Export aller neuen Molecules) entfällt mit #3829: der letzte
+// Eintrag 'ScoreToggle' ist gelöscht; 'StageCascadeNotice' entfiel seit #1375,
+// 'HorizonChips' seit #2794 S3a Teil-PR 4a (AC-31), die Briefing-Vorschau-Molecules
+// mit #2283 AC-14 und #1743 F003.

@@ -49,7 +49,7 @@ def _lr(name: str, idx: int, meta=None) -> LocationResult:
               for h in range(8)]
     loc = SavedLocation(id=f"loc-{idx}", name=name, lat=45.0 + idx * 0.01, lon=11.0,
                         elevation_m=1000 + idx, timezone="Europe/Vienna")
-    return LocationResult(location=loc, score=0, temp_min=4.0, temp_max=11.0,
+    return LocationResult(location=loc, temp_min=4.0, temp_max=11.0,
                           wind_max=10.0, gust_max=20.0, cloud_avg=40,
                           hourly_data=hourly, forecast_meta=meta)
 

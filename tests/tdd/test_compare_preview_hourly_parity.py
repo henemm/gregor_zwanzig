@@ -123,7 +123,7 @@ def _leerer_vergleich():
     loc = LocationResult(
         location=SavedLocation(id="preview-1", name="Vorschau-Ort", lat=47.0,
                                lon=11.0, elevation_m=2000),
-        score=85, error=None,
+        error=None,
     )
     return ComparisonResult(
         locations=[loc], time_window=(6, 20), target_date=date(2026, 7, 8),

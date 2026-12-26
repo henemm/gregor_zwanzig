@@ -168,7 +168,7 @@ def _engine_naht(monkeypatch, haken):
             for ort in orte:
                 haken(ort)
                 teile.append(LocationResult(
-                    location=ort, score=50, temp_max=TEMP_JE_ORT[ort.id],
+                    location=ort, temp_max=TEMP_JE_ORT[ort.id],
                     temp_min=5.0, wind_max=8.0, gust_max=19.0, cloud_avg=35,
                     sunny_hours=6, official_alerts=[],
                     hourly_data=[_stundenpunkt(9), _stundenpunkt(12)],

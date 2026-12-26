@@ -153,9 +153,6 @@
     "src/providers/geosphere.py": {
       "SCHWELLE": 5
     },
-    "src/services/comparison_scoring.py": {
-      "SCHWELLE": 46
-    },
     "src/services/day_comparison.py": {
       "ID_SAMMLUNG": 3,
       "ID_VERZWEIGUNG": 2,
@@ -197,5 +194,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 344
+  "hoechststand": 298
 }

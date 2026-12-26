@@ -337,7 +337,7 @@ def vergleich_engine(monkeypatch) -> None:
             orte = kwargs.get("locations") or (args[0] if args else [])
             return ComparisonResult(
                 locations=[
-                    LocationResult(location=loc, score=90 - 5 * i, temp_max=14.0 - i,
+                    LocationResult(location=loc, temp_max=14.0 - i,
                                    temp_min=4.0, wind_max=12.0, gust_max=25.0, cloud_avg=40,
                                    sunny_hours=4, official_alerts=[],
                                    hourly_data=[_dp(8), _dp(11), _dp(14)])

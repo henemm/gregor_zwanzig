@@ -5,7 +5,7 @@ VERIFIED) — Epic vollständig. Bei #1034 aufgedeckte Nebenbefunde: #1046 (Vali
 für Compare-Mail ist veraltet, betrifft die Tabellen-Zählannahme), #1048 (kleinere Politur
 F003/F005). Bei #1035 aufgedeckter Nebenbefund: #1056 (Level-2/Gelb wird in `compare_html.py`
 fälschlich grün gerendert, kein Scope-Fix in #1035).
-**Epic Scope:** Compare-Mail (2 Tabellen + Winner-Box, ≥3 Orte) zeigt zusätzlich amtliche
+**Epic Scope:** Compare-Mail (2 Tabellen, ≥3 Orte; Winner-Box seit #1110 entfallen) zeigt zusätzlich amtliche
 Behörden-Warnungen pro Ort, sofern eine Datenquelle für den Ort zuständig ist; die Anzeige ist
 pro Orts-Vergleich ein-/ausschaltbar (Slice 5, #1040).
 **Related Specs:**
@@ -37,7 +37,7 @@ hier dokumentierten Anzeige-Toggle `official_alerts_enabled` (Slice 5, #1040).
 
 ## Overview
 
-Der Orts-Vergleich vergleicht Wetterdaten für ≥3 Orte in einer E-Mail (2 Tabellen + Winner-Box).
+Der Orts-Vergleich vergleicht Wetterdaten für ≥3 Orte in einer E-Mail (2 Tabellen; die Winner-Box ist seit #1110 entfallen, Stand 2026-12-26).
 
 **Leitszenario (PO):** Urlaub an der **Côte d'Azur in ca. 2 Wochen** (Ziel-Zeitraum ab
 2026-07-20), Vergleich von Orten in den Départements **Var (83)**, **Alpes-Maritimes (06)** und

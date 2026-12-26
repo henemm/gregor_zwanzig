@@ -494,18 +494,18 @@ def build_compare_mail(token: str, lang: str = "de") -> tuple[str, str, str]:
 
     results = [
         LocationResult(
-            location=loc1, score=0, temp_max=24.0, wind_max=30.0,
+            location=loc1, temp_max=24.0, wind_max=30.0,
             sunny_hours=6, cloud_avg=30, wind_direction_avg=0,
             hourly_data=_compare_hourly_data(20.0, 30.0, 0.0),
             official_alerts=[alert],
         ),
         LocationResult(
-            location=loc2, score=0, temp_max=22.0, wind_max=30.0,
+            location=loc2, temp_max=22.0, wind_max=30.0,
             sunny_hours=5, cloud_avg=40, wind_direction_avg=180,
             hourly_data=_compare_hourly_data(18.0, 30.0, 180.0),
         ),
         LocationResult(
-            location=loc3, score=0, temp_max=19.0, wind_max=18.0,
+            location=loc3, temp_max=19.0, wind_max=18.0,
             sunny_hours=4, cloud_avg=55, wind_direction_avg=270,
             hourly_data=_compare_hourly_data(15.0),
         ),

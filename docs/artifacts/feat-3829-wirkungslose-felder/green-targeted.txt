@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: ~/Developer/gregor_zwanzig/.claude/worktrees/fix-3829-wirkungslose-felder
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 418 items
+
+tests/refactor/test_epic_129a_1_module_structure.py ..                   [  0%]
+tests/tdd/test_3101_ein_vokabular.py .......................             [  5%]
+tests/tdd/test_3237_golden_vier_kanaele.py ............                  [  8%]
+tests/tdd/test_3304_placements_vorschau.py ............................. [ 15%]
+....                                                                     [ 16%]
+tests/tdd/test_3373_sms_beispiel_karte.py ....................           [ 21%]
+tests/tdd/test_3818_doku_abgeloeste_regeln.py .......................... [ 27%]
+...                                                                      [ 28%]
+tests/tdd/test_compare_briefing_aufbau.py ....................           [ 33%]
+tests/tdd/test_compare_channel_render_neutrality.py ....                 [ 34%]
+tests/tdd/test_compare_endpoint_user_id_mandantentrennung.py ..          [ 34%]
+tests/tdd/test_compare_html_email.py ..............                      [ 38%]
+tests/tdd/test_compare_preview_service.py .......                        [ 39%]
+tests/tdd/test_feat_3829_rueckbau_waechter.py .....                      [ 40%]
+tests/tdd/test_feat_3829_winner_score_entfernt.py ........               [ 42%]
+tests/tdd/test_issue_1046_email_validator_table_contract.py ..........   [ 45%]
+tests/tdd/test_placements_tabelle_endpoint.py .......................... [ 51%]
+................                                                         [ 55%]
+tests/test_altfeld_namen_sperre.py .................................     [ 63%]
+tests/test_api_contract_drift.py ......                                  [ 64%]
+tests/test_compare_mail_ein_platzhalterzeichen.py .......                [ 66%]
+tests/test_spec_supersedes_drift.py ................                     [ 70%]
+tests/test_success_status_guard.py ........................              [ 75%]
+tests/unit/test_2796_orte_vorlage_statt_profil.py ...................... [ 81%]
+......                                                                   [ 82%]
+tests/unit/test_compare_location_order.py ...............                [ 86%]
+tests/unit/test_compare_preview_second_call_uses_cache.py .............. [ 89%]
+.........                                                                [ 91%]
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py ............... [ 95%]
+....................                                                     [100%]
+
+============================= 418 passed in 36.36s =============================

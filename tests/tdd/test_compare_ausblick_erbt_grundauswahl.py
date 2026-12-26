@@ -59,7 +59,6 @@ def _location(name: str = "Innsbruck"):
     return LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=47.27, lon=11.40,
                                elevation_m=574, timezone=TZ_NAME),
-        score=50,
         hourly_data=today_points,
         outlook_hourly_data=all_points,
     )

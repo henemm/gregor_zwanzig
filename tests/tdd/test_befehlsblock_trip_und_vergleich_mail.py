@@ -80,7 +80,7 @@ def _loc(name: str):
     return LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=47.0, lon=11.0,
                                elevation_m=500, timezone="Europe/Vienna"),
-        score=50, hourly_data=punkte, outlook_hourly_data=[],
+        hourly_data=punkte, outlook_hourly_data=[],
     )
 
 

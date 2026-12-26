@@ -73,7 +73,6 @@ def _loc(name: str, day_temps: list[tuple[float, float]], *,
     return LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=47.0, lon=11.0,
                                elevation_m=500, timezone=tz),
-        score=50,
         hourly_data=today_points,
         outlook_hourly_data=all_points if with_outlook else [],
     )

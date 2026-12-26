@@ -124,7 +124,6 @@ class LocationResult:
     Used by both Web UI and Email renderers.
     """
     location: SavedLocation
-    score: int = 0
     snow_depth_cm: Optional[float] = None
     snow_new_cm: Optional[float] = None
     temp_min: Optional[float] = None
@@ -191,12 +190,6 @@ class ComparisonResult:
     created_at: datetime = field(
         default_factory=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
     )
-
-    @property
-    def winner(self) -> Optional[LocationResult]:
-        """Get the top-ranked location."""
-        valid = [loc for loc in self.locations if loc.error is None]
-        return valid[0] if valid else None
 
     @property
     def valid_locations(self) -> List[LocationResult]:

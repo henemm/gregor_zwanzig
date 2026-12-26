@@ -360,8 +360,7 @@ const NEU_IN_FOLGEPAKETEN = [
 	'bausteine.alarme.ausgeloest',
 	'bausteine.alarme.keine',
 	'bausteine.alarme.schwellen',
-	'bausteine.metriken.im_score',
-	'bausteine.metriken.nicht_im_score',
+	// #3829: bausteine.metriken.im_score/nicht_im_score entfallen mit ScoreToggle.svelte.
 	'bausteine.versand.heute',
 	'bausteine.versand.was_geht_raus',
 	'bausteine.versand.alle_kanaele_ok',

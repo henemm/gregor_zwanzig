@@ -261,7 +261,7 @@ def _install_engine_and_snapshot_seams(monkeypatch) -> None:
             return ComparisonResult(
                 locations=[
                     LocationResult(
-                        location=loc, score=90, temp_max=22.0, temp_min=12.0,
+                        location=loc, temp_max=22.0, temp_min=12.0,
                         wind_max=11.0, gust_max=19.0, cloud_avg=35,
                         sunny_hours=6, official_alerts=[],
                         hourly_data=[_dp(9), _dp(12), _dp(15)],

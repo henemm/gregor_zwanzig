@@ -43,11 +43,11 @@ def _hourly(*, hail_flag) -> list[ForecastDataPoint]:
 def _result_ein_ort_true_ein_ort_none() -> ComparisonResult:
     loc_true = LocationResult(
         location=SavedLocation(id="hagel-ort", name="Hagelort", lat=42.0, lon=9.0, elevation_m=1200),
-        score=50, hourly_data=_hourly(hail_flag=True),
+        hourly_data=_hourly(hail_flag=True),
     )
     loc_none = LocationResult(
         location=SavedLocation(id="ruhig-ort", name="Ruhigort", lat=43.0, lon=6.0, elevation_m=500),
-        score=50, hourly_data=_hourly(hail_flag=None),
+        hourly_data=_hourly(hail_flag=None),
     )
     return ComparisonResult(
         locations=[loc_true, loc_none], time_window=(12, 16),

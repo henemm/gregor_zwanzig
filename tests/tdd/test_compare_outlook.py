@@ -72,7 +72,6 @@ def _location(name: str, target: date, day_temps: list[tuple[float, float]], *,
     return LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=47.0, lon=11.0,
                                 elevation_m=500, timezone=timezone_str),
-        score=50,
         hourly_data=today_points,
         outlook_hourly_data=all_points,  # RED: Feld existiert noch nicht (TypeError)
     )

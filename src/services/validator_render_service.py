@@ -477,7 +477,6 @@ def render_compare_email_preview(body: Any) -> str:
     )
     loc_result = LocationResult(
         location=stub_location,
-        score=85,
         error=None,
     )
     result = ComparisonResult(

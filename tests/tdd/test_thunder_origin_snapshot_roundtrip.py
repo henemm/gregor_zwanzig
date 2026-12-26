@@ -142,7 +142,7 @@ def test_ac9_alter_schnappschuss_ohne_feld_laedt_und_rendert_ohne_herkunft():
     ort = LocationResult(
         location=SavedLocation(id="altort", name="Altort", lat=47.0, lon=12.0,
                                elevation_m=1000),
-        score=50, hourly_data=[], thunder_level_max=alt.thunder_level_max,
+        hourly_data=[], thunder_level_max=alt.thunder_level_max,
     )
     # #3515: die HTML-Zelle ist der Ampelpunkt; die Stufe ohne Herkunft steht
     # im Klartext derselben Mail.

@@ -108,7 +108,6 @@ def _location_result(name: str, hourly: list[ForecastDataPoint]) -> LocationResu
     s = WeatherMetricsService().compute_basis_metrics(_timeseries(hourly), tz=None)
     return LocationResult(
         location=_saved_location(name),
-        score=50,
         temp_min=s.temp_min_c, temp_max=s.temp_max_c,
         wind_max=s.wind_max_kmh, gust_max=s.gust_max_kmh,
         cloud_avg=s.cloud_avg_pct, sunny_hours=4,

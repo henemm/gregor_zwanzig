@@ -59,7 +59,6 @@ def _make_result(with_alert: bool = False) -> ComparisonResult:
         ]
     chamonix = LocationResult(
         location=_loc("chamonix", "Chamonix", elevation_m=1035),
-        score=60,
         snow_depth_cm=45.0,
         snow_new_cm=8.0,
         temp_max=12.0,
@@ -71,7 +70,6 @@ def _make_result(with_alert: bool = False) -> ComparisonResult:
     )
     nizza = LocationResult(
         location=_loc("nizza", "Nizza", elevation_m=10),
-        score=55,
         snow_depth_cm=None,
         snow_new_cm=None,
         temp_max=29.0,

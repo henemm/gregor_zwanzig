@@ -123,7 +123,7 @@ def _orte_ergebnis(cape=3000.0) -> ComparisonResult:
         T._reihe(pts)
         return LocationResult(
             location=SavedLocation(id=oid, name=name, lat=T._LAT, lon=T._LON, elevation_m=1000),
-            score=50, hourly_data=pts)
+            hourly_data=pts)
 
     return ComparisonResult(
         locations=[ort("a", "Alpenort", True), ort("b", "Talort", False)],

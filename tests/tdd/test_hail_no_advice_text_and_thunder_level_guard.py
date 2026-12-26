@@ -206,7 +206,7 @@ def test_ac11_ortsvergleich_klartext_kein_ratschlagstext():
     ) for h in range(12, 16)]
     loc = LocationResult(
         location=SavedLocation(id="hagel-ort", name="Hagelort", lat=42.0, lon=9.0, elevation_m=1200),
-        score=50, hourly_data=hourly,
+        hourly_data=hourly,
     )
     result = ComparisonResult(
         locations=[loc], time_window=(12, 16), target_date=datetime(2026, 8, 6).date(),

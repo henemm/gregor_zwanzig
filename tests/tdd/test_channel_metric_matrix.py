@@ -1918,7 +1918,7 @@ def _s2_mail(thunder_name: str = "MED") -> tuple[str, str]:
             id="innsbruck", name="Innsbruck", lat=47.27, lon=11.40,
             elevation_m=574, timezone="Europe/Vienna",
         ),
-        score=50, hourly_data=heute, outlook_hourly_data=punkte,
+        hourly_data=heute, outlook_hourly_data=punkte,
     )
     ergebnis = ComparisonResult(
         locations=[ort], time_window=(9, 16), target_date=_S2_STARTTAG,
@@ -3219,7 +3219,6 @@ def _s5_location(hourly: list[ForecastDataPoint]):
         location=SavedLocation(
             id="s5-ort", name="S5-Ort", lat=47.0, lon=11.0, elevation_m=500,
         ),
-        score=50,
         temp_max=basis.temp_max_c, wind_max=basis.wind_max_kmh,
         cloud_avg=basis.cloud_avg_pct, sunny_hours=basis.sunny_hours,
         snow_depth_cm=_S5_SNOW_DEPTH_CM, snow_new_cm=_S5_SNOW_NEW_CM,
@@ -3408,7 +3407,7 @@ def test_ac_s5_3_engine_feld_hat_vorrang_vor_live_ableitung(key):
         location=SavedLocation(
             id="s5-vorrang", name="S5-Vorrang", lat=47.0, lon=11.0, elevation_m=500,
         ),
-        score=50, hourly_data=hourly, **{engine_feld: engine_wert},
+        hourly_data=hourly, **{engine_feld: engine_wert},
     )
     ergebnis = ComparisonResult(
         locations=[ort], time_window=(6, 18), target_date=date(2026, 8, 12),
@@ -3532,7 +3531,7 @@ def test_ac_s5_5_fehlzeichen_html_em_dash_klartext_hyphen(key):
         location=SavedLocation(
             id="s5-fehlwert", name="S5-Fehlwert", lat=47.0, lon=11.0, elevation_m=500,
         ),
-        score=50,  # temp_max/cloud_avg bleiben auf ihrem Default None
+        # temp_max/cloud_avg bleiben auf ihrem Default None
     )
     ergebnis = ComparisonResult(
         locations=[ort], time_window=(6, 18), target_date=date(2026, 8, 12),
@@ -3667,7 +3666,6 @@ def _s7_location(loc_id: str, name: str):
         location=SavedLocation(
             id=loc_id, name=name, lat=47.0, lon=11.0, elevation_m=600,
         ),
-        score=1,
         temp_max=22.0, temp_min=11.0, wind_max=15.0, gust_max=30.0,
         wind_direction_avg=180, wind_chill_min=8.0, wind_chill_max=18.0,
         cloud_avg=40, cloud_low_avg=10, cloud_mid_avg=20, cloud_high_avg=30,

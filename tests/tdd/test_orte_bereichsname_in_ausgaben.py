@@ -68,7 +68,7 @@ def _ergebnis(locations, kwargs):
             res.append(LocationResult(location=loc, error="Wetterabruf fehlgeschlagen"))
             continue
         res.append(LocationResult(
-            location=loc, score=80, temp_max=tmax, temp_min=tmax - 9, wind_max=11.0 + i,
+            location=loc, temp_max=tmax, temp_min=tmax - 9, wind_max=11.0 + i,
             gust_max=19.0 + i, cloud_avg=35, sunny_hours=6, official_alerts=[],
             hourly_data=[_dp(9, werte), _dp(12, werte), _dp(15, werte)],
         ))

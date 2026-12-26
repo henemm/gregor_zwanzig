@@ -151,7 +151,6 @@ def run_comparison(
             "id": loc_result.location.id,
             "name": loc_result.location.name,
             "elevation_m": loc_result.location.elevation_m,
-            "score": loc_result.score,
             "error": loc_result.error,
             "error_code": loc_result.error_code,
             "snow_depth_cm": loc_result.snow_depth_cm,
@@ -188,11 +187,9 @@ def run_comparison(
             ]
         locations_data.append(entry)
 
-    winner = result.winner
     return {
         "target_date": td.isoformat(),
         "time_window": [time_window_start, time_window_end],
         "created_at": result.created_at.isoformat(),
-        "winner": {"id": winner.location.id, "name": winner.location.name, "score": winner.score} if winner else None,
         "locations": locations_data,
     }

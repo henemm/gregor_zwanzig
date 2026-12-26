@@ -34,7 +34,6 @@ def _loc(name: str, *, unavailable: bool = False, alerts=None,
     lr = LocationResult(
         location=SavedLocation(id=name.lower(), name=name, lat=lat, lon=lon,
                                elevation_m=500, timezone="UTC"),
-        score=50,
         official_alerts=list(alerts or []),
     )
     lr.official_alerts_unavailable = unavailable

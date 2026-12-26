@@ -50,7 +50,7 @@ def _compare_html_with(alerts: list[OfficialAlert]) -> str:
 
     loc = SavedLocation(id="nice", name="Nizza", lat=43.7, lon=7.26, elevation_m=10)
     dp = ForecastDataPoint(ts=datetime(2026, 7, 8, 9, 0), t2m_c=25.0)
-    lr = LocationResult(location=loc, score=80, official_alerts=alerts, hourly_data=[dp])
+    lr = LocationResult(location=loc, official_alerts=alerts, hourly_data=[dp])
     result = ComparisonResult(locations=[lr], time_window=(9, 16), target_date=date.today())
     return render_compare_html(result, profile=ActivityProfile.ALLGEMEIN, preset=PRESET_ALLGEMEIN)
 

@@ -68,7 +68,6 @@ def _make_v2_result() -> ComparisonResult:
     """
     collobrieres = LocationResult(
         location=_loc("collobrieres", "Collobrières"),
-        score=70,
         temp_max=34.0,
         wind_max=13.0,
         sunny_hours=6.5,
@@ -96,7 +95,6 @@ def _make_v2_result() -> ComparisonResult:
     )
     marseille = LocationResult(
         location=_loc("marseille", "Marseille"),
-        score=55,
         temp_max=32.0,
         wind_max=45.0,
         sunny_hours=5.0,
@@ -120,7 +118,6 @@ def _make_v2_result() -> ComparisonResult:
     )
     frejus = LocationResult(
         location=_loc("frejus", "Fréjus"),
-        score=60,
         temp_max=29.0,
         wind_max=23.0,
         sunny_hours=7.5,

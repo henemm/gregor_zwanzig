@@ -679,12 +679,12 @@ def test_f004_compare_aggregate_banner_no_duplicate_level_in_type():
     )
     toulon = LocationResult(
         location=SavedLocation(id="toulon", name="Toulon", lat=43.1, lon=5.9, elevation_m=20),
-        score=70, temp_max=31.0, wind_max=18.0, sunny_hours=7.0, cloud_avg=30,
+        temp_max=31.0, wind_max=18.0, sunny_hours=7.0, cloud_avg=30,
         official_alerts=[brand], hourly_data=[],
     )
     marseille = LocationResult(
         location=SavedLocation(id="marseille", name="Marseille", lat=43.3, lon=5.4, elevation_m=5),
-        score=65, temp_max=29.0, wind_max=22.0, sunny_hours=6.0, cloud_avg=40,
+        temp_max=29.0, wind_max=22.0, sunny_hours=6.0, cloud_avg=40,
         official_alerts=[], hourly_data=[],
     )
     result = ComparisonResult(

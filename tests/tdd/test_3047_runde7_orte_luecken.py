@@ -48,7 +48,7 @@ def _ergebnis(locations, kwargs):
     for i, loc in enumerate(list(locations)):
         w = _WERTE[loc.id]
         lr = LocationResult(
-            location=loc, score=90 - 7 * i, temp_max=w["temp_max"], temp_min=w["temp_min"],
+            location=loc, temp_max=w["temp_max"], temp_min=w["temp_min"],
             wind_max=w["wind_max"], gust_max=w["gust_max"], cloud_avg=w["cloud_avg"],
             sunny_hours=w["sunny_hours"], snow_depth_cm=w["snow_depth_cm"],
             snow_new_cm=w["snow_new_cm"], wind_direction_avg=250 + 20 * i,
@@ -344,7 +344,7 @@ def test_bl2_marker_budget_bei_jeder_namenslaenge():
         orte = [LocationResult(
             location=SavedLocation(id=f"o{i}", name=f"Ort{i}",
                                    lat=47.27, lon=11.39, elevation_m=1000),
-            score=50, temp_max=20.0, wind_max=10.0, gust_max=30.0, cloud_avg=40,
+            temp_max=20.0, wind_max=10.0, gust_max=30.0, cloud_avg=40,
         ) for i in range(n)]
         ergebnis = ComparisonResult(locations=orte, time_window=(9, 16), target_date=TARGET_DATE,
                                     created_at=datetime(2026, 7, 8, 4, 0))

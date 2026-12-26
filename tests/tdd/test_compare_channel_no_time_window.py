@@ -61,7 +61,6 @@ def _result(time_window: tuple[int, int]) -> ComparisonResult:
                 location=SavedLocation(
                     id="loc-ibk", name="Innsbruck", lat=47.27, lon=11.39, elevation_m=574
                 ),
-                score=80,
                 temp_max=21.0,
                 temp_min=11.0,
                 wind_max=9.0,

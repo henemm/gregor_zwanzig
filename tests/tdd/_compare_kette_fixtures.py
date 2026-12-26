@@ -170,7 +170,7 @@ def engine_naht(monkeypatch) -> None:
             for i, loc in enumerate(list(locations or [])):
                 w = _WERTE[loc.id]
                 ergebnisse.append(LocationResult(
-                    location=loc, score=90 - 7 * i,
+                    location=loc,
                     temp_max=w["temp_max"], temp_min=w["temp_min"],
                     wind_max=w["wind_max"], gust_max=w["gust_max"],
                     cloud_avg=w["cloud_avg"], sunny_hours=w["sunny_hours"],

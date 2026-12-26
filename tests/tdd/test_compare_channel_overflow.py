@@ -67,7 +67,6 @@ def _result(names: list[str], errors: set[str] | None = None) -> ComparisonResul
     locations = [
         LocationResult(
             location=_loc(f"loc-{i}", name),
-            score=50 + i,
             temp_max=None if name in errors else 12.5 + i,
             temp_min=None if name in errors else 5.5,
             wind_max=None if name in errors else 8.0,

@@ -278,3 +278,72 @@ def test_selbstnachweis_andere_namen_und_texte_sind_frei():
               "'''Doku: show_outlook ist entfallen.'''\n"
               "d.get('placements')\n")
     assert verstoesse(quelle, "src/beispiel.py", erlaubt={}) == []
+
+
+# ---------------------------------------------------------------------------
+# #3829 (Scheibe A von #3260 Schritt 6): gesperrte Funktions-/Modulnamen
+# SPEC: docs/specs/modules/feat_3829_winner_score_entfernen.md, AC-4.
+# Nur eindeutige Namen; die Alltagswoerter ``score``/``winner`` bleiben frei
+# (``winner`` ist in ``sms_trip.py`` eine fachfremde lokale Variable). Dass die
+# Antwortfelder fehlen, belegt der Verhaltenstest AC-1.
+# ---------------------------------------------------------------------------
+
+#: Entfernte Funktionen/Module, die nicht zurueckkehren duerfen (#3829).
+GESPERRTE_NAMEN = frozenset({"calculate_score", "comparison_scoring"})
+_GESPERRT_TEXT = re.compile(r"\b(" + "|".join(sorted(GESPERRTE_NAMEN)) + r")\b")
+
+
+def gesperrte_verstoesse(quelltext: str, datei: str) -> list[str]:
+    """Import, Aufruf, Definition oder Attributzugriff eines gesperrten Namens
+    (per AST) sowie jede Nennung in Code-Zeilen ausserhalb von Kommentaren."""
+    treffer: set[tuple[int, str]] = set()
+    for k in ast.walk(ast.parse(quelltext)):
+        namen: list[str] = []
+        if isinstance(k, ast.ImportFrom):
+            namen = [*(k.module or "").split("."), *(a.name for a in k.names)]
+        elif isinstance(k, ast.Import):
+            namen = [teil for a in k.names for teil in a.name.split(".")]
+        elif isinstance(k, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            namen = [k.name]
+        elif isinstance(k, ast.Name):
+            namen = [k.id]
+        elif isinstance(k, ast.Attribute):
+            namen = [k.attr]
+        treffer |= {(k.lineno, n) for n in namen if n in GESPERRTE_NAMEN}
+    for nr, zeile in enumerate(quelltext.splitlines(), start=1):
+        code = zeile.split("#", 1)[0]
+        treffer |= {(nr, m.group(1)) for m in _GESPERRT_TEXT.finditer(code)}
+    return [f"{datei}:{z}: {n}" for z, n in sorted(treffer)]
+
+
+def test_ac4_modul_comparison_scoring_existiert_nicht():
+    modul = WURZEL / "src" / "services" / "comparison_scoring.py"
+    assert not modul.exists(), f"{_rel(modul)} ist tot (kein Aufrufer) und muss entfallen (#3829)"
+
+
+def test_ac4_kein_backend_code_nennt_calculate_score_oder_das_modul():
+    funde = [f for p in _python_dateien()
+             for f in gesperrte_verstoesse(p.read_text(encoding="utf-8"), _rel(p))]
+    assert not funde, "Entfernte Namen kehren zurueck (#3829):\n" + "\n".join(funde)
+
+
+@pytest.mark.parametrize("quelle", [
+    "from services.comparison_scoring import calculate_score\n",
+    "import services.comparison_scoring\n",
+    "from services import comparison_scoring\n",
+    "s = calculate_score(m)\n",
+    "def calculate_score(m):\n    return 0\n",
+    "x = mod.calculate_score\n",
+    "importlib.import_module('services.comparison_scoring')\n",
+])
+def test_selbstnachweis_gesperrter_name_wird_erkannt(quelle):
+    assert gesperrte_verstoesse(quelle, "src/beispiel.py"), quelle
+
+
+@pytest.mark.parametrize("quelle", [
+    "score = 3\nwinner = 'rain'\n",
+    "# calculate_score ist mit #3829 entfallen\n",
+    "d['score'] = berechne_wert(x)\n",
+])
+def test_selbstnachweis_alltagsnamen_und_kommentare_sind_frei(quelle):
+    assert gesperrte_verstoesse(quelle, "src/beispiel.py") == [], quelle

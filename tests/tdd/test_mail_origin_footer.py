@@ -247,12 +247,12 @@ class TestAC3CompareFooter:
             return SavedLocation(id=i, name=name, lat=47.0, lon=11.0, elevation_m=elev)
 
         lr_a = LocationResult(
-            location=loc("a", "Alpspitze", 2600), score=70, snow_depth_cm=120.0,
+            location=loc("a", "Alpspitze", 2600), snow_depth_cm=120.0,
             snow_new_cm=10.0, sunny_hours=5, wind_max=20.0, gust_max=35.0,
             cloud_avg=20, temp_max=-1.0, wind_chill_min=-7.0, above_low_clouds=True,
         )
         lr_b = LocationResult(
-            location=loc("b", "Talkessel", 1300), score=50, snow_depth_cm=40.0,
+            location=loc("b", "Talkessel", 1300), snow_depth_cm=40.0,
             snow_new_cm=2.0, sunny_hours=2, wind_max=8.0, gust_max=14.0,
             cloud_avg=60, temp_max=3.0, wind_chill_min=-1.0, above_low_clouds=False,
         )
