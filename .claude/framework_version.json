@@ -1,5 +1,8 @@
 {
-  "framework_version": "2.0.0",
+  "framework_version": null,
   "last_updated": "2026-01-14T20:25:40.939025",
-  "installed_modules": []
+  "installed_modules": [],
+  "plugin_mode": true,
+  "version_source": "plugin",
+  "note": "Im Plugin-Modus pinnt diese Datei keine Version \u2014 Updates laufen ueber `claude plugin update` und aendern sie nicht. Massgeblich ist das geladene Plugin: `claude plugin list`, oder der Marker am Ende jeder Phase (\u2699 /<befehl> \u00b7 agent-os-openspec <version>)."
 }

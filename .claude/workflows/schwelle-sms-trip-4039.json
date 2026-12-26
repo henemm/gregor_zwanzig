@@ -1,0 +1,119 @@
+{
+  "name": "schwelle-sms-trip-4039",
+  "workflow_type": "feature-fast",
+  "current_phase": "phase5_tdd_red",
+  "created": "2026-12-26T16:56:17.709350",
+  "last_updated": "2026-12-26T17:03:18.989177",
+  "spec_file": "docs/specs/fast/schwelle-sms-trip-4039.md",
+  "spec_approved": true,
+  "context_file": null,
+  "affected_files": [],
+  "test_artifacts": [],
+  "is_new_ui": false,
+  "red_test_done": true,
+  "ui_test_red_done": false,
+  "green_approved": false,
+  "adversary_verdict": null,
+  "phase_transitions": [
+    {
+      "from": "phase3_spec",
+      "to": "phase3_spec",
+      "at": "2026-12-26T16:59:51.239242",
+      "trigger": "command"
+    },
+    {
+      "from": "phase3_spec",
+      "to": "phase4_approved",
+      "at": "2026-12-26T17:00:39.948592",
+      "trigger": "auto"
+    },
+    {
+      "from": "phase4_approved",
+      "to": "phase5_tdd_red",
+      "at": "2026-12-26T17:02:31.849284",
+      "trigger": "command"
+    }
+  ],
+  "fix_loop_iterations": 0,
+  "phase_log": [
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-26T16:56:17.743678",
+      "exited_at": "2026-12-26T16:59:51.239250",
+      "duration_min": 3.6
+    },
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-26T16:59:51.239250",
+      "exited_at": "2026-12-26T17:00:39.948600",
+      "duration_min": 0.8
+    },
+    {
+      "phase": "phase4_approved",
+      "entered_at": "2026-12-26T17:00:39.948600",
+      "exited_at": "2026-12-26T17:02:31.849294",
+      "duration_min": 1.9
+    },
+    {
+      "phase": "phase5_tdd_red",
+      "entered_at": "2026-12-26T17:02:31.849294",
+      "exited_at": null,
+      "duration_min": null
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "spec",
+      "by": "auto",
+      "mode": "auto",
+      "at": "2026-12-26T17:00:39.958710",
+      "reason": "Ampel gruen im PO-Briefing",
+      "evidence": {
+        "briefing": "docs/briefings/schwelle-sms-trip-4039.md",
+        "briefing_sha256": "8e24878eea10429f5463bed00315cc6d6b369543d5944d255496eb1aadf7fdfd",
+        "spec_sha256": "ff6bdd6a632490b8fa4bfc32e3f33b5ea399063700dd787758a7adc76b38ba94",
+        "ampel": "green"
+      }
+    }
+  ],
+  "adversary_results": [],
+  "agent_spawns": 3,
+  "adversary_spawns": 0,
+  "issue_number": "4039",
+  "base_commit": "17946d077f3a50b08709ef4197c9fa72ed322abf",
+  "intake_score": 3,
+  "estimate_initial": {
+    "low": 16.4,
+    "mid": 34.0,
+    "high": 85.9,
+    "n": 4,
+    "source": "archive",
+    "at": "2026-12-26T16:56:17.842470"
+  },
+  "issue_claim": {
+    "issue": "4039",
+    "comment_id": 8097148560,
+    "status": "aktiv",
+    "token": "d4f3d814",
+    "place": "Mac",
+    "reach": "Herdr-App t1f9",
+    "began": "2026-12-26 15:56 UTC",
+    "created_at": "2026-12-26T15:56:18Z",
+    "updated_at": "2026-12-26T15:56:20Z"
+  },
+  "status_note_seen": [
+    "f3826e58-eda2-4743-a5aa-aaf150427ad2|schwelle-sms-trip-4039|phase3_spec|/30-write-spec",
+    "f3826e58-eda2-4743-a5aa-aaf150427ad2|schwelle-sms-trip-4039|phase3_spec|Freigabe der Spec (Stichwort: approved)",
+    "caa86126-d403-46df-a709-f5511fdbb5af|schwelle-sms-trip-4039|phase4_approved|/50-implement",
+    "caa86126-d403-46df-a709-f5511fdbb5af|schwelle-sms-trip-4039|phase5_tdd_red|/50-implement"
+  ],
+  "po_briefing": {
+    "file": "docs/briefings/schwelle-sms-trip-4039.md",
+    "spec_sha256": "ff6bdd6a632490b8fa4bfc32e3f33b5ea399063700dd787758a7adc76b38ba94",
+    "spec_frozen_sha256": "b2d62da1ec391de329cbda9231c4678351ec51a4ad239632de3041cab648b2e0",
+    "created": "2026-12-26T17:00:39",
+    "ampel": "green",
+    "briefing_sha256": "8e24878eea10429f5463bed00315cc6d6b369543d5944d255496eb1aadf7fdfd"
+  },
+  "e2e_scope": "full-stack"
+}

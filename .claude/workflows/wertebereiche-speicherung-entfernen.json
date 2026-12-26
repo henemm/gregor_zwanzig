@@ -1,0 +1,456 @@
+{
+  "name": "wertebereiche-speicherung-entfernen",
+  "workflow_type": "feature-fast",
+  "current_phase": "phase8_complete",
+  "created": "2026-12-25T09:55:06.117450",
+  "last_updated": "2026-12-25T21:52:15.510161",
+  "spec_file": "docs/specs/modules/rework_3741_wertebereiche_speicherung_entfernen.md",
+  "spec_approved": true,
+  "context_file": null,
+  "affected_files": [
+    "/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/frontend/src/lib/components/shared/wetter-tab/compareDefaultOrder.ts",
+    "/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/frontend/src/lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts"
+  ],
+  "test_artifacts": [
+    {
+      "type": "test_output",
+      "path": "docs/artifacts/wertebereiche-speicherung-entfernen/test-red-output.txt",
+      "description": "Test FAILED: #3741 Loesch-Nachweis AC-1/2/3 - 10 tote Exporte und 7 Testdateien existieren noch",
+      "phase": "phase5_tdd_red",
+      "created": "2026-12-25T10:02:02.401304"
+    },
+    {
+      "type": "test_output",
+      "path": "docs/artifacts/wertebereiche-speicherung-entfernen/green-targeted.txt",
+      "description": "PASSED",
+      "phase": "phase6_implement",
+      "created": "2026-12-25T10:13:48.273480"
+    },
+    {
+      "type": "adversary_dialog",
+      "path": "docs/artifacts/wertebereiche-speicherung-entfernen/adversary-dialog.md",
+      "description": "Adversary Dialog Protokoll",
+      "phase": "phase6b_adversary",
+      "created": "2026-12-25T10:34:22.806630"
+    },
+    {
+      "type": "adversary_dialog",
+      "path": "docs/artifacts/wertebereiche-speicherung-entfernen/adversary-dialog.md",
+      "description": "Gegenpruefung Runde 4 VERIFIED",
+      "phase": "phase7_validate",
+      "created": "2026-12-25T20:44:26.429422"
+    }
+  ],
+  "is_new_ui": false,
+  "red_test_done": true,
+  "ui_test_red_done": false,
+  "green_approved": false,
+  "adversary_verdict": "VERIFIED:Tests PASSED: 32508 passed (48 skipped)",
+  "phase_transitions": [
+    {
+      "from": "phase3_spec",
+      "to": "phase3_spec",
+      "at": "2026-12-25T10:00:58.944188",
+      "trigger": "command"
+    },
+    {
+      "from": "phase3_spec",
+      "to": "phase4_approved",
+      "at": "2026-12-25T10:01:16.834212",
+      "trigger": "auto"
+    },
+    {
+      "from": "phase4_approved",
+      "to": "phase5_tdd_red",
+      "at": "2026-12-25T10:01:33.133733",
+      "trigger": "command"
+    },
+    {
+      "from": "phase5_tdd_red",
+      "to": "phase6_implement",
+      "at": "2026-12-25T10:02:07.371267",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6_implement",
+      "to": "phase6b_adversary",
+      "at": "2026-12-25T10:13:54.226457",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6b_adversary",
+      "to": "phase3_spec",
+      "at": "2026-12-25T16:20:47.053249",
+      "trigger": "command"
+    },
+    {
+      "from": "phase3_spec",
+      "to": "phase4_approved",
+      "at": "2026-12-25T16:20:47.539448",
+      "trigger": "auto"
+    },
+    {
+      "from": "phase4_approved",
+      "to": "phase6_implement",
+      "at": "2026-12-25T16:20:52.867748",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6_implement",
+      "to": "phase6b_adversary",
+      "at": "2026-12-25T16:20:53.067901",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6b_adversary",
+      "to": "phase7_validate",
+      "at": "2026-12-25T16:20:53.251947",
+      "trigger": "command"
+    },
+    {
+      "from": "phase7_validate",
+      "to": "phase3_spec",
+      "at": "2026-12-25T17:54:39.023884",
+      "trigger": "command"
+    },
+    {
+      "from": "phase3_spec",
+      "to": "phase4_approved",
+      "at": "2026-12-25T17:55:17.950910",
+      "trigger": "auto"
+    },
+    {
+      "from": "phase4_approved",
+      "to": "phase6_implement",
+      "at": "2026-12-25T17:55:18.220447",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6_implement",
+      "to": "phase6b_adversary",
+      "at": "2026-12-25T17:55:18.473371",
+      "trigger": "command"
+    },
+    {
+      "from": "phase6b_adversary",
+      "to": "phase7_validate",
+      "at": "2026-12-25T17:55:18.747138",
+      "trigger": "command"
+    },
+    {
+      "from": "phase7_validate",
+      "to": "phase8_complete",
+      "at": "2026-12-25T21:52:15.409801",
+      "trigger": "command"
+    }
+  ],
+  "fix_loop_iterations": 0,
+  "phase_log": [
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-25T09:55:06.150995",
+      "exited_at": "2026-12-25T10:00:58.944196",
+      "duration_min": 5.9
+    },
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-25T10:00:58.944196",
+      "exited_at": "2026-12-25T10:01:16.834220",
+      "duration_min": 0.3
+    },
+    {
+      "phase": "phase4_approved",
+      "entered_at": "2026-12-25T10:01:16.834220",
+      "exited_at": "2026-12-25T10:01:33.133747",
+      "duration_min": 0.3
+    },
+    {
+      "phase": "phase5_tdd_red",
+      "entered_at": "2026-12-25T10:01:33.133747",
+      "exited_at": "2026-12-25T10:02:07.371276",
+      "duration_min": 0.6
+    },
+    {
+      "phase": "phase6_implement",
+      "entered_at": "2026-12-25T10:02:07.371276",
+      "exited_at": "2026-12-25T10:13:54.226473",
+      "duration_min": 11.8
+    },
+    {
+      "phase": "phase6b_adversary",
+      "entered_at": "2026-12-25T10:13:54.226473",
+      "exited_at": "2026-12-25T16:20:47.053252",
+      "duration_min": 366.9
+    },
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-25T16:20:47.053252",
+      "exited_at": "2026-12-25T16:20:47.539453",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase4_approved",
+      "entered_at": "2026-12-25T16:20:47.539453",
+      "exited_at": "2026-12-25T16:20:52.867757",
+      "duration_min": 0.1
+    },
+    {
+      "phase": "phase6_implement",
+      "entered_at": "2026-12-25T16:20:52.867757",
+      "exited_at": "2026-12-25T16:20:53.067913",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase6b_adversary",
+      "entered_at": "2026-12-25T16:20:53.067913",
+      "exited_at": "2026-12-25T16:20:53.251954",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase7_validate",
+      "entered_at": "2026-12-25T16:20:53.251954",
+      "exited_at": "2026-12-25T17:54:39.023892",
+      "duration_min": 93.8
+    },
+    {
+      "phase": "phase3_spec",
+      "entered_at": "2026-12-25T17:54:39.023892",
+      "exited_at": "2026-12-25T17:55:17.950922",
+      "duration_min": 0.6
+    },
+    {
+      "phase": "phase4_approved",
+      "entered_at": "2026-12-25T17:55:17.950922",
+      "exited_at": "2026-12-25T17:55:18.220460",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase6_implement",
+      "entered_at": "2026-12-25T17:55:18.220460",
+      "exited_at": "2026-12-25T17:55:18.473383",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase6b_adversary",
+      "entered_at": "2026-12-25T17:55:18.473383",
+      "exited_at": "2026-12-25T17:55:18.747149",
+      "duration_min": 0.0
+    },
+    {
+      "phase": "phase7_validate",
+      "entered_at": "2026-12-25T17:55:18.747149",
+      "exited_at": "2026-12-25T21:52:15.409808",
+      "duration_min": 236.9
+    },
+    {
+      "phase": "phase8_complete",
+      "entered_at": "2026-12-25T21:52:15.409808",
+      "exited_at": null,
+      "duration_min": null
+    }
+  ],
+  "approvals": [
+    {
+      "gate": "spec",
+      "by": "auto",
+      "mode": "auto",
+      "at": "2026-12-25T10:01:16.841824",
+      "reason": "Ampel gruen im PO-Briefing",
+      "evidence": {
+        "briefing": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+        "briefing_sha256": "355a440ec11c3eb7b217383488aa31390133f053f6c8686329af2a52128f22cb",
+        "spec_sha256": "745fcc96aee4feadcba83a8aeb60f88856a6f87396dc59514f800b9c0920ec9d",
+        "ampel": "green"
+      }
+    },
+    {
+      "gate": "green",
+      "by": "auto",
+      "mode": "auto",
+      "at": "2026-12-25T10:13:49.227893",
+      "reason": "GREEN-Artefakt vorhanden",
+      "evidence": {
+        "artifact": "docs/artifacts/wertebereiche-speicherung-entfernen/green-targeted.txt"
+      }
+    },
+    {
+      "gate": "spec",
+      "by": "auto",
+      "mode": "auto",
+      "at": "2026-12-25T16:20:47.546929",
+      "reason": "Ampel gruen im PO-Briefing",
+      "evidence": {
+        "briefing": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+        "briefing_sha256": "ba81954fa40f8f19323a3fe7bb0fddf7444a50c0cb1ef173b2249a7c1ed82759",
+        "spec_sha256": "24ebf3febe9962b01bc27ca7a3c4f46c7602660d2bbcfa0c6292f9fc4aacc4c4",
+        "ampel": "green"
+      }
+    },
+    {
+      "gate": "spec",
+      "by": "auto",
+      "mode": "auto",
+      "at": "2026-12-25T17:55:17.962785",
+      "reason": "Ampel gruen im PO-Briefing",
+      "evidence": {
+        "briefing": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+        "briefing_sha256": "ec6e357cf4698982efed704ebd40b650926272220abdcf5ff7ae892129351c6c",
+        "spec_sha256": "6c41581e97c83aa5c6582f79abe6f10fcd5da4433316d12c9affb6535f205960",
+        "ampel": "green"
+      }
+    }
+  ],
+  "adversary_results": [
+    {
+      "at": "2026-12-25T10:25:52.535292",
+      "verdict": "BROKEN:rework_3020_testtabelle verweist auf umbenannte Testtitel",
+      "source": "adversary",
+      "spawn": 1
+    },
+    {
+      "at": "2026-12-25T11:04:11.950656",
+      "verdict": "BROKEN:Testbefehl endete mit Exit-Code 1",
+      "source": "qa_gate",
+      "spawn": 2
+    },
+    {
+      "at": "2026-12-25T11:31:16.096605",
+      "verdict": "BROKEN:1 Checklisten-Punkt(e) noch offen. Alle muessen bewiesen sein.",
+      "source": "qa_gate",
+      "spawn": 2
+    }
+  ],
+  "agent_spawns": 11,
+  "adversary_spawns": 3,
+  "issue_number": "3741",
+  "base_commit": "a3b31a899eae64ebbe5591406277ce73705940ad",
+  "intake_score": 2,
+  "issue_claim": {
+    "issue": "3741",
+    "comment_id": 8061577832,
+    "status": "freigegeben",
+    "token": "5b95f7e5",
+    "place": "Mac",
+    "reach": "Herdr-App t19m",
+    "began": "2026-12-25 08:55 UTC",
+    "created_at": "2026-12-25T08:55:06Z",
+    "updated_at": "2026-12-25T20:14:55Z"
+  },
+  "status_note_seen": [
+    "f44f62a1-8aa6-40aa-8d89-93356912232e|wertebereiche-speicherung-entfernen|phase3_spec|/30-write-spec",
+    "97eb6658-b415-42b8-a568-79e6530eef5f|wertebereiche-speicherung-entfernen|phase3_spec|/30-write-spec",
+    "97eb6658-b415-42b8-a568-79e6530eef5f|wertebereiche-speicherung-entfernen|phase5_tdd_red|/50-implement",
+    "31f8829e-60e9-4ec7-985b-681353a72ed4|wertebereiche-speicherung-entfernen|phase6_implement|/50-implement",
+    "31f8829e-60e9-4ec7-985b-681353a72ed4|wertebereiche-speicherung-entfernen|phase6b_adversary|/50-implement",
+    "31f8829e-60e9-4ec7-985b-681353a72ed4|wertebereiche-speicherung-entfernen|phase6b_adversary|Auto-Nachprüfung der behobenen Befunde (Zeile „Verdict“ in 50-implement); betrifft ein Befund Produktumfang oder sichtbares Verhalten, stattdessen den PO fragen",
+    "31f8829e-60e9-4ec7-985b-681353a72ed4|wertebereiche-speicherung-entfernen|phase6b_adversary|Leitstand/PO-Entscheidung nach drittem BROKEN: weiter (override nur durch den PO), kleiner schneiden oder abbrechen",
+    "51469e93-5d2e-4e8a-acdd-fb956ef90cdb|wertebereiche-speicherung-entfernen|phase6b_adversary|Leitstand/PO-Entscheidung nach drittem BROKEN: weiter (override nur durch den PO), kleiner schneiden oder abbrechen",
+    "6efefa70-2c71-4015-a510-fe9cb0faeca0|wertebereiche-speicherung-entfernen|phase6b_adversary|Leitstand/PO-Entscheidung nach drittem BROKEN: weiter (override nur durch den PO), kleiner schneiden oder abbrechen",
+    "6efefa70-2c71-4015-a510-fe9cb0faeca0|wertebereiche-speicherung-entfernen|phase7_validate|/60-validate",
+    "6efefa70-2c71-4015-a510-fe9cb0faeca0|wertebereiche-speicherung-entfernen|phase3_spec|/30-write-spec",
+    "f59cc267-00af-423a-9976-e45a1273ca99|wertebereiche-speicherung-entfernen|phase7_validate|/60-validate",
+    "4a3de7c2-1d57-46d9-b34f-b0d8ace9de4f|wertebereiche-speicherung-entfernen|phase7_validate|/60-validate"
+  ],
+  "last_test_run": {
+    "result": "passed",
+    "runner": "pytest",
+    "at": "2026-12-25T17:23:16"
+  },
+  "red_test_result": "3 tests failed (#3741 Loesch-Nachweis)",
+  "e2e_scope": "docs-only",
+  "loc_delta_current": "+1",
+  "loc_delta_test_current": "+0",
+  "adversary_findings_total": 1,
+  "gates": {
+    "renderer_mail": {
+      "matrix": {
+        "passed": true,
+        "mail_files_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "recorded_at": "2026-12-25T16:41:28.607428+00:00"
+      }
+    }
+  },
+  "token_usage": {
+    "input_tokens": 5580,
+    "output_tokens": 628091,
+    "cache_creation_tokens": 4650435,
+    "cache_read_tokens": 210619540
+  },
+  "qa_run_stamp": {
+    "source": "run",
+    "exit_code": 0,
+    "output_sha256": "4882b3e2c3922696e9be5abb2fe3ff41b85703ee7b6f208c5c6e1f8315b4d319",
+    "output_path": "/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/fizzy-discovering-parasol/docs/artifacts/wertebereiche-speicherung-entfernen/test-run-output.txt",
+    "command_sha256": "3bb7f2bf6dfb6b169b6b9b9280c44079f8a0c10cef09079f63c102cd39d87c80",
+    "code_sha256": "ebe7fbcb75884f95edb98a6d3be0e2d2390ce74ab3e1546da14cae2df7d7ff73",
+    "timestamp": "2026-12-25T16:54:16.586767+00:00"
+  },
+  "spec_post_approval_edits": [
+    {
+      "ts": "2026-12-25T11:04:43",
+      "tool": "Edit",
+      "sections": [
+        "(Frontmatter)"
+      ]
+    }
+  ],
+  "spec_approval_carry": {
+    "briefing": {
+      "file": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+      "spec_sha256": "24ebf3febe9962b01bc27ca7a3c4f46c7602660d2bbcfa0c6292f9fc4aacc4c4",
+      "spec_frozen_sha256": "b2d6b0727352bd8d7bf2a2fc97865b0953bce58d2855efbbb8b6605e551ea667",
+      "created": "2026-12-25T16:20:47",
+      "ampel": "green",
+      "briefing_sha256": "ba81954fa40f8f19323a3fe7bb0fddf7444a50c0cb1ef173b2249a7c1ed82759"
+    },
+    "frozen_sha256": "b2d6b0727352bd8d7bf2a2fc97865b0953bce58d2855efbbb8b6605e551ea667"
+  },
+  "po_briefing_history": [
+    {
+      "entry": {
+        "file": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+        "spec_sha256": "745fcc96aee4feadcba83a8aeb60f88856a6f87396dc59514f800b9c0920ec9d",
+        "spec_frozen_sha256": "d4d95438f26ad8824e40bffb8455236f314f1df5abc9a365857db2b405ca139c",
+        "created": "2026-12-25T10:01:16",
+        "ampel": "green",
+        "briefing_sha256": "355a440ec11c3eb7b217383488aa31390133f053f6c8686329af2a52128f22cb"
+      },
+      "reason": "backstep phase6b_adversary->phase3_spec",
+      "at": "2026-12-25T15:20:47+00:00"
+    },
+    {
+      "entry": {
+        "file": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+        "spec_sha256": "24ebf3febe9962b01bc27ca7a3c4f46c7602660d2bbcfa0c6292f9fc4aacc4c4",
+        "spec_frozen_sha256": "b2d6b0727352bd8d7bf2a2fc97865b0953bce58d2855efbbb8b6605e551ea667",
+        "created": "2026-12-25T16:20:47",
+        "ampel": "green",
+        "briefing_sha256": "ba81954fa40f8f19323a3fe7bb0fddf7444a50c0cb1ef173b2249a7c1ed82759"
+      },
+      "reason": "backstep phase7_validate->phase3_spec",
+      "at": "2026-12-25T16:54:39+00:00"
+    }
+  ],
+  "po_briefing": {
+    "file": "docs/briefings/wertebereiche-speicherung-entfernen.md",
+    "spec_sha256": "6c41581e97c83aa5c6582f79abe6f10fcd5da4433316d12c9affb6535f205960",
+    "spec_frozen_sha256": "894937705f469942248dff9b8d5c5709cbad9d66a76ae3dd789b77387efb6c6e",
+    "created": "2026-12-25T17:55:17",
+    "ampel": "green",
+    "briefing_sha256": "ec6e357cf4698982efed704ebd40b650926272220abdcf5ff7ae892129351c6c"
+  },
+  "ship_status": "done",
+  "ship_at": "2026-12-25T20:14:54+00:00",
+  "ship_owner": {
+    "key": "session-6efefa70-2c71-4015-a510-fe9cb0faeca0",
+    "pid": "32256",
+    "boot": ""
+  },
+  "ship_note": "PR 3995 gemergt",
+  "post_merge_evidence": {
+    "AC-9": {
+      "beleg": "spec-run abnahme-3741 (frontend/e2e/abnahme-3741.staging.spec.ts) auf Staging 6529b7417: DE 1 passed, EN 1 passed; Verdict VERIFIED (frontend-only); Prod live 6529b7417f11, prod_selftest bestanden",
+      "at": "2026-12-25T21:52:12.464885"
+    }
+  }
+}

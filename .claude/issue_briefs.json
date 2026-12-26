@@ -1,0 +1,86 @@
+{
+  "3963": {
+    "title": "api_contract.md auf den Stand von \u201eEinstellungen neu\u201c bringen",
+    "problem": "Sie beschreibt an mehreren Stellen Reiter und Regler, die mit \u201eEinstellungen neu\u201c entfallen sind. Was sich \u00e4ndert: Veraltete Stellen beschreiben den heutigen Stand; alte Werte ohne Wirkung sind so benannt. Nicht dabei: Keine \u00c4nderung an der App.",
+    "goal": "Die Beschreibung der Schnittstellen nennt nur noch Einstellungen, die es wirklich gibt.",
+    "source": "issue",
+    "at": "2026-12-25T09:50:56"
+  },
+  "3725": {
+    "title": "Reiter Wetter: Kennzeichen \u201eVorlagen-Folge\u201c nach dem Speichern zur\u00fccksetzen + Kommentarverweis ADR-0109",
+    "problem": "Eine Pr\u00fcfung fand ein latentes Risiko, einen falschen Kommentarverweis und eine Testl\u00fccke am Zur\u00fccksetzen-Knopf. Was sich \u00e4ndert: Das Kennzeichen \u201eVorlagen-Folge\u201c wird nach dem Speichern gel\u00f6scht, mit Test.; Der Kommentar verweist auf die richtige\u2026",
+    "goal": "Kleinere Nacharbeiten am Reiter Wetter nach dem Speichern der Vorlagen-Folge.",
+    "source": "issue",
+    "at": "2026-12-25T09:50:58"
+  },
+  "3775": {
+    "title": "Deutsche Katalogtexte (Befehlsantworten, Vergleich): Ersatzschreibung statt Umlaut",
+    "problem": "Die Ersatzschreibung wirkt fehlerhaft und unprofessionell. Was sich \u00e4ndert: Mehrere Katalogtexte der Befehlsantworten und des Vergleichs bekommen Umlaute.; Vorher wird je Text gepr\u00fcft, ob er \u00fcber SMS ohne Umwandlung geht. Nicht dabei: SMS-Texte ohne\u2026",
+    "goal": "Deutsche Texte in Mail und Telegram sollen echte Umlaute statt Ersatzschreibung wie \u201efuer\u201c oder \u201egeaendert\u201c zeigen.",
+    "source": "issue",
+    "at": "2026-12-25T09:53:11"
+  },
+  "3094": {
+    "title": "Toter Alarm-Speicherzweig \u201eroute\u201c in AlarmeTab: Mehrreiter-Pr\u00fcfstand auf den Reiter Zustellung umbauen",
+    "problem": "Der Zweig ist im Produkt nicht mehr erreichbar, aber 14 Testdateien h\u00e4ngen noch daran. Was sich \u00e4ndert: Test-Pr\u00fcfstand auf den echten Speicherweg umbauen, danach Zweig entfernen; ein weiterer Baustein wird mitgepr\u00fcft. Nicht dabei: Nichts Besonderes\u2026",
+    "goal": "Der tote Alarm-Speicherzweig \u201eroute\u201c wird entfernt und der Test-Aufbau auf den Reiter Zustellung umgestellt.",
+    "source": "issue",
+    "at": "2026-12-25T09:53:12"
+  },
+  "3741": {
+    "title": "Orte-Vergleich: tote Wertebereiche-Speicherung (erstelleWertebereicheVergleichSpeicherung samt Rollback) entfernen",
+    "problem": "Der Code hat keinen Aufrufer mehr, wird aber durch Tests am Leben gehalten. Was sich \u00e4ndert: Tote Exporte des Moduls fliegen mit ihren Tests raus; lebende Exporte bleiben. Nicht dabei: Nichts Besonderes.",
+    "goal": "Toter Code zur Wertebereiche-Speicherung im Orte-Vergleich samt Rollback und zugeh\u00f6rigen Tests wird entfernt.",
+    "source": "issue",
+    "at": "2026-12-25T09:54:59"
+  },
+  "3784": {
+    "title": "Telegram-Ausblick (fester Zweig): Windspalte uneinheitlich (\u201eW40@13\u201c vs. \u201eSW28\u201c)",
+    "problem": "Heute steht je nach St\u00e4rke mal \u201eW40@13\u201c, mal \u201eSW28\u201c, das wirkt uneinheitlich. Was sich \u00e4ndert: Eine einheitliche Schreibweise f\u00fcr den Wind; offen ist, ob die Richtung im K\u00fcrzel bleibt. Nicht dabei: Nichts Besonderes. Nebenbefund aus #3594. Im festen\u2026",
+    "goal": "In der Telegram-Vorschau auf drei Tage soll die Windspalte durchgehend dieselbe Schreibweise haben.",
+    "source": "issue",
+    "at": "2026-12-25T11:40:48"
+  },
+  "3968": {
+    "title": "Alarm nennt als st\u00e4rkste Stunde eine Uhrzeit au\u00dferhalb des Abschnitts",
+    "problem": "Alarm-Mails zu einem Trip-Abschnitt nennen als \u201est\u00e4rkste Stunde\u201c eine Uhrzeit au\u00dferhalb des Abschnitts. Gesehen bei der Staging-Abnahme von #3953: \u201est\u00e4rkste Stunde war 01:00\u201c, die Abschnitte liefen aber 14:48\u201316:48 bzw. 16:09\u201320:00 Uhr.",
+    "goal": "Die genannte Stunde liegt im Abschnitt (Trip) bzw. im Tagesfenster (Orte) und ist die Stunde des genannten Werts, in allen vier Kan\u00e4len.; Test aus Nutzersicht: Tagesreihe mit h\u00f6herem Wert nachts, Abschnitt nachmittags, Alarm nennt die Nachmittagsstunde\u2026",
+    "source": "issue",
+    "at": "2026-12-25T14:38:41"
+  },
+  "3952": {
+    "title": "Farb-Alarm bleibt am n\u00e4chsten Etappentag aus, wenn nur das Abend-Briefing l\u00e4uft (Merker ohne Datum)",
+    "problem": "Hat ein Trip nur das Abend-Briefing (kein Morgen-Briefing), kann ein Alarm am n\u00e4chsten Etappentag ausbleiben. Der Merker f\u00fcr den zuletzt gemeldeten Wert (src/services/ampel_alarm.py, _bezug, Schl\u00fcssel :, z. B. temp_night_min_c:Ziel) tr\u00e4gt kein Datum. Ein\u2026",
+    "goal": "Der Vergleichswert gilt nur f\u00fcr den Etappentag, f\u00fcr den er gemeldet wurde. Am neuen Etappentag z\u00e4hlt der Wert aus dem Briefing f\u00fcr diesen Tag.",
+    "source": "issue",
+    "at": "2026-12-25T14:38:42"
+  },
+  "2875": {
+    "title": "Alarm-Vorschau-Route zeigt den Ampel-Farbwechsel nicht (ChangePayload ohne art/stufe_von/stufe_bis)",
+    "problem": "Heute zeigt sie den alten \u00c4nderungstext; der echte Versand ist nicht betroffen. Was sich \u00e4ndert: Die Vorschau bekommt die Felder f\u00fcr Art und Stufenwechsel, damit Vorschau und Versand \u00fcbereinstimmen. Nicht dabei: Nichts Besonderes. Befund aus /e2e-verify\u2026",
+    "goal": "Die Alarm-Vorschau soll den Ampel-Farbwechsel zeigen, wie der echte Versand.",
+    "source": "issue",
+    "at": "2026-12-25T22:34:19"
+  },
+  "4016": {
+    "title": "#3825 S6d2: Validator-Soll ohne Produktimport \u2013 Konfig-Aufl\u00f6sung und Mail-Vertrauen (VALIDATOR_IMPORT, Teil 2)",
+    "problem": "Zwei Mail-Pr\u00fcfwerkzeuge holen sich noch Teile ihres Solls aus dem Produkt selbst: wie die Einstellungen eines Nutzers zu lesen sind und wie die Echtheit einer Mail bewertet wird. Ein Fehler im Produkt w\u00fcrde so im Pr\u00fcfer unsichtbar.",
+    "goal": "Die Pr\u00fcfwerkzeuge bilden ihr Soll unabh\u00e4ngig vom Produkt, oder eine begr\u00fcndete, festgehaltene Ausnahme zeigt, warum ein Teil gemeinsam bleiben muss; die Ausnahmeliste der Pr\u00fcfregel enth\u00e4lt f\u00fcr beide Dateien nichts mehr.",
+    "source": "manual",
+    "at": "2026-12-26T13:14:23"
+  },
+  "4017": {
+    "title": "#3825 S6d3: Ausnahmeliste SCHWELLE auf null (feste Zahlenvergleiche au\u00dferhalb metric_format)",
+    "problem": "117 Eintr\u00e4ge SCHWELLE (Stand 2026-12-26): Messwerte werden au\u00dferhalb des Verarbeitungsmoduls mit festen Zahlen verglichen (P2 aus #3260).",
+    "goal": "Vergleiche in src/output/metric_format.py bzw. Katalog-Daten verlagern; bei Bedarf weiter nach Dateien schneiden. Teil von #3825 (Ausnahmeliste der Ratsche \u201eein Katalog, eine Verarbeitung\u201c auf null, AC-P1 aus #3260). Die Ausnahmeliste\u2026",
+    "source": "issue",
+    "at": "2026-12-26T16:53:05"
+  },
+  "4039": {
+    "title": "#4017 S6d3a: SCHWELLE im SMS-Trip-Renderer (sms_trip.py, 15)",
+    "problem": "15 Eintr\u00e4ge SCHWELLE in src/output/renderers/sms_trip.py: Stundenwerte werden nur gesammelt, wenn sie gr\u00f6\u00dfer als 0 sind (dp. > 0 je Metrik, Zeilen ~350\u2013417), festgelegt im Renderer statt im Katalog.",
+    "goal": "Die Regel \u201ewelcher Wert z\u00e4hlt als vorhanden\u201c steht je Metrik im Katalog (src/app/metric_catalog.py) und wird nur in src/output/metric_format.py angewendet; sms_trip.py hat 0 SCHWELLE-Eintr\u00e4ge. SMS-Inhalt bleibt Zeichen f\u00fcr Zeichen gleich\u2026",
+    "source": "issue",
+    "at": "2026-12-26T16:56:05"
+  }
+}

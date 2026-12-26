@@ -1,0 +1,14 @@
+{
+  "3963": "api_contract.md auf den Stand von \u201eEinstellungen neu\u201c bringen",
+  "3725": "Reiter Wetter: Kennzeichen \u201eVorlagen-Folge\u201c nach dem Speichern zur\u00fccksetzen + Kommentarverweis ADR-0109",
+  "3775": "Deutsche Katalogtexte (Befehlsantworten, Vergleich): Ersatzschreibung statt Umlaut",
+  "3094": "Toter Alarm-Speicherzweig \u201eroute\u201c in AlarmeTab: Mehrreiter-Pr\u00fcfstand auf den Reiter Zustellung umbauen",
+  "3741": "Orte-Vergleich: tote Wertebereiche-Speicherung (erstelleWertebereicheVergleichSpeicherung samt Rollback) entfernen",
+  "3784": "Telegram-Ausblick (fester Zweig): Windspalte uneinheitlich (\u201eW40@13\u201c vs. \u201eSW28\u201c)",
+  "3968": "Alarm nennt als st\u00e4rkste Stunde eine Uhrzeit au\u00dferhalb des Abschnitts",
+  "3952": "Farb-Alarm bleibt am n\u00e4chsten Etappentag aus, wenn nur das Abend-Briefing l\u00e4uft (Merker ohne Datum)",
+  "2875": "Alarm-Vorschau-Route zeigt den Ampel-Farbwechsel nicht (ChangePayload ohne art/stufe_von/stufe_bis)",
+  "4016": "#3825 S6d2: Validator-Soll ohne Produktimport \u2013 Konfig-Aufl\u00f6sung und Mail-Vertrauen (VALIDATOR_IMPORT, Teil 2)",
+  "4017": "#3825 S6d3: Ausnahmeliste SCHWELLE auf null (feste Zahlenvergleiche au\u00dferhalb metric_format)",
+  "4039": "#4017 S6d3a: SCHWELLE im SMS-Trip-Renderer (sms_trip.py, 15)"
+}

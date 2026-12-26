@@ -15,62 +15,47 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/workflow_gate.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/workflow_gate.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/spec_enforcement.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/spec_enforcement.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/claude_md_protection.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/red_test_gate.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/tdd_enforcement.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/scope_guard.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/red_test_gate.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/plan_validator.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/post_implementation_gate.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/ui_screenshot_gate.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/scope_guard.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/domain_pattern_guard.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/plan_validator.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/architecture_guard.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/ui_screenshot_gate.py",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/domain_pattern_guard.py",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/architecture_guard.py",
-            "timeout": 5
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/track_changes.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/track_changes.py\"",
             "timeout": 5
           }
         ]
@@ -80,30 +65,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/pre_commit_gate.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre_commit_gate.py\"",
             "timeout": 5
           },
           {
             "type": "command",
-            "command": "python3 .claude/hooks/pre_commit_validation.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/pre_commit_validation.py\"",
             "timeout": 180
-          },
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/secrets_guard.py",
-            "timeout": 5
           }
         ]
       },
       {
         "matcher": "Read",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 .claude/hooks/secrets_guard.py",
-            "timeout": 5
-          }
-        ]
+        "hooks": []
       }
     ],
     "Stop": [
@@ -122,7 +96,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 .claude/hooks/workflow_state_updater.py",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/workflow_state_updater.py\"",
             "timeout": 5
           }
         ]
