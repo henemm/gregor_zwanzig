@@ -43,16 +43,16 @@ export interface Verbindungszustand {
  * damit die Oberflaechensprache gilt.
  */
 /** AC-9: die Ansicht kommt aus dem Gerätespeicher. */
-export const OFFLINE_HINT_AUS_SPEICHER = 'layout.offline.hint_aus_speicher';
+export const OFFLINE_HINT_AUS_SPEICHER = 'bausteine.offline.hint_aus_speicher';
 
 /** AC-11: live geladen, dann Netzverlust. */
-export const OFFLINE_HINT_NETZ_WEG = 'layout.offline.hint_netz_weg';
+export const OFFLINE_HINT_NETZ_WEG = 'bausteine.offline.hint_netz_weg';
 
 /** Kurzform am Element (AC-9), Fall „Ansicht aus dem Gerätespeicher". */
-export const OFFLINE_KURZ_AUS_SPEICHER = 'layout.offline.kurz_aus_speicher';
+export const OFFLINE_KURZ_AUS_SPEICHER = 'bausteine.offline.kurz_aus_speicher';
 
 /** Kurzform am Element (AC-9), Fall „Netz weg" (AC-11). */
-export const OFFLINE_KURZ_NETZ_WEG = 'layout.offline.kurz_netz_weg';
+export const OFFLINE_KURZ_NETZ_WEG = 'bausteine.offline.kurz_netz_weg';
 
 export function deriveOfflineGate(
 	zustand: Verbindungszustand | null | undefined

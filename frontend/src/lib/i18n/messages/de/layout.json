@@ -67,9 +67,5 @@
 	"layout.gpx.fehler_nur_gpx": "Nur .gpx Dateien erlaubt.",
 	"layout.gpx.fehler_hochladen": "Fehler beim Hochladen der GPX-Datei.",
 	"layout.gpx.fehler_name": "Trip-Name muss mindestens einen Buchstaben oder eine Zahl enthalten.",
-	"layout.gpx.fehler_speichern": "Fehler beim Speichern des Trips.",
-	"layout.offline.hint_aus_speicher": "Ohne Verbindung — diese Ansicht kommt aus dem Gerätespeicher und lässt sich nur ansehen. Änderungen sind erst wieder möglich, wenn der Server erreichbar ist.",
-	"layout.offline.hint_netz_weg": "Keine Verbindung zum Server — Änderungen lassen sich gerade nicht speichern und sind deshalb gesperrt.",
-	"layout.offline.kurz_aus_speicher": "Gesperrt — aus dem Gerätespeicher, nur ansehen",
-	"layout.offline.kurz_netz_weg": "Gesperrt — ohne Verbindung nicht speicherbar"
+	"layout.gpx.fehler_speichern": "Fehler beim Speichern des Trips."
 }

@@ -80,5 +80,9 @@
 	"bausteine.darstellung.simplified": "Einfach",
 	"bausteine.darstellung.simplified_kurz": "Einf.",
 	"bausteine.einstelltabelle.zeilen_sortieren": "Reihenfolge der Zeilen",
-	"bausteine.einstelltabelle.zeile_verschieben": "{name} verschieben: ziehen, oder mit der Leertaste greifen und mit den Pfeiltasten bewegen"
+	"bausteine.einstelltabelle.zeile_verschieben": "{name} verschieben: ziehen, oder mit der Leertaste greifen und mit den Pfeiltasten bewegen",
+	"bausteine.offline.hint_aus_speicher": "Ohne Verbindung — diese Ansicht kommt aus dem Gerätespeicher und lässt sich nur ansehen. Änderungen sind erst wieder möglich, wenn der Server erreichbar ist.",
+	"bausteine.offline.hint_netz_weg": "Keine Verbindung zum Server — Änderungen lassen sich gerade nicht speichern und sind deshalb gesperrt.",
+	"bausteine.offline.kurz_aus_speicher": "Gesperrt — aus dem Gerätespeicher, nur ansehen",
+	"bausteine.offline.kurz_netz_weg": "Gesperrt — ohne Verbindung nicht speicherbar"
 }
