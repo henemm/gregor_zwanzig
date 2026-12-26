@@ -1,0 +1,45 @@
+{
+  "verified_commit": "bd37974acb58535912095abb7bd1343abefbd3a4",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "cmd:stundenabfrage",
+      "evidence": "22-Uhr-Gewitter nach Modellende: Kern-Test tests/tdd/test_3917_stundenabfrage_abend.py gruen. Live nur Weg belegt, nicht diese Wetterlage. Staging bd37974ac (enthaelt #3917 aus 72196a2ab, trip_command_processor seither unveraendert): Befehlsweg staging_befehl_pruefen --szenario heute, Trip-Mail de/en und Telegram-Live (10 passed, 0 skipped) je Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "cmd:stundenabfrage",
+      "evidence": "fehlender Gewitterwert zeigt '?': Kern-Test tests/tdd/test_3917_stundenabfrage_abend.py gruen. Live nur Weg belegt, nicht diese Wetterlage. Staging bd37974ac (enthaelt #3917 aus 72196a2ab, trip_command_processor seither unveraendert): Befehlsweg staging_befehl_pruefen --szenario heute, Trip-Mail de/en und Telegram-Live (10 passed, 0 skipped) je Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "cmd:stundenabfrage",
+      "evidence": "Stufe NONE bleibt Strich: Kern-Test tests/tdd/test_3917_stundenabfrage_abend.py gruen. Live nur Weg belegt, nicht diese Wetterlage. Staging bd37974ac (enthaelt #3917 aus 72196a2ab, trip_command_processor seither unveraendert): Befehlsweg staging_befehl_pruefen --szenario heute, Trip-Mail de/en und Telegram-Live (10 passed, 0 skipped) je Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T03:42:01.359249+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #3917 Stundenabfrage Abendstunden; Befehlsweg, Trip-Mail de/en, Telegram-Live gruen",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #3917 Stundenabfrage Abendstunden; Befehlsweg, Trip-Mail de/en, Telegram-Live gruen",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T03:42:01.359249+00:00"
+    }
+  }
+}
