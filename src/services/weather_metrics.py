@@ -763,62 +763,52 @@ class WeatherMetricsService:
         """
         Validate metric plausibility and log warnings.
 
-        Checks (logs WARNING if out of range, does NOT raise):
-        - Temperature: -50°C to +50°C
-        - Wind/Gust: 0 to 300 km/h
-        - Precipitation: 0 to 500 mm
-        - Cloud/Humidity: 0 to 100%
-        - Visibility: 0 to 100000 m
+        Logs WARNING if out of range, does NOT raise. Ranges: catalog
+        ``metric_catalog.PLAUSIBEL_BEREICH`` (#4041).
         """
+        from output.metric_format import bereich_verletzt
+
         # Temperature
-        if summary.temp_min_c is not None:
-            if not (-50 <= summary.temp_min_c <= 50):
-                self._debug.add(
-                    f"WARNING: temp_min_c={summary.temp_min_c}°C out of plausible range (-50..50)"
-                )
-        if summary.temp_max_c is not None:
-            if not (-50 <= summary.temp_max_c <= 50):
-                self._debug.add(
-                    f"WARNING: temp_max_c={summary.temp_max_c}°C out of plausible range (-50..50)"
-                )
+        if bereich := bereich_verletzt("temperature", summary.temp_min_c):
+            self._debug.add(
+                f"WARNING: temp_min_c={summary.temp_min_c}°C out of plausible range ({bereich})"
+            )
+        if bereich := bereich_verletzt("temperature", summary.temp_max_c):
+            self._debug.add(
+                f"WARNING: temp_max_c={summary.temp_max_c}°C out of plausible range ({bereich})"
+            )
 
         # Wind/Gust
-        if summary.wind_max_kmh is not None:
-            if not (0 <= summary.wind_max_kmh <= 300):
-                self._debug.add(
-                    f"WARNING: wind_max_kmh={summary.wind_max_kmh} km/h out of plausible range (0..300)"
-                )
-        if summary.gust_max_kmh is not None:
-            if not (0 <= summary.gust_max_kmh <= 300):
-                self._debug.add(
-                    f"WARNING: gust_max_kmh={summary.gust_max_kmh} km/h out of plausible range (0..300)"
-                )
+        if bereich := bereich_verletzt("wind", summary.wind_max_kmh):
+            self._debug.add(
+                f"WARNING: wind_max_kmh={summary.wind_max_kmh} km/h out of plausible range ({bereich})"
+            )
+        if bereich := bereich_verletzt("gust", summary.gust_max_kmh):
+            self._debug.add(
+                f"WARNING: gust_max_kmh={summary.gust_max_kmh} km/h out of plausible range ({bereich})"
+            )
 
         # Precipitation
-        if summary.precip_sum_mm is not None:
-            if not (0 <= summary.precip_sum_mm <= 500):
-                self._debug.add(
-                    f"WARNING: precip_sum_mm={summary.precip_sum_mm} mm out of plausible range (0..500)"
-                )
+        if bereich := bereich_verletzt("precipitation", summary.precip_sum_mm):
+            self._debug.add(
+                f"WARNING: precip_sum_mm={summary.precip_sum_mm} mm out of plausible range ({bereich})"
+            )
 
         # Cloud/Humidity
-        if summary.cloud_avg_pct is not None:
-            if not (0 <= summary.cloud_avg_pct <= 100):
-                self._debug.add(
-                    f"WARNING: cloud_avg_pct={summary.cloud_avg_pct}% out of plausible range (0..100)"
-                )
-        if summary.humidity_avg_pct is not None:
-            if not (0 <= summary.humidity_avg_pct <= 100):
-                self._debug.add(
-                    f"WARNING: humidity_avg_pct={summary.humidity_avg_pct}% out of plausible range (0..100)"
-                )
+        if bereich := bereich_verletzt("cloud_total", summary.cloud_avg_pct):
+            self._debug.add(
+                f"WARNING: cloud_avg_pct={summary.cloud_avg_pct}% out of plausible range ({bereich})"
+            )
+        if bereich := bereich_verletzt("humidity", summary.humidity_avg_pct):
+            self._debug.add(
+                f"WARNING: humidity_avg_pct={summary.humidity_avg_pct}% out of plausible range ({bereich})"
+            )
 
         # Visibility
-        if summary.visibility_min_m is not None:
-            if not (0 <= summary.visibility_min_m <= 100000):
-                self._debug.add(
-                    f"WARNING: visibility_min_m={summary.visibility_min_m} m out of plausible range (0..100000)"
-                )
+        if bereich := bereich_verletzt("visibility", summary.visibility_min_m):
+            self._debug.add(
+                f"WARNING: visibility_min_m={summary.visibility_min_m} m out of plausible range ({bereich})"
+            )
 
 
 # ============================================================================
@@ -1129,60 +1119,50 @@ class WeatherMetricsService:
         """
         Validate extended metric plausibility and log warnings.
 
-        Checks (logs WARNING if out of range, does NOT raise):
-        - Dewpoint: -50°C to +40°C
-        - Pressure: 800 to 1100 hPa
-        - Wind-Chill: -60°C to +30°C
-        - Snow-Depth: 0 to 1000 cm
-        - Freezing-Level: 0 to 6000 m
+        Logs WARNING if out of range, does NOT raise. Ranges: catalog
+        ``metric_catalog.PLAUSIBEL_BEREICH`` (#4041).
         """
-        if summary.dewpoint_avg_c is not None:
-            if not (-50 <= summary.dewpoint_avg_c <= 40):
-                self._debug.add(
-                    f"WARNING: dewpoint_avg_c={summary.dewpoint_avg_c}°C out of plausible range (-50..40)"
-                )
+        from output.metric_format import bereich_verletzt
 
-        if summary.pressure_avg_hpa is not None:
-            if not (800 <= summary.pressure_avg_hpa <= 1100):
-                self._debug.add(
-                    f"WARNING: pressure_avg_hpa={summary.pressure_avg_hpa} hPa out of plausible range (800..1100)"
-                )
+        if bereich := bereich_verletzt("dewpoint", summary.dewpoint_avg_c):
+            self._debug.add(
+                f"WARNING: dewpoint_avg_c={summary.dewpoint_avg_c}°C out of plausible range ({bereich})"
+            )
 
-        if summary.wind_chill_min_c is not None:
-            if not (-60 <= summary.wind_chill_min_c <= 30):
-                self._debug.add(
-                    f"WARNING: wind_chill_min_c={summary.wind_chill_min_c}°C out of plausible range (-60..30)"
-                )
+        if bereich := bereich_verletzt("pressure", summary.pressure_avg_hpa):
+            self._debug.add(
+                f"WARNING: pressure_avg_hpa={summary.pressure_avg_hpa} hPa out of plausible range ({bereich})"
+            )
 
-        if summary.snow_depth_cm is not None:
-            if not (0 <= summary.snow_depth_cm <= 1000):
-                self._debug.add(
-                    f"WARNING: snow_depth_cm={summary.snow_depth_cm} cm out of plausible range (0..1000)"
-                )
+        if bereich := bereich_verletzt("wind_chill", summary.wind_chill_min_c):
+            self._debug.add(
+                f"WARNING: wind_chill_min_c={summary.wind_chill_min_c}°C out of plausible range ({bereich})"
+            )
 
-        if summary.freezing_level_m is not None:
-            if not (0 <= summary.freezing_level_m <= 6000):
-                self._debug.add(
-                    f"WARNING: freezing_level_m={summary.freezing_level_m} m out of plausible range (0..6000)"
-                )
+        if bereich := bereich_verletzt("snow_depth", summary.snow_depth_cm):
+            self._debug.add(
+                f"WARNING: snow_depth_cm={summary.snow_depth_cm} cm out of plausible range ({bereich})"
+            )
 
-        if summary.pop_max_pct is not None:
-            if not (0 <= summary.pop_max_pct <= 100):
-                self._debug.add(
-                    f"WARNING: pop_max_pct={summary.pop_max_pct}% out of plausible range (0..100)"
-                )
+        if bereich := bereich_verletzt("freezing_level", summary.freezing_level_m):
+            self._debug.add(
+                f"WARNING: freezing_level_m={summary.freezing_level_m} m out of plausible range ({bereich})"
+            )
 
-        if summary.cape_max_jkg is not None:
-            if not (0 <= summary.cape_max_jkg <= 5000):
-                self._debug.add(
-                    f"WARNING: cape_max_jkg={summary.cape_max_jkg} J/kg out of plausible range (0..5000)"
-                )
+        if bereich := bereich_verletzt("rain_probability", summary.pop_max_pct):
+            self._debug.add(
+                f"WARNING: pop_max_pct={summary.pop_max_pct}% out of plausible range ({bereich})"
+            )
 
-        if summary.uv_index_max is not None:
-            if not (0 <= summary.uv_index_max <= 15):
-                self._debug.add(
-                    f"WARNING: uv_index_max={summary.uv_index_max} out of plausible range (0..15)"
-                )
+        if bereich := bereich_verletzt("cape", summary.cape_max_jkg):
+            self._debug.add(
+                f"WARNING: cape_max_jkg={summary.cape_max_jkg} J/kg out of plausible range ({bereich})"
+            )
+
+        if bereich := bereich_verletzt("uv_index", summary.uv_index_max):
+            self._debug.add(
+                f"WARNING: uv_index_max={summary.uv_index_max} out of plausible range ({bereich})"
+            )
 
 
 # ===========================================================================

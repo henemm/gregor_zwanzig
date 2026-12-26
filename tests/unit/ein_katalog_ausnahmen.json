@@ -172,7 +172,7 @@
       "ID_SAMMLUNG": 2
     },
     "src/services/weather_metrics.py": {
-      "SCHWELLE": 24,
+      "SCHWELLE": 8,
       "VERARBEITUNG_AUSSEN": 14
     },
     "src/services/weather_snapshot.py": {
@@ -185,5 +185,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 269
+  "hoechststand": 253
 }
