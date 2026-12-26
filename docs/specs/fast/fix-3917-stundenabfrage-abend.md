@@ -4,6 +4,7 @@ type: fast
 created: 2026-12-25
 status: draft
 issue: 3917
+supersedes: []
 ---
 
 # Mini-Spec: Stundenabfrage per Befehl zeigt Abendstunden bei Modellende vor Mitternacht

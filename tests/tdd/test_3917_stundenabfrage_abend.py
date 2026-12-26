@@ -252,3 +252,51 @@ def test_ac3_gemessen_kein_gewitter_bleibt_strich():
             f"AC-3: gemessen „kein Gewitter“ muss „—“ bleiben, zeigt {zelle!r}. "
             f"Antwort:\n{body}"
         )
+
+
+# ===========================================================================
+# Adversary F001 -- Zeitplaner ohne `ergaenzen_bis` bekommt den Parameter nicht
+# ===========================================================================
+
+class _ZeitplanerOhneParameter(_ZeitplanerMitErgaenzung):
+    """ECHTE Unterklasse mit fester Signatur (wie Stellvertreter/andere
+    Anbieter): ``_fetch_weather(self, segments)`` kennt ``ergaenzen_bis`` nicht.
+    Ein unbedingtes Durchreichen wuerde hier mit TypeError scheitern, den
+    ``_fetch_and_save_snapshot`` still verschluckt -- kein Snapshot."""
+
+    def _fetch_weather(self, segments):
+        return super()._fetch_weather(segments)
+
+
+def test_f001_zeitplaner_ohne_parameter_schreibt_trotzdem_snapshot(monkeypatch):
+    """F001 GIVEN ein Zeitplaner, dessen ``_fetch_weather`` keinen Parameter
+    ``ergaenzen_bis`` kennt WHEN ``_fetch_and_save_snapshot`` laeuft THEN wird
+    der Snapshot geschrieben und die Stundenabfrage „morgen“ liefert Zeilen.
+    """
+    monkeypatch.setattr(_ZeitplanerMitErgaenzung, "aufrufe", [])
+    monkeypatch.setattr(
+        "services.trip_report_scheduler.TripReportSchedulerService",
+        _ZeitplanerOhneParameter,
+    )
+    user_id = f"tdd-3917-f001-{uuid.uuid4().hex[:6]}"
+    jetzt = datetime.now(tz=timezone.utc)
+    heute = jetzt.astimezone(TZ).date()
+    trip = _trip(f"trip-3917-{uuid.uuid4().hex[:6]}", heute)
+    save_trip(trip, user_id)
+
+    _fetch_and_save_snapshot(trip=trip, user_id=user_id, today=heute,
+                             tomorrow=heute + timedelta(days=1))
+
+    assert (get_snapshots_dir(user_id) / f"{trip.id}.json").exists(), (
+        "F001: kein Snapshot geschrieben -- `ergaenzen_bis` wurde an einen "
+        "`_fetch_weather` ohne diesen Parameter gereicht (TypeError still "
+        "verschluckt)."
+    )
+    result = TripCommandProcessor().process(InboundMessage(
+        trip_name=trip.name, body="### dd_hours_tomorrow",
+        sender="wanderer@example.invalid", channel="email",
+        received_at=jetzt, user_id=user_id,
+    ))
+    body = result.confirmation_body or ""
+    assert result.success and stundenzeilen(body), (
+        f"F001: Stundenabfrage ohne Zeilen:\n{body}")
