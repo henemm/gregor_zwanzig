@@ -7,9 +7,21 @@ import re
 import pytest
 from freezegun import freeze_time
 
-from tests.tdd.test_3944_alarm_hoehengrenzen import (  # noqa: F401
-    FZ, GRENZE, SL, VORMITTAG, _mail, _pruefer, _rig_trip, _trip, _trip_konfig, _uid, rig,
+from tests.tdd import test_3944_alarm_hoehengrenzen as _t3944
+from tests.tdd.test_3944_alarm_hoehengrenzen import (
+    FZ,
+    GRENZE,
+    SL,
+    VORMITTAG,
+    _mail,
+    _pruefer,
+    _rig_trip,
+    _trip,
+    _trip_konfig,
+    _uid,
 )
+
+rig = _t3944.rig  # Fixture wiederverwenden, ohne F811 bei den Testparametern
 
 _EINHEIT = re.compile(r"(\d)(\u00a0|&nbsp;| )m(?![\w])")
 
@@ -119,7 +131,7 @@ def test_f002_geschuetztes_leerzeichen_vor_m_besteht(rig):
             continue
         trenner = "&nbsp;" if teil.get_content_type() == "text/html" else "\u00a0"
         inhalt = teil.get_payload(decode=True).decode()
-        neu, k = re.subn(r"(\d) m(?!\w)", lambda m: f"{m[1]}{trenner}m", inhalt)
+        neu, k = re.subn(r"(\d) m(?!\w)", lambda m, t=trenner: f"{m[1]}{t}m", inhalt)
         del teil["Content-Transfer-Encoding"]
         teil.set_payload(neu, "utf-8")
         n += k
