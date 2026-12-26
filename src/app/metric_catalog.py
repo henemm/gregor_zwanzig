@@ -840,12 +840,19 @@ NULL_KEIN_WERT: frozenset = frozenset({"snowfall_limit"})
 
 # Issue #4039 (S6d3a, #4017): Groessen, deren Stundenwert fuer die Stunden-Token
 # der Trip-SMS (Beginn@h, Spitze@h) nur ueber null zaehlt; Leser
-# ``metric_format.stundenwert_zaehlt``.
+# ``metric_format.stundenwert_zaehlt``. Issue #4040: + ``snowfall_limit``
+# (Orte-SMS: Schneefallgrenze <= 0 = kein Wert).
 STUNDENWERT_NUR_UEBER_NULL: frozenset = frozenset({
     "precipitation", "wind", "gust", "rain_probability", "thunder",
     "humidity", "dewpoint", "cape", "uv_index",
     "cloud_total", "cloud_low", "cloud_mid", "cloud_high",
+    "snowfall_limit",
 })
+
+# Issue #4040 (S6d3b, #4017): Groessen, deren Zeile (Trip-Adapter: Wegpunkt-
+# Detail, Tagesuebersicht) nur bei Wert ueber null erscheint; Leser
+# ``metric_format.anzeige_zaehlt``.
+ANZEIGE_NUR_UEBER_NULL: frozenset = frozenset({"precipitation", "fresh_snow"})
 
 # Issue #4041 (S6d3c, #4017): plausibler Bereich (unten, oben) der Tageswerte,
 # Grenzen eingeschlossen, ganze Zahlen (stehen so im Warntext); Leser

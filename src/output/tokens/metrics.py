@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Callable, Optional
 
+from output.metric_format import spitze_zaehlt, stufe_ab_gelb
 from output.tokens.dto import HourlyValue
 
 LEVELS = {0: "-", 1: "L", 2: "M", 3: "H"}
@@ -24,9 +25,6 @@ def _fmt_num(symbol: str, value: float) -> str:
 
 def _level(value: float) -> str:
     return LEVELS.get(int(round(value)), "-")
-
-
-_STUFEN_RANG = {"yellow": 1, "orange": 2, "red": 3}
 
 
 def _peak_per_ampel_stufe(
@@ -47,7 +45,7 @@ def _peak_per_ampel_stufe(
     (``CT70@13(95@16)``, Issue #3816)."""
     from app.ampel import schlimmster_index
     ordnung = sorted(samples, key=lambda s: s.hour)
-    getroffen = [s for s in ordnung if _STUFEN_RANG.get(ampel_stufe(s.value), 0) > 0]
+    getroffen = [s for s in ordnung if stufe_ab_gelb(ampel_stufe(s.value))]
     if not getroffen:
         return "-"
     first = getroffen[0]
@@ -92,7 +90,7 @@ def render_threshold_peak_value(
             raise ValueError("ampel_stufe ohne ampel_schaerfe: Klammer je Seite nicht bestimmbar")  # i18n-log
         return _peak_per_ampel_stufe(symbol, samples, ampel_stufe, ampel_schaerfe)
     peak = max(samples, key=lambda s: (s.value, -s.hour))
-    if peak.value <= 0:
+    if not spitze_zaehlt(peak.value):
         return "-"
     if threshold is None:
         first = peak

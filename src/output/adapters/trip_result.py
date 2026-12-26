@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from services.aggregation import AggregatedSummary, WaypointForecast
 from services.trip_forecast import TripForecastResult
 
+from output.metric_format import anzeige_zaehlt
 from output.tokens.dto import (
     DailyForecast,
     HourlyValue,
@@ -115,9 +116,9 @@ def _waypoint_to_detail(wf: WaypointForecast) -> WaypointDetail:
         lines.extend(details)
 
         precip_parts: list[str] = []
-        if dp.precip_1h_mm is not None and dp.precip_1h_mm > 0:
+        if anzeige_zaehlt("precipitation", dp.precip_1h_mm):
             precip_parts.append(f"{dp.precip_1h_mm:.1f}mm")
-        if dp.snow_new_acc_cm is not None and dp.snow_new_acc_cm > 0:
+        if anzeige_zaehlt("fresh_snow", dp.snow_new_acc_cm):
             precip_parts.append(f"{dp.snow_new_acc_cm:.0f}cm Schnee")
         if precip_parts:
             lines.append("Niederschlag: " + ", ".join(precip_parts))
@@ -173,10 +174,10 @@ def _summary_to_rows(summary: AggregatedSummary) -> list[tuple[str, str]]:
             g += f" ({summary.gust.source_waypoint})"
         rows.append(("Böen", g))  # i18n-log
 
-    if summary.precipitation.value is not None and summary.precipitation.value > 0:
+    if anzeige_zaehlt("precipitation", summary.precipitation.value):
         rows.append(("Niederschlag", f"{summary.precipitation.value:.1f} mm"))
 
-    if summary.snow_new.value is not None and summary.snow_new.value > 0:
+    if anzeige_zaehlt("fresh_snow", summary.snow_new.value):
         rows.append(("Neuschnee", f"{summary.snow_new.value:.0f} cm"))
 
     if summary.snow_depth.value is not None:
