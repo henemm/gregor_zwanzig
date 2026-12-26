@@ -23,10 +23,10 @@
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-26T03:42:01.359249+00:00",
+  "verified_at": "2026-12-26T03:42:29.241587+00:00",
   "environment": "staging",
   "staging_verdict": "VERIFIED: #3917 Stundenabfrage Abendstunden; Befehlsweg, Trip-Mail de/en, Telegram-Live gruen",
-  "scope": "docs-only",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
@@ -34,12 +34,12 @@
   "verdicts": {
     "unknown": {
       "verdict": "VERIFIED: #3917 Stundenabfrage Abendstunden; Befehlsweg, Trip-Mail de/en, Telegram-Live gruen",
-      "scope": "docs-only",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-26T03:42:01.359249+00:00"
+      "at": "2026-12-26T03:42:29.241587+00:00"
     }
   }
 }
