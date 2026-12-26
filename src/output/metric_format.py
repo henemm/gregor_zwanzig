@@ -389,6 +389,52 @@ def cloud_emoji(pct: Optional[float]) -> str:
     return _wolken_stufe(pct)[1]
 
 
+def nacht_emoji(cloud_pct: Optional[float]) -> str:
+    """Nacht-Emoji nach Wolken % (Katalog ``NACHT_EMOJI_STUFEN``, Obergrenzen
+    ausschliesslich). Fehlend = klare Nacht, ``NaN`` = bedeckt. Issue #4042."""
+    from app.metric_catalog import NACHT_EMOJI_STUFEN
+
+    if cloud_pct is None:
+        return NACHT_EMOJI_STUFEN[0][1]
+    return next(e for g, e in NACHT_EMOJI_STUFEN if g is None or cloud_pct < g)
+
+
+def dni_emoji(dni_wm2: float) -> str:
+    """Tag-Emoji nach Direktstrahlung (Katalog ``DNI_EMOJI_STUFEN``); ``NaN``
+    faellt auf die letzte Stufe. Issue #4042."""
+    from app.metric_catalog import DNI_EMOJI_STUFEN
+
+    return next(
+        e for g, strikt, e in DNI_EMOJI_STUFEN
+        if g is None or (dni_wm2 > g if strikt else dni_wm2 >= g)
+    )
+
+
+def wetter_symbol(
+    cloud_total_pct: Optional[float],
+    precip_mm: Optional[float],
+    temp_c: Optional[float],
+) -> str:
+    """Wettersymbol des Altwegs: Niederschlag (Regen/Schnee) vor Wolken, fehlende
+    Wolken ``"?"``. Grenzen aus dem Katalog. Issue #4042."""
+    from app.metric_catalog import (
+        SYMBOL_NIEDERSCHLAG_UEBER_MM,
+        SYMBOL_REGEN,
+        SYMBOL_SCHNEE,
+        SYMBOL_SCHNEE_UNTER_C,
+        SYMBOL_WOLKEN_STUFEN,
+    )
+
+    if precip_mm is not None and precip_mm > SYMBOL_NIEDERSCHLAG_UEBER_MM:
+        if temp_c is not None and temp_c < SYMBOL_SCHNEE_UNTER_C:
+            return SYMBOL_SCHNEE
+        return SYMBOL_REGEN
+    if cloud_total_pct is None:
+        return "?"
+    return next(e for g, e in SYMBOL_WOLKEN_STUFEN
+                if g is None or cloud_total_pct < g)
+
+
 def _wolken_stufe(pct: float) -> tuple:
     """Zeile der Katalog-Skala ``WOLKEN_STUFEN`` (#3260: EINE Skala fuer
     Wolken-Symbol und ASCII-Wortstufe)."""
