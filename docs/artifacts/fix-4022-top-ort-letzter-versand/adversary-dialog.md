@@ -102,3 +102,94 @@ Keine Findings. Tests: Go ok, pytest 125 passed 1 xfailed. Mutationen M1-M3 gefa
 - fp:809f1e1cb3d1d6f8aee45b9a68e3bf911ea03c29fcb858346bbac49301fe7742  src/app/loader.py
 - fp:f62ef9a69c86f78226ce3656fe8ffdf79e191ed8dcad9745bab3361bd05599b2  src/app/models.py
 - fp:104ff8c36c261a158e289ac0c5be2d13483b1cb4c3a1fbd513c9d07b5127d31e  src/services/scheduler_dispatch_service.py
+
+### Runde 3 (nach Rebase auf origin/main, Commit 6ff8d9fb9 auf f3880f995)
+**Adversary:** Konfliktloesung geprueft. src/app/loader.py: ALTFELDER hat 11 Namen (top_ort_letzter_versand als 11.), METRIK_ALTFELDER = ("sms_threshold",) intakt, altfelder_entfernen wirkt auf beide (Ebenen-Schleife plus Metrik-Schleife), Docstring zusammengefuehrt. Tests (benannte Dateien): test_altfeld_namen_sperre, test_3277_altfelder_entfernen, test_migrate_3277_altfelder, test_compare_preset_loader, test_compare_versand_parallel, test_compare_preset_schreibsperre, test_trip_sms_channel_metric_selection gruen; Go handler/store/model ok. ABER tests/test_4023_sms_threshold_entfernen.py::test_ac1_versandstatus_rmw_verwirft_feld_alles_andere_bleibt ist ROT: TypeError, save_compare_preset_status() got multiple values for argument 'data_root' (Zeile 152 uebergibt noch das positionale top_ort "ort-a", das #4022 aus der Signatur entfernt hat). Semantischer Merge-Konflikt, den Git nicht meldet. Mutationen (je String-Ersetzung, Sicherung im Scratchpad, danach diff identisch): M-A top_ort_letzter_versand aus ALTFELDER entfernt -> 9 Tests rot (Waechter elf Namen, 3277-AC2/AC4, Migration, Versandpfad); M-B METRIK-Entfernungsschleife durch pass ersetzt -> 4 Tests rot (4023 AC1/AC3/AC4). Beide gefangen.
+**Implementierer:** offen.
+
+### Findings
+Finding F001
+Severity: HIGH
+Category: regression
+Code reference: tests/test_4023_sms_threshold_entfernen.py:152
+Description: Aufruf save_compare_preset_status(NUTZER[0], "cmp-4023", "ort-a", data_root=...) uebergibt das in #4022 entfernte Positionsargument top_ort; Test faellt mit TypeError.
+Spec requirement: Gesamtstand muss gruen sein (Definition of Done); #4023-Test darf durch #4022 nicht brechen.
+Conflict: Die Signatur in src/services/scheduler_dispatch_service.py:619 hat kein top_ort mehr; main-Testdatei wurde beim Rebase unveraendert uebernommen, ohne den Aufruf nachzuziehen.
+Remediation: Zeile 152 auf save_compare_preset_status(NUTZER[0], "cmp-4023", data_root=str(tmp_path)) aendern, dann Runde erneut.
+
+VERDICT: BROKEN
+
+Finding F001 (HIGH): tests/test_4023_sms_threshold_entfernen.py:152 ruft save_compare_preset_status mit entferntem Argument top_ort auf, Test rot. Rest der Konfliktloesung korrekt, Mutationen gefangen.
+
+## Geprüfte Dateien
+
+- sha256:a157cc8210a5b357bcc4228fbca44dec9ba0b22cf5b63c469498799e57b0a66f  frontend/src/lib/types.ts
+- sha256:7799e9b406999e4b53707281046c3dbcc77bf2b0213f093249dace235fd9b071  internal/handler/compare_preset.go
+- sha256:c17966da0e4dfcc0cfe0f3b2fc40b7bc2559bafa91f629cea5fcb6ec7726d2f9  internal/model/compare_preset.go
+- sha256:8080ecf3f81ae1072d53acb395ac495cd549d7de9dd10283c42b4094b8ad9159  internal/store/compare_preset.go
+- sha256:a8ff2a1386e4b390451270ad7520d79284b7625c32af7cf048f9ba990953dde6  src/app/loader.py
+- sha256:3b6bf3c604492780add9a7f3ce51fff5ab0d781924a31957a8dc6021896e7a8d  src/app/models.py
+- sha256:14a1bec8d61f90810487b07ba55506cdb05164d74cfb9324130012f4e3563a4d  src/services/scheduler_dispatch_service.py
+
+## Prüfbasis
+
+- base: f3880f995632901fb61c1ca29385bcb307fa628b
+- blob:b9fe30ce2fde15fddb119e8adfc4d2d08ff2cd1f  frontend/src/lib/types.ts
+- blob:ed9b4edaab763881cd370fb07297937a42255dd6  internal/handler/compare_preset.go
+- blob:39f64906fd42299474d1584cc96150febece34df  internal/model/compare_preset.go
+- blob:16f35a5a1da5a295fbe0c38e94328fa40187d273  internal/store/compare_preset.go
+- blob:7449a431145ab2678f9a340682428a0997363c3f  src/app/loader.py
+- blob:b6a47370e05f20eecdc8d9a6137fce6b053d4808  src/app/models.py
+- blob:6f64176c0729d63f5d9c697c3f5feca99f364f5f  src/services/scheduler_dispatch_service.py
+- fp:52fd9b0a7ded8df44ebf42eb224dff9ea651febe5e9830125cff524090ab3116  frontend/src/lib/types.ts
+- fp:0f118c55ae0ac250a5f4e6af6d6a7617f8cb93fc07ad33f7537f51ae65de7b86  internal/handler/compare_preset.go
+- fp:d757bf7d5ac04357a7057683e7e60a7f0f37f0f5e70b459bc0a1bc60f26515b6  internal/model/compare_preset.go
+- fp:15afcb58247097d84f32aa5e15e05392321746e65d7044cfdf39ae161b9f1b47  internal/store/compare_preset.go
+- fp:aa0b4b4c27fc0fd01678e6151f07b9eede31d8a7d06430aca83757540521c90f  src/app/loader.py
+- fp:f62ef9a69c86f78226ce3656fe8ffdf79e191ed8dcad9745bab3361bd05599b2  src/app/models.py
+- fp:104ff8c36c261a158e289ac0c5be2d13483b1cb4c3a1fbd513c9d07b5127d31e  src/services/scheduler_dispatch_service.py
+
+### Runde 4 (Nachpruefung nach d3b307a85, Basis a9aabd9f5)
+**Adversary:** F001 behoben: tests/test_4023_sms_threshold_entfernen.py:152 ruft save_compare_preset_status(NUTZER[0], "cmp-4023", data_root=...) ohne top_ort. Grep ueber src, api, tests: alle 9 Aufrufer (Produktiv src/services/scheduler_dispatch_service.py:1159 und Tests) nutzen die neue Signatur, keiner uebergibt top_ort positional. Benannte Tests (13 Dateien inkl. test_4023, Wächter, 3277, Migration, Loader, Versand parallel, Schreibsperre, Cutover, Guards, Haertung, Marker) alle gruen, rc=0 (Log docs/artifacts/fix-4022-top-ort-letzter-versand/r4-pytest.log); go test internal/model, store, handler ok. Mutationen der Runde 3 (M-A, M-B) unveraendert gueltig, da Quelltext seit Runde 3 nur im Test geaendert.
+**Implementierer:** Keine Einwaende.
+
+### Confirmations
+Confirmation: F001 behoben CONFIRMED
+Code reference: tests/test_4023_sms_threshold_entfernen.py:152
+Confirmation: Signatur ohne top_ort CONFIRMED
+Code reference: src/services/scheduler_dispatch_service.py:619
+
+VERDICT: VERIFIED
+
+Keine offenen Findings. F001 der Runde 3 behoben, keine weiteren Aufrufer mit altem Positionsargument, alle benannten Python-Tests und Go-Pakete gruen.
+
+## Geprüfte Dateien
+
+- sha256:a157cc8210a5b357bcc4228fbca44dec9ba0b22cf5b63c469498799e57b0a66f  frontend/src/lib/types.ts
+- sha256:7799e9b406999e4b53707281046c3dbcc77bf2b0213f093249dace235fd9b071  internal/handler/compare_preset.go
+- sha256:c17966da0e4dfcc0cfe0f3b2fc40b7bc2559bafa91f629cea5fcb6ec7726d2f9  internal/model/compare_preset.go
+- sha256:8080ecf3f81ae1072d53acb395ac495cd549d7de9dd10283c42b4094b8ad9159  internal/store/compare_preset.go
+- sha256:a8ff2a1386e4b390451270ad7520d79284b7625c32af7cf048f9ba990953dde6  src/app/loader.py
+- sha256:3b6bf3c604492780add9a7f3ce51fff5ab0d781924a31957a8dc6021896e7a8d  src/app/models.py
+- sha256:14a1bec8d61f90810487b07ba55506cdb05164d74cfb9324130012f4e3563a4d  src/services/scheduler_dispatch_service.py
+- sha256:7c60a0e810ce9c0c289c5b57673f484746da8bd7b4fa454e87ffe8730539ee36  tests/test_4023_sms_threshold_entfernen.py
+
+## Prüfbasis
+
+- base: a9aabd9f54482b4e1fb6907dcefb12b8e186484d
+- blob:b9fe30ce2fde15fddb119e8adfc4d2d08ff2cd1f  frontend/src/lib/types.ts
+- blob:ed9b4edaab763881cd370fb07297937a42255dd6  internal/handler/compare_preset.go
+- blob:39f64906fd42299474d1584cc96150febece34df  internal/model/compare_preset.go
+- blob:16f35a5a1da5a295fbe0c38e94328fa40187d273  internal/store/compare_preset.go
+- blob:7449a431145ab2678f9a340682428a0997363c3f  src/app/loader.py
+- blob:b6a47370e05f20eecdc8d9a6137fce6b053d4808  src/app/models.py
+- blob:6f64176c0729d63f5d9c697c3f5feca99f364f5f  src/services/scheduler_dispatch_service.py
+- blob:28105a4c3a710100eeb2cf135afd9b08a8d0b80a  tests/test_4023_sms_threshold_entfernen.py
+- fp:52fd9b0a7ded8df44ebf42eb224dff9ea651febe5e9830125cff524090ab3116  frontend/src/lib/types.ts
+- fp:0f118c55ae0ac250a5f4e6af6d6a7617f8cb93fc07ad33f7537f51ae65de7b86  internal/handler/compare_preset.go
+- fp:d757bf7d5ac04357a7057683e7e60a7f0f37f0f5e70b459bc0a1bc60f26515b6  internal/model/compare_preset.go
+- fp:15afcb58247097d84f32aa5e15e05392321746e65d7044cfdf39ae161b9f1b47  internal/store/compare_preset.go
+- fp:aa0b4b4c27fc0fd01678e6151f07b9eede31d8a7d06430aca83757540521c90f  src/app/loader.py
+- fp:f62ef9a69c86f78226ce3656fe8ffdf79e191ed8dcad9745bab3361bd05599b2  src/app/models.py
+- fp:104ff8c36c261a158e289ac0c5be2d13483b1cb4c3a1fbd513c9d07b5127d31e  src/services/scheduler_dispatch_service.py
+- fp:4f1ccaa951fe14e56745ea3e5be7cd56f9da3b72789aabf0a4d8fa90248415de  tests/test_4023_sms_threshold_entfernen.py
