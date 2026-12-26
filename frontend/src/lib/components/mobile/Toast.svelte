@@ -57,7 +57,7 @@
 				style:font-size="10px"
 				style:letter-spacing="0.1em"
 				style:text-transform="uppercase"
-				style:opacity="0.7"
+				style:opacity="0.85"
 				style:margin-bottom="2px"
 			>{hint}</div>
 		{/if}

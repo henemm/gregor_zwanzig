@@ -2,7 +2,7 @@
 entity_id: fix_2901_hell_warn_kontrast
 type: fast
 created: 2026-12-18
-status: draft
+status: implemented
 workflow: fix-2901-hell-warn-kontrast
 supersedes: []
 ---

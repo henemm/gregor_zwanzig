@@ -268,7 +268,7 @@
 test at src/lib/__tests__/pill_toene_kontrast.test.ts:138:4
 ✖ warn|flaeche (hell) (0.744959ms)
   AssertionError [ERR_ASSERTION]: warn|flaeche (hell) auf --g-paper: var(--g-warn-deep) auf rgba(192,138,26,0.12) = 4.46:1 < 4.5
-      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/pill_toene_kontrast.test.ts:147:13)
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/pill_toene_kontrast.test.ts:147:13)
       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
       at Test.run (node:internal/test_runner/test:1447:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
@@ -286,7 +286,7 @@ test at src/lib/__tests__/pill_toene_kontrast.test.ts:138:4
 test at src/lib/__tests__/toast_avatar_kontrast.test.ts:104:4
 ✖ Toast warn (hell) (0.40325ms)
   AssertionError [ERR_ASSERTION]: Toast warn (hell): var(--g-on-accent) auf var(--g-warning) = 3.05:1 < 4.5
-      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:112:12)
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:112:12)
       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
       at Test.run (node:internal/test_runner/test:1447:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
@@ -346,7 +346,7 @@ test at src/lib/__tests__/toast_avatar_kontrast.test.ts:137:3
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:142:11)
+      at TestContext.<anonymous> (file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-2901/frontend/src/lib/__tests__/toast_avatar_kontrast.test.ts:142:11)
       at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
       at Test.run (node:internal/test_runner/test:1447:25)
       at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)

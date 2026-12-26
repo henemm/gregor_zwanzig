@@ -93,11 +93,28 @@ for (const m of mapBlock.matchAll(/([a-z]+)\s*:\s*\{\s*bg\s*:\s*'([^']+)'\s*,\s*
 }
 const KINDS = ['info', 'success', 'warn', 'error'];
 
+// Hinweiszeile (`hint`, 10px): erbt die Toast-Schrift, traegt aber eine eigene Deckkraft. Gemessen
+// wird die ueber die Flaeche gemischte Farbe. Ohne opacity am Hinweis-div gilt 1.
+const HINWEIS_TAG = TOAST.match(/\{#if hint\}\s*(<div\b[^>]*>)\s*\{hint\}\s*<\/div>/)?.[1] ?? null;
+const HINWEIS_OPACITY = HINWEIS_TAG?.match(/opacity\s*[=:]\s*["{]?\s*([^"};\s]+)/)?.[1] ?? '1';
+const HINWEIS_DECKKRAFT = HINWEIS_TAG && /^(\d+(\.\d+)?|\.\d+)$/.test(HINWEIS_OPACITY) ? +HINWEIS_OPACITY : NaN;
+
+/** Deckende Schrift mit Deckkraft `a` ueber deckender Flaeche (sRGB-Mischung wie im Browser). */
+const gemischt = (vorne: Rgba, hinten: Rgba, a: number): Rgba =>
+	[0, 1, 2].map((i) => vorne[i] * a + hinten[i] * (1 - a)).concat(1) as Rgba;
+
 describe('#2901 AC-2/AC-4: Toast-Schrift auf jeder Toast-Flaeche >= 4,5:1 (hell und dunkel)', () => {
 	test('Messaufbau: alle vier kinds in der Toast-Map gefunden', () => {
 		for (const k of KINDS) {
 			assert.ok(TOAST_MAP.has(k), `kind ${k} nicht in Toast.svelte-map gefunden: ${[...TOAST_MAP.keys()].join(', ')}`);
 		}
+	});
+	test('Messaufbau: Hinweiszeile und ihre Deckkraft in Toast.svelte gefunden', () => {
+		assert.ok(HINWEIS_TAG, 'Hinweis-div ({#if hint}) in Toast.svelte nicht gefunden');
+		assert.ok(
+			HINWEIS_DECKKRAFT >= 0 && HINWEIS_DECKKRAFT <= 1,
+			`Deckkraft der Hinweiszeile nicht auswertbar: ${HINWEIS_OPACITY}`
+		);
 	});
 	for (const kind of KINDS) {
 		for (const modus of MODI) {
@@ -110,6 +127,17 @@ describe('#2901 AC-2/AC-4: Toast-Schrift auf jeder Toast-Flaeche >= 4,5:1 (hell 
 				assert.equal(flaeche[3], 1, `Toast ${kind}: Flaeche nicht deckend (${t!.bg})`);
 				const k = kontrast(schrift, flaeche);
 				assert.ok(k >= MIN, `Toast ${kind} (${modus}): ${t!.fg} auf ${t!.bg} = ${k.toFixed(2)}:1 < ${MIN}`);
+			});
+			test(`Toast ${kind} (${modus}): Hinweiszeile mit ihrer Deckkraft`, () => {
+				const t = TOAST_MAP.get(kind);
+				assert.ok(t, `kind ${kind} fehlt`);
+				assert.ok(HINWEIS_DECKKRAFT >= 0 && HINWEIS_DECKKRAFT <= 1, 'Messaufbau: Deckkraft der Hinweiszeile fehlt');
+				const flaeche = farbe(t!.bg, modus);
+				const k = kontrast(gemischt(farbe(t!.fg, modus), flaeche, HINWEIS_DECKKRAFT), flaeche);
+				assert.ok(
+					k >= MIN,
+					`Toast ${kind} (${modus}) Hinweis: ${t!.fg} mit Deckkraft ${HINWEIS_DECKKRAFT} auf ${t!.bg} = ${k.toFixed(2)}:1 < ${MIN}`
+				);
 			});
 		}
 	}
