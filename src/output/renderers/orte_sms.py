@@ -30,7 +30,7 @@ from app.metric_catalog import (
     SMS_MULTI_SYMBOLS_BY_METRIC, SMS_SYMBOL_BY_METRIC,
 )
 from app.user import LocationResult
-from output.metric_format import thunder_label_value
+from output.metric_format import stundenwert_zaehlt, thunder_label_value
 from output.renderers.alert.official_alerts import official_alerts_to_sms_entries
 from output.renderers.email.compare_html import _daily_summary, _metric_value, loc_hail_flag
 from output.renderers.sms_trip import (
@@ -54,14 +54,19 @@ _TAGESWERT_RID: dict[str, str] = {
     "NS24+": "snow_new_cm", "SL": "snowfall_limit",
 }
 
-#: Stundenproben nur ``> 0``, je Stunde der Hoechstwert (Trip: Klasse (a)).
-_PROBEN_POSITIV: tuple[tuple[str, str, str], ...] = (
-    ("R", "precip_1h_mm", "rain_hourly"), ("PR", "pop_pct", "pop_hourly"),
-    ("W", "wind10m_kmh", "wind_hourly"), ("G", "gust_kmh", "gust_hourly"),
-    ("HU", "humidity_pct", "humidity_hourly"), ("DP", "dewpoint_c", "dewpoint_hourly"),
-    ("CP", "cape_jkg", "cape_hourly"), ("UV", "uv_index", "uv_hourly"),
-    ("CT", "cloud_total_pct", "cloud_total_hourly"), ("CL", "cloud_low_pct", "cloud_low_hourly"),
-    ("CM", "cloud_mid_pct", "cloud_mid_hourly"), ("CH", "cloud_high_pct", "cloud_high_hourly"),
+#: Stundenproben, je Stunde der Hoechstwert (Trip: Klasse (a)); vierte Spalte
+#: ist die Katalog-Kennung fuer ``stundenwert_zaehlt`` (#4040).
+_PROBEN_POSITIV: tuple[tuple[str, str, str, str], ...] = (
+    ("R", "precip_1h_mm", "rain_hourly", "precipitation"),
+    ("PR", "pop_pct", "pop_hourly", "rain_probability"),
+    ("W", "wind10m_kmh", "wind_hourly", "wind"), ("G", "gust_kmh", "gust_hourly", "gust"),
+    ("HU", "humidity_pct", "humidity_hourly", "humidity"),
+    ("DP", "dewpoint_c", "dewpoint_hourly", "dewpoint"),
+    ("CP", "cape_jkg", "cape_hourly", "cape"), ("UV", "uv_index", "uv_hourly", "uv_index"),
+    ("CT", "cloud_total_pct", "cloud_total_hourly", "cloud_total"),
+    ("CL", "cloud_low_pct", "cloud_low_hourly", "cloud_low"),
+    ("CM", "cloud_mid_pct", "cloud_mid_hourly", "cloud_mid"),
+    ("CH", "cloud_high_pct", "cloud_high_hourly", "cloud_high"),
 )
 #: Tiefstwert-Proben ohne Filter, je Stunde der Tiefstwert (Trip: Klasse (b)).
 _PROBEN_TIEFST: tuple[tuple[str, str, str], ...] = (
@@ -71,7 +76,8 @@ _PROBEN_TIEFST: tuple[tuple[str, str, str], ...] = (
 )
 #: Kuerzel mit Stundenquelle -> Feld (fuer "kein Wert" = alle Stunden ``None``).
 _STUNDENFELD: dict[str, str] = {
-    **{sym: feld for sym, feld, _ziel in _PROBEN_POSITIV + _PROBEN_TIEFST},
+    **{sym: feld for sym, feld, _ziel, _kennung in _PROBEN_POSITIV},
+    **{sym: feld for sym, feld, _ziel in _PROBEN_TIEFST},
     "TH:": "thunder_level", "WD:": "wind_direction_deg",
 }
 _LISTEN_KATEGORIEN = ("forecast", "wintersport")
@@ -115,11 +121,14 @@ def orte_metric_specs(
 # Forecast je Ort
 # ---------------------------------------------------------------------------
 
-def _je_stunde(paare, *, nur_positiv: bool, tiefst: bool) -> tuple[HourlyValue, ...]:
-    """Stundenproben, je Ortszeit-Stunde der Hoechst- bzw. Tiefstwert."""
+def _je_stunde(paare, *, kennung: Optional[str], tiefst: bool) -> tuple[HourlyValue, ...]:
+    """Stundenproben, je Ortszeit-Stunde der Hoechst- bzw. Tiefstwert.
+
+    ``kennung`` (Katalog) waehlt die Zaehl-Regel ``stundenwert_zaehlt``;
+    ``None`` = ohne Filter (nur ``None``-Werte fallen weg)."""
     best: dict[int, float] = {}
     for stunde, wert in paare:
-        if wert is None or (nur_positiv and wert <= 0):
+        if wert is None or (kennung is not None and not stundenwert_zaehlt(kennung, wert)):
             continue
         wert = float(wert)
         if stunde not in best or (wert < best[stunde] if tiefst else wert > best[stunde]):
@@ -138,18 +147,18 @@ def _extrem_stunden(punkte: list, feld: str) -> tuple[Optional[int], Optional[in
 def _stundenreihen(punkte: list) -> dict:
     """Stundenfelder der ``DailyForecast`` (Trip: ``_segments_to_normalized_forecast``)."""
     reihen = {ziel: _je_stunde([(h, getattr(p, feld, None)) for h, p in punkte],
-                               nur_positiv=True, tiefst=False)
-              for _sym, feld, ziel in _PROBEN_POSITIV}
+                               kennung=kennung, tiefst=False)
+              for _sym, feld, ziel, kennung in _PROBEN_POSITIV}
     reihen.update({ziel: _je_stunde([(h, getattr(p, feld, None)) for h, p in punkte],
-                                    nur_positiv=False, tiefst=True)
+                                    kennung=None, tiefst=True)
                    for _sym, feld, ziel in _PROBEN_TIEFST})
     # Issue #2799 S7b2d1: eigene Zeile, nicht ``_PROBEN_TIEFST`` (Werte <= 0
     # heissen "kein Wert", ``?``-Logik bleibt); liest nur ``builder._sl_tagesgrenze``.
     reihen["snowfall_limit_hourly"] = _je_stunde(
-        [(h, p.snowfall_limit_m) for h, p in punkte], nur_positiv=True, tiefst=True)
+        [(h, p.snowfall_limit_m) for h, p in punkte], kennung="snowfall_limit", tiefst=True)
     reihen["thunder_hourly"] = _je_stunde(
         [(h, float(thunder_label_value(p.thunder_level))) for h, p in punkte
-         if p.thunder_level is not None], nur_positiv=True, tiefst=False)
+         if p.thunder_level is not None], kennung="thunder", tiefst=False)
     reihen["wind_direction_sector"] = _dominant_wind_sector([
         (h, float(p.wind_direction_deg), float(p.wind10m_kmh or 0.0))
         for h, p in punkte if p.wind_direction_deg is not None])

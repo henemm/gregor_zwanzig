@@ -654,6 +654,36 @@ def stundenwert_zaehlt(metric_id: object, wert: object) -> bool:
     return True
 
 
+def anzeige_zaehlt(metric_id: object, wert: object) -> bool:
+    """Erscheint die Zeile einer Groesse (Trip-Adapter)?
+
+    ``None`` nie; Groessen in ``ANZEIGE_NUR_UEBER_NULL`` (Katalog) nur ueber
+    null; alle anderen mit jedem Wert. Issue #4040.
+    """
+    from app.metric_catalog import ANZEIGE_NUR_UEBER_NULL
+
+    if wert is None:
+        return False
+    if metric_id in ANZEIGE_NUR_UEBER_NULL:
+        return wert > 0
+    return True
+
+
+def spitze_zaehlt(wert: object) -> bool:
+    """Zaehlt der Spitzenwert eines Stunden-Tokens? ``None`` nie, sonst nur
+    ueber null (kennungsfrei: die Token-Aufrufer kennen nur Symbole). #4040."""
+    if wert is None:
+        return False
+    return wert > 0
+
+
+def stufe_ab_gelb(stufe: object) -> bool:
+    """Ist die Ampelstufe Gelb oder schlechter? (``app.ampel``). #4040."""
+    from app.ampel import _GELB_ODER_SCHLECHTER
+
+    return stufe in _GELB_ODER_SCHLECHTER
+
+
 
 
 # THUNDER_LABEL_DE liegt seit #2176 in `app/thunder_scale.py` (Domaenenschicht)
