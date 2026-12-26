@@ -113,7 +113,9 @@ Falls AROME HD `direct_normal_irradiance` oder `is_day` nicht liefert, bleiben d
 
 ### Zentrale Emoji-Funktion
 
-Alle Konstanten und Funktionen auf Modul-Level in `src/services/weather_metrics.py`:
+Stand 2026-12-26 (#4042): Die Nacht-, Tag- und Symbol-Grenzen (`NACHT_EMOJI_STUFEN`, `DNI_EMOJI_STUFEN`, `SYMBOL_WOLKEN_STUFEN`, `SYMBOL_NIEDERSCHLAG_UEBER_MM`, `SYMBOL_SCHNEE_UNTER_C`) stehen im Katalog `src/app/metric_catalog.py`; die Verarbeitung (`nacht_emoji`, `dni_emoji`, `wetter_symbol`) liegt in `src/output/metric_format.py`. `weather_metrics.py` ruft nur noch diese Funktionen auf, die `_DNI_*`-Konstanten gibt es nicht mehr. Der Code-Block unten zeigt den Stand vor #4042.
+
+Alle Konstanten und Funktionen auf Modul-Level in `src/services/weather_metrics.py` (Stand vor #4042):
 
 ```python
 # --- Schwellenwerte ---
@@ -361,3 +363,4 @@ Wetter: 🌫️ Nebel | 🌦️ Schauer | 🌧️ Regen | 🌨️ Schneeregen | 
 - 2026-02-18: Initial spec created
 - 2026-02-18: v1.0 — Fog-Codes (45,48) hinzugefuegt, Entscheidungsbaum praezisiert,
   Fallback-Szenarien dokumentiert, Aggregation in compute_basis_metrics/aggregate_stage spezifiziert
+- 2026-12-26: #4042 — Nacht-/Tag-/Symbolgrenzen in den Katalog (`metric_catalog.py`) verlegt, Verarbeitung in `metric_format.py`; Verhalten unverändert. Code-Block oben zeigt den Stand vor #4042.
