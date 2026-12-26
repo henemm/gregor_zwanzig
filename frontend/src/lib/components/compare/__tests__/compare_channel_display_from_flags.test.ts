@@ -63,7 +63,6 @@ function makePreset(overrides: Partial<ComparePreset> = {}): ComparePreset {
 		forecast_hours: 48,
 		empfaenger: [],
 		letzter_versand: undefined,
-		top_ort_letzter_versand: null,
 		created_at: '2026-07-01T00:00:00Z',
 		display_config: {},
 		...overrides

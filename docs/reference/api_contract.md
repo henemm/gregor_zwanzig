@@ -2909,7 +2909,6 @@ type ComparePreset struct {
     ForecastHours        int                    `json:"forecast_hours"`                        // @deprecated Issue #1268: nicht mehr vom Dispatch gelesen; bleibt in der Persistenz zur Bestandssicherung. Der Dispatch verwendet fest 96 h (Issue #1305, zuvor 48 h). Legacy-Erklärung: 24 | 48 | 72 — Vorhersage-Horizont für Compare-Versand (Issue #764, default 48)
     Empfaenger           []string               `json:"empfaenger"`                            // @deprecated Issue #1452 (2026-08-02): inert für den Versand — bleibt persistiert (Read-Modify-Write-Pflicht, Bestandsschutz), wird aber weder von den drei Alert-Services noch vom regulären Compare-Dispatch mehr gelesen. Einzige Empfänger-Quelle ist seither `Settings().with_user_profile(user_id)` (`mail_to`/`telegram_chat_id`/`sms_to`), analog `trip_alert.py:125`.
     LetzterVersand       *time.Time             `json:"letzter_versand,omitempty"`             // last send timestamp (server-managed)
-    TopOrtLetzterVersand *string                `json:"top_ort_letzter_versand,omitempty"`     // erster Ort des letzten Versands, kein Ranking (server-managed)
     DisplayConfig        map[string]interface{} `json:"display_config,omitempty"`              // opaque config (active_metrics, ampel, placements, …; Altfelder ohne Wirkung: ideal_ranges, metric_alert_levels)
     HourlyEnabled        *bool                  `json:"hourly_enabled,omitempty"`              // Issue #1107, Pointer-Muster analog OfficialAlertsEnabled (#1040): nil/true = Stundenverlauf-Sektion sichtbar (Default), false = komplett weggelassen (Mail behält Übersichtstabelle). Bedient im Reiter Wetter, Schalter unter der Tabelle „Was steht wo“ (ADR-0124).
     MorningEnabled       *bool                  `json:"morning_enabled,omitempty"`             // Issue #1232 Scheibe 2a: Zwei-Slot-Zeitplan analog Trip. nil = Altdaten vor Migration (Load-Migration setzt echten Wert), sonst true/false
@@ -3075,10 +3074,10 @@ oder `archived_at` gesetzt); zusätzlich `end_date` gesetzt und `< heute`.
 
 - **User Isolation:** Every preset belongs to one user (read from Auth-Context). No user can see/modify another user's presets.
 - **Entitäts-ID-Guard (Issue #2140 S2):** Der Pfad-Parameter `{id}` bei `PUT`/`DELETE` durchläuft vor jedem Store-Zugriff `store.ValidEntityID` (Pfadsegment-Prüfung gegen Traversal, keine Zeichen-Whitelist — Umlaute in Presets sind ohnehin serverseitig generiert und damit unbetroffen). Fehltreffer liefern den oben stehenden generischen `400 validation_error`.
-- **Server-Managed Fields:** On CREATE, `id` is auto-generated (`cp-{hex}`) and `user_id` is set from context. On UPDATE, `user_id` and `created_at` are never overwritten from request body. `letzter_versand`, `top_ort_letzter_versand`, and `previous_schedule` are server-managed (not client-writable).
+- **Server-Managed Fields:** On CREATE, `id` is auto-generated (`cp-{hex}`) and `user_id` is set from context. On UPDATE, `user_id` and `created_at` are never overwritten from request body. `letzter_versand` and `previous_schedule` are server-managed (not client-writable). `top_ort_letzter_versand` ist seit #4022 entfernt: kein Modellfeld mehr, ein Client-Wert wird verworfen, ein Altwert in der Datei bleibt vom Go-Pfad unberührt und wird beim Python-Speichern bzw. im Datenlauf `scripts/migrate_3277_altfelder.py` entfernt (`app.loader.ALTFELDER`).
 - **forecast_hours (Issue #764, @deprecated #1268):** Vorhersage-Horizont — Legacy-Erklärung: (24|48|72 Stunden) wurde beim Orts-Vergleich-Versand verwendet. **Seit Issue #1268:** Das Feld ist deprecated und wird vom Dispatch nicht mehr gelesen. Der Versand verwendet fest 96 h (Issue #1305, zuvor 48 h — geteilte Konstante `COMPARE_FORECAST_HOURS` in `src/services/comparison_engine.py`). Beim Bearbeiten wird der Wert aus dem Preset nicht mehr hydratisiert und nicht mehr in den Request-Body geschrieben. Die Go-API akzeptiert den Wert bei PUT zum Bestandsschutz (RMW-Spread), schreibt ihn aber nicht selbst. Neue Presets erhalten 0 (Go Zero-Value, keine Editor-Eingabe). Bekannte Limitation #1280 (s. Spec #1268): Versandzeit-Genauigkeit (Minuten vs. Stunden) sichtbar geworden; **PO-Entscheid liegt vor** (2026-07-16: Eingabe auf volle Stunden begrenzen), Umsetzung in #1280.
 - **display_config (Issue #680):** Opaque JSON object stored as `map[string]interface{}` (no server-side schema validation). Contains `active_metrics` (persisted Metrik-Auswahl), `ampel`, `placements`, das wirkungslose Altfeld `ideal_ranges` (ADR-0106), und zukünftig `output_layout` + `schedule_config`. Round-Trip beim Update: Server gibt `display_config` unverändert zurück, Frontend reicht nur geänderte Felder. Bestandsfelder erhalten sich automatisch (RMW-Semantik). **Fix #1191:** `CompareAlertService._build_eval_config` reicht `display_config` seither auch in die Δ-Alarm-Auswertung durch (vorher immer `None`, wodurch der #961-Deaktivierungs-Filter für Compare-Presets wirkungslos blieb — analog zum Trip-Pfad in `trip_alert.py`). Migrations-Skript `scripts/migrate_1191_compare_active_metrics.py` setzt auf Bestands-Presets ohne `active_metrics` einmalig den vollen Metrik-Satz (bewahrt „alles feuert", jetzt explizit + abschaltbar).
-- **POST /api/compare/presets/{id}/send:** Alt-Route für den sofortigen Versand eines Orte-Abos (Issue #627), unabhängig von `schedule`. Seit #2280 gleiche Antwortform und Fehler wie `POST /api/briefings/{id}/send` (Section 10.1); die früheren Antwortfelder `winner` und `empfaenger_count` sind entfallen. Empfänger sind die konfigurierten Kanäle des Nutzers (seit #1452 nicht `empfaenger`). Schreibt `letzter_versand` und `top_ort_letzter_versand` (erster Ort, kein Ranking). Details: Section 18.
+- **POST /api/compare/presets/{id}/send:** Alt-Route für den sofortigen Versand eines Orte-Abos (Issue #627), unabhängig von `schedule`. Seit #2280 gleiche Antwortform und Fehler wie `POST /api/briefings/{id}/send` (Section 10.1); die früheren Antwortfelder `winner` und `empfaenger_count` sind entfallen. Empfänger sind die konfigurierten Kanäle des Nutzers (seit #1452 nicht `empfaenger`). Schreibt `letzter_versand`. Details: Section 18.
 - **previous_schedule Field (Issue #631):** When a preset is paused (`schedule='manual'`), the frontend sets `previous_schedule` to the prior schedule value (`"daily"` or `"weekly"`). On reactivation, `schedule` is restored from `previous_schedule`. This field is preserved across reloads (backend-persistent); altdata without this field remain unaffected (omitempty). **Seit Issue #2282 (Scheibe S1)** gibt es einen zweiten, serverseitigen Schreibpfad mit identischer Regel (leer → `"daily"`): `resume_compare_preset()` (`src/services/scheduler_dispatch_service.py`), ausgelöst durch den Inbound-Befehl `WEITER` an einem per Nachricht pausierten Ortsvergleich (Telegram/Premium-SMS/E-Mail). Beide Pfade schreiben dieselbe Datei nach demselben Muster, kein Konflikt.
 - **LocationIDs Validation:** Backend does not validate that referenced location IDs exist in `data/users/{userID}/locations.json`. Invalid IDs cause errors only during send.
 - **official_warnings (Issue #1258):** Identische Semantik wie beim Trip — s. Section 10.5 „official_warnings (Issue #1258)" für Feld-Format, Legacy-Fallback (`official_alert_triggers_enabled`), Migration und PUT-RMW-Verhalten (inkl. Feld-Level-Preserve von `sources`).
@@ -3291,7 +3290,6 @@ Das neue `ComparePreset`-Datenmodell für Auto-Briefings (Orts-Vergleiche) mit C
   "hour_to": 8,
   "empfaenger": ["alice@example.com", "bob@example.com"],
   "letzter_versand": "2026-05-29T07:00:00Z",
-  "top_ort_letzter_versand": "Andermatt",
   "created_at": "2026-05-20T14:30:00Z"
 }
 ```
@@ -3310,7 +3308,6 @@ Das neue `ComparePreset`-Datenmodell für Auto-Briefings (Orts-Vergleiche) mit C
 | hour_to | integer | @deprecated Issue #1268: nicht mehr vom Versand gelesen; der Versand rechnet fest über den ganzen Tag (0–23). Bleibt in Bestandsdaten zur Bestandssicherung. |
 | empfaenger | string[] | @deprecated Issue #1452: ignoriert, ohne Validierung round-getrippt (seit #2161); Empfaenger kommen aus dem Nutzerprofil |
 | letzter_versand | datetime \| null | ISO-8601 UTC des letzten Versands |
-| top_ort_letzter_versand | string \| null | Name des ersten Orts beim letzten Versand (kein Ranking, ADR-0107 Nr. 3) |
 | created_at | datetime | Erstellungszeitpunkt (ISO-8601 UTC) |
 
 ### Endpoints
@@ -3363,7 +3360,7 @@ betroffenen Vergleich als `failed`. Fällige Presets: Morgen-Slot → Compare En
 Abend-Slot → `target_date=morgen`. Guards vor Versand: siehe `compare_alert_guard.is_silenced()`
 (Issue #1467 S2 AG6: `paused_at` gesetzt, `schedule=="manual"`, oder `archived_at` gesetzt);
 zusätzlich `end_date` gesetzt und in der Vergangenheit. Rendert/sendet E-Mails,
-aktualisiert `letzter_versand` und `top_ort_letzter_versand`.
+aktualisiert `letzter_versand`.
 
 **Query Parameters:**
 
@@ -3414,7 +3411,7 @@ Bei mindestens einem fehlgeschlagenen fälligen Preset (seit Issue #1290, identi
    - Call Compare Engine with `target_date` (s. o.), `forecast_hours=COMPARE_FORECAST_HOURS` (feste geteilte Konstante, 96 h — Issue #1305, zuvor 48 h seit #1268; `preset["forecast_hours"]` wird nicht gelesen), `hour_from`, `hour_to`, `activity_profile`
    - Render Compare-Email template
    - Send via Resend to `settings.mail_to` (**seit Issue #1452, 2026-08-02:** ausschließlich die Konto-Settings des Users; `preset["empfaenger"]` wird nicht mehr gelesen — fehlt `mail_to`, wird das Preset mit `ValueError` übersprungen, s. `error_count`/Notes)
-   - Call `_save_preset_status(user_id, preset_id, top_ort)` to update JSON
+   - Call `save_compare_preset_status(user_id, preset_id)` to update `letzter_versand` (#4022: kein `top_ort` mehr)
    - On any error: log warning, increment `error_count`, continue (no job abort)
 5. Go scheduler (Cron `0 * * * *`, stündlich statt vormals einmal täglich 06:00 UTC) pingt den BetterStack Heartbeat (`GZ_HEARTBEAT_COMPARE_PRESETS` / Go `HeartbeatComparePresets`). Seit **Issue #1346** ist dieser Ping in `briefingDispatch()` **konsolidiert** und deckt den gesamten stündlichen Briefing-Versand ab: er feuert nur, wenn im selben Tick **beide** Teil-Jobs erfolgreich sind — `compare_presets_daily` (`error_count == 0`) **und** `trip_reports_hourly` (Status `ok`). Ein Trip-Briefing-Totalausfall unterdrückt den Ping (früher verdeckt) und löst zusätzlich einen edge-getriggerten MQ-Alarm an `infra` aus. **Seit Issue #1912 fallen beide Wirkungen auseinander:** Läuft der Aufruf lediglich in den Client-**Timeout**, ist der Job-Status `partial` — der Heartbeat-Ping unterbleibt (er verlangt `ok`), der MQ-Alarm aber **nicht** mehr, weil ein Timeout kein Ausfallbeweis ist. Die Ausfallerkennung trägt in diesem Fall allein der ausbleibende BetterStack-Heartbeat; ein echter Ausfall wird dadurch nach dessen `period`/`grace` gemeldet statt sofort. Der sofortige MQ-Alarm bleibt echten Fehlerantworten vorbehalten (HTTP 5xx, `failed > 0`, Verbindung verweigert).
 
@@ -3428,7 +3425,7 @@ Bei mindestens einem fehlgeschlagenen fälligen Preset (seit Issue #1290, identi
 
 **Side Effects:**
 
-- `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) per-Datei-RMW via `save_compare_preset_status` updated with `letzter_versand` (ISO-datetime UTC) and `top_ort_letzter_versand` (string or null) for each successfully sent preset (unbekannte Felder bleiben erhalten; Issue #1250 S7b — Legacy `compare_presets.json` wird nicht mehr geschrieben)
+- `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) per-Datei-RMW via `save_compare_preset_status` updated with `letzter_versand` (ISO-datetime UTC) for each successfully sent preset; ein Altfeld `top_ort_letzter_versand` wird dabei verworfen (#4022) (unbekannte Felder bleiben erhalten; Issue #1250 S7b — Legacy `compare_presets.json` wird nicht mehr geschrieben)
 - Email sent to `settings.mail_to` (seit Issue #1452, 2026-08-02 — nicht mehr `preset["empfaenger"]`)
 - Log entries on WARNING for each failed preset
 
@@ -3453,9 +3450,9 @@ Antwortform, Fehlervokabular, Sende-Lock und Kanalwahl sind deshalb **genau die 
 **Entfallen:** die früheren Antwortfelder `winner` und `empfaenger_count` (abgelöst durch
 Section 10.1, #2280) und jede Rangfolge der Orte (ADR-0107 Nr. 3, kein Ranking).
 
-**Seiteneffekte:** `letzter_versand` (ISO-Zeitpunkt UTC) und `top_ort_letzter_versand` (Name des
-ersten Orts des Versands, kein Ranking; `scheduler_dispatch_service.py`) werden per
-Read-Modify-Write in `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) geschrieben;
+**Seiteneffekte:** `letzter_versand` (ISO-Zeitpunkt UTC; `scheduler_dispatch_service.py`) wird per
+Read-Modify-Write in `data/users/{user_id}/briefings/{id}.json` (kind=vergleich) geschrieben
+(das Altfeld `top_ort_letzter_versand` entfällt seit #4022 und wird dabei verworfen);
 `schedule` bleibt unberührt, pausierte Abos lassen sich trotzdem sofort senden. Empfänger sind
 die konfigurierten Kanäle des angemeldeten Nutzers (seit #1452 nicht mehr `preset["empfaenger"]`).
 
@@ -5415,6 +5412,7 @@ Ablage: `GZ_DATA_DIR/mcp/clients.json` (DCR-Clients) und `GZ_DATA_DIR/mcp/tokens
 
 ## Changelog
 
+- 2026-12-26: Issue #4022 (Spec `docs/specs/fast/fix-4022-top-ort-letzter-versand.md`, Epic #3260 Schritt 6) — Orte-Abo: das gespeicherte Feld `top_ort_letzter_versand` ist entfernt (geschrieben, nie gelesen). Der Versand schreibt nur noch `letzter_versand`; Python-Speichern verwirft das Feld (11. Eintrag in `app.loader.ALTFELDER`), der Datenlauf `scripts/migrate_3277_altfelder.py` bereinigt den Bestand; Go-Modell und Frontend-Typ tragen es nicht mehr, ein Client-Wert wird verworfen. Kanal-Ausgaben unverändert.
 - 2026-12-26: Issue #3902 (Spec `docs/specs/fast/orte_nullwerte.md`) — Fehlende Werte sind „ohne Wert“, nie 0: `sunny_hours` ist `None`, wenn keine Stunde DNI oder Bewölkung trägt; `snow_new_cm` im Orte-Vergleich ist `None`, wenn kein Neuschneewert kommt. `freezing_level_m` als Segment-Tageswert ist der Tiefstwert (MIN) statt des Mittels. Keine Feld- oder Schlüsseländerung; die Werte ändern sich nur dort, wo vorher 0 bzw. Mittel stand.
 - 2026-12-25: Issue #2875 (Spec `docs/specs/fast/alarm-vorschau-ampelfelder.md`) — Alarm-Vorschau (`POST /api/trips/{id}/alert-preview`, `POST /api/briefings/{id}/alert-preview`, beide `kind`) nimmt in `changes[]` additiv die optionalen Felder `art`, `stufe_von`, `stufe_bis` an und reicht sie an das Änderungsobjekt durch: Ampel-Satz und SMS-Farbpaar wie im Versand. Ohne die Felder byte-gleich wie bisher. Ungültige Angaben ⇒ `422 ampel_feld_ungueltig` in Kontosprache. Section 22.5.
 - 2026-12-25: Issue #3963 (nur Doku) — Vertrag auf den Stand von „Einstellungen neu“ gebracht (ADR-0106, 0109, 0124): Reiter Wetter und Zustellung statt Alarme/Wertebereiche/Versand/Wetter-Metriken; `corridors`, `ideal_ranges`, `metric_alert_levels`, `sms_threshold`, `alert_enabled` und `alert_threshold` als gespeicherte Altfelder ohne Wirkung benannt. Keine Schnittstellenänderung.

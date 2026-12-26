@@ -56,8 +56,7 @@ const SERVER_VERWALTET = [
 	'paused_at',
 	'archived_at',
 	'kind',
-	'letzter_versand',
-	'top_ort_letzter_versand'
+	'letzter_versand'
 ];
 
 function istObjekt(v: unknown): v is Record<string, unknown> {

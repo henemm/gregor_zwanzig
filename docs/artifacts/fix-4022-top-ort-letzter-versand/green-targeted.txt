@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.6.0
+rootdir: /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4022-top-ort-letzter-versand
+configfile: pyproject.toml
+plugins: socket-0.8.0, xdist-3.8.0, timeout-2.4.0, anyio-4.14.2
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 239 items
+
+tests/tdd/test_3277_altfelder_entfernen.py ............................. [ 12%]
+                                                                         [ 12%]
+tests/tdd/test_3818_doku_abgeloeste_regeln.py .......................... [ 23%]
+...                                                                      [ 24%]
+tests/tdd/test_compare_preset_loader.py ..............                   [ 30%]
+tests/tdd/test_compare_preset_schreibsperre.py ........                  [ 33%]
+tests/tdd/test_erstes_planmaessiges_briefing_marker.py ................. [ 40%]
+.                                                                        [ 41%]
+tests/tdd/test_feat_3260_s2b2_orte_mail_nachholen.py .................   [ 48%]
+tests/tdd/test_haertung_testluecken.py ...............                   [ 54%]
+tests/tdd/test_issue_461_compare_preset_dispatch.py ..........           [ 58%]
+tests/tdd/test_migrate_3277_altfelder.py .................               [ 65%]
+tests/tdd/test_telegram_style_config_roundtrip.py ...                    [ 66%]
+tests/test_altfeld_namen_sperre.py ........................              [ 76%]
+tests/test_compare_vergleich_cutover.py ..x...                           [ 79%]
+tests/unit/test_compare_versand_parallel.py .......                      [ 82%]
+tests/unit/test_entity_id_path_guard.py ......                           [ 84%]
+tests/unit/test_user_dir_guard_zwei_nutzer.py .......................... [ 95%]
+..........                                                               [100%]
+
+======================= 238 passed, 1 xfailed in 53.49s ========================

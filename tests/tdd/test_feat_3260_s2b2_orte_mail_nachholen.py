@@ -153,7 +153,7 @@ def test_ac3_mail_nachholen_ohne_anker_alarm_warnungs_oder_status_wirkung(aus, m
     assert (zeitstempel.read_text() if zeitstempel.exists() else None) == zeitstempel_vorher
     assert not (get_data_dir(uid) / "first_briefing.json").exists(), "first_briefing (AC-3)"
     nachher = preset_laden(uid, pid)
-    for feld in ("letzter_versand", "top_ort_letzter_versand"):
+    for feld in ("letzter_versand",):
         assert nachher.get(feld) == preset_vorher.get(feld), f"Preset-Status {feld} (AC-3)"
 
 

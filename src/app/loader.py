@@ -134,7 +134,8 @@ def _clamped_day_window(
 
 
 #: Issue #3277 (Spec feat_3277 Schritt 1, ADR-0124 Nr. 6/8): die zehn
-#: wirkungslosen Altfelder. Die Tabelle ``placements`` ist die einzige Quelle;
+#: wirkungslosen Altfelder, dazu seit #4022 ``top_ort_letzter_versand``
+#: (geschrieben, nie gelesen). Die Tabelle ``placements`` ist die einzige Quelle;
 #: Speichern ueber Python verwirft diese Namen aktiv (oberste Ebene,
 #: ``display_config``, ``report_config``), alle anderen Schluessel bleiben per
 #: Merge erhalten (ADR-0101). Einzige Stelle im Backend, die die Namen nennt
@@ -143,12 +144,12 @@ ALTFELDER = (
     "channel_layouts", "channel_layouts_per_report", "channel_active_metrics",
     "outlook_metrics", "outlook_metric_formats", "hourly_metrics",
     "hourly_metric_formats", "show_outlook", "multi_day_trend_reports",
-    "outlook_enabled",
+    "outlook_enabled", "top_ort_letzter_versand",
 )
 
 
 def altfelder_entfernen(daten: dict) -> dict:
-    """Entfernt die zehn ``ALTFELDER`` in-place aus oberster Ebene,
+    """Entfernt die elf ``ALTFELDER`` in-place aus oberster Ebene,
     ``display_config`` und ``report_config`` und gibt ``daten`` zurueck
     (Issue #3277). Alle anderen Schluessel bleiben unberuehrt."""
     ebenen = [daten] + [daten[k] for k in ("display_config", "report_config")
@@ -293,7 +294,6 @@ def compare_preset_from_dict(data: Dict[str, Any]) -> ComparePreset:
         weekday=data.get("weekday"),
         empfaenger=list(data.get("empfaenger") or []),
         letzter_versand=data.get("letzter_versand"),
-        top_ort_letzter_versand=data.get("top_ort_letzter_versand"),
         created_at=data.get("created_at", ""),
         archived_at=data.get("archived_at"),
         paused_at=data.get("paused_at"),

@@ -30,11 +30,10 @@ type ComparePreset struct {
 	// Deprecated seit Issue #1232 Scheibe 2a (KL-1: Wochenrhythmus entfaellt,
 	// Presets versenden taeglich). Kein neuer Schreibpfad mehr — nur noch als
 	// Altdaten-Traeger fuer bereits gespeicherte "weekly"-Presets lesbar.
-	Weekday              *int       `json:"weekday,omitempty"` // 0=Montag … 6=Sonntag; DEPRECATED, siehe oben
-	Empfaenger           []string   `json:"empfaenger"`
-	LetzterVersand       *time.Time `json:"letzter_versand,omitempty"`
-	TopOrtLetzterVersand *string    `json:"top_ort_letzter_versand,omitempty"`
-	CreatedAt            time.Time  `json:"created_at"`
+	Weekday        *int       `json:"weekday,omitempty"` // 0=Montag … 6=Sonntag; DEPRECATED, siehe oben
+	Empfaenger     []string   `json:"empfaenger"`
+	LetzterVersand *time.Time `json:"letzter_versand,omitempty"`
+	CreatedAt      time.Time  `json:"created_at"`
 	// Issue #1250 Scheibe 2 — additiv, Dual-Write mit Alt-Semantik
 	// schedule=="manual" (KL-3). Trip-identisches Pointer-Pattern
 	// (internal/model/trip.go:121). Schreibende Quelle bleibt in dieser

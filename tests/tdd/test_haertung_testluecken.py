@@ -159,7 +159,7 @@ def test_vergleichsstatus_schreibt_keine_kennung_mit_zeilenende():
 
     inhalt = {"id": "x", "kind": "vergleich", "name": "v", "schedule": "manual"}
     pfad = _briefing_mit_zeilenende("id-zeile-c", inhalt)
-    assert save_compare_preset_status("id-zeile-c", ID_MIT_ZEILENENDE, "Ort") is None
+    assert save_compare_preset_status("id-zeile-c", ID_MIT_ZEILENENDE) is None
     assert save_compare_preset_pause("id-zeile-c", ID_MIT_ZEILENENDE) is None
     assert resume_compare_preset("id-zeile-c", ID_MIT_ZEILENENDE) == "not_found"
     assert json.loads(pfad.read_text()) == inhalt

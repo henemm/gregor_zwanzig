@@ -302,8 +302,8 @@ def test_status_write_per_file_briefings_rmw_preserves_unknown(tmp_path):
     """GIVEN ein vergleich-Briefing in briefings/<id>.json mit einem
     unbekannten Zusatzfeld / WHEN `save_compare_preset_status` den Sende-Status
     schreibt / THEN wird die per-Datei-briefings/<id>.json (NICHT
-    compare_presets.json) im RMW-Merge aktualisiert: die zwei Status-Felder
-    sind gesetzt, `kind="vergleich"` bleibt/wird gesetzt (sonst fuer Go
+    compare_presets.json) im RMW-Merge aktualisiert: `letzter_versand` ist
+    gesetzt (`top_ort_letzter_versand` entfaellt seit #4022), `kind="vergleich"` bleibt/wird gesetzt (sonst fuer Go
     unsichtbar), und das unbekannte Feld ueberlebt (Fidelity, GR221) (AC-35)."""
     from services.scheduler_dispatch_service import (
         save_compare_preset_pause,
@@ -320,12 +320,12 @@ def test_status_write_per_file_briefings_rmw_preserves_unknown(tmp_path):
     legacy = tmp_path / "users" / uid / "compare_presets.json"
 
     save_compare_preset_status(
-        user_id=uid, preset_id=preset_id, top_ort="Zermatt", data_root=str(tmp_path)
+        user_id=uid, preset_id=preset_id, data_root=str(tmp_path)
     )
 
     written = json.loads(preset_file.read_text(encoding="utf-8"))
     assert written["kind"] == "vergleich", "Schreibpfad muss kind=vergleich sichern (AC-35)"
-    assert written["top_ort_letzter_versand"] == "Zermatt"
+    assert "top_ort_letzter_versand" not in written
     assert written["letzter_versand"], "letzter_versand muss gesetzt sein"
     # RMW-Fidelity: unbekanntes Feld + genestete Struktur ueberleben.
     assert written["some_unknown_field"] == "keep-me"
@@ -349,7 +349,7 @@ def test_status_write_per_file_briefings_rmw_preserves_unknown(tmp_path):
     # Der Cutover-Loader liest den aktualisierten Bestand aus briefings/.
     reloaded = loader.load_compare_presets(uid, data_root=str(tmp_path))
     assert [p.id for p in reloaded] == [preset_id]
-    assert reloaded[0].top_ort_letzter_versand == "Zermatt"
+    assert reloaded[0].letzter_versand == written["letzter_versand"]
 
 
 # ---------------------------------------------------------------------------
@@ -379,7 +379,7 @@ def test_status_and_pause_write_refuse_to_corrupt_route_briefing(tmp_path):
     sha_before = hashlib.sha256(route_file.read_bytes()).hexdigest()
 
     save_compare_preset_status(
-        user_id=uid, preset_id=entity_id, top_ort="Zermatt", data_root=str(tmp_path)
+        user_id=uid, preset_id=entity_id, data_root=str(tmp_path)
     )
     assert hashlib.sha256(route_file.read_bytes()).hexdigest() == sha_before, (
         "save_compare_preset_status hat einen kind='route'-Trip veraendert "

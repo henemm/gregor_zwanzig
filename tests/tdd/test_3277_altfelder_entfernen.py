@@ -28,12 +28,13 @@ from tests.tdd.test_3237_golden_vier_kanaele import _gestellte_uhr, orte_env  # 
 
 WURZEL = Path(__file__).resolve().parents[2]
 
-#: Die zehn Altfelder (Spec Scope, ADR-0124 Nr. 6).
+#: Die zehn Altfelder (Spec Scope, ADR-0124 Nr. 6), dazu seit #4022
+#: ``top_ort_letzter_versand`` (oberste Ebene der Orte-Abos).
 ALTFELDER = (
     "channel_layouts", "channel_layouts_per_report", "channel_active_metrics",
     "outlook_metrics", "outlook_metric_formats", "hourly_metrics",
     "hourly_metric_formats", "show_outlook", "multi_day_trend_reports",
-    "outlook_enabled",
+    "outlook_enabled", "top_ort_letzter_versand",
 )
 
 #: Alle zehn Namen gesetzt, je an der Ebene, an der Bestandsdaten sie tragen.
@@ -50,7 +51,10 @@ DC_ALT = {
     "outlook_enabled": False,
 }
 RC_ALT = {"show_outlook": False, "multi_day_trend_reports": []}
-TOP_ALT = {"outlook_enabled": False, "multi_day_trend_reports": [], "show_outlook": False}
+#: #4022 AC-6: ``top_ort_letzter_versand`` mit Altwert -- die Orte-Golden-Tests
+#: unten (Mail, Telegram, SMS, Premium-SMS) verlangen dieselben Zeichen wie ohne.
+TOP_ALT = {"outlook_enabled": False, "multi_day_trend_reports": [], "show_outlook": False,
+           "top_ort_letzter_versand": "Altort"}
 
 TABELLE = {"version": 1, "rows": [
     {"metric_id": "wind", "places": {"email": True, "telegram": True, "sms": True,
@@ -139,7 +143,7 @@ def _speicher_trip(root: Path, uid: str) -> None:
 def _speicher_vergleich(root: Path, uid: str) -> None:
     from services.scheduler_dispatch_service import save_compare_preset_status
 
-    assert save_compare_preset_status(uid, "cp-3277", "Ort A", data_root=str(root)) is True
+    assert save_compare_preset_status(uid, "cp-3277", data_root=str(root)) is True
 
 
 # ---------------------------------------------------------------------------
@@ -240,7 +244,7 @@ def test_ac2_vergleich_speichern_entfernt_altfelder_und_erhaelt_den_rest(tmp_pat
     for feld in ("location_ids", "empfaenger", "name"):
         assert nachher[feld] == vorher[feld], feld
     assert nachher["display_config"]["placements"] == vorher["display_config"]["placements"]
-    assert nachher["top_ort_letzter_versand"] == "Ort A"
+    assert nachher["letzter_versand"]
 
 
 def test_ac2_save_location_schreibt_keine_altfelder(tmp_path, monkeypatch):
@@ -323,7 +327,7 @@ def test_ac4_zugriff_als_default_trifft_keine_nutzerdatei(tmp_path):
         _vergleich_datei(tmp_path, u) for u in (a, b)]
     vorher = [p.read_bytes() for p in dateien]
     assert load_trip("trip-3277", data_dir=tmp_path, user_id="default") is None
-    assert save_compare_preset_status("default", "cp-3277", "X",
+    assert save_compare_preset_status("default", "cp-3277",
                                       data_root=str(tmp_path)) is False
     assert [p.read_bytes() for p in dateien] == vorher
 

@@ -145,7 +145,7 @@ def test_fail_soft_leser_sagen_false_und_oeffnen_bobs_profil_nicht(root, pruefun
 
 def _status(uid, r):
     from services.scheduler_dispatch_service import save_compare_preset_status
-    return save_compare_preset_status(uid, "bob-aktiv", "Ort", data_root=str(r))
+    return save_compare_preset_status(uid, "bob-aktiv", data_root=str(r))
 
 
 def _pause(uid, r):

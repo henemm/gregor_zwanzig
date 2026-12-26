@@ -1228,7 +1228,6 @@ class ComparePreset:
     weekday: Optional[int] = None
     empfaenger: List[str] = field(default_factory=list)
     letzter_versand: Optional[str] = None
-    top_ort_letzter_versand: Optional[str] = None
     created_at: str = ""
     archived_at: Optional[str] = None
     # Issue #1250 Scheibe 2: additiv, Dual-Write mit Alt-Semantik

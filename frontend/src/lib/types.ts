@@ -717,7 +717,6 @@ export interface ComparePreset {
 	empfaenger: string[];
 	forecast_hours: number;             // 24|48|72 — Vorhersage-Horizont; Issue #764
 	letzter_versand?: string;           // ISO-8601
-	top_ort_letzter_versand?: string | null;
 	created_at: string;
 	archived_at?: string;               // Issue #611 — gesetzt = archiviert
 	// Issue #1250 Scheibe 2 — additiv, Dual-Write mit Alt-Semantik
