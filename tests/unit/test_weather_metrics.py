@@ -596,7 +596,7 @@ class TestWeatherMetricsServiceExtendedKnownValues:
         assert result.pressure_avg_hpa == 1015.0
         assert result.wind_chill_min_c == -5.0
         assert result.snow_depth_cm == 60.0
-        assert result.freezing_level_m == 2050
+        assert result.freezing_level_m == 2000  # #3902: MIN statt Mittel 2050
 
     def test_extended_preserves_basis_metrics(
         self, service, extended_timeseries, basis_summary
@@ -650,7 +650,7 @@ class TestWeatherMetricsServiceExtendedKnownValues:
         assert result.aggregation_config["pressure_avg_hpa"] == "avg"
         assert result.aggregation_config["wind_chill_min_c"] == "min"
         assert result.aggregation_config["snow_depth_cm"] == "max"
-        assert result.aggregation_config["freezing_level_m"] == "avg"
+        assert result.aggregation_config["freezing_level_m"] == "min"  # #3902
         assert result.aggregation_config["pop_max_pct"] == "max"
         assert result.aggregation_config["cape_max_jkg"] == "max"
         # Issue #1592 F003: ohne diesen Eintrag faellt die Modell-Herkunft

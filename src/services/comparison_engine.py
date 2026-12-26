@@ -426,7 +426,7 @@ class ComparisonEngine:
 
                 # Snow data
                 snow_depth = raw_result.get("snow_depth_cm")
-                snow_new = raw_result.get("snow_new_cm", 0)
+                snow_new = raw_result.get("snow_new_cm")  # #3902: None statt 0
                 metrics["snow_depth_cm"] = snow_depth
                 metrics["snow_new_cm"] = snow_new
 
@@ -627,7 +627,7 @@ def fetch_forecast_for_location(
             if snow_accs:
                 result["snow_new_cm"] = max(snow_accs)
             else:
-                result["snow_new_cm"] = 0
+                result["snow_new_cm"] = None  # #3902: ohne Datenpunkt "ohne Wert", nie 0
 
             # Current snow depth - use Bergfex if available, otherwise SNOWGRID
             if "snow_depth_cm" not in result:

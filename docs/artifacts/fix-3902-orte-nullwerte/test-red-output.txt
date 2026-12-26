@@ -1,0 +1,138 @@
+FFFFFFF.....FFF.FF.FFF.                                                  [100%]
+=================================== FAILURES ===================================
+_________________ test_ac1_sonnenstunden_none_bei_leerer_liste _________________
+tests/test_3902_orte_nullwerte.py:117: in test_ac1_sonnenstunden_none_bei_leerer_liste
+    assert WeatherMetricsService.calculate_sunny_hours([]) is None
+E   assert 0.0 is None
+E    +  where 0.0 = <function WeatherMetricsService.calculate_sunny_hours at 0x107b0cd60>([])
+E    +    where <function WeatherMetricsService.calculate_sunny_hours at 0x107b0cd60> = WeatherMetricsService.calculate_sunny_hours
+_______________ test_ac1_sonnenstunden_none_ohne_jede_grundlage ________________
+tests/test_3902_orte_nullwerte.py:122: in test_ac1_sonnenstunden_none_ohne_jede_grundlage
+    assert WeatherMetricsService.calculate_sunny_hours(punkte) is None
+E   assert 0.0 is None
+E    +  where 0.0 = <function WeatherMetricsService.calculate_sunny_hours at 0x107b0cd60>([ForecastDataPoint(ts=datetime.datetime(2026, 12, 14, 23, 0), t2m_c=2.0, wind10m_kmh=11.0, wind_direction_deg=200, gus..., thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, thunder_gap=False, wind_dir_deg=None), ...])
+E    +    where <function WeatherMetricsService.calculate_sunny_hours at 0x107b0cd60> = WeatherMetricsService.calculate_sunny_hours
+_____________________ test_ac1_orte_engine_sonne_ohne_wert _____________________
+tests/test_3902_orte_nullwerte.py:127: in test_ac1_orte_engine_sonne_ohne_wert
+    assert lr.sunny_hours is None, f"Totalausfall ergibt Sonne {lr.sunny_hours!r} statt ohne Wert"
+E   AssertionError: Totalausfall ergibt Sonne 0.0 statt ohne Wert
+E   assert 0.0 is None
+E    +  where 0.0 = LocationResult(location=SavedLocation(id='ort-3902', name='Testalm', lat=47.2, lon=11.4, elevation_m=600, region=None,...e, model_elevation_m=None, extension_from=None, extension_model=None, extension_cape_hours=[], extension_lpi_hours=[])).sunny_hours
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+______________________ test_ac1_orte_mail_ohne_null_sonne ______________________
+tests/test_3902_orte_nullwerte.py:134: in test_ac1_orte_mail_ohne_null_sonne
+    assert not treffer, f"E-Mail (HTML) zeigt Sonne 0.0 h ohne Datengrundlage: {treffer}"
+E   AssertionError: E-Mail (HTML) zeigt Sonne 0.0 h ohne Datengrundlage: ['talm Amtliche Warnungen – Sonnenstunden 0.0 h Temperatur Maximum ', ' 3-Tages-Ausblick (CET) Tag Sun Temp Mi 0.0 h 2/8 Do 0.0 h 2/8 Ri', 'lick (CET) Tag Sun Temp Mi 0.0 h 2/8 Do 0.0 h 2/8 Risiko unkritis']
+E   assert not ['talm Amtliche Warnungen – Sonnenstunden 0.0 h Temperatur Maximum ', ' 3-Tages-Ausblick (CET) Tag Sun Temp Mi 0.0 h 2/8 Do 0.0 h 2/8 Ri', 'lick (CET) Tag Sun Temp Mi 0.0 h 2/8 Do 0.0 h 2/8 Risiko unkritis']
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+WARNING  utils.timezone:timezone.py:139 Keine aufloesbare Zeitzone fuer gz-orte-1 — es gilt Weltzeit (UTC). Ruhezeit, Tageszaehler und Faelligkeit rechnen damit NICHT in der Ortszeit.
+____________________ test_ac1_orte_telegram_ohne_null_sonne ____________________
+tests/test_3902_orte_nullwerte.py:143: in test_ac1_orte_telegram_ohne_null_sonne
+    assert not falsch, f"Telegram zeigt Sonne 0.0 ohne Datengrundlage: {falsch}"
+E   AssertionError: Telegram zeigt Sonne 0.0 ohne Datengrundlage: ['🟠 ☀️ <b>Sonne 0.0 h</b>', 'Sonne h      0.0 0.0']
+E   assert not ['🟠 ☀️ <b>Sonne 0.0 h</b>', 'Sonne h      0.0 0.0']
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+____________________ test_ac1_orte_sms_ohne_null_sonne[sms] ____________________
+tests/test_3902_orte_nullwerte.py:150: in test_ac1_orte_sms_ohne_null_sonne
+    assert not re.search(r"\bSU0(?![.,]?[1-9])", text), (
+E   AssertionError: sms: Sonnen-Token mit 0 ohne Datengrundlage: 'O1 SU0 D2/8'
+E   assert not <re.Match object; span=(3, 6), match='SU0'>
+E    +  where <re.Match object; span=(3, 6), match='SU0'> = <function search at 0x106471bc0>('\\bSU0(?![.,]?[1-9])', 'O1 SU0 D2/8')
+E    +    where <function search at 0x106471bc0> = re.search
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+__________________ test_ac1_orte_sms_ohne_null_sonne[premium] __________________
+tests/test_3902_orte_nullwerte.py:150: in test_ac1_orte_sms_ohne_null_sonne
+    assert not re.search(r"\bSU0(?![.,]?[1-9])", text), (
+E   AssertionError: premium: Sonnen-Token mit 0 ohne Datengrundlage: 'O1 SU0 D2/8'
+E   assert not <re.Match object; span=(3, 6), match='SU0'>
+E    +  where <re.Match object; span=(3, 6), match='SU0'> = <function search at 0x106471bc0>('\\bSU0(?![.,]?[1-9])', 'O1 SU0 D2/8')
+E    +    where <function search at 0x106471bc0> = re.search
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+___________________ test_ac3_orte_engine_neuschnee_ohne_wert ___________________
+tests/test_3902_orte_nullwerte.py:208: in test_ac3_orte_engine_neuschnee_ohne_wert
+    assert lr.snow_new_cm is None, f"Neuschnee {lr.snow_new_cm!r} ohne Datengrundlage"
+E   AssertionError: Neuschnee 0 ohne Datengrundlage
+E   assert 0 is None
+E    +  where 0 = LocationResult(location=SavedLocation(id='ort-3902', name='Testalm', lat=47.2, lon=11.4, elevation_m=600, region=None,...e, model_elevation_m=None, extension_from=None, extension_model=None, extension_cape_hours=[], extension_lpi_hours=[])).snow_new_cm
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+_________________ test_ac3_fetch_forecast_neuschnee_ohne_wert __________________
+tests/test_3902_orte_nullwerte.py:229: in test_ac3_fetch_forecast_neuschnee_ohne_wert
+    assert roh.get("snow_new_cm") is None, f"snow_new_cm={roh.get('snow_new_cm')!r}"
+E   AssertionError: snow_new_cm=0
+E   assert 0 is None
+E    +  where 0 = <built-in method get of dict object at 0x10980b3c0>('snow_new_cm')
+E    +    where <built-in method get of dict object at 0x10980b3c0> = {'location': SavedLocation(id='ort-3902', name='Testalm', lat=47.2, lon=11.4, elevation_m=600, region=None, bergfex_sl...None, group=None, timezone=None, created_at=None), 'error': None, 'forecast_hours': 96, 'snow_source': 'snowgrid', ...}.get
+__________________ test_ac3_orte_kanaele_ohne_null_neuschnee ___________________
+tests/test_3902_orte_nullwerte.py:236: in test_ac3_orte_kanaele_ohne_null_neuschnee
+    assert not falsch_tg, f"Telegram zeigt Neuschnee 0 cm ohne Quelle: {falsch_tg}"
+E   AssertionError: Telegram zeigt Neuschnee 0 cm ohne Quelle: ['🌨️ Neuschnee 0 cm']
+E   assert not ['🌨️ Neuschnee 0 cm']
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+_____________________ test_ac4_summarize_points_tiefstwert _____________________
+tests/test_3902_orte_nullwerte.py:281: in test_ac4_summarize_points_tiefstwert
+    assert summarize_points(punkte).freezing_level_m == 2100
+E   AssertionError: assert 2401 == 2100
+E    +  where 2401 = SegmentWeatherSummary(temp_min_c=2.0, temp_max_c=8.0, temp_avg_c=4.75, wind_max_kmh=34.0, gust_max_kmh=69.0, precip_su...m': 'min', 'dominant_wmo_code': 'max_wmo_severity', 'dni_avg_wm2': 'avg', 'sunny_hours': 'sum'}, wind_dir_deg_avg=None).freezing_level_m
+E    +    where SegmentWeatherSummary(temp_min_c=2.0, temp_max_c=8.0, temp_avg_c=4.75, wind_max_kmh=34.0, gust_max_kmh=69.0, precip_su...m': 'min', 'dominant_wmo_code': 'max_wmo_severity', 'dni_avg_wm2': 'avg', 'sunny_hours': 'sum'}, wind_dir_deg_avg=None) = summarize_points([ForecastDataPoint(ts=datetime.datetime(2026, 12, 14, 23, 0), t2m_c=2.0, wind10m_kmh=11.0, wind_direction_deg=200, gus..., thunder_probability_pct=None, hail_flag=None, thunder_level_signals=None, thunder_gap=False, wind_dir_deg=None), ...])
+______________________ test_ac4_orte_ausblick_tiefstwert _______________________
+tests/test_3902_orte_nullwerte.py:293: in test_ac4_orte_ausblick_tiefstwert
+    assert werte and all(w == "2100" for w in werte), f"Ausblick zeigt Mittel statt Tiefstwert: {ausblick[0]!r}"
+E   AssertionError: Ausblick zeigt Mittel statt Tiefstwert: '0°-Grenze m  2401 2401'
+E   assert (['2401', '2401'] and False)
+E    +  where False = all(<generator object test_ac4_orte_ausblick_tiefstwert.<locals>.<genexpr> at 0x1097712f0>)
+------------------------------ Captured log call -------------------------------
+WARNING  comparison_engine:comparison_engine.py:210 Ort Testalm: Ausblickstag 2026-12-18 entfaellt — Vorhersage endet 2026-12-18 22:00:00+01:00 vor dem Ende des Tagesfensters
+_______________________ test_ac4_trip_segment_tiefstwert _______________________
+tests/test_3902_orte_nullwerte.py:317: in test_ac4_trip_segment_tiefstwert
+    assert seg.aggregated.freezing_level_m == 2100
+E   AssertionError: assert 2401 == 2100
+E    +  where 2401 = SegmentWeatherSummary(temp_min_c=10.0, temp_max_c=12.8, temp_avg_c=11.4, wind_max_kmh=10.0, gust_max_kmh=18.0, precip_...m': 'min', 'cloud_low_avg_pct': 'avg', 'cloud_mid_avg_pct': 'avg', 'cloud_high_avg_pct': 'avg'}, wind_dir_deg_avg=None).freezing_level_m
+E    +    where SegmentWeatherSummary(temp_min_c=10.0, temp_max_c=12.8, temp_avg_c=11.4, wind_max_kmh=10.0, gust_max_kmh=18.0, precip_...m': 'min', 'cloud_low_avg_pct': 'avg', 'cloud_mid_avg_pct': 'avg', 'cloud_high_avg_pct': 'avg'}, wind_dir_deg_avg=None) = SegmentWeatherData(segment=TripSegment(segment_id=1, start_point=GPXPoint(lat=42.0, lon=9.0, elevation_m=1200.0, dista...2')), provider='openmeteo', has_error=False, error_message=None, official_alerts=[], official_alerts_unavailable=False).aggregated
+_______________________ test_ac4_trip_etappe_tiefstwert ________________________
+tests/test_3902_orte_nullwerte.py:325: in test_ac4_trip_etappe_tiefstwert
+    assert segmente[0].aggregated.aggregation_config["freezing_level_m"] == "min"
+E   AssertionError: assert 'avg' == 'min'
+E     
+E     - min
+E     + avg
+______________ test_ac5_trip_ohne_jede_grundlage_kein_null_sonne _______________
+tests/test_3902_orte_nullwerte.py:364: in test_ac5_trip_ohne_jede_grundlage_kein_null_sonne
+    assert not falsch, f"Trip-Telegram zeigt Sonne 0 ohne Datengrundlage: {falsch}"
+E   AssertionError: Trip-Telegram zeigt Sonne 0 ohne Datengrundlage: ['🟠 ☀️ <b>Sonnenstunden 0.0 h</b>', '🟠 ☀️ <b>Sonnenstunden 0.0 h</b>']
+E   assert not ['🟠 ☀️ <b>Sonnenstunden 0.0 h</b>', '🟠 ☀️ <b>Sonnenstunden 0.0 h</b>']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_bei_leerer_liste
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_ohne_jede_grundlage
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_orte_engine_sonne_ohne_wert
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_orte_mail_ohne_null_sonne
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_orte_telegram_ohne_null_sonne
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[sms]
+FAILED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[premium]
+FAILED tests/test_3902_orte_nullwerte.py::test_ac3_orte_engine_neuschnee_ohne_wert
+FAILED tests/test_3902_orte_nullwerte.py::test_ac3_fetch_forecast_neuschnee_ohne_wert
+FAILED tests/test_3902_orte_nullwerte.py::test_ac3_orte_kanaele_ohne_null_neuschnee
+FAILED tests/test_3902_orte_nullwerte.py::test_ac4_summarize_points_tiefstwert
+FAILED tests/test_3902_orte_nullwerte.py::test_ac4_orte_ausblick_tiefstwert
+FAILED tests/test_3902_orte_nullwerte.py::test_ac4_trip_segment_tiefstwert - ...
+FAILED tests/test_3902_orte_nullwerte.py::test_ac4_trip_etappe_tiefstwert - A...
+FAILED tests/test_3902_orte_nullwerte.py::test_ac5_trip_ohne_jede_grundlage_kein_null_sonne

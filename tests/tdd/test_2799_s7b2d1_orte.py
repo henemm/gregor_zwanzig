@@ -321,7 +321,8 @@ def test_telegram_ohne_preset_ohne_stufe():
     result = _ergebnis(_ort("Grat", 2400, sl=SL_MIT_NULL), _ort("Ohne", None))
     text = _telegram(result, preset=None)
     assert not any(punkt in text for punkt in "🟡🟠🔴"), text
-    assert text.count("Nullgradgrenze 2017 m") == 2, f"Tageswert an beiden Orten: {text}"
+    # #3902: Tageswert = Tiefstwert (1750 m) laut Katalog, nicht Mittel 2017 m.
+    assert text.count("Nullgradgrenze 1750 m") == 2, f"Tageswert an beiden Orten: {text}"
     assert "Ortshöhe" not in text and "keine Höhe" not in text, text
 
 
