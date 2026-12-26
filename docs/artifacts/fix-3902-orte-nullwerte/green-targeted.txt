@@ -1,0 +1,206 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+....X................................................................... [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+.........................s......................................sss....s [ 57%]
+...........................................................ss........... [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+...........................................................              [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/tdd/test_3840_telegram_orte_lesbar.py: 4 warnings
+tests/tdd/test_3047_runde7_orte_kanaele.py: 36 warnings
+tests/tdd/test_3869_telegram_orte_nachpruefung.py: 2 warnings
+tests/tdd/test_3047_runde7_orte_luecken.py: 24 warnings
+tests/tdd/test_3047_runde7_orte_sms_kuerzung.py: 10 warnings
+tests/tdd/test_compare_einstellung_auslieferung_kette.py: 236 warnings
+tests/tdd/test_compare_briefing_aufbau.py: 15 warnings
+tests/tdd/test_compare_channel_layouts_3039.py: 40 warnings
+tests/tdd/test_compare_briefing_anchor_and_memory_reset.py: 2 warnings
+tests/tdd/test_compare_cron_provider_totalausfall.py: 1 warning
+tests/tdd/test_compare_dispatch_failed_tally.py: 3 warnings
+tests/tdd/test_orte_bereichsname_in_ausgaben.py: 8 warnings
+tests/test_selection_conservation_rendered.py: 4 warnings
+tests/unit/test_compare_preview_second_call_uses_cache.py: 3 warnings
+tests/unit/test_compare_versand_parallel.py: 6 warnings
+  src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_3960_alarme_folgen_alarm_ab.py::test_ac8_speichern_erhaelt_die_alten_stufen_je_nutzer[orte]
+tests/tdd/test_3960_alarme_folgen_alarm_ab.py::test_ac8_speichern_erhaelt_die_alten_stufen_je_nutzer[orte]
+  src/services/scheduler_dispatch_service.py:676: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_iso = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+  .claude/hooks/deviation_alert_mail_validator.py:746: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'", f"workflow_id: {q(workflow_id)}",
+
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[dienst_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_f019_postfach_weg_prueft_absender_ohne_naht[fremder_absender]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[leeres_postfach]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_keine_mail_im_postfach_ist_exit_1[nur_fremde_mailtypen]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac7_einzige_alarm_mail_mit_fremdem_absender_bleibt_exit_2
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[zu_alt]
+tests/tdd/test_deviation_alert_mail_validator.py::test_ac8_alte_alarm_mail_im_hauptlauf_bleibt_exit_2[ohne_serverzeit]
+  .claude/hooks/_validator_log.py:67: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+
+tests/tdd/test_issue_1110_compare_mail_v2.py::TestCompareMailV2Validator::test_ac9_validate_structure_akzeptiert_v2_html_fehlerfrei
+  .venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Class-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'validator_module' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:386: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:561: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:607: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:647: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [1] tests/tdd/test_issue_1001_telegram_bubbles.py:890: GZ_TELEGRAM_LIVE=1 nicht gesetzt — Live-Sends nur opt-in (#1014)
+SKIPPED [2] tests/tdd/test_issue_1107_compare_sections.py: Validator-Config-Awareness (email_spec_validator.py hourly_enabled-Kwarg) ausgelagert nach Issue #1150 -- Validator-Dateien werden nie im selben Workflow geaendert, dessen Ergebnis sie pruefen sollen (Praezedenz #1110/#1108), siehe Spec Known Limitations.
+6171 passed, 7 skipped, 1 xpassed, 425 warnings in 137.95s (0:02:17)
+
+=== Fix-Loop 1 (Adversary F001/F002) ===
+Mutations-Gegenprobe: helpers.py 'not total'->'total == 0' und comparison_engine.py '.get("snow_new_cm")'->'.get("snow_new_cm", 0)':
+FAILED tests/test_3902_orte_nullwerte.py::test_f001_sonne_pille_fehlt_ohne_grundlage
+FAILED tests/test_3902_orte_nullwerte.py::test_f001_trip_mail_ohne_sonne_pille
+FAILED tests/test_3902_orte_nullwerte.py::test_f002_engine_ohne_neuschnee_schluessel_ohne_wert
+--- uv run pytest tests/test_3902_orte_nullwerte.py -q (Original) ---
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_bei_leerer_liste
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_sonnenstunden_none_ohne_jede_grundlage
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_engine_sonne_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_mail_ohne_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_telegram_ohne_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[sms]
+PASSED tests/test_3902_orte_nullwerte.py::test_ac1_orte_sms_ohne_null_sonne[premium]
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_dni_pfad_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_bewoelkungs_pfad_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_dauernebel_bleibt_null
+PASSED tests/test_3902_orte_nullwerte.py::test_ac2_orte_engine_mit_grundlage_echter_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_vorbedingung_22_5_mm_schneefall
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_orte_engine_neuschnee_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_fetch_forecast_neuschnee_ohne_wert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_orte_kanaele_ohne_null_neuschnee
+PASSED tests/test_3902_orte_nullwerte.py::test_ac3_echter_neuschnee_unveraendert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_summarize_points_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_orte_ausblick_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_orte_tageswert_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_trip_segment_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac4_trip_etappe_tiefstwert
+PASSED tests/test_3902_orte_nullwerte.py::test_ac5_trip_ohne_jede_grundlage_kein_null_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_ac5_trip_luecke_zaehlt_nicht_als_sonne
+PASSED tests/test_3902_orte_nullwerte.py::test_f001_sonne_pille_fehlt_ohne_grundlage
+PASSED tests/test_3902_orte_nullwerte.py::test_f001_trip_mail_ohne_sonne_pille
+PASSED tests/test_3902_orte_nullwerte.py::test_f002_engine_ohne_neuschnee_schluessel_ohne_wert

@@ -262,7 +262,7 @@ class WeatherMetricsService:
     def calculate_sunny_hours(
         data: List["ForecastDataPoint"],
         settings: Optional["Settings"] = None,
-    ) -> float:
+    ) -> Optional[float]:
         """
         Calculate sunny hours from forecast data (Issue #347).
 
@@ -284,10 +284,16 @@ class WeatherMetricsService:
             settings: Optional Settings for DNI band; None -> defaults 60/180
 
         Returns:
-            Number of sunny hours (float, rounded to 1 decimal place)
+            Number of sunny hours (float, rounded to 1 decimal place), or
+            ``None`` when no data point carries DNI or cloud cover (#3902:
+            no basis is "ohne Wert", never 0.0 h).
         """
-        if not data:
-            return 0.0
+        if not any(
+            getattr(dp, "dni_wm2", None) is not None
+            or getattr(dp, "cloud_total_pct", None) is not None
+            for dp in data
+        ):
+            return None
 
         if settings is None:
             dni_min, dni_max = _default_dni_band()
@@ -834,7 +840,7 @@ class WeatherMetricsService:
         2. Pressure: AVG from pressure_msl_hpa
         3. Wind-Chill: MIN from wind_chill_c
         4. Snow-Depth: MAX from snow_depth_cm (optional, winter)
-        5. Freezing-Level: AVG from freezing_level_m (optional, winter)
+        5. Freezing-Level: MIN from freezing_level_m (optional, winter, #3902)
         6. Rain Probability: MAX from pop_pct (OpenMeteo)
         7. CAPE: MAX from cape_jkg (OpenMeteo)
 
@@ -918,7 +924,7 @@ class WeatherMetricsService:
                 "wind_chill_min_c": "min",
                 "wind_chill_max_c": "max",
                 "snow_depth_cm": "max",
-                "freezing_level_m": "avg",
+                "freezing_level_m": "min",
                 "pop_max_pct": "max",
                 "cape_max_jkg": "max",
                 # Issue #1592 F003 (Adversary-Befund): ohne diesen Eintrag
@@ -989,11 +995,13 @@ class WeatherMetricsService:
         return max(snow_depths) if snow_depths else None
 
     def _compute_freezing_level(self, timeseries: NormalizedTimeseries) -> Optional[int]:
-        """Compute freezing-level AVG. Returns freezing_level_m (optional, winter)."""
+        """Compute freezing-level MIN (Katalog ``freezing_level``: summary ``min``, #3902).
+
+        Returns freezing_level_m (optional, winter)."""
         freezing_levels = [
             dp.freezing_level_m for dp in timeseries.data if dp.freezing_level_m is not None
         ]
-        return round(sum(freezing_levels) / len(freezing_levels)) if freezing_levels else None
+        return round(min(freezing_levels)) if freezing_levels else None
 
     def _compute_snowfall_limit(self, timeseries: NormalizedTimeseries) -> Optional[int]:
         """Compute snowfall-limit MIN. Returns snowfall_limit_m (Issue #1324).

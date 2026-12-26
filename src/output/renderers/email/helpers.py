@@ -1935,7 +1935,7 @@ def _pill_for_metric(
         from services.weather_metrics import WeatherMetricsService
         from output.metric_format import format_value
         total = WeatherMetricsService.calculate_sunny_hours(all_dps)
-        if not all_dps or total == 0:
+        if not all_dps or not total:  # #3902: None (ohne Grundlage) wie 0 -> keine Pille
             return None
         return (t("mail.pille.sonne", lang,
                   wert=format_value('sunshine', total, style='bare')),

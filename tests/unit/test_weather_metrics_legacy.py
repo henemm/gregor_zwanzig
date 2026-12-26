@@ -50,16 +50,16 @@ class TestCalculateSunnyHours:
         assert hasattr(WeatherMetricsService, 'calculate_sunny_hours')
         assert callable(WeatherMetricsService.calculate_sunny_hours)
 
-    def test_empty_data_returns_zero(self):
+    def test_empty_data_returns_none(self):
         """
         GIVEN: Empty forecast data list
         WHEN: Calculating sunny hours
-        THEN: Returns 0
+        THEN: Returns None (#3902: ohne Grundlage "ohne Wert", nie 0)
 
         Expected: FAIL - AttributeError (method doesn't exist)
         """
         hours = WeatherMetricsService.calculate_sunny_hours([])
-        assert hours == 0
+        assert hours is None  # #3902: leere Liste = "ohne Wert", nie 0
 
     def test_api_sunshine_duration(self):
         """

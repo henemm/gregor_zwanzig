@@ -607,11 +607,13 @@ def _sonnen_tageswert(metric_id: str, seg_tables: list[list[dict]], fkeys: set[s
     der Tageswert nach der Ampel gelb oder schlechter ist.
 
     Rueckgabe ``(Wert, Tageswert)`` -- der Tageswert traegt die Ampelstufe der
-    Wertzeile (#3712); ``None`` ohne Zeilen."""
+    Wertzeile (#3712); ``None`` ohne Zeilen bzw. ohne Stunde mit Wert (#3902)."""
     from output.metric_format import darstellung
 
     rows = [r for rows in seg_tables for r in rows]
-    if not rows:
+    # #3902: Stunden ohne Grundlage (None) zaehlen nicht als Sonne; traegt
+    # keine Stunde einen Wert, ist der Tageswert "ohne Wert", nie 0.0 h.
+    if not any(r.get("_sunny_hours") is not None for r in rows):
         return NO_VALUE, None
     total = round(sum(float(r.get("_sunny_hours") or 0.0) for r in rows), 1)
     key = _col_key(metric_id)
