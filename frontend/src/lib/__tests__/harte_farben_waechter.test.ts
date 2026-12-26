@@ -81,14 +81,9 @@ const AUSNAHMEN: Record<string, { n: number; grund: string }> = {
 	'lib/components/mobile/Drawer.svelte': { n: 1, grund: 'Scrim (gewollt fix, Spec Out of Scope)' },
 	'lib/components/mobile/Sheet.svelte': { n: 2, grund: 'Scrim + Schatten (gewollt fix)' },
 	'lib/components/compare/LocationNewModal.svelte': { n: 1, grund: 'Scrim (gewollt fix)' },
-	'lib/brand/BrandSidebar.svelte': { n: 3, grund: 'Tint 5 % hinter Kürzel-Chip; 2× Hell-Akzent-rgba (Brand-Vorlage, nur Design-Seiten)' },
-	// Staging-Messlauf 2026-11-10: Hell-Akzent-rgba-Bestand. Dunkel gerechnet bleibt Akzentschrift
-	// darauf >= 4,5:1 (Karte/Papier >= 5,0:1) bzw. es liegt keine Schrift darauf; Umstellung auf Tokens offen.
-	'lib/components/ui/elev-sparkline/ElevSparkline.svelte': { n: 1, grund: 'Flächenfüllung des Höhenprofils, keine Schrift' },
-	'lib/components/trip-detail/TripStageRow.svelte': { n: 1, grund: '5-%-Toenung aktive Etappe' },
-	'lib/components/trip-detail/waypoints/WaypointCard.svelte': { n: 2, grund: '3-/5-%-Toenung Hover/Auswahl' },
-	'lib/components/shared/anlege-rahmen/AnlegeReiter.svelte': { n: 1, grund: '10-%-Toenung unter Akzentschrift auf Karte (dunkel 5,14:1)' },
-	'routes/admin/+page.svelte': { n: 1, grund: '12-%-Toenung unter Akzentschrift auf Karte (dunkel 5,02:1)' },
+	// #2909: Hell-Akzent-rgba der Seitenleiste, Höhenprofil, Etappe, Wegpunkt, Anlege-Reiter und
+	// Admin stehen auf Tokens (--g-sidebar-active-bg, --g-nav-active, --g-accent-tint-faint/-soft).
+	'lib/brand/BrandSidebar.svelte': { n: 1, grund: 'Tint 5 % hinter Kürzel-Chip (Brand-Vorlage, nur Design-Seiten)' },
 	'routes/+layout.svelte': { n: 3, grund: 'Schatten-Fallback in var(--g-elev-3, …)' },
 	'routes/email-preview-dev/+page.svelte': { n: 3, grund: 'Entwickler-Vorschau, nicht ausgeliefert' },
 	// Fix-Loop 1 (F002): weisser Schalter-Knopf — gewollte Festfarbe laut Spec (Out of Scope „Switch-Knöpfe").

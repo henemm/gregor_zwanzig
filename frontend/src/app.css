@@ -276,6 +276,11 @@
     --g-accent-deep: #8c3e1a;
     --g-accent-soft: #f3d9c8;
     --g-accent-tint: rgba(196, 90, 42, 0.08);
+    /* #2909: schwache Akzent-Toenungen (Hover/Auswahl von Wegpunkt und Etappe). */
+    --g-accent-tint-faint: rgba(196, 90, 42, 0.03);
+    --g-accent-tint-soft: rgba(196, 90, 42, 0.05);
+    /* #2909: Toenung unter Akzentschrift (Zaehler-Chip, Admin-Antrag); dunkel >= 4,5:1 auf Karte. */
+    --g-accent-tint-strong: rgba(196, 90, 42, 0.12);
     /* Semantik */
     --g-success:     #3d6b3a;
     --g-good:        #3d6b3a;
@@ -362,6 +367,9 @@
     --g-on-accent:      #141412;
     --g-accent-soft:    #4a2c1e;
     --g-accent-tint:    rgba(224, 122, 74, 0.14);
+    --g-accent-tint-faint: rgba(224, 122, 74, 0.07);
+    --g-accent-tint-soft:  rgba(224, 122, 74, 0.10);
+    --g-accent-tint-strong: rgba(224, 122, 74, 0.12);
 
     /* Semantik */
     --g-success:        #6fbf6a;

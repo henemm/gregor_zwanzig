@@ -141,10 +141,10 @@
 		transition: background 0.1s ease;
 	}
 	.waypoint-card:hover {
-		background: rgba(196, 90, 42, 0.03);
+		background: var(--g-accent-tint-faint);
 	}
 	.waypoint-card--active {
-		background: rgba(196, 90, 42, 0.05);
+		background: var(--g-accent-tint-soft);
 		border-left: 3px solid var(--g-accent);
 	}
 	.waypoint-card-row {
