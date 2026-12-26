@@ -1,0 +1,23 @@
+{
+  "verified_commit": "17946d077f3a50b08709ef4197c9fa72ed322abf",
+  "findings": [],
+  "verified_at": "2026-12-26T15:46:21.145970+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4016 Staging 17946d0: Orte-Mail und Trip-Briefing DE+EN Validator Exit 0; Tests 33551 passed; Adversary VERIFIED",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4016 Staging 17946d0: Orte-Mail und Trip-Briefing DE+EN Validator Exit 0; Tests 33551 passed; Adversary VERIFIED",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T15:46:21.145970+00:00"
+    }
+  }
+}
