@@ -27,11 +27,11 @@ def _plugin_hooks_dir() -> "Path | None":
 
 def test_openspec_yaml_nutzt_run_timeout_schluessel():
     section = yaml.safe_load((ROOT / "openspec.yaml").read_text())["qa_gate"]
-    assert section["run_timeout"] == 3000
+    assert section["run_timeout"] == 4500  # #2901: unter Last reichten 3000 s nicht
     assert "timeout" not in section  # toter Schlüssel, wird nie gelesen
 
 
-def test_qa_gate_liefert_3000_statt_540(tmp_path):
+def test_qa_gate_liefert_4500_statt_540(tmp_path):
     hooks = _plugin_hooks_dir()
     if hooks is None:
         pytest.skip("Plugin agent-os-openspec nicht installiert")
@@ -42,4 +42,4 @@ def test_qa_gate_liefert_3000_statt_540(tmp_path):
     env = {**os.environ, "CLAUDE_PROJECT_DIR": str(tmp_path)}
     out = subprocess.run([sys.executable, "-I", "-c", code], cwd=tmp_path, env=env,
                          capture_output=True, text=True, timeout=60)
-    assert out.stdout.strip().splitlines()[-1] == "3000", out.stdout + out.stderr
+    assert out.stdout.strip().splitlines()[-1] == "4500", out.stdout + out.stderr
