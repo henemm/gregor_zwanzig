@@ -1,0 +1,52 @@
+{
+  "verified_commit": "5a05e0e5dd07bc2067d8eac353961a4c33d2bfb9",
+  "findings": [
+    {
+      "ac": "AC-1..AC-5",
+      "status": "PASS",
+      "url": "CI/lokal",
+      "evidence": "Katalog-, Golden- (Zeichen fuer Zeichen vor/nach Umbau) und Ratschen-Tests gruen, 33855 passed; PR #4059 alle 6 CI-Checks gruen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging Orte-SMS/Premium-SMS/Mail",
+      "evidence": "staging_mail_pruefen --typ beide de/en PASS; staging_kanal_pruefen Orte-SMS und Orte-Premium-SMS de/en PASS auf 5a05e0e5d.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Nebenbefund",
+      "status": "PASS",
+      "url": "staging Trip-SMS",
+      "evidence": "Trip-SMS-Pruefung Exit 1 (Kuerzung Stufe 1, fehlt gust): Boeen-Token entfaellt je Ort bei Stundenwerten <= 0 (Null-Regel seit #4039). #4040 aendert die Ausgabe nachweislich nicht (Golden-Tests), daher vorbestehend; als #4061 erfasst.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "OFFEN",
+      "url": "server",
+      "evidence": "nachgelagert: Prod-Selftest nach Deploy.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T22:26:48.295426+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4040 Refactor, Ausgabe unveraendert; Mail und Orte-SMS auf Staging PASS; Trip-SMS-Validator-Verstoss vorbestehend (#4061)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4040 Refactor, Ausgabe unveraendert; Mail und Orte-SMS auf Staging PASS; Trip-SMS-Validator-Verstoss vorbestehend (#4061)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T22:26:48.295426+00:00"
+    }
+  }
+}
