@@ -1,0 +1,14 @@
+E       AssertionError: assert False is True
+tests/tdd/test_befehlsantwort_erfolg_heisst_wirkung.py:716: AssertionError
+E       AssertionError: assert False is True
+tests/tdd/test_befehlsantwort_erfolg_heisst_wirkung.py:716: AssertionError
+FAILED tests/tdd/test_befehlsantwort_erfolg_heisst_wirkung.py::test_ac10_query_mit_daten_success_true[heute_gewitter]
+FAILED tests/tdd/test_befehlsantwort_erfolg_heisst_wirkung.py::test_ac10_query_mit_daten_success_true[timeline_heute]
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+................................................                         [100%]
+........................................................................ [ 27%]
+........................................................................ [ 54%]
+........................................................................ [ 81%]
+................................................                         [100%]
