@@ -72,7 +72,7 @@ _DREI_DATEIEN = (
     "src/output/renderers/orte_sms.py",
     "src/output/tokens/metrics.py",
 )
-_HOECHSTSTAND_SOLL = 246  # 253 (main nach #4041) - 7
+_HOECHSTSTAND_SOLL = 246  # 253 (main nach #4041) - 7; Obergrenze, spaetere Senkungen (#4042: 238) sind erlaubt
 
 
 def _ist_katalog_kennung(metric_id: str) -> bool:
@@ -676,20 +676,21 @@ def test_ac5_drei_dateien_ohne_fund_im_katalog_scan():
     assert not funde, "\n".join(str(f) for f in funde)
 
 
-def test_ac5_ausnahmeliste_ohne_die_drei_dateien_hoechststand_246():
+def test_ac5_ausnahmeliste_ohne_die_drei_dateien_hoechststand_hoechstens_246():
     """
     GIVEN die Ausnahmeliste und die Konstante der Ratsche
     WHEN  sie gelesen werden
     THEN  hat die Liste keinen Eintrag der drei Dateien und beide Hoechststaende
-          sind 246 (253 - 7).
+          sind hoechstens 246 (253 - 7; spaetere Senkungen erlaubt, Ratsche).
     """
     from tests.unit.test_ein_katalog_eine_verarbeitung_ratsche import HOECHSTSTAND
 
     ausnahmen = lade_ausnahmen()
     rest = sorted(d for d in _DREI_DATEIEN if d in ausnahmen["eintraege"])
     assert not rest, f"noch in der Ausnahmeliste: {rest}"
-    assert ausnahmen["hoechststand"] == _HOECHSTSTAND_SOLL
-    assert HOECHSTSTAND == _HOECHSTSTAND_SOLL
+    assert ausnahmen["hoechststand"] <= _HOECHSTSTAND_SOLL
+    assert HOECHSTSTAND <= _HOECHSTSTAND_SOLL
+    assert ausnahmen["hoechststand"] == HOECHSTSTAND
 
 
 def _menge_tauschen(monkeypatch, name: str, menge: frozenset) -> None:
