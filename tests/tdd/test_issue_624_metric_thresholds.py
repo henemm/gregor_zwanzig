@@ -60,14 +60,16 @@ def _segments():
 
 
 # ---------------------------------------------------------------------------
-# Model — MetricConfig.sms_threshold existiert, Default None
+# Model — seit #4023 gibt es MetricConfig.sms_threshold nicht mehr
 # ---------------------------------------------------------------------------
 
-def test_metricconfig_sms_threshold_default_none():
-    """GIVEN frische MetricConfig WHEN ohne sms_threshold gebaut THEN None (additiv)."""
+def test_metricconfig_sms_threshold_entfernt():
+    """#4023: GIVEN frische MetricConfig WHEN gebaut THEN kein Feld
+    ``sms_threshold`` mehr (Schwelle wirkt seit E1 nicht, Feld entfernt)."""
+    import dataclasses
     from app.models import MetricConfig
     mc = MetricConfig(metric_id="wind", enabled=True, bucket="primary", order=0)
-    assert mc.sms_threshold is None
+    assert "sms_threshold" not in {f.name for f in dataclasses.fields(mc)}
 
 
 # ---------------------------------------------------------------------------
@@ -117,12 +119,12 @@ def test_ac2_default_baseline_unchanged():
 
 
 # ---------------------------------------------------------------------------
-# AC-3 — Loader-Roundtrip erhält sms_threshold + übrige Felder (kein Datenverlust)
+# AC-3 — Loader verwirft sms_threshold (#4023), übrige Felder bleiben
 # ---------------------------------------------------------------------------
 
-def test_ac3_loader_roundtrip_preserves_sms_threshold():
-    """GIVEN display_config dict mit metrics[].sms_threshold=5.0 + anderen Feldern
-    WHEN parse THEN sms_threshold bleibt 5.0 UND übrige MetricConfig-Felder erhalten."""
+def test_ac3_loader_verwirft_sms_threshold_rest_bleibt():
+    """#4023: GIVEN display_config dict mit metrics[].sms_threshold=5.0 + anderen
+    Feldern WHEN parse THEN kein sms_threshold mehr UND übrige Felder erhalten."""
     from app.loader import _parse_display_config
     raw = {
         "trip_id": "rt-624",
@@ -136,6 +138,6 @@ def test_ac3_loader_roundtrip_preserves_sms_threshold():
     dc = _parse_display_config(raw)
     wind = next(m for m in dc.metrics if m.metric_id == "wind")
     gust = next(m for m in dc.metrics if m.metric_id == "gust")
-    assert wind.sms_threshold == 5.0
+    assert not hasattr(wind, "sms_threshold") and not hasattr(gust, "sms_threshold")
     assert wind.enabled is True and wind.bucket == "primary" and wind.order == 0
-    assert gust.sms_threshold is None  # nicht gesetzt -> Default None
+    assert gust.order == 1

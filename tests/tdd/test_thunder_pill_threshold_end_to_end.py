@@ -33,7 +33,6 @@ Keine Mocks -- echte ``ForecastDataPoint``-Stundenreihe, echte
 from __future__ import annotations
 
 import re
-import dataclasses
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -103,15 +102,11 @@ def _segment_reaching_med() -> SegmentWeatherData:
 
 def _dc_with_thunder_threshold(threshold):
     """Vollstaendige UnifiedWeatherDisplayConfig (alle Metriken wie im
-    Editor), nur die Gewitter-Erwaehnungsschwelle wird gesetzt -- genau der
-    Weg, den ein echter Trip nimmt (MetricConfig.sms_threshold)."""
-    dc = build_default_display_config()
-    metrics = [
-        dataclasses.replace(mc, sms_threshold=threshold)
-        if mc.metric_id == "thunder" else mc
-        for mc in dc.metrics
-    ]
-    return dataclasses.replace(dc, metrics=metrics)
+    Editor). Seit #4023 gibt es ``MetricConfig.sms_threshold`` nicht mehr:
+    eine gespeicherte Schwelle wird beim Laden verworfen, ``threshold``
+    erreicht das Modell also nie (genau der Weg eines echten Trips)."""
+    del threshold
+    return build_default_display_config()
 
 
 def _render_html(dc) -> str:

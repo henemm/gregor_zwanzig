@@ -59,7 +59,8 @@ describe('F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten', () =
 	test('nicht ausgewaehlter deaktivierter Eintrag bleibt an seinem Platz deaktiviert', () => {
 		const metrics = speichern([A, WIND_AUS, B], ['gust', 'humidity']);
 		assert.deepEqual(metrics.map((e) => e.metric_id), ['gust', 'wind', 'humidity']);
-		assert.deepEqual(metrics[1], WIND_AUS, 'deaktivierter Eintrag veraendert');
+		// #4023 AC-2: auch ohne Bedienung faellt sms_threshold weg, die uebrigen Felder bleiben.
+		assert.deepEqual(metrics[1], { metric_id: 'wind', enabled: false, use_friendly_format: true }, 'deaktivierter Eintrag veraendert oder sms_threshold nicht verworfen');
 	});
 
 	test('unveraenderte Auswahl aendert die Reihenfolge nicht', () => {

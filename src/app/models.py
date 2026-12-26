@@ -722,9 +722,6 @@ class MetricConfig:
     # Issue #360: kanal-bewusster Renderer — Spalten-Datenmodell.
     bucket: str = "primary"   # "primary" (eigene Spalte) | "secondary" (Detail-Zeile)
     order: int = 0            # Sortier-Reihenfolge innerhalb des Buckets
-    # Issue #624: Konfigurierter Schwellwert für SMS-/Telegram-Kurzform-Token.
-    # None = bisheriger DEFAULTS-Fallback in builder.py (bit-identisch).
-    sms_threshold: Optional[float] = None
     # Issue #1484: True = Eintrag wurde beim Laden aus "temperature"
     # abgeleitet (Bestands-Trip ohne temperature_night). Abgeleitete
     # Eintraege werden NICHT zurueckgeschrieben — Laden erfindet keine
