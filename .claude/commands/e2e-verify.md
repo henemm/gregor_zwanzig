@@ -506,6 +506,23 @@ ssh henemm-pruefen mail-pruefen beide
 ssh henemm-pruefen mail-pruefen trip en evening
 ```
 
+Abweichungs-Alarme: `<typ>` = `deviation`, `deviation-trip` oder `deviation-compare`, Sprache nur als
+`--lang de|en`, keine Positionsargumente und kein Report-Typ. `deviation` prüft beide Arten
+nacheinander. Ein Lauf darf bis zu 1900 s dauern: im Hintergrund starten, nicht abbrechen.
+
+```bash
+ssh henemm-pruefen mail-pruefen deviation
+ssh henemm-pruefen mail-pruefen deviation-trip --lang en
+```
+
+**Schritt 3c (Telegram-Live):** ohne Argumente; verschickt echte Testnachrichten über den
+Staging-Zugang, nie über Produktion. Exit 0 legt den Nachweis für den Staging-Stand an, den
+`write-verdict` liest. Laufzeitgrenze 1900 s.
+
+```bash
+ssh henemm-pruefen telegram-live
+```
+
 **Schritt 5 (Nachweis):** die Findings-Datei (JSON-Array, höchstens 1 MB) lokal anlegen,
 z. B. im Sitzungs-Scratchpad, und als Eingabe übergeben. Verdict-Wort und Begründung sind
 getrennte Argumente, die Begründung ist ein Argument mit höchstens 500 Zeichen; optional
@@ -540,7 +557,7 @@ Standardwerten laufen.
 ### Grenzen
 
 Nicht über den Prüfzugang gehen: Befehl per Mail-Eingang (`staging_befehl_pruefen.py`),
-Telegram-Live (Schritt 3c), Premium-SMS-Empfang, Staging-API-Seeds,
+Premium-SMS-Empfang, Staging-API-Seeds,
 `e2e_browser_test.py` und die Zusatzflags von `mail-pruefen` (`--format`, `--timeout`,
 `--ohne-cleanup`). Diese Schritte macht eine Server-Sitzung. Cloud-Sitzungen haben
 keinen Prüfzugang (der Schlüssel ist an den iMac gebunden); dort übernimmt eine Server-
