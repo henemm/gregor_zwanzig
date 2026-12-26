@@ -102,6 +102,10 @@ def _trip_datei(uid: str, mit_feld: bool) -> dict:
     from tests.tdd import test_3237_golden_vier_kanaele as golden
 
     daten = copy.deepcopy(golden._trip_daten(golden.TRIP_TABELLEN["trip_voll"], alt=False))
+    # Feste Zeitstempel: ohne ``updated_at`` setzt das Laden "jetzt" ein, dann
+    # unterschieden sich A und B nur in der Uhrzeit (Messaufbau, nicht Verhalten).
+    for teil in ("display_config", "report_config"):
+        daten[teil].setdefault("updated_at", "2026-12-01T06:00:00+00:00")
     if mit_feld:
         for i, eintrag in enumerate(daten["display_config"]["metrics"]):
             eintrag[FELD] = 5.0 + i

@@ -733,9 +733,11 @@ def test_ac10_stored_settings_use_metric_id_not_symbol():
     }
     dc = _parse_display_config(raw)
 
-    stored = {m.metric_id: m.sms_threshold for m in dc.metrics}
-    assert stored == {"snow_depth": 50.0, "snowfall_limit": 2000.0}, (
-        f"AC-10: gespeicherte Schwellwerte veraendert: {stored!r}"
+    # #4023: ``sms_threshold`` wird nicht mehr gelesen; die Eintraege bleiben
+    # unter ihrer ``metric_id`` erhalten.
+    stored = {m.metric_id for m in dc.metrics}
+    assert stored == {"snow_depth", "snowfall_limit"}, (
+        f"AC-10: gespeicherte Metrik-Eintraege veraendert: {stored!r}"
     )
 
     # Kein Symbol-Literal ist in den geladenen Daten enthalten — sonst waere

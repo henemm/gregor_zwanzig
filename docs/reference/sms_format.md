@@ -273,10 +273,10 @@ Levels für `TH`/`TH+`:
 - Ist keine Stunde gelb oder schlechter, bleibt es bei der Null-Form (`R-`, `TH:-`, …).
 - Die Ampel-Hervorhebung gilt für `R`, `PR`, `W`, `G`, `UV`, `TH:`/`TH+:` sowie `L`/`D`/`FL`/`FD` (Temperatur, s. unten), seit #2799 S7a2 auch für `CT`, `CL`, `DP` und `SU` (§3.2a), seit #2799 S7a3a auch für `SD` (§3.6, Regel C). `N` (Nacht-Tiefsttemperatur) hat seit #2799 S7a3b eine Ampel (Mail-Pille), steht aber **immer mit Zahl** (`N4`, `N-3`), bei jeder Stufe: keine Null-Form `N-` bei Grün, keine Stundenmarke `@h` (der Nachtwert hat keine Stunde; PO-Entscheid 2026-11-29). Für `HU` gilt die feste Grenze 90 % (§3.2a). `CP`, `CM`, `CH` haben keinen Ampel-Leser (§3.2a).
 - `render_compare_sms` (Orte) schreibt seit v2.47 (#3172, ADR-0125) dieselbe Token-Zeile und liest dafür die Abo-Ampel des Orte-Abos; die Hervorhebung gilt dort genauso (§5b). Bis v2.46 hatte die Orte-SMS keinen Hervorhebungsleser. Seit #2799 S7b1c (2026-12-02) rechnet `render_compare_sms` die Ampel je Ort mit der Ortshöhe als Bezug (`ampel_mit_bezug`). Seit #2799 S7b2f1 (2026-12-04) nutzt die Orte-SMS-Vorschau in der Platzierungsansicht (`_orte_sms_reihen` in `src/services/placements_view_service.py`) denselben Bezug, sodass Vorschau und Versand dasselbe Token zeigen.
-- `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte bleiben gespeichert, werden aber nicht ausgewertet (E1).
+- `sms_threshold` und die früheren Standardwerte (`DEFAULTS`) wirken **nicht mehr**. Die Werte werden nicht ausgewertet (E1); seit #4023 wird `sms_threshold` beim Speichern verworfen und per Datenlauf #4023 aus dem Bestand entfernt.
 - Die Mail-Erwähnungen nutzen dasselbe Prädikat „gelb oder schlechter“, damit Mail und Kurzkanal bei jedem Wert gleich entscheiden.
 
-**Threshold-Konfiguration (Issue #624, ab #2792 S1c-4b ohne Wirkung):** Das frühere Feld `MetricConfig.sms_threshold` (Trip-Editor) ist gespeichert, wirkt aber nicht mehr; die Grenzen kommen aus der Profil-Ampel (s. oben). E-Mail-Tabelle nutzt das Ampel-Farbkonzept (nicht mehr `display_thresholds`).
+**Threshold-Konfiguration (Issue #624, ab #2792 S1c-4b ohne Wirkung):** Das frühere Feld `MetricConfig.sms_threshold` (Trip-Editor) wirkt nicht mehr und ist seit #4023 entfernt (wird beim Speichern verworfen, per Datenlauf #4023 aus dem Bestand entfernt); die Grenzen kommen aus der Profil-Ampel (s. oben). E-Mail-Tabelle nutzt das Ampel-Farbkonzept (nicht mehr `display_thresholds`).
 
 ### 3.2a Erweiterte Metrik-Tokens (Issue #1660 Scheibe B)
 

@@ -63,17 +63,13 @@ _TOMORROW_LOW = {
 
 
 def _dc(*metric_ids: str, thunder_sms_threshold: Optional[float] = None):
-    """Displaykonfiguration mit genau den genannten Metriken aktiv."""
+    """Displaykonfiguration mit genau den genannten Metriken aktiv.
+    ``thunder_sms_threshold`` erreicht das Modell seit #4023 nicht mehr
+    (Feld entfernt, gespeicherte Werte werden beim Laden verworfen)."""
+    del thunder_sms_threshold
     return UnifiedWeatherDisplayConfig(
         trip_id="i1482",
-        metrics=[
-            MetricConfig(
-                metric_id=m,
-                enabled=True,
-                sms_threshold=(thunder_sms_threshold if m == "thunder" else None),
-            )
-            for m in metric_ids
-        ],
+        metrics=[MetricConfig(metric_id=m, enabled=True) for m in metric_ids],
     )
 
 

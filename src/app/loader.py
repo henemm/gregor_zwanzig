@@ -146,16 +146,29 @@ ALTFELDER = (
     "outlook_enabled",
 )
 
+#: Issue #4023 (Epic #3260): wirkungslose Altfelder je Metrik-Eintrag in
+#: ``display_config.metrics[]``. Speichern ueber Python verwirft sie, alle
+#: uebrigen Schluessel des Eintrags bleiben (ADR-0101).
+METRIK_ALTFELDER = ("sms_threshold",)
+
 
 def altfelder_entfernen(daten: dict) -> dict:
     """Entfernt die zehn ``ALTFELDER`` in-place aus oberster Ebene,
-    ``display_config`` und ``report_config`` und gibt ``daten`` zurueck
-    (Issue #3277). Alle anderen Schluessel bleiben unberuehrt."""
+    ``display_config`` und ``report_config`` sowie die ``METRIK_ALTFELDER``
+    aus jedem dict in ``display_config.metrics`` und gibt ``daten`` zurueck
+    (Issue #3277, #4023). Alle anderen Schluessel bleiben unberuehrt."""
     ebenen = [daten] + [daten[k] for k in ("display_config", "report_config")
                         if isinstance(daten.get(k), dict)]
     for ebene in ebenen:
         for name in ALTFELDER:
             ebene.pop(name, None)
+    dc = daten.get("display_config")
+    metriken = dc.get("metrics") if isinstance(dc, dict) else None
+    if isinstance(metriken, list):
+        for eintrag in metriken:
+            if isinstance(eintrag, dict):
+                for name in METRIK_ALTFELDER:
+                    eintrag.pop(name, None)
     return daten
 
 
@@ -204,9 +217,6 @@ def _metric_to_dict(mc) -> dict:
     }
     if mode is not None:
         out["format_mode"] = mode
-    # Issue #624: sms_threshold nur schreiben wenn gesetzt (additiv, kein Datenverlust).
-    if mc.sms_threshold is not None:
-        out["sms_threshold"] = mc.sms_threshold
     # Issue #805: horizons roundtrip-erhalten
     if mc.horizons is not None:
         out["horizons"] = mc.horizons
@@ -1133,7 +1143,6 @@ def _parse_display_config(
             horizons=mc_data.get("horizons"),
             bucket=bucket,
             order=order,
-            sms_threshold=mc_data.get("sms_threshold"),
         ))
 
     if not register_standard:
@@ -2039,7 +2048,7 @@ def _trip_to_dict(trip: Trip) -> Dict[str, Any]:
             "updated_at": trip.report_config.updated_at.isoformat(),
         }
         # Issue #2422 S3: Einzel-Slot-Schalter nur schreiben wenn gesetzt
-        # (additiv wie sms_threshold #624) — fehlend bleibt fehlend, kein null.
+        # (additiv wie frueher die Metrik-Schwelle #624) — fehlend bleibt fehlend, kein null.
         for _slot_key in ("morning_enabled", "evening_enabled"):
             _slot_wert = getattr(trip.report_config, _slot_key)
             if _slot_wert is not None:

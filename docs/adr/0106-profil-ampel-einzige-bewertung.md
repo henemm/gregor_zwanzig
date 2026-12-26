@@ -75,6 +75,11 @@ Der PO nennt die Oberfläche dazu „eine Katastrophe“. Nutzer denken in „ge
 - Eine leere Metrik-Auswahl löst weiter keinen Beginn-Alarm aus.
 - Spec: `docs/specs/fast/feat-3960-alarme-folgen-alarm-ab.md`.
 
+### Nachtrag 2026-12-26 · `sms_threshold` wird verworfen (Issue #4023)
+
+- Der SMS-Schwellwert je Metrik (`display_config.metrics[].sms_threshold`, Punkt 3 oben) wirkt seit S1c-4b nicht mehr und bleibt nicht länger gespeichert: Er wird beim Speichern verworfen (Python `METRIK_ALTFELDER`, Frontend-Reiter Wetter) und per Datenlauf #4023 (`scripts/migrate_3277_altfelder.py`) aus dem Bestand entfernt; `MetricConfig.sms_threshold` entfällt. Alle übrigen Felder der Metrik-Einträge bleiben (ADR-0101).
+- Spec: `docs/specs/fast/fix-4023-sms-threshold.md`.
+
 ## Verworfene Alternativen
 
 - **Δ wie heute, nur einfacher benannt** (Karte `alarm_logik`, Variante „delta_einfach“): Die Ampel hätte nur das Briefing gefärbt und der Alarm einen zweiten Maßstab behalten. Damit blieben zwei Skalen je Metrik.

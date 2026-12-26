@@ -1,0 +1,322 @@
+### Python gezielt + Regression (uv run pytest -q <Dateien>)
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac1_zentrale_metrik_entfernungsliste_nennt_genau_das_feld
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac1_altfelder_entfernen_raeumt_metrik_eintraege_und_laesst_den_rest
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac1_altfelder_entfernen_ohne_metrikliste_ist_unschaedlich
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac1_trip_speichern_verwirft_feld_bei_zwei_nutzern_rest_gleich
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac1_versandstatus_rmw_verwirft_feld_alles_andere_bleibt
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac3_probelauf_meldet_feld_ebene_und_zwei_nutzer_schreibt_nichts
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac3_nachzaehlen_vor_dem_lauf_meldet_offene_funde
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac3_ausfuehren_entfernt_feld_bei_beiden_nutzern_mit_sicherung
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac4_nur_metrik_feld_ohne_placements_wird_bereinigt_nicht_blockiert
+PASSED tests/test_4023_sms_threshold_entfernen.py::test_ac4_bisherige_altfelder_ohne_placements_blockieren_weiter
+PASSED tests/test_altfeld_namen_sperre.py::test_ac7_kein_python_backend_code_nennt_ein_altfeld
+PASSED tests/test_altfeld_namen_sperre.py::test_ac7_kein_go_code_nennt_ein_altfeld
+PASSED tests/test_altfeld_namen_sperre.py::test_ac7_zentrale_entfernungsliste_genau_einmal_mit_den_zehn_namen
+PASSED tests/test_altfeld_namen_sperre.py::test_4023_ac6_metrik_entfernungsliste_genau_einmal_in_loader
+PASSED tests/test_altfeld_namen_sperre.py::test_ac7_erlaubnisliste_traegt_begruendung_und_ist_nicht_abgelaufen
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[dc.get('show_outlook', True)\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[data = {'multi_day_trend_reports': []}\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[x = rc.show_outlook\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[dc['outlook_enabled']\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[y = trip.display_config.per_channel_layouts\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[class C:\n    multi_day_trend_reports: list = None\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[s = e.get('sms_threshold')\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[out = {'sms_threshold': 1}\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[x = mc.sms_threshold\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_verstoss_wird_erkannt[class MetricConfig:\n    sms_threshold: float = None\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_go_json_tag_wird_erkannt_kommentar_nicht
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_4023_metrik_liste_ist_frei
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_zentrale_liste_ist_frei
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_renderer_innenwelt_ist_frei[def f(*, hourly_metrics=None, outlook_enabled=True):\n    pass\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_renderer_innenwelt_ist_frei[render(outlook_metrics=[], hourly_metric_formats={})\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_renderer_innenwelt_ist_frei[outlook_metrics = view.outlook\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_renderer_innenwelt_ist_frei[def g():\n    per_channel_layouts: dict = {}\n    return per_channel_layouts\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_renderer_innenwelt_ist_frei[z = opts.outlook_metrics\n]
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_erlaubter_eintrag_besteht
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_abgelaufener_eintrag_faellt
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_zu_kurzer_grund_wird_abgelehnt
+PASSED tests/test_altfeld_namen_sperre.py::test_selbstnachweis_andere_namen_und_texte_sind_frei
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_1_ac1_positivkontrolle_zusatzmetrik_erscheint_heute_ueberall
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_1_ac1_fenstergroesse_aus_dem_katalog_ist_an_allen_drei_stellen_gesperrt
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_2_ac3_trip_mail_mit_und_ohne_sms_threshold_gleich[morning]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_2_ac3_trip_mail_mit_und_ohne_sms_threshold_gleich[evening]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_2_ac3_speichern_verwirft_sms_threshold_im_bestand
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_compare_metrics_ohne_hourly_selectable_und_grund[None]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_compare_metrics_ohne_hourly_selectable_und_grund[de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_compare_metrics_ohne_hourly_selectable_und_grund[en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.sunshine-de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.sunshine-en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.temperature_night-de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.temperature_night-en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.wind_chill_night-de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.wind_chill_night-en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.tagesrichtung_temperatur-de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.tagesrichtung_temperatur-en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.tagesrichtung_gefuehlt-de]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_3_ac4_ausschluss_schluessel_im_katalog_nicht_mehr_aufgeloest[vergleich.stunden.ausschluss.tagesrichtung_gefuehlt-en]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_4_ac5_hoechststand_gesenkt
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_4_ac5_id_sammlungen_der_drei_dateien_geschrumpft[src/output/renderers/channel_layout.py]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_4_ac5_id_sammlungen_der_drei_dateien_geschrumpft[src/output/renderers/compare_hourly_metric_ids.py]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_4_ac5_id_sammlungen_der_drei_dateien_geschrumpft[src/output/renderers/email/helpers.py]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_4_ac5_register_fuehrt_die_vier_handlisten_nicht_mehr
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_5_ac6_importpruefung_validator_soll_ohne_umgestellte_produktnamen
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_5_ac6_soll_mengen_gleich_katalogmengen
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_windexposition_faelle_auf_dem_lebenden_sms_pfad[exponiert_35_38_moderate]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_windexposition_faelle_auf_dem_lebenden_sms_pfad[exponiert_35_40_moderate]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_windexposition_faelle_auf_dem_lebenden_sms_pfad[exponiert_55_65_high]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_windexposition_faelle_auf_dem_lebenden_sms_pfad[unter_2000_ohne_exposition]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_windexposition_faelle_auf_dem_lebenden_sms_pfad[wind_25_unter_schwelle]
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_exposition_ab_1500m_ueber_service_auf_dem_sms_pfad
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_6_ac7_toter_risikopfad_im_trip_renderer_entfernt
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_7_ac7_format_trend_tokens_ohne_highlight_schluessel
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_ac7_metric_definition_ohne_highlight_threshold
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_ac7_cape_ohne_display_thresholds_uebrige_bleiben
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_ac7_metric_spec_ohne_threshold
+PASSED tests/tdd/test_3819_tote_reste_sperrliste.py::test_ac7_corridor_match_nicht_mehr_importierbar
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_trip_vier_kanaele_gleich_golden[trip_gemischt-morning]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_trip_vier_kanaele_gleich_golden[trip_gemischt-evening]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_trip_vier_kanaele_gleich_golden[trip_voll-morning]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_trip_vier_kanaele_gleich_golden[trip_voll-evening]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_trip_altfelder_aendern_keinen_kanal[trip_gemischt-morning]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_trip_altfelder_aendern_keinen_kanal[trip_gemischt-evening]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_trip_altfelder_aendern_keinen_kanal[trip_voll-morning]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_trip_altfelder_aendern_keinen_kanal[trip_voll-evening]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_orte_vier_kanaele_gleich_golden[orte_gemischt]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac5_orte_vier_kanaele_gleich_golden[orte_voll]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_orte_altfelder_aendern_keinen_kanal[orte_gemischt]
+PASSED tests/tdd/test_3237_golden_vier_kanaele.py::test_ac6_orte_altfelder_aendern_keinen_kanal[orte_voll]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_trip_alle_zehn_altfelder_gleich_golden[trip_gemischt-morning]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_trip_alle_zehn_altfelder_gleich_golden[trip_gemischt-evening]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_trip_alle_zehn_altfelder_gleich_golden[trip_voll-morning]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_trip_alle_zehn_altfelder_gleich_golden[trip_voll-evening]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_orte_alle_zehn_altfelder_gleich_golden[orte_gemischt]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac1_orte_alle_zehn_altfelder_gleich_golden[orte_voll]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac2_save_trip_entfernt_altfelder_und_erhaelt_den_rest
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac2_update_trip_entfernt_altfelder
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac2_vergleich_speichern_entfernt_altfelder_und_erhaelt_den_rest
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac2_save_location_schreibt_keine_altfelder
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac3_geladener_trip_traegt_keine_alt_attribute
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac3_modellklassen_haben_keine_altfelder
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac3_geladener_ort_traegt_keine_alt_attribute
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac4_nur_dateien_von_nutzer_a_werden_bereinigt
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac4_zugriff_als_default_trifft_keine_nutzerdatei
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac5_email_renderer_signaturen_ohne_show_outlook
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac5_ausblick_folgt_allein_outlook_reports[berichte0-True]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac5_ausblick_folgt_allein_outlook_reports[berichte1-False]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac6_keine_parameter_outlook_enabled
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac6_briefing_ohne_rows_ignoriert_outlook_enabled
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac6_briefing_mit_rows_unveraendert
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac6_soll_hook_ohne_rows_ignoriert_outlook_enabled
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac9_validator_vorschau_gleich_bisherigem_stand[mit_feldern]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac9_validator_vorschau_gleich_bisherigem_stand[ohne_felder]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac9_request_felder_sind_im_waechter_begruendet_erlaubt
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac10_verbrauchte_einmal_skripte_sind_geloescht[migrate_2454_derived_children.py]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac10_verbrauchte_einmal_skripte_sind_geloescht[backfill_display_config_issue111.py]
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac10_gate_testmails_ohne_altfeld_namen
+PASSED tests/tdd/test_3277_altfelder_entfernen.py::test_ac10_gate_testmail_vergleich_baut_weiter_mit_windrichtung
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac1_probelauf_berichtet_aggregiert_und_schreibt_nichts
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac2_ausfuehren_entfernt_alle_altfelder_auf_drei_ebenen
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac3_alle_anderen_felder_bleiben_und_leerer_container_bleibt
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac4_sicherung_je_nutzer_getrennt_mit_originalinhalt
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac4_sicherungsfehler_schreibt_keine_datei
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac5_blockiertes_abo_bricht_vor_jedem_schreiben_mit_exit_2_ab[ohne_rows]
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac5_blockiertes_abo_bricht_vor_jedem_schreiben_mit_exit_2_ab[ohne_outlook_reports]
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac5_blockiertes_abo_bricht_vor_jedem_schreiben_mit_exit_2_ab[ohne_placements]
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac6_blockierte_auslassen_laesst_blockiertes_byte_gleich
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac7_zweiter_lauf_aendert_nichts
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac8_nachzaehlen_exit_1_bei_rest_0_nach_bereinigung_rein_lesend
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac8_nachzaehlen_weist_ausgelassenes_blockiertes_abo_aus
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac9_compare_presets_ohne_tabellenpruefung_bereinigt
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac4_ac9_sicherung_enthaelt_presets_und_briefings_byte_genau
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac10_seit_planung_geaenderte_datei_bleibt_und_wiederholung_bereinigt
+PASSED tests/tdd/test_migrate_3277_altfelder.py::test_ac11_jedes_der_zehn_felder_wird_je_ebene_entfernt
+PASSED tests/tdd/test_issue_624_metric_thresholds.py::test_metricconfig_sms_threshold_entfernt
+PASSED tests/tdd/test_issue_624_metric_thresholds.py::test_ac1_metric_id_to_sms_symbol_mapping
+PASSED tests/tdd/test_issue_624_metric_thresholds.py::test_ac1_configured_threshold_shifts_first_crossing_no_more
+PASSED tests/tdd/test_issue_624_metric_thresholds.py::test_ac2_default_baseline_unchanged
+PASSED tests/tdd/test_issue_624_metric_thresholds.py::test_ac3_loader_verwirft_sms_threshold_rest_bleibt
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_tabelle_folgt_telegram_auswahl[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_tabelle_folgt_telegram_auswahl[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_kurzuebersicht_folgt_derselben_liste[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_kurzuebersicht_folgt_derselben_liste[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_windrichtung_merge_folgt_telegram_liste_nicht_grundauswahl
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac2_windrichtung_roh_in_telegram_liste_eigene_angabe
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac3_bewoelkung_roh_einfach_ohne_angabe[roh]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac3_bewoelkung_roh_einfach_ohne_angabe[einfach]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac3_bewoelkung_roh_einfach_ohne_angabe[ohne_angabe]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac3_ohne_angabe_gleich_katalog_standard_explizit
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_roh[morning-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_roh[morning-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_roh[evening-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_roh[evening-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_einfach[morning-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_einfach[morning-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_einfach[evening-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_windrichtung_einfach[evening-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_kopf_typ_in_nutzersprache[morning-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_kopf_typ_in_nutzersprache[morning-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_kopf_typ_in_nutzersprache[evening-de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac4_telegram_kopf_typ_in_nutzersprache[evening-en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_nie_gesetzt_folgt_grundauswahl[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_nie_gesetzt_folgt_grundauswahl[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_leer_keine_tabelle[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_leer_keine_tabelle[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_gesetzt_genau_diese_auswahl[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac5_kanal_ebene_gesetzt_genau_diese_auswahl[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac7_trip_zwei_nutzer_je_eigene_telegram_nachricht[ab]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac7_trip_zwei_nutzer_je_eigene_telegram_nachricht[ba]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac8_trip_telegram_folgt_resolver_nicht_altpfad[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac8_trip_telegram_folgt_resolver_nicht_altpfad[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_f001_email_ebene_schmaler_als_telegram_ebene[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_f001_email_ebene_schmaler_als_telegram_ebene[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_f002_per_channel_layout_bucket_und_folge[morning]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_f002_per_channel_layout_bucket_und_folge[evening]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_folge_enabled_unbekannt
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_bucket_order_schwelle_aus_grundauswahl
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_format_zurueckschreiben[None-symbol-True]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_format_zurueckschreiben[raw-raw-False]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_format_zurueckschreiben[simplified-simplified-True]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_adapter_format_none_ohne_format_mode_bleibt_none
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac6_orte_telegram_versand_folge_und_format[de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac6_orte_telegram_versand_folge_und_format[en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac6_orte_telegram_vorschau_gleich_versand[de]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac6_orte_telegram_vorschau_gleich_versand[en]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac6_orte_ohne_format_angabe_bleibt_roh
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac7_orte_zwei_nutzer_je_eigene_auswahl[ab]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac7_orte_zwei_nutzer_je_eigene_auswahl[ba]
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac9_waechter_kennt_fallliste_telegram
+PASSED tests/tdd/test_3098_telegram_resolver.py::test_ac9_fallliste_telegram_faelle_und_achsen
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_html_bewertet_nach_der_vorlage_des_abos[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_html_bewertet_nach_der_vorlage_des_abos[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_klartext_erwaehnt_nach_der_vorlage_des_abos[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_klartext_erwaehnt_nach_der_vorlage_des_abos[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_kompakt_bewertet_nach_der_vorlage_des_abos[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_mail_kompakt_bewertet_nach_der_vorlage_des_abos[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_telegram_briefing_hebt_temperatur_nach_der_vorlage_hervor[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_telegram_briefing_hebt_temperatur_nach_der_vorlage_hervor[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_sms_hebt_nach_der_ampel_derselben_dc_hervor[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_sms_hebt_nach_der_ampel_derselben_dc_hervor[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_abgeleitete_kanal_kopien_behalten_die_vorlage
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_scheduler_ausblick_faerbt_nach_dem_trip_und_bleibt_im_trip_zweig[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_scheduler_ausblick_faerbt_nach_dem_trip_und_bleibt_im_trip_zweig[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_scheduler_ausblick_trip_ohne_display_config_bleibt_allgemein_im_trip_zweig
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_mail_faerbt_nach_dem_preset[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_mail_faerbt_nach_dem_preset[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_mail_verlangt_das_preset
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[summer_trekking-de-Alpen-Trekking]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[summer_trekking-en-Alpine trekking]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[WANDERN-de-Wandern]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[WANDERN-en-Hiking]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[unbekannt-xyz-de-Allgemein]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_kopfzelle_profil_zeigt_das_vorlagen_label[unbekannt-xyz-en-General]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_abweichungsalarm_waehlt_stunden_nach_dem_preset[ski_dann_allg-mehrere_orte]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_abweichungsalarm_waehlt_stunden_nach_dem_preset[ski_dann_allg-ein_ort]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_abweichungsalarm_waehlt_stunden_nach_dem_preset[allg_dann_ski-mehrere_orte]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_abweichungsalarm_waehlt_stunden_nach_dem_preset[allg_dann_ski-ein_ort]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_abweichungsalarm_faerbt_ueber_den_versandweg_nach_dem_trip[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_trip_abweichungsalarm_faerbt_ueber_den_versandweg_nach_dem_trip[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_radar_alarm_nachricht_traegt_die_vorlage_des_trips
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_radar_alarme_versenden_mit_der_ampel_des_abos[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_radar_alarme_versenden_mit_der_ampel_des_abos[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_alarm_vorschauen_bauen_die_nachricht_mit_der_ampel_des_abos[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_alarm_vorschauen_bauen_die_nachricht_mit_der_ampel_des_abos[allg_dann_ski]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_klartext_baut_den_ausblick_mit_der_ampel_des_presets[ski_dann_allg]
+PASSED tests/tdd/test_s1c4b_einstiege_loesen_das_abo_auf.py::test_vergleichs_klartext_baut_den_ausblick_mit_der_ampel_des_presets[allg_dann_ski]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac1_snow_tokens_carry_register_symbols[morning]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac1_snow_tokens_carry_register_symbols[evening]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac1_legacy_snow_symbols_are_gone[morning]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac1_legacy_snow_symbols_are_gone[evening]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac2_snow_depth_token_ohne_schwellenfilter[20.0]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac2_snow_depth_token_ohne_schwellenfilter[180.0]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac3_snowfall_limit_token_ohne_schwellenfilter[1500.0]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac3_snowfall_limit_token_ohne_schwellenfilter[3000.0]
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac4_deselected_snow_depth_has_no_token
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac4_selected_snow_depth_shows_token
+PASSED tests/tdd/test_sms_snow_symbols.py::test_wind_chill_hat_nie_mehr_ein_wc_token_ab_oder_zugewaehlt
+PASSED tests/tdd/test_sms_snow_symbols.py::test_f001_deselected_fresh_snow_has_no_ns24_token
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac5_wintersport_block_order_unchanged
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac6_truncation_drops_snow_tokens_in_unchanged_order
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac7_official_snow_warning_is_the_only_sn_token
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac8_sms_symbols_endpoint_serves_register_symbols
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac8_sms_symbols_endpoint_keeps_official_snow_hazard
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac1_wind_chill_reports_three_symbols_without_wc
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac2_thunder_appears_once_with_two_symbols_no_duplicate
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac3_single_symbol_metrics_unchanged_in_array_format
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac6_endpoint_reports_eleven_metrics_total
+PASSED tests/tdd/test_sms_snow_symbols.py::test_ac10_stored_settings_use_metric_id_not_symbol
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac1_sms_channel_layout_order_wins_over_default
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac2_default_order_byte_identical_without_sms_layout
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac4_vigilance_block_stays_behind_forecast_and_fused
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac5_position_applies_per_metric_anchor_not_per_symbol
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac6_drop_order_follows_display_position
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac7_wintersport_metric_can_precede_forecast_metric_but_stays_before_system_blocks
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac10_two_permutations_same_metric_set_different_order
+PASSED tests/tdd/test_sms_user_metric_order.py::test_ac11_sms_and_telegram_kurzform_share_one_token_line
+PASSED tests/tdd/test_sms_user_metric_order.py::test_fixloop_f001_threshold_and_position_combine
+PASSED tests/tdd/test_sms_user_metric_order.py::test_fixloop_f002_last_resort_priority_ignores_display_position
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC1ThunderDeselectedRemovesBothTokens::test_th_plus_absent_when_thunder_metric_deselected
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC2ThunderSelectedKeepsBothTokens::test_both_thunder_tokens_present_when_metric_selected
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC3RealGapShowsUnknown::test_gap_marker_renders_th_plus_unknown
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC3RealGapShowsUnknown::test_todays_thunder_token_unaffected_by_tomorrow_gap
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC3RealGapShowsUnknown::test_scheduler_marks_missing_follow_up_stage_as_gap
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC4NoFollowUpDayKeepsNullForm::test_no_follow_up_day_still_shows_dash[None]
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC4NoFollowUpDayKeepsNullForm::test_no_follow_up_day_still_shows_dash[thunder_forecast1]
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC4NoFollowUpDayKeepsNullForm::test_gap_and_no_follow_up_day_are_distinguishable
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_th_plus_ignores_configured_sms_threshold
+PASSED tests/tdd/test_th_plus_follows_thunder_metric_and_gap.py::TestAC6ConfiguredThresholdAppliesToThPlus::test_configured_threshold_still_lets_strong_thunder_through
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[html]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[plain]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_configured_threshold_above_med_no_longer_suppresses_gewitter_ab_sentence[compact]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[html]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[plain]
+PASSED tests/tdd/test_thunder_pill_threshold_end_to_end.py::test_unconfigured_threshold_still_shows_gewitter_ab_sentence[compact]
+PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_sms_zeigt_nur_die_sms_eigene_auswahl
+PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_sms_folgt_nicht_dem_email_layout
+PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_ohne_sms_layout_gilt_weiterhin_die_globale_auswahl
+PASSED tests/unit/test_trip_sms_channel_metric_selection.py::test_globaler_sms_schwellwert_wirkt_nicht_mehr_auch_bei_sms_eigener_auswahl
+
+### Frontend (npm test -- <Dateien>)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (ohne Aenderung) (627.890959ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (ohne Aenderung) (1.519209ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (ohne Aenderung) (1.361125ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (andere Metrik abgewaehlt) (1.358625ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (andere Metrik abgewaehlt) (0.392292ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (andere Metrik abgewaehlt) (0.376833ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Metrik hinzugefuegt) (0.381958ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Metrik hinzugefuegt) (0.34975ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Metrik hinzugefuegt) (0.470542ms)
+  ✔ display_config.metrics: morning_enabled/evening_enabled/format_mode überleben das Speichern (Tagesfenster geaendert) (0.310166ms)
+  ✔ #4023 AC-2: sms_threshold fehlt in jedem Eintrag der gesendeten Nutzlast (Tagesfenster geaendert) (0.309917ms)
+  ✔ jeder Eintrag ausser dem geänderten bleibt vollständig, auch unbekannte Felder (Tagesfenster geaendert) (0.275917ms)
+  ✔ abwählen und wieder hinzufügen: übrige Felder des Eintrags bleiben, sms_threshold fällt weg (3.5875ms)
+  ✔ zwei Nutzer mit verschiedenen Werten: jede Nutzlast trägt nur die eigenen Felder, keine Schwelle (3.363292ms)
+✔ #3020 AC-2 Trip: Eintragsfelder überleben das Speichern aus dem Reiter Wetter (643.206292ms)
+  ✔ ohne Änderung und mit neuer Metrik: Bestandseinträge vollständig (ohne sms_threshold) und in ihrer Folge (0.578375ms)
+  ✔ fremde display_config-Schlüssel fahren nicht mit (der Server mischt, nichts wird ersetzt) (0.120167ms)
+✔ #3020 AC-2 Orte: Einträge von active_metrics überleben das Speichern aus dem Reiter Wetter (0.76625ms)
+  ✔ AC-1 (bericht-flags-a): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (2544.459208ms)
+  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1860.468833ms)
+  ✔ AC-2 (bericht-flags-a): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1355.011583ms)
+  ✔ AC-3 (bericht-flags-a): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1456.926333ms)
+  ✔ AC-4 (bericht-flags-a): unveränderte Einträge behalten ihre Flags beim Speichern (4.741583ms)
+  ✔ AC-1 (bericht-flags-b): nur-morgens- und nur-abends-Größe erscheinen als gewählt, wie die Mail sie führt (1548.831417ms)
+  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-morgens-Größe setzt enabled:false, entfernt die Flags, übrige Felder identisch (1637.414917ms)
+  ✔ AC-2 (bericht-flags-b): „−“ an einer nur-abends-Größe nimmt sie aus beiden Briefings (1421.249958ms)
+  ✔ AC-3 (bericht-flags-b): „+“ nach Abwahl setzt enabled:true ohne Flags, beide Briefings führen die Größe (1698.237791ms)
+  ✔ AC-4 (bericht-flags-b): unveränderte Einträge behalten ihre Flags beim Speichern (5.043ms)
+  ✔ zwei Nutzer: die Abwahl bei Nutzer A ändert das Abo von Nutzer B nicht (1615.877334ms)
+✔ #3364 Bericht-Flags im Reiter Wetter (Trip) (15151.013125ms)
+  ✔ deaktivierter Bestandseintrag in der Auswahl wandert ans Ende und behaelt seine Felder (2.576333ms)
+  ✔ wieder aufgenommene und echt neue Metriken stehen hinten in Auswahl-Reihenfolge (0.154709ms)
+  ✔ nicht ausgewaehlter deaktivierter Eintrag bleibt an seinem Platz deaktiviert (0.087583ms)
+  ✔ unveraenderte Auswahl aendert die Reihenfolge nicht (0.091166ms)
+  ✔ entfernte Metrik bleibt an ihrem Platz, nur deaktiviert (0.079333ms)
+✔ F002/AC-19/AC-37 route: wieder aufgenommene Metrik steht hinten (3.700417ms)
+ℹ tests 32
+ℹ suites 4
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15331.6155

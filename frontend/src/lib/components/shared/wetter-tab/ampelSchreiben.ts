@@ -57,6 +57,16 @@ export function abweichungsMenge(vorlage: Ampel, aufgeloest: Ampel, auswahl: str
 
 type TripMetrik = { metric_id: string; enabled: boolean } & Record<string, unknown>;
 
+/** #4023: wirkungsloses Altfeld je Metrik-Eintrag; faellt beim Speichern gezielt weg, alle uebrigen
+ *  (auch unbekannte) Felder bleiben. Pendant zu `METRIK_ALTFELDER` im Python-Loader. */
+const METRIK_ALTFELD = 'sms_threshold';
+
+function ohneMetrikAltfeld<T>(e: T): T {
+	if (!e || typeof e !== 'object' || !(METRIK_ALTFELD in e)) return e;
+	const { [METRIK_ALTFELD]: _weg, ...rest } = e as Record<string, unknown>;
+	return rest as T;
+}
+
 /** Trip `metrics[]`: bestehende Eintraege in ihrer Reihenfolge (nur `enabled` neu), neue hinten.
  *  Ein im Bestand deaktivierter Eintrag, der jetzt in der Auswahl steht, gilt als neu hinzugefuegt
  *  (AC-19 „hinten angehaengt“, Fix-Loop 6): er wandert in Auswahl-Reihenfolge ans Ende und behaelt
@@ -85,7 +95,7 @@ function tripMetriken(bestand: unknown, auswahl: string[], folgeNeu = false): Tr
 		if (bisher.length) for (const e of bisher) liste.push(hinten(ohneFlags({ ...klon(e), enabled: true })));
 		else liste.push(hinten({ metric_id: id, enabled: true }));
 	}
-	const fertig = kinderAusdruecklich(liste);
+	const fertig = kinderAusdruecklich(liste).map(ohneMetrikAltfeld);
 	return folgeNeu ? inAuswahlFolge(fertig, auswahl) : fertig;
 }
 
@@ -151,7 +161,7 @@ function vergleichMetriken(
 		const schluessel = typeof eintrag === 'string' ? eintrag : `${eintrag.metric_id}|${eintrag.aggregation}`;
 		if (gesehen.has(schluessel)) continue;
 		gesehen.add(schluessel);
-		liste.push(eintrag);
+		liste.push(ohneMetrikAltfeld(eintrag));
 	}
 	const da = new Set(liste.map((e) => vergleichsMetrikId(e, alt)));
 	for (const id of auswahl) if (!da.has(id)) liste.push({ metric_id: id, aggregation: aggregationFuer(id) });
@@ -244,6 +254,7 @@ function bisherigeZeilen(e: VergleichSpeicherEingabe, folge: string[]): (Verglei
 export function vergleichSpeicherPayload(e: VergleichSpeicherEingabe) {
 	const warn = amtlicheWarnungenFelder(e.warnungenAn, e.warnFelder);
 	const { active_metrics: _bestand, ...rest } = klon(e.displayConfig ?? {});
+	if (Array.isArray(rest.metrics)) rest.metrics = rest.metrics.map(ohneMetrikAltfeld); // #4023 AC-2
 	const folge = getCompareDefaultOrder();
 	// #2989 AC-5: nie eingestellt + Standardfolge ungeladen ⇒ keine Liste schreiben (kein Nachladen).
 	const ohneListe = nieEingestelltUnveraendert(e) || (!Array.isArray(e.displayConfig?.active_metrics) && folge === null);

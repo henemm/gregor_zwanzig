@@ -211,8 +211,9 @@ def test_globaler_sms_schwellwert_wirkt_nicht_mehr_auch_bei_sms_eigener_auswahl(
     weiterhin aus der globalen Metrikliste aufgeloest werden.
     """
     dc = _dc("globale-schwelle", [
-        _mc("wind", sms_threshold=50.0),
-        _mc("gust", sms_threshold=50.0),
+        # #4023: das Feld ``sms_threshold`` gibt es am Modell nicht mehr.
+        _mc("wind"),
+        _mc("gust"),
         _mc("precipitation"),
     ], sms=["wind", "gust", "precipitation"])
     sms = _render_sms(dc)

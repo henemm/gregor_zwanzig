@@ -512,7 +512,8 @@ def test_fixloop_f001_threshold_and_position_combine():
     Schwelle wirkt (G vor W vor R), MIT ``sms_threshold=15.0`` auf gust
     faellt G wieder an die Default-Position."""
     global_metrics = [
-        MetricConfig(metric_id="gust", enabled=True, sms_threshold=15.0),
+        # #4023: ``sms_threshold`` am Modell entfernt; die Folge bleibt zu pruefen.
+        MetricConfig(metric_id="gust", enabled=True),
         MetricConfig(metric_id="wind", enabled=True),
         MetricConfig(metric_id="precipitation", enabled=True),
     ]

@@ -387,7 +387,7 @@ def test_f002_per_channel_layout_bucket_und_folge(report_type):
 
 def _grund_dc() -> UnifiedWeatherDisplayConfig:
     return UnifiedWeatherDisplayConfig(trip_id="t3098", metrics=[
-        MetricConfig(metric_id="gust", enabled=True, bucket="primary", order=0, sms_threshold=50.0),
+        MetricConfig(metric_id="gust", enabled=True, bucket="primary", order=0),
         MetricConfig(metric_id="wind", enabled=True, bucket="secondary", order=1),
         MetricConfig(metric_id="cloud_total", enabled=True, bucket="primary", order=2,
                      format_mode="symbol"),
@@ -413,7 +413,7 @@ def test_adapter_folge_enabled_unbekannt():
 
 
 def test_adapter_bucket_order_schwelle_aus_grundauswahl():
-    """Adapter: ``bucket``/``order``/``sms_threshold`` kommen aus der Grundauswahl
+    """Adapter: ``bucket``/``order`` kommen aus der Grundauswahl
     (``ChannelRow`` traegt sie nicht); die Sortierung nach bucket/order in
     ``render_for_channel`` ergibt die Resolver-Folge."""
     from output.renderers.channel_layout import render_for_channel
@@ -422,7 +422,6 @@ def test_adapter_bucket_order_schwelle_aus_grundauswahl():
 
     rows = (ChannelRow("cloud_total", True, None, 0), ChannelRow("gust", True, None, 1))
     ist = {mc.metric_id: mc for mc in telegram_metric_configs(rows, _grund_dc())}
-    assert ist["gust"].sms_threshold == 50.0
     assert ist["gust"].bucket == "primary" and ist["cloud_total"].bucket == "primary"
     dc = dataclasses.replace(_grund_dc(), metrics=telegram_metric_configs(rows, _grund_dc()))
     # Grundauswahl: gust order 0, cloud_total order 2 -- die Resolver-Folge
