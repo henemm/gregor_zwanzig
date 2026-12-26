@@ -5,6 +5,7 @@ created: 2026-12-26
 status: draft
 issue: 4023
 epic: 3260
+supersedes: []
 ---
 
 # Mini-Spec: Gespeichertes Feld `sms_threshold` je Metrik entfernen (#4023)
