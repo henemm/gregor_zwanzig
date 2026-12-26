@@ -854,6 +854,27 @@ STUNDENWERT_NUR_UEBER_NULL: frozenset = frozenset({
 # ``metric_format.anzeige_zaehlt``.
 ANZEIGE_NUR_UEBER_NULL: frozenset = frozenset({"precipitation", "fresh_snow"})
 
+# Issue #4041 (S6d3c, #4017): plausibler Bereich (unten, oben) der Tageswerte,
+# Grenzen eingeschlossen, ganze Zahlen (stehen so im Warntext); Leser
+# ``metric_format.bereich_verletzt``.
+PLAUSIBEL_BEREICH: dict[str, tuple[int, int]] = {
+    "temperature": (-50, 50),
+    "wind": (0, 300),
+    "gust": (0, 300),
+    "precipitation": (0, 500),
+    "cloud_total": (0, 100),
+    "humidity": (0, 100),
+    "visibility": (0, 100000),
+    "dewpoint": (-50, 40),
+    "pressure": (800, 1100),
+    "wind_chill": (-60, 30),
+    "snow_depth": (0, 1000),
+    "freezing_level": (0, 6000),
+    "rain_probability": (0, 100),
+    "cape": (0, 5000),
+    "uv_index": (0, 15),
+}
+
 SMS_NULLFORM_METRIC_IDS: tuple[str, ...] = (
     "humidity",
     "dewpoint",

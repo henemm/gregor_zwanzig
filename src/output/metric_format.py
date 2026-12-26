@@ -683,6 +683,21 @@ def stufe_ab_gelb(stufe: object) -> bool:
 
     return stufe in _GELB_ODER_SCHLECHTER
 
+def bereich_verletzt(metric_id: str, wert: Optional[float]) -> Optional[str]:
+    """Bereichstext ``"unten..oben"``, wenn ``wert`` ausserhalb des plausiblen
+    Bereichs liegt (Katalog ``PLAUSIBEL_BEREICH``, Grenzen eingeschlossen), sonst
+    ``None``.
+
+    Ein fehlender Wert verletzt nichts, ``NaN`` immer. Kennung ohne Bereich:
+    ``KeyError``. Issue #4041.
+    """
+    from app.metric_catalog import PLAUSIBEL_BEREICH
+
+    unten, oben = PLAUSIBEL_BEREICH[metric_id]
+    if wert is None or unten <= wert <= oben:
+        return None
+    return f"{unten}..{oben}"
+
 
 
 

@@ -343,6 +343,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "STUNDENWERT_NUR_UEBER_NULL", "element"),
     # Issue #4040 (S6d3b, #4017): Null-Regel der Trip-Adapter-Zeilen im Katalog.
     ("src/app/metric_catalog.py", "ANZEIGE_NUR_UEBER_NULL", "element"),
+    # Issue #4041 (S6d3c, #4017): plausible Bereiche der Tageswerte im Katalog.
+    ("src/app/metric_catalog.py", "PLAUSIBEL_BEREICH", "schluessel"),
     ("src/app/metric_catalog.py", "FENSTER_METRIC_IDS", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['alpen-trekking']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['wandern']['metrics']", "element"),

@@ -17,7 +17,7 @@ Katalog (``ANZEIGE_NUR_UEBER_NULL``, ``STUNDENWERT_NUR_UEBER_NULL`` +
   erzeugt und wortwoertlich eingetragen; nie automatisch neu schreiben. Nach
   dem Umbau muss jeder Text Zeichen fuer Zeichen gleich sein.
 - AC-5: Ratsche (die drei Dateien ohne Fund, ohne Ausnahme-Eintrag,
-  Hoechststand 262) und Gegenprobe: eine Kennung aus der Katalogmenge
+  Hoechststand 246) und Gegenprobe: eine Kennung aus der Katalogmenge
   entfernt -> ein aufgezeichneter Text weicht ab (die Regel wirkt also ueber
   den Katalog, nicht ueber eine lokale Kopie im Renderer).
 
@@ -72,7 +72,7 @@ _DREI_DATEIEN = (
     "src/output/renderers/orte_sms.py",
     "src/output/tokens/metrics.py",
 )
-_HOECHSTSTAND_SOLL = 262
+_HOECHSTSTAND_SOLL = 246  # 253 (main nach #4041) - 7
 
 
 def _ist_katalog_kennung(metric_id: str) -> bool:
@@ -676,12 +676,12 @@ def test_ac5_drei_dateien_ohne_fund_im_katalog_scan():
     assert not funde, "\n".join(str(f) for f in funde)
 
 
-def test_ac5_ausnahmeliste_ohne_die_drei_dateien_hoechststand_262():
+def test_ac5_ausnahmeliste_ohne_die_drei_dateien_hoechststand_246():
     """
     GIVEN die Ausnahmeliste und die Konstante der Ratsche
     WHEN  sie gelesen werden
     THEN  hat die Liste keinen Eintrag der drei Dateien und beide Hoechststaende
-          sind 262 (269 - 7).
+          sind 246 (253 - 7).
     """
     from tests.unit.test_ein_katalog_eine_verarbeitung_ratsche import HOECHSTSTAND
 
