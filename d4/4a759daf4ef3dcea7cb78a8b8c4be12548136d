@@ -1,0 +1,54 @@
+{
+  "verified_commit": "d44a759daf4ef3dcea7cb78a8b8c4be12548136d",
+  "findings": [
+    {
+      "ac": "AC-1..AC-3",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf d44a759; Trip- und Orts-Mail DE und EN echt zugestellt und vom Validator mit Exit 0 geprueft (Rechenweg weather_metrics laeuft ohne Fehler). Warnwortlaut und Grenzen selbst sind intern und nur durch die Tests in test_4041 belegt (CI gruen).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Ratsche ein-Katalog in der CI gruen (PR 4057); kein beobachtbarer Staging-Anteil.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T21:30:44.844885+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Mail-Pfade DE/EN auf Staging bestanden, reines Refactoring",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Mail-Pfade DE/EN auf Staging bestanden, reines Refactoring",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T21:30:44.844885+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
