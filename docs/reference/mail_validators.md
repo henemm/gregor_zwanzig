@@ -167,8 +167,16 @@ das Soll ab.
 die Erwartung von Hand aus der freigegebenen Tabelle bzw. Spec abgeschrieben und importiert keine
 Produktliste und kein `resolve_*` des Produkts (Spiegel-Test-Verbot); das Produkt liest dieses Soll nie.
 
-**Altbestand (noch nicht regelkonform, Abbau in #3825):** `_soll_aus_konfiguration.py` importiert heute
-noch Produktlisten und -funktionen, u. a. aus `app.metric_catalog`, `app.loader`, `app.ampel_templates`,
+**Handregister der Metrik-Fakten (#4015, Teil von #3825):** Spaltenkürzel, Ampelgrenzen, Folge der
+Vergleichszeilen, Ampelfarben und de/en-Bezeichnungen stehen als Literale in `.claude/hooks/_soll_register.py`.
+`_soll_aus_konfiguration.py` und `email_spec_validator.py` lesen Metrik-Fakten nur von dort. Bei einer
+bewussten Produktänderung am Metrik-Katalog (`app.metric_catalog`, Übersetzungen, Ampel-Vorlagen) wird das
+Register im selben Zug mitgezogen. Der Drift-Wächter `tests/test_soll_register_drift.py` vergleicht Register
+und Produkt und wird rot, wenn beide auseinanderlaufen; dann ist entweder das Register nachzuziehen oder das
+Produkt als falsch zu markieren.
+
+**Altbestand (noch nicht regelkonform, Abbau in #3825):** `_soll_aus_konfiguration.py` importiert weiterhin
+Produktfunktionen, u. a. aus `app.loader` (`_DERIVED_METRIC_RULES`), `app.ampel_templates`,
 `output.renderers.*` und `services.placements`/`services.channel_list_resolver` (z. B. für den Ausblick je
 Briefing, #3155, unten). Diese Importe stehen gezählt in der Ausnahmeliste der Katalog-Ratsche
 (`tests/unit/ein_katalog_ausnahmen.json`, Art `VALIDATOR_IMPORT`), die nur schrumpfen darf. Wo der
