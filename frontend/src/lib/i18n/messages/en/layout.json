@@ -67,5 +67,9 @@
 	"layout.gpx.fehler_nur_gpx": "Only .gpx files are allowed.",
 	"layout.gpx.fehler_hochladen": "Failed to upload the GPX file.",
 	"layout.gpx.fehler_name": "Trip name must contain at least one letter or number.",
-	"layout.gpx.fehler_speichern": "Failed to save the trip."
+	"layout.gpx.fehler_speichern": "Failed to save the trip.",
+	"layout.offline.hint_aus_speicher": "No connection — this view comes from the device storage and is read-only. Changes are possible again once the server is reachable.",
+	"layout.offline.hint_netz_weg": "No connection to the server — changes cannot be saved right now and are therefore locked.",
+	"layout.offline.kurz_aus_speicher": "Locked — from device storage, view only",
+	"layout.offline.kurz_netz_weg": "Locked — cannot be saved without a connection"
 }

@@ -22,12 +22,13 @@ import {
 	OFFLINE_KURZ_AUS_SPEICHER,
 	OFFLINE_KURZ_NETZ_WEG
 } from '../offlineGate.ts';
+import { tr } from '../../../i18n/index.ts';
 
 describe('#2131 AC-9: Ansicht aus dem Geraetespeicher ist gesperrt', () => {
 	test('ausSpeicher_true_sperrtMitSpeicherHinweis', () => {
 		const gate = deriveOfflineGate({ ausSpeicher: true, offline: false });
 		assert.strictEqual(gate.disabled, true);
-		assert.strictEqual(gate.hint, OFFLINE_HINT_AUS_SPEICHER);
+		assert.strictEqual(gate.hint, tr(OFFLINE_HINT_AUS_SPEICHER));
 	});
 });
 
@@ -35,7 +36,7 @@ describe('#2131 AC-11: live geladen, dann Netzverlust, ist gesperrt', () => {
 	test('offline_true_ausSpeicher_false_sperrtMitNetzHinweis', () => {
 		const gate = deriveOfflineGate({ offline: true, ausSpeicher: false });
 		assert.strictEqual(gate.disabled, true);
-		assert.strictEqual(gate.hint, OFFLINE_HINT_NETZ_WEG);
+		assert.strictEqual(gate.hint, tr(OFFLINE_HINT_NETZ_WEG));
 	});
 });
 
@@ -66,13 +67,13 @@ describe('#2131 AC-9 (Adversary-Finding F005): die Kurzform am Element', () => {
 	test('jederSperrgrund_hatEineKurzform', () => {
 		assert.strictEqual(
 			deriveOfflineGate({ ausSpeicher: true }).kurz,
-			OFFLINE_KURZ_AUS_SPEICHER
+			tr(OFFLINE_KURZ_AUS_SPEICHER)
 		);
-		assert.strictEqual(deriveOfflineGate({ offline: true }).kurz, OFFLINE_KURZ_NETZ_WEG);
+		assert.strictEqual(deriveOfflineGate({ offline: true }).kurz, tr(OFFLINE_KURZ_NETZ_WEG));
 	});
 
 	test('kurzformNenntDenGrund_nichtNurDenZustand', () => {
-		for (const kurz of [OFFLINE_KURZ_AUS_SPEICHER, OFFLINE_KURZ_NETZ_WEG]) {
+		for (const kurz of [tr(OFFLINE_KURZ_AUS_SPEICHER), tr(OFFLINE_KURZ_NETZ_WEG)]) {
 			assert.ok(
 				kurz.length > 10,
 				`"${kurz}" ist zu knapp, um eine Begruendung zu sein (AC-9 verlangt eine Begruendung, nicht nur ein Merkmal)`
@@ -97,10 +98,39 @@ describe('#2131 Vorrangregel: ausSpeicher gewinnt vor offline', () => {
 		assert.strictEqual(gate.disabled, true);
 		assert.strictEqual(
 			gate.hint,
-			OFFLINE_HINT_AUS_SPEICHER,
+			tr(OFFLINE_HINT_AUS_SPEICHER),
 			'bei beiden Sperrgruenden gleichzeitig muss die Speicher-Begruendung gewinnen (offlineGate.ts:48-50 ' +
 				'vor 51-53) — sonst behauptete der Text einer vorgehaltenen Ansicht faelschlich einen ' +
 				'Netzverlust waehrend einer laufenden Sitzung'
 		);
+	});
+});
+
+describe('#3791: Offline-Hinweise folgen der Oberflaechensprache', () => {
+	// Erwartete Texte sind feste Literale, nie aus dem Katalog gelesen.
+	const EN_NETZ_WEG =
+		'No connection to the server — changes cannot be saved right now and are therefore locked.';
+	const DE_NETZ_WEG =
+		'Keine Verbindung zum Server — Änderungen lassen sich gerade nicht speichern und sind deshalb gesperrt.';
+
+	test('netzWeg_englisch_liefertEnglischenHinweis', async () => {
+		const { locale } = await import('../../../i18n/index.ts');
+		try {
+			locale.set('en');
+			const gate = deriveOfflineGate({ offline: true });
+			assert.strictEqual(gate.hint, EN_NETZ_WEG);
+			assert.doesNotMatch(gate.kurz ?? '', /Gesperrt|Verbindung|Gerätespeicher/u);
+			const speicher = deriveOfflineGate({ ausSpeicher: true });
+			assert.doesNotMatch(
+				`${speicher.hint} ${speicher.kurz}`,
+				/Ohne Verbindung|Gerätespeicher|Gesperrt|Änderungen/u
+			);
+		} finally {
+			locale.set('de');
+		}
+	});
+
+	test('netzWeg_deutsch_bleibtWoertlich', () => {
+		assert.strictEqual(deriveOfflineGate({ offline: true }).hint, DE_NETZ_WEG);
 	});
 });
