@@ -1,0 +1,75 @@
+{
+  "verified_commit": "78aa0204df391bad281afedf207c57e05017f6e9",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "Staging-Durchlauf dark-mode-alle-routen: Akzent-/Statusfl\u00e4chen lesbar (AC-7 hell+dunkel, AC-9 Statusboxen hell+dunkel), 38 bestanden, 1 \u00fcbersprungen (AC-14 Ortsvergleich-Karte, nicht Teil von #2909)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/login",
+      "evidence": "Kontrast >= 4,5:1 auf allen Routen desktop+mobil, Akzentfl\u00e4chen hell und dunkel",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/account",
+      "evidence": "Hellmodus-Werte unver\u00e4ndert (Golden-Seiten, technisch freigegeben), Dunkelmodus nutzt Tokens",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "Kern-Tests gr\u00fcn (33556), Token-Ratsche keine Literale",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "Schalter wirkt sofort und bleibt nach Neuladen (desktop+mobil)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T18:45:54.409296+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging-Sichtpruefung Dunkelmodus+Hell, 38 bestanden",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging-Sichtpruefung Dunkelmodus+Hell, 38 bestanden",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T18:45:54.409296+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
