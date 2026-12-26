@@ -1,0 +1,54 @@
+{
+  "verified_commit": "2f4f72b9ff967da6672ae9aaeee44a58303098e2",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "verdict": "PASS",
+      "evidence": "durch Tests und CI belegt (PR-Checks gruen)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "verdict": "PASS",
+      "evidence": "durch Tests und CI belegt (PR-Checks gruen)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "verdict": "PASS",
+      "evidence": "durch Tests und CI belegt (PR-Checks gruen)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "verdict": "PASS",
+      "evidence": "durch Tests und CI belegt (PR-Checks gruen)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "verdict": "PASS",
+      "evidence": "Staging 2f4f72b9f: Trip-Briefing und Orte-Mail zugestellt, Validatoren Exit 0 (de: GZM 261209-c3887899, en: GZM 261210-5a84b7e6)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T12:11:42.248009+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-5 Orte-Mail und Trip-Briefing auf Staging bestanden (de,en)",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-5 Orte-Mail und Trip-Briefing auf Staging bestanden (de,en)",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T12:11:42.248009+00:00"
+    }
+  }
+}
