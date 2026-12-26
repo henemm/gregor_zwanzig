@@ -127,13 +127,7 @@ def compute_extended_metrics(
 
 ### Plausibility Ranges
 
-| Metric | Valid Range | Warning If Outside |
-|--------|-------------|-------------------|
-| dewpoint_avg_c | -50 to +40°C | Yes |
-| pressure_avg_hpa | 800 to 1100 hPa | Yes |
-| wind_chill_min_c | -60 to +30°C | Yes |
-| snow_depth_cm | 0 to 1000 cm | Yes |
-| freezing_level_m | 0 to 6000 m | Yes |
+Die Bereiche aller Summenfelder (auch dewpoint, pressure, wind_chill, snow_depth, freezing_level, pop, cape, uv) stehen in `PLAUSIBEL_BEREICH` in `src/app/metric_catalog.py` (seit 2026-12-26, #4041). Warnung bei Verletzung, nie Abbruch.
 
 ## Expected Behavior
 
@@ -286,3 +280,4 @@ full_summary = metrics_service.compute_all_metrics(timeseries)
 
 - 2026-02-01: Initial spec created for Feature 2.2b (Story 2: Wetter-Engine)
 - 2026-02-01: Dependencies on Feature 2.2a documented
+- 2026-12-26: Plausibilitätsbereiche aus der Tabelle in den Katalog (`PLAUSIBEL_BEREICH`, #4041) verlegt; die Tabelle war unvollständig (5 von 15 Kennungen). Verhalten unverändert.

@@ -341,6 +341,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "STUNDEN_MARKE", "element"),
     # Issue #4039 (S6d3a, #4017): Null-Regel der Trip-SMS-Stundenwerte im Katalog.
     ("src/app/metric_catalog.py", "STUNDENWERT_NUR_UEBER_NULL", "element"),
+    # Issue #4041 (S6d3c, #4017): plausible Bereiche der Tageswerte im Katalog.
+    ("src/app/metric_catalog.py", "PLAUSIBEL_BEREICH", "schluessel"),
     ("src/app/metric_catalog.py", "FENSTER_METRIC_IDS", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['alpen-trekking']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['wandern']['metrics']", "element"),
