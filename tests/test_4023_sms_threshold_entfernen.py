@@ -149,7 +149,7 @@ def test_ac1_versandstatus_rmw_verwirft_feld_alles_andere_bleibt(tmp_path):
         _schreibe(pfad, abo)
         pfade[uid] = (pfad, abo)
 
-    assert save_compare_preset_status(NUTZER[0], "cmp-4023", "ort-a", data_root=str(tmp_path)) is True
+    assert save_compare_preset_status(NUTZER[0], "cmp-4023", data_root=str(tmp_path)) is True
 
     pfad_a, vorher_a = pfade[NUTZER[0]]
     nachher = _lies(pfad_a)
