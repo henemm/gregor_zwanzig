@@ -1,0 +1,73 @@
+$ uv run pytest --tb=line 'tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py' 'tests/test_soll_register_drift.py' 'tests/tdd/test_3277_altfelder_entfernen.py' 'tests/tdd/test_einstellung_gleich_mail_soll_placements.py' 'tests/tdd/test_einstellung_gleich_mail_soll_auswahl.py' 'tests/tdd/test_3574_telegram_orte_validator.py' 'tests/tdd/test_authentication_results_parsing.py' 'tests/tdd/test_inbound_email_sender_authentication.py' 'tests/tdd/test_mail_validator_absender_vertrauen.py' 'tests/tdd/test_mail_trust_eine_absenderadresse.py' 'tests/test_adr_index_drift.py'
+FF.......FF..............F.FF........................................... [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 64%]
+........................................................................ [ 80%]
+........................................................................ [ 96%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+      (a) NEU: .claude/hooks/_mail_trust.py [VALIDATOR_IMPORT] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          .claude/hooks/_mail_trust.py:103 [VALIDATOR_IMPORT] from services.inbound_email_reader import (
+          .claude/hooks/_mail_trust.py:103 [VALIDATOR_IMPORT] from services.inbound_email_reader import (
+          .claude/hooks/_mail_trust.py:103 [VALIDATOR_IMPORT] from services.inbound_email_reader import (
+      (a) NEU: .claude/hooks/_soll_aus_konfiguration.py [VALIDATOR_IMPORT] hat 11 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          .claude/hooks/_soll_aus_konfiguration.py:581 [VALIDATOR_IMPORT] from services.channel_list_resolver import grundauswahl
+          .claude/hooks/_soll_aus_konfiguration.py:582 [VALIDATOR_IMPORT] from services.placements import (
+          .claude/hooks/_soll_aus_konfiguration.py:582 [VALIDATOR_IMPORT] from services.placements import (
+          .claude/hooks/_soll_aus_konfiguration.py:582 [VALIDATOR_IMPORT] from services.placements import (
+          .claude/hooks/_soll_aus_konfiguration.py:582 [VALIDATOR_IMPORT] from services.placements import (
+          .claude/hooks/_soll_aus_konfiguration.py:582 [VALIDATOR_IMPORT] from services.placements import (
+          .claude/hooks/_soll_aus_konfiguration.py:603 [VALIDATOR_IMPORT] from services.placements import read_placements
+          .claude/hooks/_soll_aus_konfiguration.py:604 [VALIDATOR_IMPORT] from services.report_config_resolver import trip_enabled_reports
+          .claude/hooks/_soll_aus_konfiguration.py:620 [VALIDATOR_IMPORT] from services.placements import read_placements
+          .claude/hooks/_soll_aus_konfiguration.py:631 [VALIDATOR_IMPORT] from services.placements import placements_aus_grundauswahl
+          .claude/hooks/_soll_aus_konfiguration.py:730 [VALIDATOR_IMPORT] from services.compare_slot_scheduler import resolve_preset_slots
+    assert not ['(a) NEU: .claude/hooks/_mail_trust.py [VALIDATOR_IMPORT] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal...ks/_soll_aus_konfiguration.py:730 [VALIDATOR_IMPORT] from services.compare_slot_scheduler import resolve_preset_slots']
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:74: AssertionError: Ratsche Ein Katalog (ADR-0127):
+E   AssertionError: ['VALIDATOR_IMPORT'] hat jetzt Bestand: aus OHNE_BESTAND streichen
+    assert not (frozenset({'GO_SCHWELLE', 'VALIDATOR_IMPORT'}) & {'FRONTEND_LISTE', 'FRONTEND_SCHWELLE', 'FRONTEND_VERZWEIGUNG', 'GO_LISTE', 'GO_VERZWEIGUNG', 'ID_SAMMLUNG', ...})
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:82: AssertionError: ['VALIDATOR_IMPORT'] hat jetzt Bestand: aus OHNE_BESTAND streichen
+E   AssertionError: assert (3 == 1)
+     +  where 3 = len(['(a) NEU: .claude/hooks/_mail_trust.py [VALIDATOR_IMPORT] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal...in metric_format (ADR-0127). Fundstellen:\n    src/output/renderers/neu_renderer.py:2 [SCHWELLE] return wind_kmh > 40'])
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:147: AssertionError: assert (3 == 1)
+E   AssertionError: assert 3 == 1
+     +  where 3 = len(['(a) NEU: .claude/hooks/_mail_trust.py [VALIDATOR_IMPORT] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal...LLE] if config.speed_descent_mh > 0 and descent_m > 0:\n    src/core/segment_builder.py:99999 [SCHWELLE] if wind > 1:'])
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:157: AssertionError: assert 3 == 1
+E   AssertionError: assert (3 == 1)
+     +  where 3 = len(['(a) NEU: .claude/hooks/_mail_trust.py [VALIDATOR_IMPORT] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal...rn (python -m tests.helpers.katalog_verarbeitung_scan --schreibe-ausnahmen), damit der Rueckgang festgeschrieben ist.'])
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:256: AssertionError: assert (3 == 1)
+E   AssertionError: assert (['(a) NEU: .c...nur gesenkt.'] == ['(a) NEU: .c...der import (']
+      
+      Left contains 2 more items, first extra item: '(a) NEU: .claude/hooks/_soll_aus_konfiguration.py [VALIDATOR_IMPORT] hat 11 Funde, gelistet 0. Metrik-Wissen gehoert ...oks/_soll_aus_konfiguration.py:730 [VALIDATOR_IMPORT] from services.compare_slot_scheduler import resolve_preset_slots'
+      Use -v to get more diff)
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:276: AssertionError: assert (['(a) NEU: .c...nur gesenkt.'] == ['(a) NEU: .c...der import (']
+E   AssertionError: assert ['(a)', '(a)', '(d)'] == ['(d)']
+      
+      At index 0 diff: '(a)' != '(d)'
+      Left contains 2 more items, first extra item: '(a)'
+      Use -v to get more diff
+/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:287: AssertionError: assert ['(a)', '(a)', '(d)'] == ['(d)']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/agile-soaring-marble/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_jede_art_findet_im_bestand_mindestens_eine_stelle
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+7 failed, 441 passed, 2 warnings in 37.78s

@@ -1,0 +1,14 @@
+Grundlauf: 0 Abweichungen
+Ausblick-Vorbelegung Morgen statt Abend: ROT mit 52 Abweichungen
+   test_ausblick_je_briefing_gleich_produkt trip-nur_abend-ohne_rows-marke_fehlt trip-nur_abend-ohne_rows-marke_fehlt: Ausblick je Briefing hand {'morning': True, 'evening': False} != produkt {'morning': False, 'evening': True}
+   test_ausblick_je_briefing_gleich_produkt trip-nur_abend-mit_rows-marke_fehlt trip-nur_abend-mit_rows-marke_fehlt: Ausblick je Briefing hand {'morning': True, 'evening': False} != produkt {'morning': False, 'evening': True}
+   test_ausblick_je_briefing_gleich_produkt trip-beide-ohne_rows-marke_fehlt trip-beide-ohne_rows-marke_fehlt: Ausblick je Briefing hand {'morning': True, 'evening': False} != produkt {'morning': False, 'evening': True}
+evening_enabled-Vorgabe an: ROT mit 16 Abweichungen
+   test_ausblick_je_briefing_gleich_produkt orte-schalter_fehlen-eingestellt-ohne_rows-marke_fehlt orte-schalter_fehlen-eingestellt-ohne_rows-marke_fehlt: Ausblick je Briefing hand {'morning': False, 'evening': True} != produkt {'morning': True, 'evening': Fa
+   test_ausblick_je_briefing_gleich_produkt orte-schalter_fehlen-eingestellt-mit_rows-marke_fehlt orte-schalter_fehlen-eingestellt-mit_rows-marke_fehlt: Ausblick je Briefing hand {'morning': False, 'evening': True} != produkt {'morning': True, 'evening': Fal
+   test_ausblick_je_briefing_gleich_produkt orte-schalter_fehlen-nie_eingestellt-ohne_rows-marke_fehlt orte-schalter_fehlen-nie_eingestellt-ohne_rows-marke_fehlt: Ausblick je Briefing hand {'morning': False, 'evening': True} != produkt {'morning': True, 'evening'
+eine feste Ausblick-Spalte weniger: ROT mit 42 Abweichungen
+   test_grundauswahl_tabelle_gleich_produkt orte-nur_morgen-nie_eingestellt-ohne_rows-marke_fehlt orte-nur_morgen-nie_eingestellt-ohne_rows-marke_fehlt: Grundauswahl-Tabelle weicht ab:
+   test_grundauswahl_tabelle_gleich_produkt orte-nur_morgen-nie_eingestellt-ohne_rows-marke_morgen orte-nur_morgen-nie_eingestellt-ohne_rows-marke_morgen: Grundauswahl-Tabelle weicht ab:
+   test_grundauswahl_tabelle_gleich_produkt orte-nur_morgen-nie_eingestellt-ohne_rows-marke_leer orte-nur_morgen-nie_eingestellt-ohne_rows-marke_leer: Grundauswahl-Tabelle weicht ab:
+EXIT=0
