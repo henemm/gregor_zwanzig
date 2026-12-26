@@ -38,7 +38,7 @@
 	class="stage-row"
 	style="
 		border-left: 3px solid {active ? 'var(--g-accent)' : 'transparent'};
-		background: {active ? 'rgba(196,90,42,0.05)' : 'transparent'};
+		background: {active ? 'var(--g-accent-tint-soft)' : 'transparent'};
 	"
 	onclick={handleClick}
 	onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClick(); }}

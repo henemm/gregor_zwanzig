@@ -125,6 +125,8 @@ Statusboxen tragen Grund, Schrift und Rand aus dem Paar (`border border-[var(--g
 
 **Akzent im Dunklen:** `--g-accent-deep` ist im Bestand zugleich Fläche (Knöpfe, Avatar) und Textfarbe (aktive Labels, Kennzahlen, Links). Ein dunkles `#8c3e1a` wäre als Text auf dunklem Grund unlesbar (≈ 1,7:1), darum wird es im Dunklen hell (`#e07a4a`) und die Schrift darauf dunkel (`--g-on-accent` = `#141412`, 6,19:1). Im Hellen bleibt Weiß auf `#8c3e1a` (7,45:1). Schrift auf Akzentflächen deshalb immer `var(--g-on-accent)`, nie `#fff`. Der Hover einer Akzentfläche hellt im Dunklen auf statt abzudunkeln.
 
+**Akzent-Tönungen (#2909):** Keine Hell-Akzent-Literale `rgba(196,90,42,…)` in Komponenten, sonst bleibt im Dunklen die helle Tönung stehen. Stattdessen die Tönungs-Tokens nutzen: `--g-accent-tint-faint` (hell 0,03 / dunkel 0,07, schwacher Hover), `--g-accent-tint-soft` (hell 0,05 / dunkel 0,10, aktive Etappe und Wegpunkt), `--g-accent-tint-strong` (hell 0,12 / dunkel 0,12, Fond unter Akzentschrift wie Zähler-Chip und Admin-Antrag; dunkel 4,78:1 auf Karte). Die Ratsche `harte_farben_waechter.test.ts` führt für diese Dateien keine Ausnahmen mehr. Kontrasttest: `akzent_toenung_kontrast.test.ts`.
+
 Bewusst fest bleiben Wetter-/Risikofarben, Scrims, Leaflet-Kacheln, Mails und die weißen Knöpfe der Schalter (`atoms/Switch.svelte`, `mobile/MSwitch.svelte`; in der Ausnahmeliste der Ratsche mit je 1). Kontrast-Tabellen hell und dunkel: `python3 scripts/contrast_audit.py`, Anzeige auf `/_design`. Prüftests: `dark_palette_kontrast.test.ts`, `dark_mechanik.test.ts`, `offline_dark_konsistenz.test.ts`, Staging-Durchlauf `frontend/e2e/dark-mode-alle-routen.staging.spec.ts`.
 
 ### Wetter (aus echten Email-Reports abgeleitet)

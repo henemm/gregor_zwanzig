@@ -860,16 +860,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/admin.de.html": {
-   "sha256": "7346197d2451b3e5d48d456181005eba522ee158cfb3c5ec1546407fa79bbc08",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "6689f0e62d456194ba5c521cb3530eeb5aecd14b9462372d5fa03c1d86d294bd",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f4_konto_admin_nav/admin.en.html": {
-   "sha256": "ae227ebd7290754e729c90986eab4cc02bc57f0c38ad14a152c8346a6c89c8c2",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "c8a5eaf5f1b0d1682ecb89bc2104fa290bac989017c776b32d8e9d239030a297",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f4_konto_admin_nav/konto.de.html": {
    "sha256": "97c0a8fc2aca7ceab1e5778c9e5d5d52193cf8dbef3e90fde333808970319f76",
@@ -1012,18 +1014,18 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/etappen.de.html": {
-   "sha256": "facaec2f59a4f2ce40b94258b1bac82461e08d4793c12e627d3cb93e98e91703",
+   "sha256": "2b73c0707b4c5d875b9e1a8df059020a6928a1f39f7c122e59763413c1dd8a85",
    "art": "technisch",
-   "datum": "2026-12-05",
-   "beleg": "#3774",
-   "notiz": "Prüfstand-Ausgabe der nie eingebundenen StageList/StageDetailRow entfernt; übrige Zeilen byte-gleich, für Nutzer nichts sichtbar"
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/etappen.en.html": {
-   "sha256": "b7d148e4903099a1e6d174e0de845efe8c622389ceed42167a479223ddfcc8e8",
+   "sha256": "c5c6016c442cd519ed38b07b4b359d6c1cece41633eb086d59f8cb24398176e0",
    "art": "technisch",
-   "datum": "2026-12-05",
-   "beleg": "#3774",
-   "notiz": "Prüfstand-Ausgabe der nie eingebundenen StageList/StageDetailRow entfernt; übrige Zeilen byte-gleich, für Nutzer nichts sichtbar"
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/etappen_editor_desktop.de.html": {
    "sha256": "dceaa697556aa1e17c9221cd1b61de871486f9b201aa8c746184cb06a36555c9",
@@ -1088,28 +1090,32 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/hub_reiter.de.html": {
-   "sha256": "d7a7eed6449d50394d395a23058ef6f0b00900297264aeb38865d281993d260a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "49d2ec7e2fb1572a68080fb17954bd59b46b50e709af610f1c6b1a3badb2ae57",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/hub_reiter.en.html": {
-   "sha256": "01721c2829e1b09031ef6bd6e5c1bee1f8c4de2e94cb50208459fc14db1cf489",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "b079ca081f35334277091b5c9177d4e17d9464d4f8e33e8024e4ec2184fd162f",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/hub_seite.de.html": {
-   "sha256": "1e00a80bb27d3080f48e4894292d5972fcda98c4c3fdc93462bb9623bc099aa9",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "f3173db4019cb3acedca06258ad68b33fe506787276557cc59ab2926cec5a51b",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/hub_seite.en.html": {
-   "sha256": "39a385e1b6735633b98d49ef35119ac2e912a02995618970554b06aba11c6b3c",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "3328ef15c623a85305234269e2649afd9ad8c3e1774f952d560fb9c5a5ebf94f",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/kopf_status.de.html": {
    "sha256": "2bd8e98fa3dd9eda124a277208e9dfe11d7b0ab2b1b56b4ac5de36306d080588",
@@ -1124,16 +1130,18 @@
    "beleg": "#1996"
   },
   "f9_trip_flaechen/uebersicht.de.html": {
-   "sha256": "e225e145d43c61920cf63178a7c73baeaeb1166d98e9b44494060006551ff45a",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "e8a69a2b417528db709a1ae16ac41c45166a0fa06f39a29740bc39dc09dbe998",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/uebersicht.en.html": {
-   "sha256": "62169137bbcbaebfcae322831074b5178c974aba69ed319850daa1bf622977ed",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "1a45b7ec0e154e26b8fdc8715a094e6af22dbe6e67ee4e0ef6ca3a8abeff605f",
+   "art": "technisch",
+   "datum": "2026-12-26",
+   "beleg": "#2909",
+   "notiz": "Hell-Akzent-rgba-Literale durch Dunkelmodus-Tokens ersetzt; Hellmodus-Werte identisch (0.05/0.12), nur Markup rgba→var"
   },
   "f9_trip_flaechen/wegpunkte.de.html": {
    "sha256": "5efc689ce19eb7b6b28b7331ded82bf8539266b2cbc67e846d41cba36c541934",
