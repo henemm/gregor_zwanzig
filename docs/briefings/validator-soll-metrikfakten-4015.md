@@ -1,7 +1,7 @@
 ---
 spec_file: docs/specs/fast/validator-soll-metrikfakten-4015.md
-spec_sha256: af76d7bd2c584f65a435b4f73477d6e024858e76ef0107eec2cc4feaf8b8cf5a
-spec_frozen_sha256: d301842334a223f440175fe062a478e96744bffc69fd41a2b8a14e8eba3517bf
+spec_sha256: b6dffe802d80355bac0de37b088cb4dc42ed3d8117c7c63718637de61cc43416
+spec_frozen_sha256: 62ead9e7725d2246a36581cea461a8bb3a9ee8c6600a61ff38d271d7712ec7e8
 ---
 
 # PO-Briefing: validator-soll-metrikfakten-4015
