@@ -126,7 +126,7 @@ class TestManipulatedSnapshotTriggersAlert:
             )
 
         # --- Step 6: Detect changes (manipulated vs real) ---
-        detector = WeatherChangeDetectionService.from_trip_config(trip.report_config)
+        detector = WeatherChangeDetectionService()
 
         all_changes = []
         for cached_seg, fresh_seg in zip(cached_weather, fresh_weather):

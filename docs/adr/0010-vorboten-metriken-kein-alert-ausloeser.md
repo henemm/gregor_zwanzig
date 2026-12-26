@@ -62,3 +62,7 @@ CAPE, Schneefallgrenze, Neuschnee, Schneehöhe, Sicht, UV) bleiben unverändert.
   ist — nicht wenn sie Vorbote einer bereits abgedeckten Größe ist. Bei Berührung von
   `metric_catalog.py` oder `alert_preset.py` ist diese Regel zu prüfen.
   *Stand: Dauerregel — gilt bei jeder künftigen Änderung, kein offener Auftrag.*
+
+## Nachtrag 2026-12-26 (#3958)
+
+`from_display_config` und `from_trip_config` sind zurückgebaut (seit #3946 ohne Aufrufer im Produktivcode). Die Entscheidung gilt unverändert: Vorboten tragen `default_change_threshold = None` und fehlen deshalb in `get_change_detection_map()`, dem Schwellen-Katalog jedes Detektors; der Preset-/`from_alert_rules`-Pfad ignoriert sie ebenfalls.

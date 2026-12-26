@@ -20,6 +20,8 @@ Detect significant weather changes by comparing cached (old) vs fresh (new) weat
 
 **v2.0 Change:** Thresholds and metric-to-field mappings are now derived from MetricCatalog instead of being hardcoded. This enables automatic support for new metrics and user-configurable thresholds via TripReportConfig.
 
+**Rückbau 2026-12-26 (#3958):** `from_display_config()` und `from_trip_config()` sind entfernt (seit #3946 ohne Aufrufer im Produktivcode). Wo diese Spec sie noch beschreibt (v2.0/v2.1-Abschnitte, Changelog), ist das Verlaufsdokumentation; maßgeblich sind `__init__` (Katalog-Schwellen) und `from_alert_rules()`.
+
 **v2.1 Change:** New `from_display_config()` factory creates detection service from per-metric alert settings in UnifiedWeatherDisplayConfig. Only metrics with `alert_enabled=True` are included. User-set `alert_threshold` overrides MetricCatalog default. `from_trip_config()` remains as legacy fallback.
 
 **v2.2 Change:** Thunder now has `default_change_threshold=1.0` and participates in change detection. Enum values (ThunderLevel) are converted to ordinals (NONE=0, MED=1, HIGH=2) before delta calculation. Skip-block for `thunder_level_max` removed. Detection map grows from 18 to 19 entries.
@@ -510,3 +512,4 @@ Unterschreiten, cmp „unter"; nicht Teil der Absolut-/Delta-Map, Testvertrag #9
 - 2026-02-13: v2.1 - Per-metric alert config: from_display_config() factory, uv_index + fresh_snow in detection matrix (18 entries), from_trip_config() deprecated
 - 2026-09-09: v2.3 - Nachzug #2236 (C3-74): Spec auf Code-Stand (drei Erkennungs-Weichen, from_alert_rules, ordinale Stufen, Severity = Dringlichkeit, 13-Eintraege-Map, vierstufiges Thunder-Ordinal); kein Verhaltens-Change
 - 2026-02-13: v2.2 - Thunder alerts: default_change_threshold=1.0, Enum→Ordinal conversion (NONE=0, MED=1, HIGH=2), skip-block removed, detection matrix now 19 entries
+- 2026-12-26: Rückbau `from_display_config()` / `from_trip_config()` (#3958)

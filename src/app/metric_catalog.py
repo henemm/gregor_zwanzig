@@ -89,7 +89,7 @@ class MetricDefinition:
     pille_key: str = ""
     # Issue #914 / ADR-0010: Vorboten-Metriken haben sms_code + default_change_threshold
     # für Katalog-Vollständigkeit, lösen aber KEINEN Abweichungs-Alert aus.
-    # from_display_config() und from_alert_rules() ignorieren is_precursor=True.
+    # from_alert_rules() ignoriert is_precursor=True.
     is_precursor: bool = False
     # Issue #1552: reine Zusatz-Markierung "gehoert zum Trip-Anlege-Standard",
     # unabhaengig von default_enabled (das Orte/Abonnements weiter versorgt).
@@ -286,7 +286,7 @@ _METRICS: list[MetricDefinition] = [
         providers={"openmeteo": True, "geosphere": True},
         summary_fields={"min": "wind_chill_min_c", "max": "wind_chill_max_c"},
         # Issue #889 / ADR-0010: Vorboten-Metrik — kein Abweichungs-Alert.
-        # is_precursor=True verhindert Alerts in from_display_config/from_alert_rules.
+        # is_precursor=True verhindert Alerts in from_alert_rules.
         # Issue #2955: Katalogflag gesetzt (Reiter Wetter zeigt „Vorbote, kein Alarm“).
         default_change_threshold=None, is_precursor=True,
         # Issue #1377 Scheibe A (PO-Entscheidung 2026-07-28): dieselben Werte
@@ -372,7 +372,7 @@ _METRICS: list[MetricDefinition] = [
         default_enabled=False,
         summary_fields={"avg": "humidity_avg_pct"},
         # Issue #889 / ADR-0010: Vorboten-Metrik — kein Abweichungs-Alert.
-        # is_precursor=True verhindert Alerts in from_display_config/from_alert_rules.
+        # is_precursor=True verhindert Alerts in from_alert_rules.
         default_change_threshold=None,
         sms_code="HU", decimals=0, cmp="über", is_precursor=True, alert_label="Feuchte",
     ),
@@ -483,7 +483,7 @@ _METRICS: list[MetricDefinition] = [
         default_enabled=False,
         summary_fields={"max": "pop_max_pct"},
         # Issue #889 / ADR-0010: Vorboten-Metrik — kein Abweichungs-Alert über
-        # from_display_config (is_precursor=True). default_change_threshold gesetzt
+        # from_alert_rules (is_precursor=True). default_change_threshold gesetzt
         # für Katalog-Vollständigkeit (sms_code PR).
         default_change_threshold=20.0,
         display_thresholds={"yellow": 30.0, "orange": 60.0, "red": 80.0},

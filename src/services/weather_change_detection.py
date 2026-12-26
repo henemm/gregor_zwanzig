@@ -26,7 +26,6 @@ if TYPE_CHECKING:
     from app.models import (
         AlertRule,
         SegmentWeatherData,
-        TripReportConfig,
         UnifiedWeatherDisplayConfig,
     )
 
@@ -522,7 +521,7 @@ class WeatherChangeDetectionService:
     that exceed configured thresholds.
 
     v2.0: Thresholds derived from MetricCatalog via get_change_detection_map().
-    User-configured overrides from TripReportConfig applied via from_trip_config().
+    Rule-driven thresholds via from_alert_rules().
 
     Example:
         >>> service = WeatherChangeDetectionService()
@@ -578,80 +577,6 @@ class WeatherChangeDetectionService:
         # Issue #1468: Felder mit Beginn-Semantik (Zeitpunkt-Verschiebung,
         # zwei richtungsabhaengige Schwellen aus `alert_preset.ONSET_SHIFT_BOUNDS`)
         self._onset_levels: dict[str, str] = dict(onset_levels) if onset_levels else {}
-
-    @classmethod
-    def from_trip_config(cls, config: "TripReportConfig") -> "WeatherChangeDetectionService":
-        """
-        Factory: Create service with user-configured thresholds.
-
-        Starts with MetricCatalog defaults, then overrides
-        temp/wind/precip thresholds from TripReportConfig.
-
-        Args:
-            config: User's trip report configuration
-
-        Returns:
-            WeatherChangeDetectionService with merged thresholds
-        """
-        from app.metric_catalog import get_change_detection_map
-        thresholds = get_change_detection_map()
-
-        # Override temp-related fields
-        for field_name in ("temp_min_c", "temp_max_c", "temp_avg_c",
-                           "wind_chill_min_c", "dewpoint_avg_c"):
-            if field_name in thresholds:
-                thresholds[field_name] = config.change_threshold_temp_c
-
-        # Override wind-related fields
-        for field_name in ("wind_max_kmh", "gust_max_kmh"):
-            if field_name in thresholds:
-                thresholds[field_name] = config.change_threshold_wind_kmh
-
-        # Override precip-related fields
-        for field_name in ("precip_sum_mm",):
-            if field_name in thresholds:
-                thresholds[field_name] = config.change_threshold_precip_mm
-
-        return cls(thresholds=thresholds)
-
-    @classmethod
-    def from_display_config(cls, display_config: "UnifiedWeatherDisplayConfig") -> "WeatherChangeDetectionService":
-        """
-        Factory: Create service from per-metric display settings.
-
-        Only metrics with enabled=True are included in detection (display flag;
-        bewusst so seit Issue #131 — NICHT alert_enabled). User-set
-        alert_threshold overrides MetricCatalog default.
-
-        Args:
-            display_config: Unified weather display config with per-metric alert settings
-
-        Returns:
-            WeatherChangeDetectionService with filtered thresholds
-        """
-        from app.metric_catalog import ONSET_AGGREGATION, get_metric
-        thresholds: dict[str, float] = {}
-        for mc in display_config.metrics:
-            if not mc.enabled:
-                continue
-            try:
-                metric_def = get_metric(mc.metric_id)
-            except KeyError:
-                continue
-            if metric_def.default_change_threshold is None:
-                continue  # Enum metrics (thunder, precip_type) — skip
-            # Issue #889 / #914: Vorboten-Metriken (is_precursor=True) lösen
-            # keinen Abweichungs-Alert aus — auch wenn aktiviert im Display-Config.
-            if metric_def.is_precursor:
-                continue
-            threshold = mc.alert_threshold if mc.alert_threshold is not None else metric_def.default_change_threshold
-            for aggregation, field in metric_def.summary_fields.items():
-                # Issue #1468: Beginn-Felder tragen einen Zeitpunkt und haben
-                # keine Delta-Schwelle (s. get_change_detection_map()).
-                if aggregation == ONSET_AGGREGATION:
-                    continue
-                thresholds[field] = threshold
-        return cls(thresholds=thresholds)
 
     @classmethod
     def from_alert_rules(cls, rules: list["AlertRule"]) -> "WeatherChangeDetectionService":

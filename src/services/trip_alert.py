@@ -620,7 +620,7 @@ class TripAlertService:
     Detects significant weather changes and sends immediate alerts
     with throttling to prevent spam.
 
-    v2.0: Per-trip thresholds via from_trip_config(), file-based throttle persistence,
+    v2.0: Per-trip thresholds via AlertRules (from_alert_rules()), file-based throttle persistence,
     check_all_trips() for scheduler integration.
 
     Example:

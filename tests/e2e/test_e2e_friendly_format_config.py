@@ -32,7 +32,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 import pytest
 
 # Issue #1210 B3: Footgun -- die Datei ist trotz "NICHT als pytest"-Hinweis
-# per pytest-Namenskonvention (test_alert_enabled) collectbar und mutiert
+# per pytest-Namenskonvention (test_*) collectbar und mutiert
 # ungeschuetzt data/users/default/trips/*.json. Marker nimmt sie aus der
 # Standardselektion, ohne die dokumentierte manuelle Ausfuehrung zu aendern.
 # Issue #3209: beruehrt den ECHTEN data/users-Baum (TRIP_JSON) -- unter xdist
@@ -243,80 +243,6 @@ def check_cloud_numeric(html):
 
 
 # =====================================================================
-# Test 7: alert_enabled Pipeline
-# =====================================================================
-
-def test_alert_enabled():
-    """Test alert_enabled directly on the change detection pipeline."""
-    print(f'\n{"="*60}')
-    print("TEST: alert_enabled steuert Change Detection")
-    print(f'{"="*60}')
-
-    from services.weather_change_detection import WeatherChangeDetectionService
-    import importlib
-    import app.loader
-
-    # Issue #1585: Traeger-Groesse von "cape" auf "gust" gewechselt -- CAPE
-    # ist zentral nicht mehr waehlbar, `get_change_detection_map()` fuehrt
-    # seine Schwelle nicht mehr, und `is_alert_metric_active()` meldet es nie
-    # mehr als aktiv. Die Aussage des Tests (alert_enabled steuert die
-    # Schwellenmenge) ist unveraendert.
-    # A: gust alert=true, wind alert=false
-    modify_metric_config("gust", alert_enabled=True)
-    modify_metric_config("wind", alert_enabled=False)
-    importlib.reload(app.loader)
-    from app.loader import load_all_trips
-    trips = load_all_trips(user_id="default")
-    # Issue #1250 Scheibe 7a Cutover: load_all_trips liest seit dem Cutover
-    # briefings/ statt trips/ (ADR-0023). data/users/default/briefings/
-    # existiert erst NACH dem produktiven Migrations-Deploy-Schritt
-    # (scripts/migrate_1250_briefings.py --execute/--refresh) -- in einem
-    # frischen Worktree/CI-Checkout (gitignored data/) fehlt sie i.d.R. noch.
-    try:
-        trip = next(t for t in trips if t.id == "gr221-mallorca")
-    except StopIteration:
-        import pytest
-        pytest.skip(
-            "gr221-mallorca nicht in data/users/default/briefings/ gefunden — "
-            "erst nach dem Migrations-Deploy-Schritt befüllt."
-        )
-
-    svc_a = WeatherChangeDetectionService.from_display_config(trip.display_config)
-    gust_keys = [k for k in svc_a._thresholds if "gust" in k]
-    wind_keys = [k for k in svc_a._thresholds if "wind_max" in k]
-
-    print("  Config A: gust alert=true, wind alert=false")
-    print(f"    Gust in thresholds: {bool(gust_keys)} ({gust_keys})")
-    print(f"    Wind in thresholds: {bool(wind_keys)} ({wind_keys})")
-
-    a_pass = bool(gust_keys) and not bool(wind_keys)
-
-    # B: gust alert=false, wind alert=true
-    modify_metric_config("gust", alert_enabled=False)
-    modify_metric_config("wind", alert_enabled=True)
-    importlib.reload(app.loader)
-    from app.loader import load_all_trips as lat2
-    trips2 = lat2()
-    trip2 = next(t for t in trips2 if t.id == "gr221-mallorca")
-
-    svc_b = WeatherChangeDetectionService.from_display_config(trip2.display_config)
-    gust_keys_b = [k for k in svc_b._thresholds if "gust" in k]
-    wind_keys_b = [k for k in svc_b._thresholds if "wind_max" in k]
-
-    print("  Config B: gust alert=false, wind alert=true")
-    print(f"    Gust in thresholds: {bool(gust_keys_b)} ({gust_keys_b})")
-    print(f"    Wind in thresholds: {bool(wind_keys_b)} ({wind_keys_b})")
-
-    b_pass = not bool(gust_keys_b) and bool(wind_keys_b)
-
-    passed = a_pass and b_pass
-    status = "PASS" if passed else "FAIL"
-    detail = f"A={a_pass}, B={b_pass}"
-    print(f"  {status}: {detail}")
-    results["alert_enabled Pipeline"] = f"{status}: {detail}"
-
-
-# =====================================================================
 # Run all tests
 # =====================================================================
 
@@ -333,7 +259,6 @@ if __name__ == "__main__":
         run_test("Visibility friendly=OFF", setup_visib_off, check_visib_numeric)
         run_test("Cloud friendly=ON", setup_cloud_on, check_cloud_friendly)
         run_test("Cloud friendly=OFF", setup_cloud_off, check_cloud_numeric)
-        test_alert_enabled()
     finally:
         with open(TRIP_JSON, "w") as f:
             f.write(original_json)

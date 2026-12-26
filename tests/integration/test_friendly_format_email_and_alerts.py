@@ -3,7 +3,6 @@ Integration tests for friendly-format email rendering + alert change detection.
 
 Tests verify:
 1. Email HTML contains emoji OR raw values based on MetricConfig.use_friendly_format
-2. Per-metric alert_enabled / alert_threshold via from_display_config()
 3. Weather change detection with manipulated summaries (simulated forecast shift)
 4. Thunder enum ordinal comparison in change detection
 5. Full alert flow: cached→fresh diff → filter significant → changes list
@@ -314,161 +313,6 @@ class TestEmailFriendlyVsRawFormatting:
     # good/fair/poor/fog) testeten Alt-Verhalten, das ausschliesslich die
     # tote Kopie hatte (#814 AC-5 / #811-Mode-Matrix widerlegen beides im
     # lebendigen Pfad) — ersatzlos geloescht, kein Aequivalent zu portieren.
-
-
-# ===========================================================================
-# PART 2: from_display_config() — Per-Metric Alert Thresholds
-# ===========================================================================
-
-class TestFromDisplayConfig:
-    """
-    Test WeatherChangeDetectionService.from_display_config() factory.
-
-    Issue #355: from_display_config() filtert nach `enabled` (display flag),
-    NICHT nach `alert_enabled` — bewusste #131-Semantik (siehe maßgeblichen Test
-    test_issue_131_alert_klarheit::test_ac2_from_display_config_uses_enabled_not_alert_enabled).
-    Erwartungen an die `enabled`-Semantik angepasst; Produktionscode unverändert.
-    """
-
-    def test_only_alert_enabled_metrics_in_map(self):
-        """Only metrics with enabled=True appear in thresholds (#131 semantics).
-
-        Die Auswahl erfolgt anhand `enabled`, unabhängig von `alert_enabled`.
-        """
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="temperature", enabled=True),
-                MetricConfig(metric_id="wind", enabled=False),
-                MetricConfig(metric_id="precipitation", enabled=True),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert "temp_min_c" in service._thresholds
-        assert "temp_max_c" in service._thresholds
-        assert "temp_avg_c" in service._thresholds
-        assert "precip_sum_mm" in service._thresholds
-        assert "wind_max_kmh" not in service._thresholds
-
-    def test_custom_threshold_overrides_default(self):
-        """User-set alert_threshold should override MetricCatalog default."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="temperature", alert_enabled=True,
-                             alert_threshold=2.0),  # Default is 5.0
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert service._thresholds["temp_max_c"] == 2.0
-
-    def test_none_threshold_uses_catalog_default(self):
-        """alert_threshold=None should fall back to MetricCatalog default."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="temperature", alert_enabled=True,
-                             alert_threshold=None),  # Should use 5.0
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert service._thresholds["temp_max_c"] == 5.0
-
-    def test_empty_config_produces_empty_map(self):
-        """No alert-enabled metrics → empty thresholds map."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(trip_id="test", metrics=[])
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert service._thresholds == {}
-
-    def test_all_alert_metrics_enabled(self):
-        """Enable all alertable metrics → all should be in map."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-        from app.metric_catalog import get_all_metrics
-
-        metrics = []
-        for m in get_all_metrics():
-            if m.default_change_threshold is not None:
-                metrics.append(MetricConfig(
-                    metric_id=m.id, alert_enabled=True))
-
-        dc = UnifiedWeatherDisplayConfig(trip_id="test", metrics=metrics)
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        # Should match full catalog detection map
-        from app.metric_catalog import get_change_detection_map
-        assert service._thresholds == get_change_detection_map()
-
-    def test_thunder_alert_enabled_in_map(self):
-        """Thunder with alert_enabled → thunder_level_max in map."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="thunder", alert_enabled=True),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert "thunder_level_max" in service._thresholds
-        assert service._thresholds["thunder_level_max"] == 1.0
-
-    def test_thunder_custom_threshold(self):
-        """Thunder with custom threshold (2 Stufen = 2.0)."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="thunder", alert_enabled=True,
-                             alert_threshold=2.0),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert service._thresholds["thunder_level_max"] == 2.0
-
-    def test_metrics_without_threshold_skipped(self):
-        """Metrics like wind_direction (threshold=None) should be skipped."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="wind_direction", alert_enabled=True),
-                MetricConfig(metric_id="precip_type", alert_enabled=True),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert service._thresholds == {}
-
-    def test_uv_index_alert_enabled(self):
-        """UV-Index with alert_enabled → uv_index_max in map."""
-        from services.weather_change_detection import WeatherChangeDetectionService
-
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="test",
-            metrics=[
-                MetricConfig(metric_id="uv_index", alert_enabled=True),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
-
-        assert "uv_index_max" in service._thresholds
-        assert service._thresholds["uv_index_max"] == 3.0
 
 
 # ===========================================================================
@@ -791,39 +635,26 @@ class TestAlertFlowWithSimulatedData:
 
     def test_per_metric_alert_config_used_in_detection(self):
         """
-        The detector built by from_display_config() uses the per-metric
-        thresholds of the display config.
-
-        Issue #355: from_display_config() wählt anhand `enabled` (#131-Semantik).
-        Eine Metrik wird über `enabled=False` (statt `alert_enabled=False`) aus
-        der Detection ausgeschlossen.
+        Ein Detektor mit expliziten Schwellen nutzt genau diese: Temperatur
+        (3.0) wird erkannt, Wind ohne Schwelle nicht.
         """
         from services.weather_change_detection import WeatherChangeDetectionService
 
-        display_config = UnifiedWeatherDisplayConfig(
-            trip_id="test-trip",
-            metrics=[
-                MetricConfig(metric_id="temperature", enabled=True,
-                             alert_enabled=True,
-                             alert_threshold=3.0),  # Lower than default 5.0
-                MetricConfig(metric_id="wind", enabled=False),
-            ],
-        )
-
+        # Nur Temperatur gefuehrt, Schwelle 3.0 (unter Katalog-Default 5.0); Wind ohne Schwelle.
         # Provide cached and fresh with temp +4 (above custom 3.0, below default 5.0)
         cached = _make_segment_weather(
             summary=_make_summary(temp_max=15.0, wind_max=10.0))
         fresh = _make_segment_weather(
             summary=_make_summary(temp_max=19.0, wind_max=35.0))  # temp +4, wind +25
 
-        detector = WeatherChangeDetectionService.from_display_config(display_config)
+        detector = WeatherChangeDetectionService(thresholds={"temp_max_c": 3.0})
         changes = detector.detect_changes(cached, fresh, include_absolute=False)
 
         # Temperature should be detected (delta 4 > threshold 3)
         temp_changes = [c for c in changes if "temp" in c.metric]
         assert len(temp_changes) > 0
 
-        # Wind should NOT be detected (enabled=False → not in threshold map)
+        # Wind should NOT be detected (kein Schwellen-Eintrag)
         wind_changes = [c for c in changes if "wind" in c.metric]
         assert len(wind_changes) == 0
 

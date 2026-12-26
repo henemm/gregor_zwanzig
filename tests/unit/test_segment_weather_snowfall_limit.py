@@ -27,12 +27,10 @@ from app.models import (
     ForecastDataPoint,
     ForecastMeta,
     GPXPoint,
-    MetricConfig,
     NormalizedTimeseries,
     Provider,
     SegmentWeatherData,
     TripSegment,
-    UnifiedWeatherDisplayConfig,
 )
 from services.segment_weather import SegmentWeatherService
 from services.weather_cache import reset_shared_weather_cache_for_tests
@@ -129,7 +127,7 @@ def test_trip_segment_snowfall_limit_uses_real_aggregation_pipeline():
 
 
 # ===========================================================================
-# Kettentest — echte Stundenreihe -> Trip-Pfad -> from_display_config() ->
+# Kettentest — echte Stundenreihe -> Trip-Pfad -> Detektor mit Katalog-Schwellen ->
 # detect_changes() erkennt das Absinken
 # ===========================================================================
 
@@ -138,7 +136,7 @@ def test_trip_path_end_to_end_drop_is_detected():
     """Kettentest (rot vor Fix, aus zwei Gruenden gleichzeitig): eine reale
     Stundenreihe durchlaeuft den vollstaendigen Trip-Pfad
     (`fetch_segment_weather`) fuer einen "alten" und einen "neuen" Zustand,
-    danach `WeatherChangeDetectionService.from_display_config()` und
+    danach `WeatherChangeDetectionService()` (Katalog-Schwellen) und
     `detect_changes()`. Ein Absinken von 2500 m auf 2200 m (-300 m, > 200 m
     Schwelle) MUSS als Change erkannt werden. Faellt heute doppelt: das
     Trip-Aggregat bleibt `None` (AC-5) UND selbst mit Wert baute
@@ -166,17 +164,13 @@ def test_trip_path_end_to_end_drop_is_detected():
             f"tatsaechlich {new_data.aggregated.snowfall_limit_m}"
         )
 
-        display_config = UnifiedWeatherDisplayConfig(
-            trip_id="tdd-1391-chain",
-            metrics=[MetricConfig(metric_id="snowfall_limit", enabled=True, alert_threshold=200.0)],
-        )
-        service = WeatherChangeDetectionService.from_display_config(display_config)
+        service = WeatherChangeDetectionService()
         changes = service.detect_changes(old_data, new_data)
 
         sl_changes = [c for c in changes if c.metric == "snowfall_limit_m"]
         assert sl_changes, (
             "End-to-End (echte Stundenreihe -> Trip-Pfad -> "
-            "from_display_config() -> detect_changes()) erkennt das Absinken "
+            "Katalog-Detektor -> detect_changes()) erkennt das Absinken "
             f"der Schneefallgrenze um 300 m nicht: changes={changes} (#1391)."
         )
         assert sl_changes[0].direction == "decrease"
