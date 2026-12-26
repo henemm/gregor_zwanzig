@@ -411,21 +411,21 @@ def test_ac6_rmw_status_update_preserves_unknown_field_after_new_loader_reads(tm
     content_after_load = path.read_text(encoding="utf-8")
     assert content_after_load == content_before_load
 
-    # Der bestehende Dict-basierte RMW-Schreibpfad aendert gezielt 2 Felder
-    # und bewahrt alle anderen (inkl. unbekannter Felder).
+    # Der bestehende Dict-basierte RMW-Schreibpfad setzt letzter_versand,
+    # verwirft das Altfeld top_ort_letzter_versand (#4022) und bewahrt alle
+    # anderen (inkl. unbekannter Felder).
     save_compare_preset_status(
         user_id="testuser",
         preset_id="preset-1",
-        top_ort="Neuer Ort",
         data_root=str(data_root),
     )
 
     updated = json.loads(path.read_text(encoding="utf-8"))
-    assert updated["top_ort_letzter_versand"] == "Neuer Ort"
+    assert "top_ort_letzter_versand" not in updated
     assert "letzter_versand" in updated and updated["letzter_versand"]
     # Das unbekannte Zusatzfeld ist nach dem RMW-Zyklus weiterhin vorhanden.
     assert updated["zukunftsfeld_go"] == {"x": 1}
 
     # Der neue Loader liest den aktualisierten Bestand weiterhin korrekt.
     reloaded = load_compare_presets(user_id="testuser", data_root=str(data_root))
-    assert reloaded[0].top_ort_letzter_versand == "Neuer Ort"
+    assert reloaded[0].letzter_versand == updated["letzter_versand"]

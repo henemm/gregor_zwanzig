@@ -601,7 +601,7 @@ def _rmw_compare_preset(path: Path, label: str, mutate) -> str:
         neu = mutate(entry)
         if neu is not None:
             neu["kind"] = "vergleich"
-            # Issue #3277: Python-Speichern verwirft die zehn Altfelder,
+            # Issue #3277/#4022: Python-Speichern verwirft die elf Altfelder,
             # alle anderen Schluessel bleiben (ADR-0101).
             altfelder_entfernen(neu)
         return neu
@@ -619,10 +619,10 @@ def _rmw_compare_preset(path: Path, label: str, mutate) -> str:
 def save_compare_preset_status(
     user_id: str,
     preset_id: str,
-    top_ort: str | None,
     data_root: str | None = None,
 ) -> bool | None:
-    """Read-Modify-Write: schreibt letzter_versand + top_ort_letzter_versand.
+    """Read-Modify-Write: schreibt letzter_versand (Issue #4022: der erste
+    Ort wird nicht mehr gespeichert, ``altfelder_entfernen`` verwirft ihn).
 
     Issue #1250 Scheibe 7b Cutover: per-Datei-RMW auf briefings/<id>.json
     (kind="vergleich") statt Array-RMW auf compare_presets.json. Alle anderen
@@ -651,7 +651,6 @@ def save_compare_preset_status(
 
     def _mutate(entry: dict) -> dict:
         entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
-        entry["top_ort_letzter_versand"] = top_ort
         return entry
 
     return _rmw_compare_preset(path, "Status-Write", _mutate) == "written"
@@ -1157,7 +1156,7 @@ def send_one_compare_preset(
 
     _anchor_and_reset()
 
-    save_compare_preset_status(user_id, preset_id, top_ort, data_root=data_root)
+    save_compare_preset_status(user_id, preset_id, data_root=data_root)
     logger.info(
         "Compare preset %s sent to %s (top_ort=%s)",
         preset_id, mask_addr_for_pii_log(empfaenger) if empfaenger else empfaenger,

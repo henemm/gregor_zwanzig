@@ -1,0 +1,21 @@
+ok  	github.com/henemm/gregor-api/internal/handler	(cached)
+ok  	github.com/henemm/gregor-api/internal/store	(cached)
+ok  	github.com/henemm/gregor-api/internal/model	(cached)
+tests/tdd/test_compare_preset_loader.py: 1 warning
+tests/unit/test_compare_versand_parallel.py: 6 warnings
+tests/test_compare_vergleich_cutover.py: 1 warning
+tests/tdd/test_issue_461_compare_preset_dispatch.py: 4 warnings
+tests/tdd/test_compare_preset_schreibsperre.py: 241 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4022-top-ort-letzter-versand/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_compare_preset_schreibsperre.py: 241 warnings
+tests/tdd/test_haertung_testluecken.py: 1 warning
+tests/unit/test_user_dir_guard_zwei_nutzer.py: 2 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4022-top-ort-letzter-versand/src/services/scheduler_dispatch_service.py:675: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now_iso = _datetime.utcnow().isoformat() + "Z"
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+........................................................................ [ 57%]
+.....................x................................                   [100%]
+125 passed, 1 xfailed in 17.25s

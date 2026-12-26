@@ -122,8 +122,7 @@ class TestAC9CompareTelegramStyleSurvivesPartialUpdate:
     """
     GIVEN: Ein Compare-Preset mit display_config.telegram_style="kurzform" ist
            gespeichert (Feature #1260 S4).
-    WHEN:  Ein Teil-Speichervorgang nur Status-Felder (letzter_versand /
-           top_ort_letzter_versand) über den ECHTEN RMW-Store-Pfad
+    WHEN:  Ein Teil-Speichervorgang nur das Statusfeld letzter_versand über den ECHTEN RMW-Store-Pfad
            (``save_compare_preset_status``) ändert und den Style-Key NICHT
            anfasst.
     THEN:  Nach erneutem Laden über ``load_compare_presets`` ist der Key
@@ -168,7 +167,7 @@ class TestAC9CompareTelegramStyleSurvivesPartialUpdate:
 
         # 2. Teil-Speichervorgang über den ECHTEN RMW-Store-Pfad: ändert nur
         #    Status-Felder, KEIN telegram_style im Update.
-        save_compare_preset_status(user_id, preset_id, "Calenzana", data_root=str(tmp_path))
+        save_compare_preset_status(user_id, preset_id, data_root=str(tmp_path))
 
         # 3. Erneut laden — der Style-Key muss erhalten sein.
         reloaded = load_compare_presets(user_id=user_id, data_root=tmp_path)
@@ -179,4 +178,4 @@ class TestAC9CompareTelegramStyleSurvivesPartialUpdate:
             "(#102-Datenverlust-Regel — RMW muss unbekannte Sub-Keys erhalten)."
         )
         # Regression: das tatsächlich geänderte Statusfeld ist übernommen.
-        assert reloaded[0].raw.get("top_ort_letzter_versand") == "Calenzana"
+        assert reloaded[0].raw.get("letzter_versand")

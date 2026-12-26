@@ -1,5 +1,5 @@
 # doc-compliance-test
-"""Feldnamen-Waechter: die zehn Altfelder kehren nicht in den Backend-Code zurueck (#3277).
+"""Feldnamen-Waechter: die elf Altfelder kehren nicht in den Backend-Code zurueck (#3277, #4022).
 
 Seit #4023 (Spec docs/specs/fast/fix-4023-sms-threshold.md, AC-6) zusaetzlich das
 Metrik-Eintragsfeld ``sms_threshold``: gesperrt als String-Literal (Regel a) und als
@@ -13,7 +13,7 @@ Werkzeug-Klasse (CLAUDE.md-Ausnahme ``# doc-compliance-test``): der Waechter
 liest Quelltext als DATEN. Python (``src``, ``api``, ``.claude/hooks``,
 ``scripts``) per ``ast.walk`` (Tech-Lead-Entscheidung 25.11.: gesperrt ist der Zugriff
 auf GESPEICHERTE Altfelder):
-(a) String-Literal genau gleich einem der zehn Namen (dict-Schluessel,
+(a) String-Literal genau gleich einem der elf Namen (dict-Schluessel,
     ``.get("...")``, Subscript);
 (b) Attributzugriff/annotiertes Feld der Modell-Attribute ``show_outlook``,
     ``multi_day_trend_reports``, ``per_channel_layouts``, ``per_report_layouts``;
@@ -25,7 +25,7 @@ Kommentare zaehlen nicht.
 Ausnahmen:
 * Die EINE zentrale Entfernungsliste (Spec Schritt 1) heisst ``ALTFELDER``;
   String-Literale im Wert ihrer Zuweisung zaehlen nicht. Sie darf im
-  Backend nur einmal definiert sein und nennt genau die zehn Namen.
+  Backend nur einmal definiert sein und nennt genau die elf Namen.
 * ``ERLAUBT``: (Datei, Name) -> (Grund >= 20 Zeichen, Ablaufdatum). Eine
   abgelaufene Ausnahme macht den Test rot.
 
@@ -45,12 +45,14 @@ WURZEL = Path(__file__).resolve().parents[1]
 PYTHON = (WURZEL / "src", WURZEL / "api", WURZEL / ".claude" / "hooks", WURZEL / "scripts")
 GO = (WURZEL / "internal", WURZEL / "cmd")
 
-#: Die zehn Altfelder (Spec #3122 Teil A Nr. 8, ADR-0124 Nr. 6).
+#: Die zehn Altfelder (Spec #3122 Teil A Nr. 8, ADR-0124 Nr. 6), dazu seit
+#: #4022 ``top_ort_letzter_versand`` (geschrieben, nie gelesen; auch als
+#: Go-JSON-Tag gesperrt).
 ALTFELD_NAMEN = frozenset({
     "channel_layouts", "channel_layouts_per_report", "channel_active_metrics",
     "outlook_metrics", "outlook_metric_formats", "hourly_metrics",
     "hourly_metric_formats", "show_outlook", "multi_day_trend_reports",
-    "outlook_enabled",
+    "outlook_enabled", "top_ort_letzter_versand",
 })
 
 #: Issue #4023: Altfelder je Metrik-Eintrag (``display_config.metrics[]``).
@@ -125,7 +127,7 @@ def _listen_literale(baum: ast.AST) -> set[int]:
 
 def _namen(baum: ast.AST) -> list[tuple[int, str]]:
     """(Zeile, Name) jeder Stelle, die ein GESPEICHERTES Altfeld anspricht:
-    (a) String-Literal genau gleich einem der zehn Namen (Schluessel, ``.get``,
+    (a) String-Literal genau gleich einem der elf Namen (Schluessel, ``.get``,
     Subscript); (b) Attributzugriff oder annotiertes Feld der Modell-Attribute
     ``MODELL_NAMEN``. Funktionsparameter, Schluesselwort-Argumente und lokale
     Variablen zaehlen nicht (Renderer-Innenwelt, Werte aus der Tabelle)."""
@@ -226,7 +228,7 @@ def _listen_definitionen(listen_name: str) -> list[tuple[str, set]]:
     return definitionen
 
 
-def test_ac7_zentrale_entfernungsliste_genau_einmal_mit_den_zehn_namen():
+def test_ac7_zentrale_entfernungsliste_genau_einmal_mit_den_elf_namen():
     definitionen = _listen_definitionen(LISTEN_NAME)
     assert len(definitionen) == 1, definitionen
     assert definitionen[0][1] == ALTFELD_NAMEN, definitionen
@@ -260,6 +262,8 @@ def test_ac7_erlaubnisliste_traegt_begruendung_und_ist_nicht_abgelaufen():
     "out = {'sms_threshold': 1}\n",
     "x = mc.sms_threshold\n",
     "class MetricConfig:\n    sms_threshold: float = None\n",
+    "entry['top_ort_letzter_versand'] = top_ort\n",
+    "data.get('top_ort_letzter_versand')\n",
 ])
 def test_selbstnachweis_verstoss_wird_erkannt(quelle):
     assert verstoesse(quelle, "src/beispiel.py", erlaubt={}), quelle
@@ -388,3 +392,12 @@ def test_selbstnachweis_gesperrter_name_wird_erkannt(quelle):
 ])
 def test_selbstnachweis_alltagsnamen_und_kommentare_sind_frei(quelle):
     assert gesperrte_verstoesse(quelle, "src/beispiel.py") == [], quelle
+
+
+def test_selbstnachweis_4022_go_json_tag_top_ort_wird_erkannt():
+    """#4022 AC-5: kehrt das Feld als Go-JSON-Tag zurueck, schlaegt der Waechter an."""
+    quelle = ('type ComparePreset struct {\n'
+              '\tTopOrtLetzterVersand *string `json:"top_ort_letzter_versand,omitempty"`\n'
+              '}\n')
+    funde = go_verstoesse(quelle, "internal/model/compare_preset.go", erlaubt={})
+    assert funde == ["internal/model/compare_preset.go:2: top_ort_letzter_versand"], funde

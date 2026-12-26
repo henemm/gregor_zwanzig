@@ -7,7 +7,7 @@ Diese Tests schlagen ABSICHTLICH fehl, weil die Funktionen in scheduler.py
 noch nicht implementiert sind. Nach /5-implement müssen alle Tests grün sein.
 
 Klassen:
-- TestSavePresetStatus          -- Read-Modify-Write für letzter_versand + top_ort
+- TestSavePresetStatus          -- Read-Modify-Write für letzter_versand
 - TestComparePresetsFilterLogic -- nur schedule="daily" Presets werden verarbeitet
 - TestComparePresetsDailyEndpoint -- Endpoint existiert und antwortet korrekt
 
@@ -51,7 +51,6 @@ def _make_preset(
         "hour_to": hour_to,
         "empfaenger": empfaenger or ["test@example.com"],
         "letzter_versand": None,
-        "top_ort_letzter_versand": None,
         "created_at": "2026-05-30T00:00:00Z",
     }
 
@@ -73,14 +72,14 @@ def _write_presets(tmp_path: Path, user_id: str, presets: list[dict]) -> Path:
 
 class TestSavePresetStatus:
     """
-    AC-4: _save_preset_status() schreibt letzter_versand + top_ort_letzter_versand
-    korrekt in compare_presets.json und erhält alle anderen Felder (BUG-DATALOSS-GR221).
+    AC-4: _save_preset_status() schreibt letzter_versand korrekt und erhält alle
+    anderen Felder (BUG-DATALOSS-GR221). Seit #4022 kein top_ort_letzter_versand mehr.
     """
 
     def test_save_updates_letzter_versand(self, tmp_path):
         """
         GIVEN: compare_presets.json mit einem Preset, letzter_versand=null
-        WHEN: _save_preset_status(user_id, preset_id, top_ort) aufgerufen
+        WHEN: _save_preset_status(user_id, preset_id) aufgerufen
         THEN: letzter_versand ist ein ISO-datetime-String, nicht mehr null
         """
         from services.scheduler_dispatch_service import save_compare_preset_status as _save_preset_status
@@ -91,7 +90,6 @@ class TestSavePresetStatus:
         _save_preset_status(
             user_id="default",
             preset_id="cp-001",
-            top_ort="Schneepatrouille",
             data_root=str(tmp_path),
         )
 
@@ -101,26 +99,27 @@ class TestSavePresetStatus:
         # Muss gültiges ISO-Format sein
         datetime.fromisoformat(updated[0]["letzter_versand"].replace("Z", "+00:00"))
 
-    def test_save_updates_top_ort(self, tmp_path):
+    def test_save_verwirft_top_ort_altfeld(self, tmp_path):
         """
-        GIVEN: compare_presets.json mit einem Preset, top_ort_letzter_versand=null
-        WHEN: _save_preset_status(..., top_ort="Schneepatrouille") aufgerufen
-        THEN: top_ort_letzter_versand enthält "Schneepatrouille"
+        GIVEN: Briefing mit Altfeld top_ort_letzter_versand (#4022)
+        WHEN: _save_preset_status(...) aufgerufen
+        THEN: der Schluessel ist entfernt, letzter_versand gesetzt
         """
         from services.scheduler_dispatch_service import save_compare_preset_status as _save_preset_status
 
-        preset = _make_preset(preset_id="cp-002")
+        altfeld = "top_ort_letzter_versand"
+        preset = {**_make_preset(preset_id="cp-002"), altfeld: "Altort"}
         preset_file = _write_presets(tmp_path, "default", [preset])
 
         _save_preset_status(
             user_id="default",
             preset_id="cp-002",
-            top_ort="Schneepatrouille",
             data_root=str(tmp_path),
         )
 
         updated = read_compare_briefings(preset_file)
-        assert updated[0]["top_ort_letzter_versand"] == "Schneepatrouille"
+        assert altfeld not in updated[0]
+        assert updated[0]["letzter_versand"] is not None
 
     def test_save_preserves_all_other_fields(self, tmp_path):
         """
@@ -145,7 +144,6 @@ class TestSavePresetStatus:
         _save_preset_status(
             user_id="default",
             preset_id="cp-003",
-            top_ort="Gipfel",
             data_root=str(tmp_path),
         )
 
@@ -157,28 +155,6 @@ class TestSavePresetStatus:
         assert updated["profil"] == "ALLGEMEIN"
         assert updated["hour_from"] == 8
         assert updated["hour_to"] == 17
-
-    def test_save_with_none_top_ort(self, tmp_path):
-        """
-        GIVEN: compare_presets.json mit einem Preset
-        WHEN: _save_preset_status(..., top_ort=None) aufgerufen (keine gültigen Locations)
-        THEN: top_ort_letzter_versand ist None (nicht fehlender Schlüssel)
-        """
-        from services.scheduler_dispatch_service import save_compare_preset_status as _save_preset_status
-
-        preset = _make_preset(preset_id="cp-004")
-        preset_file = _write_presets(tmp_path, "default", [preset])
-
-        _save_preset_status(
-            user_id="default",
-            preset_id="cp-004",
-            top_ort=None,
-            data_root=str(tmp_path),
-        )
-
-        updated = read_compare_briefings(preset_file)[0]
-        assert "top_ort_letzter_versand" in updated
-        assert updated["top_ort_letzter_versand"] is None
 
     def test_save_multiple_presets_only_target_updated(self, tmp_path):
         """
@@ -195,14 +171,12 @@ class TestSavePresetStatus:
         _save_preset_status(
             user_id="default",
             preset_id="cp-A",
-            top_ort="Toport",
             data_root=str(tmp_path),
         )
 
         updated = read_compare_briefings(preset_file)
         preset_b_updated = next(p for p in updated if p["id"] == "cp-B")
         assert preset_b_updated["letzter_versand"] is None
-        assert preset_b_updated["top_ort_letzter_versand"] is None
 
 
 # ---------------------------------------------------------------------------

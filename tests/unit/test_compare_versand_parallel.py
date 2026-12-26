@@ -311,25 +311,34 @@ def test_ac2_mail_zeigt_die_konfigurierte_ortsreihenfolge(
     )
 
 
-def test_ac3_persistierter_top_ort_ist_der_erste_konfigurierte(
+def test_ac3_top_ort_ist_der_erste_konfigurierte_und_wird_nicht_gespeichert(
     versand_umgebung, monkeypatch, thread_fehler
 ):
-    """AC-3: ``top_ort`` stammt aus ``result.locations[0]``
-    (scheduler_dispatch_service.py:460) -- auch bei gedrehter Fertigstellung
-    muss der ERSTE KONFIGURIERTE Ort in ``briefings/<preset_id>.json`` landen."""
+    """AC-3 (#1765): ``top_ort`` stammt aus ``result.locations[0]`` -- auch bei
+    gedrehter Fertigstellung ist der Rueckgabewert der ERSTE KONFIGURIERTE Ort.
+
+    #4022 AC-1/AC-2 (Pruefort = echter Versandpfad): die Briefing-Datei traegt
+    vorher das Altfeld ``top_ort_letzter_versand`` und ein Fremdfeld; danach
+    ist ``letzter_versand`` gesetzt, das Altfeld entfernt und jedes andere Feld
+    unveraendert."""
     user_id, daten, briefing = versand_umgebung
+    vorher = {**json.loads(briefing.read_text(encoding="utf-8")),
+              "top_ort_letzter_versand": "Altort", "fremdfeld_4022": {"bleibt": [1, 2]}}
+    briefing.write_text(json.dumps(vorher), encoding="utf-8")
     fertig: list[str] = []
 
     _engine_naht(monkeypatch, _drehung(fertig, []))
     top_ort, _ = _versand(user_id, daten, _Postfach())
 
     gespeichert = json.loads(briefing.read_text(encoding="utf-8"))
-    assert gespeichert.get("top_ort_letzter_versand") == ORTE[0].name, (
-        "AC-3: persistiert wurde top_ort_letzter_versand="
-        f"{gespeichert.get('top_ort_letzter_versand')!r}, erwartet der erste "
-        f"konfigurierte Ort {ORTE[0].name!r} (Fertigstellung war {fertig})."
+    assert "top_ort_letzter_versand" not in gespeichert, gespeichert
+    assert gespeichert.get("letzter_versand"), "letzter_versand muss gesetzt sein"
+    erwartet = {k: v for k, v in vorher.items() if k != "top_ort_letzter_versand"}
+    assert {k: v for k, v in gespeichert.items() if k != "letzter_versand"} == erwartet
+    assert top_ort == ORTE[0].name, (
+        f"Rueckgabewert top_ort={top_ort!r}, erwartet der erste konfigurierte "
+        f"Ort {ORTE[0].name!r} (Fertigstellung war {fertig})."
     )
-    assert top_ort == ORTE[0].name, f"Rueckgabewert top_ort={top_ort!r}"
 
 
 def test_ac4_jeder_ort_traegt_in_der_mail_seine_eigenen_werte(

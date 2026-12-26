@@ -382,7 +382,7 @@ def _vergleich_nutzer() -> tuple[str, str]:
     # "letzter_versand als Signal" saehe hier schon einen Wert.
     from services.scheduler_dispatch_service import save_compare_preset_status
 
-    save_compare_preset_status(uid, preset["id"], "Innsbruck")
+    save_compare_preset_status(uid, preset["id"])
     return uid, preset["id"]
 
 

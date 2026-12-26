@@ -1,0 +1,14 @@
+=== RUN   TestComparePresetPutServerFields_ForgeryProtection_BothPaths
+=== RUN   TestComparePresetPutServerFields_ForgeryProtection_BothPaths/ComparePresetDirectPUT
+=== RUN   TestComparePresetPutServerFields_ForgeryProtection_BothPaths/BriefingVergleichPUT
+--- PASS: TestComparePresetPutServerFields_ForgeryProtection_BothPaths (0.01s)
+=== RUN   TestComparePresetPutServerFields_TenantIsolation
+--- PASS: TestComparePresetPutServerFields_TenantIsolation (0.00s)
+=== RUN   TestTopOrt4022_AnlegenUebernimmtKeinenClientWert
+--- PASS: TestTopOrt4022_AnlegenUebernimmtKeinenClientWert (0.00s)
+=== RUN   TestTopOrt4022_AendernUebernimmtKeinenClientWert_AltwertBleibt
+=== RUN   TestTopOrt4022_AendernUebernimmtKeinenClientWert_AltwertBleibt/ComparePresetDirectPUT
+=== RUN   TestTopOrt4022_AendernUebernimmtKeinenClientWert_AltwertBleibt/BriefingVergleichPUT
+--- PASS: TestTopOrt4022_AendernUebernimmtKeinenClientWert_AltwertBleibt (0.01s)
+PASS
+ok  	github.com/henemm/gregor-api/internal/handler	0.423s

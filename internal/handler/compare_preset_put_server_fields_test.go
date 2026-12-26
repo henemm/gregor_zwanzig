@@ -4,8 +4,9 @@ package handler
 //
 // Spec: docs/specs/modules/fix_2285_compare_put_merge_kernel.md
 //
-// AC-3: Faelschungsschutz der acht Server-Felder (id, user_id, created_at,
-// letzter_versand, top_ort_letzter_versand, paused_at, archived_at, kind)
+// AC-3: Faelschungsschutz der Server-Felder (id, user_id, created_at,
+// letzter_versand, paused_at, archived_at, kind; top_ort_letzter_versand ist
+// seit #4022 kein Modellfeld mehr, siehe compare_preset_top_ort_4022_test.go)
 // ueber BEIDE Compare-PUT-Wege. Heutiger Stand: UpdateComparePresetHandler
 // restauriert weder archived_at noch kind -- ein PUT mit gefaelschtem
 // archived_at im Body wird uebernommen (RED).
@@ -79,7 +80,6 @@ func TestComparePresetPutServerFields_ForgeryProtection_BothPaths(t *testing.T) 
 			id := "cp-ac3-" + tc.name
 			fixed := time.Date(2025, 3, 4, 5, 6, 7, 0, time.UTC)
 			letzterVersand := fixed
-			topOrt := "Original-Ort"
 			archivedAt := fixed
 			pausedAt := fixed
 			preset := comparePresetPutBodyStruct(id, "test")
@@ -89,7 +89,6 @@ func TestComparePresetPutServerFields_ForgeryProtection_BothPaths(t *testing.T) 
 			preset.Schedule = "manual"
 			preset.CreatedAt = fixed
 			preset.LetzterVersand = &letzterVersand
-			preset.TopOrtLetzterVersand = &topOrt
 			preset.ArchivedAt = &archivedAt
 			preset.PausedAt = &pausedAt
 			if err := s.SaveComparePreset(preset); err != nil {
@@ -134,9 +133,6 @@ func TestComparePresetPutServerFields_ForgeryProtection_BothPaths(t *testing.T) 
 			}
 			if after.LetzterVersand == nil || !after.LetzterVersand.Equal(fixed) {
 				t.Errorf("letzter_versand gefaelscht uebernommen: got %v, want %v", after.LetzterVersand, fixed)
-			}
-			if after.TopOrtLetzterVersand == nil || *after.TopOrtLetzterVersand != topOrt {
-				t.Errorf("top_ort_letzter_versand gefaelscht uebernommen: got %v, want %q", after.TopOrtLetzterVersand, topOrt)
 			}
 			if after.PausedAt == nil || !after.PausedAt.Equal(*seeded.PausedAt) {
 				t.Errorf("paused_at gefaelscht uebernommen: got %v, want %v", after.PausedAt, seeded.PausedAt)
