@@ -10,7 +10,7 @@ echte Service-Aufrufe mit echten Python-Objekten, echter Render-Pfad,
 echtes Dateisystem unter `data/users/<user_id>/`.
 
 Erwartung HEUTE (RED):
-- AC-1: `from_display_config` mit aktivierter Feuchte + 80-Prozentpunkte-Delta
+- AC-1: Katalog-Detektor mit aktivierter Feuchte + 80-Prozentpunkte-Delta
   erzeugt aktuell einen Change-Eintrag für `humidity_avg_pct` (Bug). Soll: keiner.
 - AC-2: persistierte `humidity`-AlertRule erzeugt aktuell über das
   Field-Mapping einen Feuchte-Change-Eintrag (Bug). Soll: keiner.
@@ -127,12 +127,10 @@ class TestAC1DisplayConfigNoFeuchteAlert:
 
     def test_huge_humidity_delta_no_change_entry(self):
         """GIVEN Feuchte (und 5 weitere Vorboten) aktiviert, +80%-Punkte Feuchte
-        WHEN from_display_config().detect_changes()
+        WHEN Katalog-Detektor.detect_changes()
         THEN kein Change-Eintrag für eine der 6 Vorboten-Metriken.
         """
-        service = WeatherChangeDetectionService.from_display_config(
-            _display_config_with_feuchte()
-        )
+        service = WeatherChangeDetectionService()
 
         old = SegmentWeatherSummary(
             humidity_avg_pct=10,
@@ -291,17 +289,10 @@ class TestAC5KeptMetricsStillAlert:
 
     def test_wind_and_precip_still_produce_changes(self):
         """GIVEN aktivierte Wind- und Niederschlags-Anzeige-Metriken
-        WHEN from_display_config().detect_changes() mit Schwellen-Überschreitung
+        WHEN Katalog-Detektor.detect_changes() mit Schwellen-Überschreitung
         THEN Change-Einträge für Wind und Niederschlag werden erzeugt.
         """
-        dc = UnifiedWeatherDisplayConfig(
-            trip_id="tdd-889-kept",
-            metrics=[
-                MetricConfig(metric_id="wind", enabled=True),
-                MetricConfig(metric_id="precipitation", enabled=True),
-            ],
-        )
-        service = WeatherChangeDetectionService.from_display_config(dc)
+        service = WeatherChangeDetectionService()
 
         old = SegmentWeatherSummary(wind_max_kmh=10.0, precip_sum_mm=0.0)
         new = SegmentWeatherSummary(wind_max_kmh=45.0, precip_sum_mm=25.0)

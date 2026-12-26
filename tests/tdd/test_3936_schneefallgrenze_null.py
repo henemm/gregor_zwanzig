@@ -263,7 +263,7 @@ def test_ac5_aenderungsalarm_nur_bei_echter_aenderung(frueher, jetzt, gemeldet):
     """Schwelle der Schneefallgrenze: 200 m (Katalog)."""
     from services.weather_change_detection import WeatherChangeDetectionService
 
-    alarm = WeatherChangeDetectionService.from_display_config(ausblick._dc())
+    alarm = WeatherChangeDetectionService()
     aenderungen = alarm.detect_changes(_abruf(ausblick.HEUTE, frueher), _abruf(ausblick.HEUTE, jetzt))
     assert [(a.metric, a.old_value, a.new_value) for a in aenderungen] == gemeldet
 

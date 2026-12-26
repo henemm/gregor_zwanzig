@@ -2,7 +2,7 @@
 Unit tests for WeatherChangeDetectionService.
 
 Tests change detection with known values (NO MOCKS).
-v2.0: Added catalog integration + from_trip_config() tests.
+v2.0: Added catalog integration tests.
 """
 from datetime import datetime, timezone
 
@@ -13,15 +13,12 @@ from app.models import (
     ChangeSeverity,
     ForecastMeta,
     GPXPoint,
-    MetricConfig,
     NormalizedTimeseries,
     Provider,
     SegmentWeatherData,
     SegmentWeatherSummary,
     ThunderLevel,
-    TripReportConfig,
     TripSegment,
-    UnifiedWeatherDisplayConfig,
 )
 from services.weather_change_detection import WeatherChangeDetectionService
 
@@ -382,7 +379,7 @@ class TestWeatherChangeDetectionService:
 
 
 class TestMetricCatalogIntegration:
-    """v2.0: Test catalog-driven thresholds and from_trip_config()."""
+    """v2.0: Test catalog-driven thresholds."""
 
     def test_get_change_detection_map_returns_13_entries(self):
         """
@@ -436,86 +433,8 @@ class TestMetricCatalogIntegration:
         service = WeatherChangeDetectionService()
         assert service._thresholds == get_change_detection_map()
 
-    def test_from_trip_config_overrides_temp(self):
-        """
-        GIVEN: TripReportConfig with change_threshold_temp_c=3.0
-        WHEN: from_trip_config(config)
-        THEN: All temp-related fields use 3.0
-        """
-        config = TripReportConfig(
-            trip_id="test",
-            change_threshold_temp_c=3.0,
-        )
-        service = WeatherChangeDetectionService.from_trip_config(config)
 
-        assert service._thresholds["temp_min_c"] == 3.0
-        assert service._thresholds["temp_max_c"] == 3.0
-        assert service._thresholds["temp_avg_c"] == 3.0
-        # Issue #889: wind_chill und dewpoint sind Vorboten-Metriken ohne
-        # Change-Detection-Eintrag mehr — die Temp-Override-Schleife ist no-op.
-        assert "wind_chill_min_c" not in service._thresholds
-        assert "dewpoint_avg_c" not in service._thresholds
-
-    def test_from_trip_config_overrides_wind(self):
-        """
-        GIVEN: TripReportConfig with change_threshold_wind_kmh=15.0
-        WHEN: from_trip_config(config)
-        THEN: Wind fields use 15.0
-        """
-        config = TripReportConfig(
-            trip_id="test",
-            change_threshold_wind_kmh=15.0,
-        )
-        service = WeatherChangeDetectionService.from_trip_config(config)
-
-        assert service._thresholds["wind_max_kmh"] == 15.0
-        assert service._thresholds["gust_max_kmh"] == 15.0
-
-    def test_from_trip_config_overrides_precip(self):
-        """
-        GIVEN: TripReportConfig with change_threshold_precip_mm=5.0
-        WHEN: from_trip_config(config)
-        THEN: Precip field uses 5.0
-        """
-        config = TripReportConfig(
-            trip_id="test",
-            change_threshold_precip_mm=5.0,
-        )
-        service = WeatherChangeDetectionService.from_trip_config(config)
-
-        assert service._thresholds["precip_sum_mm"] == 5.0
-
-    def test_from_trip_config_preserves_non_overridden(self):
-        """
-        GIVEN: TripReportConfig with custom temp/wind/precip
-        WHEN: from_trip_config(config)
-        THEN: cape/visibility/snow/etc use catalog defaults
-
-        Issue #889 / ADR-0010: cloud/humidity/pressure/pop sind Vorboten-Metriken
-        und nicht mehr Teil der Change-Detection-Map.
-        """
-        config = TripReportConfig(
-            trip_id="test",
-            change_threshold_temp_c=3.0,
-            change_threshold_wind_kmh=15.0,
-            change_threshold_precip_mm=5.0,
-        )
-        service = WeatherChangeDetectionService.from_trip_config(config)
-        defaults = get_change_detection_map()
-
-        # These should NOT be affected by TripReportConfig overrides
-        assert service._thresholds["visibility_min_m"] == defaults["visibility_min_m"]
-        assert service._thresholds["snow_depth_cm"] == defaults["snow_depth_cm"]
-        assert service._thresholds["freezing_level_m"] == defaults["freezing_level_m"]
-
-        # Issue #889: Vorboten-Metriken fallen aus der Map.
-        for vorbote in (
-            "cloud_avg_pct", "humidity_avg_pct", "pressure_avg_hpa", "pop_max_pct"
-        ):
-            assert vorbote not in service._thresholds
-
-
-class TestFromDisplayConfigSnowfallLimit:
+class TestSnowfallLimitChangeDetection:
     """#1391 (rot vor Fix): ``snowfall_limit`` traegt im zentralen Katalog
     kein ``summary_fields``, obwohl ``SegmentWeatherSummary.snowfall_limit_m``
     existiert und befuellt wird (``_compute_snowfall_limit()``, MIN-Regel).
@@ -559,33 +478,16 @@ class TestFromDisplayConfigSnowfallLimit:
             provider="geosphere",
         )
 
-    @staticmethod
-    def _display_config() -> UnifiedWeatherDisplayConfig:
-        """Trip-Display-Config mit aktivierter Schneefallgrenze, Alarm-Schwelle
-        200 m (identisch zu ``metric_catalog.snowfall_limit.default_change_threshold``)."""
-        return UnifiedWeatherDisplayConfig(
-            trip_id="tdd-1391",
-            metrics=[MetricConfig(metric_id="snowfall_limit", enabled=True, alert_threshold=200.0)],
-        )
-
     def test_threshold_built_for_snowfall_limit_field(self):
-        """AC-1 (Teil 1): ``from_display_config()`` muss fuer die aktivierte
-        Schneefallgrenze eine Schwelle auf dem Feld ``snowfall_limit_m``
-        aufbauen."""
-        service = WeatherChangeDetectionService.from_display_config(self._display_config())
-        assert "snowfall_limit_m" in service._thresholds, (
-            "from_display_config() baut fuer 'Schneefallgrenze' keine Schwelle "
-            f"auf (Schwellen: {service._thresholds}) -- metric_catalog.snowfall_limit "
-            "traegt kein summary_fields (#1391), der Schwellenaufbau in "
-            "weather_change_detection.py iteriert aber ueber summary_fields.values()."
-        )
-        assert service._thresholds["snowfall_limit_m"] == 200.0
+        """AC-1 (Teil 1): der Katalog traegt fuer die Schneefallgrenze die
+        Schwelle 200 m auf dem Feld ``snowfall_limit_m``."""
+        assert get_change_detection_map()["snowfall_limit_m"] == 200.0
 
     def test_significant_drop_is_detected_via_detect_changes(self):
         """AC-1 (Teil 2): ein Absinken der Schneefallgrenze um mehr als 200 m
         muss ueber den ECHTEN Vergleichsweg (detect_changes) als Abweichung
         erkannt werden."""
-        service = WeatherChangeDetectionService.from_display_config(self._display_config())
+        service = WeatherChangeDetectionService()
         old = SegmentWeatherSummary(snowfall_limit_m=2500)
         new = SegmentWeatherSummary(snowfall_limit_m=2250)  # -250 m, > 200 m Schwelle
 
@@ -606,7 +508,7 @@ class TestFromDisplayConfigSnowfallLimit:
         Absinken um weniger als 200 m darf keinen Change-Eintrag erzeugen --
         heute trivial wahr (es entsteht nie ein Change), nach dem Fix, weil
         die Schwelle greift, aber nicht ueberschritten wird."""
-        service = WeatherChangeDetectionService.from_display_config(self._display_config())
+        service = WeatherChangeDetectionService()
         old = SegmentWeatherSummary(snowfall_limit_m=2500)
         new = SegmentWeatherSummary(snowfall_limit_m=2400)  # -100 m, < 200 m Schwelle
 

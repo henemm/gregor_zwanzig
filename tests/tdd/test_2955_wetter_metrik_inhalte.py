@@ -85,22 +85,10 @@ CHANGE_MAP_VORHER = {
     "snowfall_limit_m": 200.0, "visibility_min_m": 1000, "uv_index_max": 3.0,
     "freezing_level_m": 200, "snow_depth_cm": 10.0, "snow_new_sum_cm": 5.0,
 }
-DISPLAY_CONFIG_VORHER = {**CHANGE_MAP_VORHER, "cape_max_jkg": 500.0}
 
 
 def test_ac1b_change_detection_map_unveraendert():
     assert get_change_detection_map() == CHANGE_MAP_VORHER
-
-
-def test_ac1b_alarme_aus_display_config_mit_allen_vorboten_unveraendert():
-    """Nutzer hat alle Metriken (inkl. Gefühlter Temperatur, Taupunkt, Bewölkung, Luftdruck)
-    eingeschaltet: die Alarm-Schwellen sind dieselben wie vor der Vorbote-Kennzeichnung."""
-    from app.models import MetricConfig, UnifiedWeatherDisplayConfig
-    from services.weather_change_detection import WeatherChangeDetectionService
-
-    cfg = UnifiedWeatherDisplayConfig(metrics=[MetricConfig(metric_id=m.id) for m in _METRICS])
-    svc = WeatherChangeDetectionService.from_display_config(cfg)
-    assert svc._thresholds == DISPLAY_CONFIG_VORHER
 
 
 # ── AC-3 / AC-3b: Reihenfolge im Reiter über `rang` aus /api/metrics ─────────────────────────
