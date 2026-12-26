@@ -1,0 +1,45 @@
+{
+  "verified_commit": "08dbf6511ff4a2aee0995fda9e36018a8960e619",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Trip-SMS-Stundenwerte unveraendert (Katalog-Null-Regel); Unit-Tests 33667 gruen, CI 6/6 gruen, Staging auf Merge-Stand 08dbf65",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "mail-pruefen trip de: Exit 0, Staging-Briefing-Mail zugestellt und validiert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "mail-pruefen trip en: Exit 0, Staging-Briefing-Mail zugestellt und validiert",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T19:59:47.510537+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 08dbf65: Trip-Mail DE und EN Exit 0, CI 6/6 gruen, interne Umstellung ohne sichtbare Aenderung",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 08dbf65: Trip-Mail DE und EN Exit 0, CI 6/6 gruen, interne Umstellung ohne sichtbare Aenderung",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T19:59:47.510537+00:00"
+    }
+  }
+}
