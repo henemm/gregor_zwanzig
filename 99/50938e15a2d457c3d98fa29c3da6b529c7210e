@@ -1,0 +1,38 @@
+{
+  "verified_commit": "9950938e15a2d457c3d98fa29c3da6b529c7210e",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide (de)",
+      "evidence": "Trip- und Orts-Vergleich-Mail auf Staging zugestellt, Validatoren Exit 0; Wetter-Emoji/Symbole unveraendert nach Katalog-Umzug der Grenzen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide (en)",
+      "evidence": "Dasselbe fuer Nutzer en, Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T23:32:24.109214+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4042 Emoji-Grenzen im Katalog: Trip+Compare-Mail de/en auf Staging Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4042 Emoji-Grenzen im Katalog: Trip+Compare-Mail de/en auf Staging Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T23:32:24.109214+00:00"
+    }
+  }
+}
