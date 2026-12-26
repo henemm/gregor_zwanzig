@@ -19,7 +19,7 @@ ueber die Go-API (Sitzung des Nutzers), Pruefer ``deviation_alert_mail_validator
 
 Aufruf:  python3 .claude/tools/staging_mail_pruefen.py --typ trip|compare|beide|deviation[-trip|-compare] [--lang de|en]
              [--report-type morning|evening] [--format full|compact] [--timeout 300] [--ohne-cleanup]
-             [--orte-anzahl 1|3] [--konfig]
+             [--orte-anzahl 1|3] [--konfig] [--ort alpen|west]
 Exit:    0 = alle gewaehlten Pfade bestanden (Validator Exit 0),
          1 = Mail nicht zugestellt, Versand abgelehnt, Zeitueberschreitung beim Ausloesen
              oder Validator-Befund,
@@ -131,9 +131,13 @@ def baue_preset(tag: str, location_ids: list[str], email_format: str = "full") -
     return preset
 
 
-def baue_trip_fuer_mail(tag: str, heute: date, email_format: str = "full") -> dict:
+# Startpunkt der ersten Etappe je --ort; "west" = Denver (UTC-7/-6), fuer den Westzonen-Nachweis (#4008)
+_TRIP_ORTE = {"alpen": None, "west": (39.74, -104.99)}
+
+
+def baue_trip_fuer_mail(tag: str, heute: date, email_format: str = "full", ort: str = "alpen") -> dict:
     """Szenario B des Vorbilds: Etappen ab heute mit kurzen Namen (Betreff-Laenge)."""
-    trip = pw.baue_trip("B", tag, heute)
+    trip = pw.baue_trip("B", tag, heute, ort=_TRIP_ORTE[ort])
     trip["id"], trip["name"] = f"gzm-{tag}-trip", baue_trip_name(tag)
     if email_format != "full":
         trip["report_config"] = {"email_format": email_format}
@@ -364,8 +368,8 @@ def mit_form_roh(placements, stellen=("email",)) -> dict:
     return tabelle
 
 
-def _bereite_trip(api, tag, heute, angelegt, email_format, konfig=False) -> tuple[str, str]:
-    trip = baue_trip_fuer_mail(tag, heute, email_format)
+def _bereite_trip(api, tag, heute, angelegt, email_format, konfig=False, ort="alpen") -> tuple[str, str]:
+    trip = baue_trip_fuer_mail(tag, heute, email_format, ort)
     api.lege_trip_an(trip)
     angelegt["trip"].append(trip["id"])
     if konfig:  # Read-Modify-Write auf die bei der Anlage erzeugte Tabelle
@@ -478,7 +482,7 @@ def _fahre_abweichung(pfad, *, api, runner, tag, heute, angelegt, lang) -> tuple
 
 
 def _fahre_pfad(pfad, *, api, runner, tag, report_type, heute, angelegt, email_format,
-                lang="de", orte_anzahl=3, konfig=False) -> tuple:
+                lang="de", orte_anzahl=3, konfig=False, ort="alpen") -> tuple:
     if pfad in _ABWEICHUNG:
         return _fahre_abweichung(pfad, api=api, runner=runner, tag=tag, heute=heute,
                                  angelegt=angelegt, lang=lang)
@@ -486,7 +490,7 @@ def _fahre_pfad(pfad, *, api, runner, tag, report_type, heute, angelegt, email_f
         konfig = True  # #3354: das Format wird nur gegen das Soll aus --konfig geprueft
     try:
         if pfad == "trip":
-            oid, betreff = _bereite_trip(api, tag, heute, angelegt, email_format, konfig)
+            oid, betreff = _bereite_trip(api, tag, heute, angelegt, email_format, konfig, ort)
         else:
             oid, betreff = _bereite_compare(api, tag, angelegt, orte_anzahl, konfig, email_format)
     except (StagingFehler, OSError) as exc:
@@ -574,7 +578,7 @@ def _melde_nutzer_an(api, tag, lang, en_zugang):
 
 def fuehre_lauf(pfade, *, api, validator_runner, tag, report_type="morning", heute=None,
                 email_format="full", aufraeumen=True, lang="de", en_zugang=None,
-                orte_anzahl=3, konfig=False) -> int:
+                orte_anzahl=3, konfig=False, ort="alpen") -> int:
     heute = heute or date.today()
     angelegt = {"preset": [], "orte": [], "trip": []}
     ausgaenge = []
@@ -588,7 +592,7 @@ def fuehre_lauf(pfade, *, api, validator_runner, tag, report_type="morning", heu
                                              report_type=report_type, heute=heute,
                                              angelegt=angelegt, email_format=email_format,
                                              lang=lang, orte_anzahl=orte_anzahl,
-                                             konfig=konfig))
+                                             konfig=konfig, ort=ort))
     finally:
         if not _raeume_auf(api, angelegt, aufraeumen, lang):
             ausgaenge.append(("aufraeumen_fehlgeschlagen", None))
@@ -648,6 +652,8 @@ def _argumente(argv):
                    help="eine Sprache je Aufruf; en = fester Staging-Nutzer en (#2830)")
     p.add_argument("--orte-anzahl", type=int, choices=(1, 3), default=3,
                    help="Orte des Wegwerf-Vergleichs (#3037)")
+    p.add_argument("--ort", choices=tuple(_TRIP_ORTE), default="alpen",
+                   help="Ort des Wegwerf-Trips; west = westlich von UTC (#4008)")
     p.add_argument("--konfig", action="store_true",
                    help="gespeichertes Objekt per API lesen und dem Validator als --konfig reichen")
     return p.parse_args(argv)
@@ -682,7 +688,7 @@ def main(argv=None, *, transport=None, helfer_transport=None, validator_runner=N
                        report_type=args.report_type, heute=datetime.now(ZoneInfo("Europe/Vienna")).date(),
                        email_format=args.email_format, aufraeumen=not args.ohne_cleanup,
                        lang=args.lang, en_zugang=en_zugang, orte_anzahl=args.orte_anzahl,
-                       konfig=args.konfig)
+                       konfig=args.konfig, ort=args.ort)
 
 
 if __name__ == "__main__":

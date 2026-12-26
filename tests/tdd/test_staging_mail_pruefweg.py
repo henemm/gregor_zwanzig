@@ -1405,3 +1405,36 @@ def test_ohne_konfig_bleibt_trip_ohne_formaenderung(staging):
     assert "display_config" not in body
     assert w.baue_trip_fuer_mail("f3-aaaa", date(2026, 11, 26)) == body
     assert not any(m == "PUT" for m, _p, _b in staging.bodies)
+
+
+# ---------------------------------------------------------------------------
+# #4008: Trip in einer Zone westlich von UTC (Nachweis #3918 AC-5)
+# ---------------------------------------------------------------------------
+
+def test_4008_ort_west_legt_trip_westlich_von_utc_an(staging):
+    from datetime import date
+
+    w = _werkzeug()
+    assert w.fuehre_lauf(["trip"], api=staging.api(w), validator_runner=_Runner(), tag="w1-aaaa",
+                         heute=date(2026, 11, 26), ort="west") == 0
+    (body,) = _posts(staging, "/api/trips")
+    laengen = [wp["lon"] for st in body["stages"] for wp in st["waypoints"]]
+    assert laengen and all(-125 < lon < -75 for lon in laengen)  # Nordamerika, UTC-5 bis UTC-8
+    assert body == w.baue_trip_fuer_mail("w1-aaaa", date(2026, 11, 26), ort="west")
+
+
+def test_4008_ohne_ort_bleibt_trip_in_den_alpen():
+    from datetime import date
+
+    w = _werkzeug()
+    trip = w.baue_trip_fuer_mail("w2-aaaa", date(2026, 11, 26))
+    assert all(6 < wp["lon"] < 14 for st in trip["stages"] for wp in st["waypoints"])
+    assert trip == w.baue_trip_fuer_mail("w2-aaaa", date(2026, 11, 26), ort="alpen")
+
+
+def test_4008_kommandozeile_kennt_ort_west():
+    w = _werkzeug()
+    assert w._argumente(["--typ", "trip", "--ort", "west"]).ort == "west"
+    assert w._argumente(["--typ", "trip"]).ort == "alpen"
+    with pytest.raises(SystemExit):
+        w._argumente(["--typ", "trip", "--ort", "mars"])
