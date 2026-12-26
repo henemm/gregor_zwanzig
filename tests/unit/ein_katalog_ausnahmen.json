@@ -1,11 +1,5 @@
 {
   "eintraege": {
-    ".claude/hooks/_mail_trust.py": {
-      "VALIDATOR_IMPORT": 3
-    },
-    ".claude/hooks/_soll_aus_konfiguration.py": {
-      "VALIDATOR_IMPORT": 11
-    },
     "api/routers/compare.py": {
       "SCHWELLE": 1
     },
@@ -194,5 +188,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 298
+  "hoechststand": 284
 }

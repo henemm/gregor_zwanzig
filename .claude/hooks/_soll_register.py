@@ -154,6 +154,20 @@ STUNDEN_WAEHLBAR = (
     'pressure', 'freezing_level', 'snow_depth', 'fresh_snow',
 )
 
+#: Vorgabemenge des Orte-Stundenverlaufs (``HOURLY_DEFAULT_METRIC_IDS``), in dieser Folge (#4016).
+STUNDEN_VORGABE = (
+    'temperature', 'wind_chill', 'wind', 'gust', 'precipitation', 'uv_index', 'thunder',
+    'rain_probability', 'visibility',
+)
+
+#: Feste Ausblick-Spalten eines nie eingestellten Orte-Abos
+#: (``email.helpers.OUTLOOK_FIXED_METRIC_IDS``), in dieser Folge (#4016).
+AUSBLICK_FEST = ('temperature', 'precipitation', 'rain_probability', 'wind', 'gust', 'thunder')
+
+#: Groessen, die die Trip-E-Mail ohne Einstellung Einfach zeigt
+#: (``app.metric_catalog.AMPEL_METRIC_IDS``, #4016).
+TRIP_EMAIL_AMPEL = frozenset({'gust', 'precipitation', 'rain_probability', 'wind'})
+
 #: Primaer-Plaetze der Kachelfolge (``_PRIMARY_SLOTS``).
 PRIMAER_PLAETZE = 5
 

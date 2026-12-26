@@ -11,7 +11,8 @@ Die Mail-Validatoren lesen ein Postfach, in das auch Fremde schreiben koennen.
    - Kein erwarteter Absender ermittelbar -> Warnzeile statt Ablehnung, damit
      diese Haertung den Deploy-Nachweis nie faelschlich blockiert.
 2. **Authentisierung:** dieselbe Auswertung wie der Produktions-Eingang
-   (``services.inbound_email_reader``: RFC-8601-Parser, Quote-Sperre, nur der
+   (das neutrale Modul ``utils.authentication_results``, das auch
+   ``services.inbound_email_reader`` nutzt, #4016: RFC-8601-Parser, Quote-Sperre, nur der
    ERSTE ``Authentication-Results``-Kopf, authserv-id = ``GZ_MAIL_SERVER_HOSTNAME``,
    Annahmeregel V3 mit Ausrichtung zur From-Domain; SPF zaehlt nur im Scope
    ``smtp.mailfrom``, HELO-Ergebnisse werden ignoriert). Kein Kopf (Einlieferung
@@ -93,14 +94,14 @@ def aus_konfiguration() -> Vertrauen:
 
 
 def _auth_fehler(headers, authserv_id: str | None, from_domain: str) -> str | None:
-    """Auswertung des Produktions-Eingangs (keine eigene Kopie)."""
+    """Auswertung des Produktions-Eingangs (``utils.authentication_results``, keine eigene Kopie)."""
     if not authserv_id:
         return None
     roh = headers.get("Authentication-Results")
     if roh is None:
         return None  # Port 587: strukturell kein Kopf
     _src_pfad()
-    from services.inbound_email_reader import (
+    from utils.authentication_results import (
         _alignment_accepts,
         _norm_domain,
         parse_authentication_results_segments,

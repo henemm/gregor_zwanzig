@@ -1,0 +1,26 @@
+== F001: return isinstance(roh, dict) and isinstance(roh.get("rows"), list)  ->  return isinstance(roh, dict) and bool(roh.get("rows"))
+exit=1
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-beide-rows_leer-marke_fehlt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[orte-beide-eingestellt-rows_leer-marke_fehlt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-beide-rows_leer-marke_morgen]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[orte-beide-eingestellt-rows_leer-marke_morgen]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-beide-rows_leer-marke_leer]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[orte-beide-eingestellt-rows_leer-marke_leer]
+restore diff leer: True
+
+== F002: formate.setdefault(e["metric_id"], _zeilen_format(e))  ->  formate[e["metric_id"]] = _zeilen_format(e)
+exit=1
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_grundauswahl_tabelle_gleich_produkt[trip-beide-form_je_briefing]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_grundauswahl_tabelle_gleich_produkt[trip-nur_morgen-form_je_briefing]
+2 failed, 661 passed, 2 skipped, 2 warnings in 1.17s
+restore diff leer: True
+
+== F003: return tuple(r for r in _REPORTS if r in roh["outlook_reports"])  ->  return tuple(roh["outlook_reports"])
+exit=1
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-nur_morgen-mit_rows-marke_unbekannt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-nur_abend-mit_rows-marke_unbekannt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-beide-mit_rows-marke_unbekannt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-keins-mit_rows-marke_unbekannt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-ohne_report_config-mit_rows-marke_unbekannt]
+FAILED tests/test_soll_ausblick_gleichlauf.py::test_gespeicherte_tabelle_und_marke_gleich_produkt[trip-beide-rows_leer-marke_unbekannt]
+restore diff leer: True

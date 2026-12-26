@@ -50,16 +50,22 @@ Die Regeln sind das dokumentierte Produktverhalten:
   Zeile je Kennung, nur ``raw|simplified`` an einer Stelle mit zwei Formen,
   sonst Katalog-Standard; abgeleitete Groesse ohne Zeile: Eltern-Zeile laut
   ``_DERIVED_METRIC_RULES``) -- Stundentabelle, Vergleichstabelle, Ausblick.
-* 3-Tages-Ausblick je Briefing (#3155, Spec B4 AC-12): OB der Ausblick im
-  Morgen- bzw. Abend-Briefing steht, entscheidet EINE Regel des Produkts --
-  bewusst die echten Funktionen aus ``services.placements`` (Tabelle:
-  ``resolve_outlook_reports`` + ``outlook_applies``; ohne ``rows`` die
-  Grundauswahl-Tabelle ``placements_aus_grundauswahl``, #3237), nicht die Altfelder
-  ``show_outlook``/``multi_day_trend_reports`` (``ausblick_briefings``). Die
-  Spec verlangt diese eine Stelle ausdruecklich (Ausnahme vom resolve-Verbot
-  oben); nachgebaut waere sie eine zweite Regel, die still auseinanderlaeuft.
-  Gegenstand der Pruefung bleibt die zugestellte Mail (Block da/nicht da,
-  Blockname).
+* 3-Tages-Ausblick je Briefing (#3155, Spec B4 AC-12; #4016): OB der Ausblick
+  im Morgen- bzw. Abend-Briefing steht, entscheidet eine Handregel nach Spec
+  #3122 Nr. 6/7 und #3237 (``ausblick_briefings``): Ausblick-Briefings =
+  gespeicherte Marke ``outlook_reports``, sonst Abend, ist nur das
+  Morgen-Briefing eingeschaltet Morgen (``ausblick_vorbelegung``); das
+  Briefing steht darin und mindestens eine Groesse seiner Grundauswahl gilt
+  laut Tabelle am Ausblick (``_tabellen_folge``). Ohne ``rows`` gilt die
+  Grundauswahl-Tabelle (``grundauswahl_tabelle``: was heute ohne Einstellung
+  erscheint). Eingeschaltete Briefings roh aus dem Dict: Trip nach
+  ``slot_aktiv`` (``trip_briefings_an``), Orte nach ``resolve_preset_slots``
+  (``orte_briefings_an``). Kein Produktimport (ADR-0127 Nr. 5); die fruehere
+  Ausnahme aus Spec #3155 B4 AC-12 (die Regel des Produkts im Pruefer) ist
+  abgeloest, den Gleichlauf von Handregel und Produkt bewacht
+  ``tests/test_soll_ausblick_gleichlauf.py``. Die Altfelder
+  ``show_outlook``/``multi_day_trend_reports`` wirken nicht. Gegenstand der
+  Pruefung bleibt die zugestellte Mail (Block da/nicht da, Blockname).
 
 ``None`` an einer Liste heisst "keine Aussage", der Validator prueft sie dann
 nicht.
@@ -117,8 +123,9 @@ OHNE_STUNDENWERT = FENSTER_GROESSEN | {"sunshine"}
 _REG = {m.id: m for m in _METRICS}
 _BUCKET_RANG = {"primary": 0, "secondary": 1}
 _REPORTS = ("morning", "evening")
-#: Die sieben festen Ausblick-Spalten (Orte-Altbestand), Temperatur als Spanne.
-_FEST = ("temperature", "precipitation", "rain_probability", "wind", "gust", "thunder")
+#: Die sieben festen Ausblick-Spalten (Orte-Altbestand), Temperatur als Spanne
+#: (Handregister, #4016).
+_FEST = _sr.AUSBLICK_FEST
 #: Trip-Anlege-Standard des Registers (``trip_default_rank``) in Register-Folge
 #: -- Grundauswahl eines Trip-Altbestands Fall A (#1394, #3068).
 _TRIP_STANDARD = tuple(m.id for m in sorted(
@@ -569,68 +576,192 @@ def name_im_text(text: str, name: str, html: bool) -> bool:
     return any(k.casefold() == name.casefold() for k in _titel_kandidaten(text, html))
 
 
-def ausblick_briefings(dc: object, surface: str, *, report_config: object = None,
-                       enabled_reports=None) -> dict[str, bool]:
-    """Je Briefing (morning/evening): steht der 3-Tages-Ausblick darin? Die EINE
-    Regel des Produkts: mit Tabelle ``resolve_outlook_reports`` +
-    ``outlook_applies`` (Briefing in ``outlook_reports`` und mindestens eine
-    Metrik an der Stelle "outlook"); ohne ``rows`` dieselbe Regel auf der
-    Grundauswahl-Tabelle (``placements_aus_grundauswahl``: Vorbelegung,
-    Orte-Anlage-Marke), #3237. ``report_config`` wirkt nicht mehr; die
-    Ausblick-Altfelder sind seit #3277 entfernt."""
-    from services.channel_list_resolver import grundauswahl
-    from services.placements import (
-        outlook_applies, placements_aus_grundauswahl, read_placements, resolve_outlook_reports,
-        resolve_rows,
-    )
-
-    stored = read_placements(_roh_placements(dc)) or read_placements(placements_aus_grundauswahl(
-        dc, surface, enabled_reports=enabled_reports))
-    reports = resolve_outlook_reports(stored.outlook_reports, enabled_reports)
-    an = {}
-    for report in _REPORTS:
-        grund = grundauswahl(dc, surface, report)
-        rows = resolve_rows(stored.rows, grund.ids, surface, parents=grund.parents)
-        an[report] = outlook_applies(rows, reports, report)
-    return an
-
-
-def trip_ausblick_briefings(trip: dict) -> tuple[dict[str, bool], bool]:
-    """(Ausblick je Briefing, hat Tabelle) eines Trips, gelesen wie der
-    Versand: Trip ueber den Loader (``load_trip_from_dict``, Vorgaben der
-    Modelle), eingeschaltete Briefings ueber ``trip_enabled_reports``."""
-    from app.loader import load_trip_from_dict
-    from services.placements import read_placements
-    from services.report_config_resolver import trip_enabled_reports
-
-    if "display_config" not in trip:  # nur eine display_config, ohne report_config
-        return ausblick_briefings(trip, "trip"), read_placements(trip.get("placements")) is not None
-    geladen = load_trip_from_dict(trip)
-    rc, dc = geladen.report_config, geladen.display_config
-    tabelle = read_placements(getattr(dc, "placements", None)) is not None
-    return ausblick_briefings(dc, "trip", report_config=rc,
-                              enabled_reports=trip_enabled_reports(rc)), tabelle
-
-
+# Handregeln Ausblick-Briefings und Grundauswahl-Tabelle (#4016, ADR-0127 Nr. 5,
+# abgeschrieben aus Spec #3122 Nr. 4/6/7 und #3237; kein Produktimport).
+# Gleichlauf mit dem Produkt bewacht tests/test_soll_ausblick_gleichlauf.py.
 def _roh_placements(dc: object) -> object:
     return dc.get("placements") if isinstance(dc, dict) else getattr(dc, "placements", None)
 
 
 def _hat_tabelle(dc: object) -> bool:
-    from services.placements import read_placements
+    """Spec #3122 Nr. 1 (von Hand): eine gespeicherte Tabelle liegt vor, sobald
+    ``placements.rows`` eine Liste ist (auch ``[]``)."""
+    roh = _roh_placements(dc)
+    return isinstance(roh, dict) and isinstance(roh.get("rows"), list)
 
-    return read_placements(_roh_placements(dc)) is not None
+
+def _ausblick_marke(dc: object) -> tuple[str, ...] | None:
+    """``placements.outlook_reports`` (Spec #3122 Nr. 1, von Hand): nur bekannte
+    Briefings in Folge morning, evening; keine Liste = keine Marke (``None``)."""
+    roh = _roh_placements(dc)
+    if not isinstance(roh, dict) or not isinstance(roh.get("outlook_reports"), list):
+        return None
+    return tuple(r for r in _REPORTS if r in roh["outlook_reports"])
+
+
+def ausblick_vorbelegung(marke: tuple | None, eingeschaltet=None) -> tuple[str, ...]:
+    """Spec #3122 Nr. 6 (von Hand): die Ausblick-Briefings -- gespeichert, sonst
+    Abend; ist nur das Morgen-Briefing eingeschaltet, Morgen."""
+    if marke is not None:
+        return tuple(r for r in _REPORTS if r in marke)
+    if eingeschaltet is not None and tuple(r for r in _REPORTS if r in eingeschaltet) == ("morning",):
+        return ("morning",)
+    return ("evening",)
+
+
+def _mit_ableitungen(eintraege: list[dict]) -> list[dict]:
+    """Abgeleitete Groessen ohne eigenen Eintrag hinten angehaengt wie beim
+    Laden (``_DERIVED_METRIC_RULES``): nur mit Eltern-Eintrag; an, wenn ein
+    Eltern-Eintrag an ist; Platz (``bucket``/``order``) des ersten."""
+    neu = list(eintraege)
+    for kind, elter in _ELTERN.items():
+        eltern = [e for e in eintraege if e.get("metric_id") == elter]
+        if eltern and not any(e.get("metric_id") == kind for e in neu):
+            neu.append({"metric_id": kind, "enabled": any(e.get("enabled", True) for e in eltern),
+                        "bucket": eltern[0].get("bucket", "primary"), "order": eltern[0].get("order", 0)})
+    return neu
+
+
+def _trip_grund(dc: dict, report: str, ableiten: bool = False) -> list[dict]:
+    """Grundauswahl-Eintraege eines Trip-Briefings (wie ``trip_soll``): waehlbar,
+    fuer ``report`` an, nach ``bucket``/``order``; ``ableiten`` haengt die
+    abgeleiteten Groessen an (Tabellen-Grundauswahl)."""
+    eintraege = _eintraege(dc.get("metrics"))
+    if ableiten:
+        eintraege = _mit_ableitungen(eintraege)
+    return _sortiert([e for e in eintraege if _waehlbar(e.get("metric_id")) and _an(e, report)])
+
+
+def _grund_ids(dc: dict, surface: str, report: str) -> list[str]:
+    """Katalog-IDs der Grundauswahl eines Briefings: Trip ``_trip_grund``, Orte
+    die Paare der Uebersicht (nie eingestellt: Standardzeilen), ohne Doppel."""
+    if surface == "trip":
+        return list(dict.fromkeys(e["metric_id"] for e in _trip_grund(dc, report)))
+    paare = _uebersicht_paare(dc.get("active_metrics"))
+    return list(dict.fromkeys(m for m, _a in (orte_standardzeilen() if paare is None else paare)))
+
+
+def _zeilen_format(e: dict) -> str | None:
+    """Format eines Grundauswahl-Eintrags wie beim Laden: ``scale``/``symbol``
+    = Altmodus ohne Angabe; sonst ``format_mode``, ohne ihn ``raw`` bei
+    ``use_friendly_format: false``."""
+    modus = e.get("format_mode")
+    if modus in ("scale", "symbol"):
+        return None
+    if modus is not None:
+        return modus
+    return None if e.get("use_friendly_format", True) else "raw"
+
+
+def _heutige_form(surface: str, stelle: str, mid: str, fmt: str | None) -> str:
+    """Spec #3122 Nr. 4 (von Hand): Form ohne Tabelle -- Angabe des Eintrags,
+    sonst Trip-E-Mail-Ampelgroessen Einfach, sonst Register-Standard; Orte,
+    Ausblick und Stundenverlauf Roh."""
+    if fmt == "raw":
+        return "raw"
+    if fmt is not None:
+        return "simplified"
+    if stelle in ("outlook", "hourly") or surface != "trip":
+        return "raw"
+    if stelle == "email" and mid in _sr.TRIP_EMAIL_AMPEL:
+        return "simplified"
+    return standard_form(mid)
+
+
+def _orte_stunden_vorgabe(ids: list[str], nie_eingestellt: bool) -> set[str]:
+    """Stundenverlauf ohne Einstellung (#3047 H1): Grundauswahl geschnitten mit
+    den stuendlich waehlbaren Groessen; nie eingestellt bzw. ohne Groesse mit
+    eigener Stundenspalte die Vorgabemenge (Handregister)."""
+    if nie_eingestellt:
+        return set(_sr.STUNDEN_VORGABE)
+    if not ids:
+        return set()
+    waehlbar = [m for m in ids if m in _sr.STUNDEN_WAEHLBAR]
+    if not [m for m in waehlbar if m not in HOURLY_MERGE_ONLY_METRIC_IDS]:
+        return set(_sr.STUNDEN_VORGABE)
+    return set(waehlbar)
+
+
+def grundauswahl_tabelle(dc: dict, surface: str, *, enabled_reports=None) -> dict:
+    """#3237, Spec #3122 Nr. 4/6 (von Hand): die Tabelle eines Abos ohne ``rows``
+    -- was heute ohne Einstellung erscheint. Je Groesse der Tabellen-
+    Grundauswahl eine Zeile, jede Stelle belegt. Trip (``dc`` wie
+    ``_trip_display_config``): Grundauswahl Abend, dahinter nur-morgens; Haken
+    ueberall, Ausblick nur fuer Groessen eines Ausblick-Briefings; Form laut
+    ``_heutige_form``. Orte: Roh; nie eingestellt Ausblick nur die festen
+    Spalten (``_sr.AUSBLICK_FEST``); Stundenverlauf ``_orte_stunden_vorgabe``."""
+    reports = ausblick_vorbelegung(_ausblick_marke(dc), enabled_reports)
+    formate: dict[str, str | None] = {}
+    if surface == "trip":
+        stellen = ("email", "telegram", "sms", "outlook")
+        je = {r: _trip_grund(dc, r, ableiten=True) for r in ("evening", "morning")}
+        ids = list(dict.fromkeys(e["metric_id"] for r in je for e in je[r]))
+        haken = {"outlook": {e["metric_id"] for r in reports for e in je[r]}} if reports else {}
+        for r in je:
+            for e in je[r]:
+                formate.setdefault(e["metric_id"], _zeilen_format(e))
+    else:
+        stellen = _TABELLEN_STELLEN
+        ids = _grund_ids(dc, surface, "evening")
+        nie = _uebersicht_paare(dc.get("active_metrics")) is None
+        haken = {"hourly": _orte_stunden_vorgabe(ids, nie)}
+        if nie:
+            haken["outlook"] = set(_sr.AUSBLICK_FEST)
+    zeilen = []
+    for mid in ids:
+        zeile = {"metric_id": mid, "places": {s: mid in haken.get(s, (mid,)) for s in stellen}}
+        formen = {s: _heutige_form(surface, s, mid, formate.get(mid)) for s in stellen
+                  if s in zwei_formen_stellen(mid)}
+        if formen:
+            zeile["formats"] = formen
+        zeilen.append(zeile)
+    return {"version": 1, "rows": zeilen, "outlook_reports": list(reports)}
+
+
+def ausblick_briefings(dc: object, surface: str, *, report_config: object = None,
+                       enabled_reports=None) -> dict[str, bool]:
+    """Je Briefing (morning/evening): steht der 3-Tages-Ausblick darin?
+    Handregel (Spec #3122 Nr. 6/7, #3237, #4016): das Briefing steht in den
+    Ausblick-Briefings (``ausblick_vorbelegung``) und mindestens eine Groesse
+    seiner Grundauswahl gilt laut Tabelle am Ausblick (``_tabellen_folge``);
+    ohne ``rows`` auf der Grundauswahl-Tabelle (``grundauswahl_tabelle``).
+    ``report_config`` wirkt nicht mehr; die Ausblick-Altfelder sind seit
+    #3277 entfernt."""
+    tabelle = dc if _hat_tabelle(dc) else {
+        "placements": grundauswahl_tabelle(dc, surface, enabled_reports=enabled_reports)}
+    reports = ausblick_vorbelegung(_ausblick_marke(tabelle), enabled_reports)
+    return {r: r in reports and bool(_tabellen_folge(tabelle, _grund_ids(dc, surface, r), "outlook", surface))
+            for r in _REPORTS}
+
+
+def trip_briefings_an(report_config: object) -> tuple[str, ...]:
+    """Spec #3122 Nr. 6/7 (``slot_aktiv`` von Hand): ohne report_config beide;
+    ``enabled: false`` schaltet beide ab; sonst der Einzel-Schalter (nur ein
+    echtes ``false`` ist aus), fehlend = an."""
+    if not isinstance(report_config, dict):
+        return _REPORTS
+    if report_config.get("enabled", True) is False:
+        return ()
+    return tuple(r for r in _REPORTS if report_config.get(f"{r}_enabled") is not False)
+
+
+def trip_ausblick_briefings(trip: dict) -> tuple[dict[str, bool], bool]:
+    """(Ausblick je Briefing, hat Tabelle) eines Trips, roh aus dem Dict (ohne
+    Loader): Grundauswahl ``_trip_display_config``, eingeschaltete Briefings
+    ``trip_briefings_an``; nur eine display_config (kein Schluessel
+    ``display_config``): ohne Angabe eingeschalteter Briefings."""
+    dc = _trip_display_config(trip)
+    an = None if "display_config" not in trip else trip_briefings_an(trip.get("report_config"))
+    return ausblick_briefings(dc, "trip", enabled_reports=an), _hat_tabelle(dc)
 
 
 def _mit_grundauswahl_tabelle(dc: dict, surface: str) -> dict:
-    """#3237 (AC-8): ohne ``rows`` gilt die Grundauswahl-Tabelle -- dieselbe
-    Quelle wie Anlage und Versand (``placements_aus_grundauswahl``, Haken und
-    Form wie heute ohne Einstellung); Altfelder wirken nicht."""
+    """#3237 (AC-8): ohne ``rows`` gilt die Grundauswahl-Tabelle
+    (``grundauswahl_tabelle``, Haken und Form wie heute ohne Einstellung);
+    Altfelder wirken nicht."""
     if _hat_tabelle(dc):
         return dc
-    from services.placements import placements_aus_grundauswahl
-
-    return {**dc, "placements": placements_aus_grundauswahl(dc, surface)}
+    return {**dc, "placements": grundauswahl_tabelle(dc, surface)}
 
 
 #: Spec #3122 Nr. 5, von Hand: Fenster-Groessen (Tag/Nacht-Zeitfenster) haben
@@ -724,15 +855,22 @@ def ausblick_im_briefing(soll: dict, briefing: str | None) -> bool:
     return bool(soll.get("ausblick_an")) and briefing in soll["ausblick_briefings"]
 
 
+def orte_briefings_an(preset: dict) -> tuple[str, ...]:
+    """Eingeschaltete Briefings eines Orte-Abos (``resolve_preset_slots`` von
+    Hand): ohne ``morning_time`` (Alt-Preset) ``schedule == "daily_evening"``
+    nur Abend, sonst nur Morgen; sonst ``morning_enabled`` (Vorgabe an) und
+    ``evening_enabled`` (Vorgabe aus)."""
+    if preset.get("morning_time") is None:
+        return ("evening",) if preset.get("schedule") == "daily_evening" else ("morning",)
+    return tuple(r for r, vorgabe in (("morning", True), ("evening", False))
+                 if bool(preset.get(f"{r}_enabled", vorgabe)))
+
+
 def orte_ausblick_briefings(preset: dict) -> dict[str, bool]:
     """Ausblick je Briefing eines Orte-Abos; eingeschaltete Briefings ueber
-    ``resolve_preset_slots`` wie der Versand (``placements_view_service``)."""
-    from services.compare_slot_scheduler import resolve_preset_slots
-
-    slots = resolve_preset_slots(preset)
-    an = tuple(r for r, ein in (("morning", slots.morning_enabled),
-                                ("evening", slots.evening_enabled)) if ein)
-    return ausblick_briefings(preset.get("display_config") or {}, "compare", enabled_reports=an)
+    ``orte_briefings_an`` (wie der Versand, ``resolve_preset_slots``)."""
+    return ausblick_briefings(preset.get("display_config") or {}, "compare",
+                              enabled_reports=orte_briefings_an(preset))
 
 
 def _trip_aus_tabelle(dc: dict, grund: list[dict]) -> tuple[list[dict], list[str]]:
