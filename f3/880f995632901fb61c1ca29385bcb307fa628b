@@ -1,0 +1,52 @@
+{
+  "verified_commit": "f3880f995632901fb61c1ca29385bcb307fa628b",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide (de)",
+      "evidence": "Staging f3880f9: Trip- und Orte-Mail real zugestellt (GZM 261729-e1791edd), briefing_mail_validator und email_spec_validator Exit 0 - Ausgabe unveraendert nach Entfernen von sms_threshold",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide en",
+      "evidence": "Staging f3880f9: Trip- und Orte-Mail Nutzer en real zugestellt (GZM 261729-f880c317), beide Validatoren Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-4, AC-6",
+      "status": "PASS",
+      "url": "Kern-Testlauf",
+      "evidence": "gezielte Tests plus Volllauf 33592 passed, 0 failed (qa_gate, 26.12.2026 18:28 MEZ); CI 6/6 gruen vor Merge",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PENDING",
+      "url": "Datenlauf",
+      "evidence": "nachgelagert: migrate_3277_altfelder.py erst Staging, dann Prod nach Prod-Auslieferung",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T17:29:45.963795+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging f3880f9: Trip- und Orte-Mail DE und EN real zugestellt, Validatoren Exit 0; AC-1 bis AC-6 per Tests, AC-7 Datenlauf nachgelagert",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging f3880f9: Trip- und Orte-Mail DE und EN real zugestellt, Validatoren Exit 0; AC-1 bis AC-6 per Tests, AC-7 Datenlauf nachgelagert",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T17:29:45.963795+00:00"
+    }
+  }
+}
