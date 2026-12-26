@@ -1,0 +1,59 @@
+{
+  "verified_commit": "feee48bc8282e983b570b0d3d99f6470afcf074c",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "core-test",
+      "evidence": "Kern-Schicht: echter trend_zeile-Aufruf, Etappe UTC-7, Ortsvortag-Stunden nicht mehr in hourly_thunder/precip (tests/tdd/test_3918_ausblick_utc_west.py, Komplettlauf 32580 passed)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "core-test",
+      "evidence": "Kern-Schicht: Ortsfolgetag-Stunden UTC-7 gefiltert, Mutationen UTC-Datum/Vergleichsoperator rot",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging trip-briefing",
+      "evidence": "Staging feee48b: echtes Trip-Briefing (Alpen, oestlich UTC) zugestellt, briefing_mail_validator Exit 0 in DE (GZM 260033-576d1642) und EN (GZM 260034-f99440c1); Kern-Test wertgleich zu ungefiltert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "core-test",
+      "evidence": "Kern-Schicht: Gewitter 15 Uhr am Etappentag UTC-7 bleibt erhalten",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "staging trip-briefing",
+      "evidence": "Fix auf Staging, Trip-Briefing DE/EN zugestellt, Validator Exit 0. Grenze: Pruefzugang legt Trips nur an festen Alpen-Orten an, ein Trip westlich von UTC ist auf Staging damit nicht herstellbar; Westzonen-Verhalten ist per Kern-Test am echten Aufrufpfad belegt (AC-1/2/4). Folge-Issue fuer Westzonen-Ort im Staging-Werkzeug.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-26T00:34:42.119395+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip-Briefing DE/EN auf Staging zugestellt, Validator Exit 0; Westzonen-Filter per Kern-Test am echten trend_zeile-Pfad belegt (#3918)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip-Briefing DE/EN auf Staging zugestellt, Validator Exit 0; Westzonen-Filter per Kern-Test am echten trend_zeile-Pfad belegt (#3918)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-26T00:34:42.119395+00:00"
+    }
+  }
+}
