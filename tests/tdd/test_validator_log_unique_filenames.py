@@ -43,6 +43,7 @@ except ImportError as _gz_exc:
 import importlib.util
 import shutil
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -89,7 +90,7 @@ def _load_module_from(path: Path, module_name: str):
 
 @pytest.mark.parametrize("module_filename,glob_pattern,extra_kwargs", _VALIDATORS)
 def test_runs_in_the_same_second_keep_every_protocol(
-    tmp_path, module_filename, glob_pattern, extra_kwargs,
+    tmp_path, monkeypatch, module_filename, glob_pattern, extra_kwargs,
 ):
     """Given mehrere Validator-Laeufe fallen in dieselbe Sekunde / When jeder
     sein Protokoll schreibt / Then existiert fuer JEDEN Lauf ein eigenes,
@@ -106,11 +107,21 @@ def test_runs_in_the_same_second_keep_every_protocol(
 
     ergebnisse = [True, False, True, False, True]
 
-    # Auf den Anfang einer Sekunde warten, damit alle Schreibvorgaenge
-    # nachweislich in DIESELBE Sekunde fallen -- sonst pruefte der Test nichts.
-    while time.time() % 1.0 > 0.3:
-        time.sleep(0.01)
-    sekunde = int(time.time())
+    # Uhr einfrieren statt auf eine Sekundengrenze zu warten (#4027): alle
+    # Laeufe bekommen EXAKT denselben Zeitstempel -- der haerteste
+    # Kollisionsfall, unabhaengig von der Maschinenlast.
+    fix = datetime(2026, 7, 28, 14, 0, 0, 123456)
+
+    class _FrozenDatetime(datetime):
+        @classmethod
+        def utcnow(cls):
+            return fix
+
+        @classmethod
+        def now(cls, tz=None):
+            return fix
+
+    monkeypatch.setattr(mod._validator_log, "datetime", _FrozenDatetime)
 
     for erfolg in ergebnisse:
         mod._write_validation_log(
@@ -119,12 +130,12 @@ def test_runs_in_the_same_second_keep_every_protocol(
             **extra_kwargs,
         )
 
-    assert int(time.time()) == sekunde, (
-        "Vorbedingung dieses Tests: alle Laeufe fallen in dieselbe Sekunde"
-    )
-
     log_dir = tmp_path / ".claude" / "workflows" / "_log"
     logs = sorted(log_dir.glob(glob_pattern))
+    assert all(p.name.startswith("20260728_140000_") for p in logs), (
+        f"Vorbedingung: alle Laeufe tragen denselben eingefrorenen Zeitstempel, "
+        f"gefunden: {[p.name for p in logs]}"
+    )
     assert len(logs) == len(ergebnisse), (
         f"{module_filename}: jeder Lauf braucht sein eigenes Protokoll "
         f"({len(ergebnisse)} erwartet), gefunden: {[p.name for p in logs]}"
