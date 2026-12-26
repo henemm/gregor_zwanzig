@@ -137,8 +137,7 @@
     },
     "src/services/day_comparison.py": {
       "ID_SAMMLUNG": 3,
-      "ID_VERZWEIGUNG": 2,
-      "SCHWELLE": 4
+      "ID_VERZWEIGUNG": 2
     },
     "src/services/parallel_fetch.py": {
       "SCHWELLE": 1
@@ -147,17 +146,11 @@
       "SCHWELLE": 1,
       "VERARBEITUNG_AUSSEN": 13
     },
-    "src/services/trip_alert.py": {
-      "SCHWELLE": 1
-    },
     "src/services/trip_command_processor.py": {
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 2,
       "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 2
-    },
-    "src/services/trip_report_scheduler.py": {
-      "SCHWELLE": 2
     },
     "src/services/weather_change_detection.py": {
       "ID_SAMMLUNG": 2
@@ -175,5 +168,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 238
+  "hoechststand": 231
 }

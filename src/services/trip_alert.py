@@ -2631,7 +2631,8 @@ class TripAlertService:
                     trip.id, segment_date, segment_fetched_at=True,
                 )
                 _briefing_precip = self._briefing_precip_for_onset(_snapshot, active.segment_id, _onset_dt)
-                _briefing_announced = (_briefing_precip is not None and _briefing_precip >= 0.5)
+                from output.metric_format import briefing_regen_angekuendigt  # #4043
+                _briefing_announced = briefing_regen_angekuendigt(_briefing_precip)
                 # Issue #2050 S6 (E-1): die an DIESEM Zweig bekannten Groessen --
                 # EINMAL abgeleitet und an allen drei Protokollstellen dieses
                 # Zweigs identisch (Briefing-Gate, Ereignis-Identitaet, Versand).

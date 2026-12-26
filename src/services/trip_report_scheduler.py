@@ -394,6 +394,7 @@ def _trend_note(
 ) -> str | None:
     """Returns a hint text when conditions are notable, else None (in ``lang``)."""
     from app.thunder_scale import thunder_low_statement_sentence
+    from output.metric_format import trend_notiz_spuerbar  # Grenzen im Katalog (#4043)
 
     notes = []
     if thunder == "LOW":
@@ -404,9 +405,9 @@ def _trend_note(
         notes.append(thunder_low_statement_sentence("kurz", None, lang=lang))
     elif thunder != "NONE":
         notes.append(t("versand.scheduler.trend_gewitter", lang))
-    if precip_mm > 5:
+    if trend_notiz_spuerbar("precipitation", precip_mm):
         notes.append(t("versand.scheduler.trend_regen", lang, mm=f"{precip_mm:.0f}"))
-    if wind_kmh > 40:
+    if trend_notiz_spuerbar("wind", wind_kmh):
         notes.append(t("versand.scheduler.trend_boeen", lang, kmh=wind_kmh))
     return " · ".join(notes) if notes else None
 

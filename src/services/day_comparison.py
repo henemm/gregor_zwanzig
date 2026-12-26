@@ -195,6 +195,8 @@ def summarize_day_comparison(
 
 def _summarize_legacy(comparison: "DayComparison", lang: Lang = "de") -> str:
     """Backward-Compat (AC-4): exakt bisherige temp+precip-Logik."""
+    from output.metric_format import vortag_richtung  # Grenzen im Katalog (#4043)
+
     temp_deltas = [
         e.temp_max.delta for e in comparison.entries
         if e.temp_max.delta is not None
@@ -207,14 +209,16 @@ def _summarize_legacy(comparison: "DayComparison", lang: Lang = "de") -> str:
     temp_word: Optional[str] = None  # None = keine Daten oder ähnlich temperiert
     if temp_deltas:
         avg_temp = sum(temp_deltas) / len(temp_deltas)
-        if abs(avg_temp) > 1.5:
-            temp_word = _direction_word("temperature", avg_temp > 0, lang)
+        richtung = vortag_richtung("temperature", avg_temp)
+        if richtung is not None:
+            temp_word = _direction_word("temperature", richtung, lang)
 
     rain_word: Optional[str] = None
     if precip_deltas:
         sum_precip = sum(precip_deltas)
-        if abs(sum_precip) > 1.0:
-            rain_word = _direction_word("precipitation", sum_precip > 0, lang)
+        richtung = vortag_richtung("precipitation", sum_precip)
+        if richtung is not None:
+            rain_word = _direction_word("precipitation", richtung, lang)
 
     words = [w for w in (temp_word, rain_word) if w is not None]
     if not words:
