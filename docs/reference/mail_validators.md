@@ -983,6 +983,10 @@ Abstand + Höhe aus der **Konfiguration**, nie gegen eine Höhe aus der Mail (ni
 bei bekannter Höhe, in den Stundentabellen der Trip- und Orte-Mail sowie in der Orte-Übersicht. Ungetönt ist sie
 kein Befund. Der Ausblick wird dafür nicht geprüft; dort belegen die Kern-Tests `tests/tdd/test_3936_schneefallgrenze_null.py`.
 
+**Alarm-Mail (`deviation_alert_mail_validator.py`, seit #3948, 2026-12-26):** Bei Nullgrad- und Schneefallgrenze muss die
+Kopfzeile beide Werte mit Einheit `m` tragen (andere Einheit = Befund). Im Trip zählt nur die Etappe, deren Datum dem
+Ortstag der Alarmprüfung entspricht; die Höhe einer anderen Etappe passt nicht. Ohne Etappe an diesem Datum bleiben alle Etappen im Spiel.
+
 ## 3. `renderer_mail_gate.py` — Commit-Gate für Mail-Renderer (seit #811)
 
 > **„Un-überspringbar" ist eine überprüfbare Behauptung — und sie stimmte bis
