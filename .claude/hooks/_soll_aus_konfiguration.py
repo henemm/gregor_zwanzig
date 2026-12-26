@@ -81,9 +81,10 @@ if str(_HOOKS) not in sys.path:
     sys.path.insert(0, str(_HOOKS))
 
 from app.loader import _DERIVED_METRIC_RULES  # noqa: E402
-from app.metric_catalog import (  # noqa: E402
-    _METRICS, aggregation_label, standard_form, zwei_formen_stellen,
-)
+# Metrik-Fakten von Hand im Pruefer (#4015, ADR-0127 Nr. 5, kein Produktimport;
+# Drift-Waechter tests/test_soll_register_drift.py).
+import _soll_register as _sr  # noqa: E402
+from _soll_register import standard_form, zwei_formen_stellen  # noqa: E402
 # SMS-Kuerzel-Register von Hand im Pruefer (ADR-0127, kein Produktimport;
 # Drift-Waechter tests/test_kanal_parser_register_drift.py).
 from _kanal_parser import (  # noqa: E402
@@ -92,13 +93,14 @@ from _kanal_parser import (  # noqa: E402
     TELEGRAM_ZWEI_FORMEN,
 )
 from i18n import t  # noqa: E402
-from output.renderers.compare_hourly_metric_ids import (  # noqa: E402
-    HOURLY_MERGE_ONLY_METRIC_IDS,
-)
-from output.renderers.channel_layout import _PRIMARY_SLOTS, METRIC_PRIORITY  # noqa: E402
-from output.renderers.compare_metric_catalog import COMPARE_METRIC_CATALOG  # noqa: E402
-from output.renderers.email.helpers import _PILL_CATALOG_ORDER  # noqa: E402
-from app.ampel_templates import AMPEL_TEMPLATES, DEFAULT_TEMPLATE  # noqa: E402
+
+_METRICS = tuple(_sr.METRIK_JE_ID.values())
+aggregation_label = _sr.auswertung_wort
+HOURLY_MERGE_ONLY_METRIC_IDS = _sr.STUNDEN_NUR_VERSCHMELZEN
+_PRIMARY_SLOTS, METRIC_PRIORITY = _sr.PRIMAER_PLAETZE, _sr.METRIK_PRIORITAET
+COMPARE_METRIC_CATALOG = _sr.VERGLEICH_KATALOG
+_PILL_CATALOG_ORDER = _sr.PILLEN_FOLGE
+AMPEL_TEMPLATES, DEFAULT_TEMPLATE = _sr.AMPEL_VORLAGEN, _sr.STANDARD_VORLAGE
 
 #: Gesperrte Stellen von Hand im Pruefer (#3819, T6, ADR-0127 Nr. 5): kein
 #: Produktimport, damit eine Katalogaenderung den Soll nicht mitzieht.
@@ -1045,10 +1047,8 @@ def stundenband(trip: dict) -> tuple[int, int] | None:
 
 def orte_standardzeilen() -> list[tuple[str, str]]:
     """Grundauswahl nie eingestellt: alle Zeilen der Vergleichstabelle in
-    Standardfolge (Struktur ``CV2_ZEILEN``, ohne Warnzeile)."""
-    from output.renderers.email.compare_html import CV2_ZEILEN
-
-    return [(z["metric_id"], z["aggregation"]) for z in CV2_ZEILEN if "metric_id" in z]
+    Standardfolge (Struktur ``CV2_ZEILEN``, ohne Warnzeile; Handregister)."""
+    return list(_sr.VERGLEICH_ZEILEN)
 
 
 def zieltag_versatz(preset: dict) -> set[int]:
@@ -1456,9 +1456,7 @@ def telegram_soll(trip: dict) -> dict:
 def ampel_farbe(attrs: str, inhalt: str) -> str:
     """Ampelstufe einer HTML-Zelle: Ampelpunkt (Fuellfarbe) vor Zell-Toenung;
     ungetoent = gruen (``_ampel_cell_bg``: gruen bleibt ohne Hintergrund)."""
-    from output.renderers.email.design_tokens import _TONE_CSS
-    from output.renderers.email.helpers import _AMPEL_DOT_COLORS
-
+    _TONE_CSS, _AMPEL_DOT_COLORS = _sr.TOENUNG, _sr.AMPEL_PUNKT
     punkt = re.search(r"border-radius:\s*50%;\s*background:\s*(#[0-9a-fA-F]{6})", inhalt)
     if punkt:
         return next((k for k, (f, _r) in _AMPEL_DOT_COLORS.items() if f.lower() == punkt.group(1).lower()), "?")
