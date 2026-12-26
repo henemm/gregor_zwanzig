@@ -38,3 +38,13 @@ VERDICT: VERIFIED
 - base: f13653abeacb0ba593c9acb101f89b09842081e3
 - blob:c61fc71f76c52cc99b78e52d8a1a98f7c2793c46  src/output/renderers/email/compare_html.py
 - fp:9715ab0abfc8bb53c4de1ad833ae2a55d15fb3ca2f63651d750caee6958159c5  src/output/renderers/email/compare_html.py
+
+## Geprüfte Dateien
+
+- sha256:4939c6d295f05af3b00902c67cca5383302407b6a3576e0d01782fd9ff0e9d9f  src/output/renderers/email/compare_html.py
+
+## Prüfbasis
+
+- base: 02ae65e007e9bdeb82e168e197527b2546f73c6d
+- blob:c61fc71f76c52cc99b78e52d8a1a98f7c2793c46  src/output/renderers/email/compare_html.py
+- fp:9715ab0abfc8bb53c4de1ad833ae2a55d15fb3ca2f63651d750caee6958159c5  src/output/renderers/email/compare_html.py
