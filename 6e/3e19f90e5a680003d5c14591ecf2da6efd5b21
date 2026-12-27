@@ -1,0 +1,31 @@
+{
+  "verified_commit": "6e3e19f90e5a680003d5c14591ecf2da6efd5b21",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging",
+      "evidence": "Trip- und Orte-Mail de und en vom Validator bestanden, Kurzfassung auf 6e3e19f90",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T07:08:00.206236+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Kurzfassung_Staging_bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Kurzfassung_Staging_bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T07:08:00.206236+00:00"
+    }
+  }
+}
