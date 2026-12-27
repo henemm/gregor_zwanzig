@@ -64,7 +64,13 @@ from freezegun import freeze_time
 from app.loader import get_data_dir, save_location, save_trip
 from app.models import TripReportConfig
 from app.user import SavedLocation
-from services import alert_daily_limit, parallel_fetch, trip_alert
+from services import (
+    alert_daily_limit,
+    compare_radar_alert,
+    parallel_fetch,
+    radar_service,
+    trip_alert,
+)
 from services.radar_cache import RadarNowcastCacheService
 from services.radar_service import INTENSITY_DRY, NowcastResult, RadarNowcastService
 from services.throttle_store import ThrottleStore
@@ -128,6 +134,34 @@ def _gestellte_uhr():
     with freeze_time(_UHR, tick=True):
         time.monotonic = echte_monotonic
         yield
+
+
+class _Fristuhr:
+    """#3821: ``monotonic`` der Grenzpruefungen steht, nur ``sleep`` der
+    Stub-Quellen stellt sie vor. So haengt die Grenze nicht an der Rechnerlast
+    (CI: >0,3 s zwischen Laufbeginn und erstem Abruf liessen KEINE Quelle zu).
+    Schritte im Zehnersekunden-Mass, damit die echten Wartezeiten aus
+    ``deadline_at - monotonic()`` (Semaphor, ``wait``) nie ablaufen."""
+
+    def __init__(self) -> None:
+        self._jetzt = time.monotonic()
+
+    def monotonic(self) -> float:
+        return self._jetzt
+
+    def sleep(self, sekunden: float) -> None:
+        self._jetzt += sekunden
+
+    def __getattr__(self, name: str):
+        return getattr(time, name)
+
+
+@pytest.fixture
+def fristuhr(_gestellte_uhr, monkeypatch) -> _Fristuhr:
+    uhr = _Fristuhr()
+    for modul in (trip_alert, compare_radar_alert, radar_service, parallel_fetch):
+        monkeypatch.setattr(modul, "time", uhr)
+    return uhr
 
 
 def _uid(tag: str) -> str:
@@ -766,7 +800,7 @@ from tests.tdd.test_radar_alarmlauf_zeitgrenze import (  # noqa: E402
     _service_mit_zeitverbrauchenden_quellen,
 )
 
-STEP_S = 0.3
+STEP_S = 30.0
 
 
 def _make_multi_preset(uid: str, preset_id: str, n_locs: int) -> str:
@@ -793,7 +827,7 @@ def _kette(lat: float, lon: float) -> int:
     return len(_erwartete_kettenfolge(lat, lon))
 
 
-def test_trip_radar_grenze_wirkt_im_ersten_abruf(monkeypatch, caplog):
+def test_trip_radar_grenze_wirkt_im_ersten_abruf(monkeypatch, caplog, fristuhr):
     """F001/F004: Grenze laeuft MITTEN im ersten Abruf des Trips ab. Die echte
     Kette bricht vor der 2. Quelle ab (genau 1 Quellenschritt), der Trip ist
     nicht erreicht (kein Stempel, in skipped_ids), Endpunkt ``partial``/
@@ -804,9 +838,9 @@ def test_trip_radar_grenze_wirkt_im_ersten_abruf(monkeypatch, caplog):
     ``hit_deadline`` nicht setzen ⇒ Endpunkt „ok"."""
     uid = _uid("f4a")
     ids = _make_trips(uid, ["z-1"])
-    svc, _cache, calls = _service_mit_zeitverbrauchenden_quellen(monkeypatch, sleep_s=0.6)
+    svc, _cache, calls = _service_mit_zeitverbrauchenden_quellen(monkeypatch, sleep_s=STEP_S)
     assert _kette(TRIP_LAT0, 9.10) >= 2
-    _patch_deadline(monkeypatch, 0.3)
+    _patch_deadline(monkeypatch, STEP_S / 2)
     monkeypatch.setattr(TripAlertService, "_get_radar_service", lambda self: svc)
 
     with caplog.at_level(logging.WARNING):
@@ -826,7 +860,7 @@ def test_trip_radar_grenze_wirkt_im_ersten_abruf(monkeypatch, caplog):
     )
 
 
-def test_trip_radar_grenze_wirkt_am_zonenpunkt(monkeypatch):
+def test_trip_radar_grenze_wirkt_am_zonenpunkt(monkeypatch, fristuhr):
     """F001: Der erste Abruf laeuft komplett durch (alle k Quellen), die Grenze
     ist danach abgelaufen — der Zonenpunkt-Abruf beginnt KEINE Quelle.
     Mutation: ``deadline_at`` am Zonenpunkt nicht durchreichen ⇒ 2k Aufrufe."""
@@ -858,7 +892,7 @@ class _ScriptedRadarEcht:
 def _ausfall_am_kettenende(svc, sleep_s: float) -> None:
     """Letzte Quelle schlaeft und wirft (503) ⇒ Quellenausfall des Orts."""
     def _step(lat, lon, elevation_m=None):
-        time.sleep(sleep_s)
+        radar_service.time.sleep(sleep_s)
         raise RuntimeError("503 Quelle")
     svc._fetch_openmeteo_minutely15 = _step
 
@@ -875,7 +909,7 @@ def ein_open_meteo_slot(monkeypatch):
     parallel_fetch._reset_for_tests()
 
 
-def test_compare_radar_grenze_mitten_im_ortsvergleich(monkeypatch, ein_open_meteo_slot):
+def test_compare_radar_grenze_mitten_im_ortsvergleich(monkeypatch, ein_open_meteo_slot, fristuhr):
     """F001/F002/F003: Preset mit 2 Orten, Ort 1 laeuft durch und endet in
     einem Quellenausfall, die Grenze ist danach abgelaufen, Ort 2 beginnt keine
     Quelle (echte Kette wertet ``deadline_at`` aus). Das Preset ist nicht
@@ -918,7 +952,7 @@ def test_compare_radar_grenze_mitten_im_ortsvergleich(monkeypatch, ein_open_mete
 
 
 def test_compare_radar_endpunkt_meldet_abbruch_mitten_im_preset(
-    monkeypatch, caplog, ein_open_meteo_slot,
+    monkeypatch, caplog, ein_open_meteo_slot, fristuhr,
 ):
     """F002: Endpunkt ``partial``/``deadline`` + WARNING mit der Preset-ID, wenn
     die Grenze mitten im Ortsvergleich (Ort 2) greift. Mutation:
