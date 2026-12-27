@@ -1,32 +1,12 @@
-# #4020 B1 GREEN gezielt (Endstand inkl. Löschung mailInhaltKonstanten.ts) — 2026-12-27 19:48 CET — Basis 89c369339 + Arbeitsstand
+# #4020 B1 GREEN gezielter Lauf — 2026-12-27 19:51 CET — HEAD adeddff8b
 
-## Python: uv run pytest tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py tests/unit/test_tages_summe_vorbelegung_4020.py tests/tdd/test_2955_wetter_metrik_inhalte.py tests/test_golden_freigabe.py tests/test_2913_c2_besitzerliste.py tests/test_3007_besitzerliste.py
-117 passed in 2.47s
+## Python: uv run pytest -q (Ratsche, Tages-Summe 4020, 2955, Golden-Freigabe, Besitzerlisten 2913/3007)
 
-## Scanner: --schreibe-ausnahmen (danach git diff --stat der Ausnahmeliste; leer = unverändert)
-tests/unit/ein_katalog_ausnahmen.json: hoechststand 27
-40:HOECHSTSTAND = 27  # 
+117 passed in 2.22s (uv run pytest -p no:warnings, dieselben 6 Dateien)
 
-## Frontend gezielt (cd frontend): npm test -- src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts src/lib/components/trip-detail/metricsEditor.test.ts src/lib/components/shared/wetter-tab/__tests__/ampelModell.test.ts src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts src/lib/components/shared/wetter-tab/__tests__/nicht_im_briefing_kontextkatalog.test.ts src/lib/components/organisms/__tests__/fix2913_metrikliste_mockup.test.ts src/lib/components/shared/__tests__/mail_inhalt_zustand.test.ts src/lib/components/trip-new/__tests__/standardwerte_payload_paritaet_trip.test.ts src/lib/components/trip-new/__tests__/trip_anlegen_zustellung_verdrahtung_3332.test.ts src/lib/components/trip-new/__tests__/trip_pfad_ohne_altfelder_3297.test.ts src/lib/components/shared/zustellung-tab/__tests__/rework_3020_defaults_gleich_auslieferung.test.ts  src/lib/components/shared/trip-metrics/__tests__/tripActiveMetricNames.test.ts src/lib/components/shared/__tests__/anlege_auftraege_unveraendert_3969.test.ts src/lib/__tests__/waisen_waechter.test.ts src/lib/i18n/__tests__/katalog_schluessel_haben_verwender.test.ts src/lib/components/organisms/__tests__/rework_3020_karte_schalter.test.ts src/lib/components/shared/layout-tab/__tests__/layout_korridor_sprache.test.ts src/lib/i18n/__tests__/keine_hartkodierten_nutzertexte.test.ts src/lib/i18n/__tests__/deutsch_unveraendert.test.ts src/lib/__tests__/rework_3020_rueckbau_waechter.test.ts src/lib/__tests__/elementliste_uebersicht_2969.test.ts src/lib/__tests__/elementliste_aktuell.test.ts e2e/fix3241_metrikzeile_erzeuger.test.ts
+## Frontend gezielt (cd frontend && npm test -- 25 Dateien: drei *_4020, angepasste Tests, Waisen-Wächter, Schlüssel-Verwender, Elementliste)
 ℹ tests 485
 ℹ pass 485
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-
-## Frontend gesamt (cd frontend && npm test, Node-Suite ohne Browser)
-ℹ tests 12387
-ℹ pass 12385
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 2
-
-## Waisen-Wächter: BEKANNTE_WAISEN leer, OBERGRENZE_WAISEN unverändert
-72:export const OBERGRENZE_WAISEN = 0;
-
-## grep CATEGORY_ORDER|GRUPPEN_FOLGE|HINWEIS_IDS|DEFAULT_DAILY_SUMMARY_METRICS in frontend/src (ohne die drei RED-Tests *_4020.test.ts)
-Treffer: 0
-mailInhaltKonstanten.ts vorhanden: nein
-
-## svelte-check (npm run check): COMPLETED 2215 FILES 27 ERRORS 62 WARNINGS 42 FILES_WITH_PROBLEMS
-Fehler in geänderten Dateien: 0
