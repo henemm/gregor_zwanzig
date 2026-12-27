@@ -349,6 +349,9 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "ANZEIGE_NUR_UEBER_NULL", "element"),
     # Issue #4041 (S6d3c, #4017): plausible Bereiche der Tageswerte im Katalog.
     ("src/app/metric_catalog.py", "PLAUSIBEL_BEREICH", "schluessel"),
+    # Issue #4092: Rang, Klasse, Aggregation und Form der Trip-Mail-Pillen im
+    # Katalog (vorher vier Listen in email/helpers.py).
+    ("src/app/metric_catalog.py", "_PILLE", "schluessel"),
     # Issue #4043 (S6d3e, #4017): Grenzen der Vortags-Zeile (Altweg) und des
     # Trend-Hinweises im Katalog.
     ("src/app/metric_catalog.py", "VORTAG_ALTWEG_SPUERBAR_UEBER", "schluessel"),
@@ -389,9 +392,9 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     (_R + "email/helpers.py", "OUTLOOK_FIXED_METRIC_IDS", "element"),
     # #4078: ``_AMPEL_KEY_TO_METRIC_ID`` entfiel (``get_metric_by_col_key(key).id``
     # in ``metric_format._z_wind``) -- ausgetragen.
-    (_R + "email/helpers.py", "_PILL_CATALOG_ORDER", "element"),
-    (_R + "email/helpers.py", "_PILL_CLASS1", "element"),
-    (_R + "email/helpers.py", "_PILL_CLASS2", "element"),
+    # #4092: ``_PILL_CATALOG_ORDER`` (aus ``metric_format.pille_reihenfolge``),
+    # ``_PILL_CLASS1``/``_PILL_CLASS2`` und ``_AGGREGATION_PILL_METRICS``
+    # entfielen -- Katalog-Eigenschaften ``pille_*`` (ausgetragen).
     # Issue #2792 S1c-4b (E1): ``_id_to_sms_symbol`` diente nur dem
     # ``sms_threshold``-Nachschlag in ``format_trend_tokens`` und ist mit ihm
     # entfallen. Issue #2799 S7a1: ``AMPEL_METRIK_JE_KUERZEL`` ist kein
@@ -402,7 +405,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # Issue #2793 S2b: Ampel-Seite (Tageshoch/Tagestief) je Temperatur-Kennung
     # -> Katalog-Label des Farbpaar-Satzes im Alarmtext.
     (_R + "alert/render.py", "_AMPEL_SEITEN_LABEL", "schluessel"),
-    (_R + "email/helpers.py", "_AGGREGATION_PILL_METRICS", "schluessel"),
     (_R + "email/html.py", "_COL_KEY_TO_METRIC_ID", "wert"),
     # Issue #2799 S7a1: ``_FALLBACK_COL_KEY_TO_METRIC_ID`` entfiel -- die
     # Rueckfall-Toenung leitet aus Katalog-``col_key`` und

@@ -152,6 +152,14 @@ class MetricDefinition:
     nacht_hinweis_minimum: bool = False
     # Kennung der Groesse, in deren Spalte diese im Format "scale" erscheint.
     in_spalte_von: str = ""
+    # Issue #4092: Pille der Trip-Mail. Rang = Reihenfolge (None = keine Pille),
+    # Klasse 1 = Ereignis (mit Uhrzeit), 2 = Bereich/Kontext; Aggregation =
+    # (Feld, „gefuehlt“-Praefix, Nachkommastellen) der Spannen-Pille; Form =
+    # Darstellungsname des Pillenbaus. Gesetzt ueber _PILLE unten.
+    pille_rang: Optional[int] = None
+    pille_klasse: Optional[int] = None
+    pille_aggregation: Optional[tuple] = None
+    pille_form: Optional[str] = None
 
     @property
     def has_friendly_format(self) -> bool:
@@ -1189,6 +1197,35 @@ _AUSBLICK_EINHEIT: dict[str, str] = {
     "visibility": "km",
 }
 _METRICS = [replace(m, ausblick_einheit=_AUSBLICK_EINHEIT.get(m.id)) for m in _METRICS]
+
+#: Issue #4092: Pillen der Trip-Mail (vorher _PILL_CATALOG_ORDER, _PILL_CLASS1/2,
+#: _AGGREGATION_PILL_METRICS und die Kennungs-Kette in email/helpers.py).
+#: metric_id -> (Rang, Klasse, Aggregation, Form).
+_PILLE: dict[str, tuple] = {
+    "temperature":       (0, 2, ("t2m_c", False, 0), None),
+    "wind_chill":        (1, 2, ("wind_chill_c", True, 1), None),
+    "wind":              (2, 1, None, "wind_ereignis"),
+    "gust":              (3, 1, None, "wind_ereignis"),
+    "precipitation":     (4, 1, None, "regen_ereignis"),
+    "rain_probability":  (5, 1, None, "regenw_ereignis"),
+    "thunder":           (6, 1, None, "gewitter_stufe"),
+    "cloud_total":       (7, 2, None, "bewoelkung_max"),
+    "cloud_low":         (8, 2, None, "bereich_prozent"),
+    "visibility":        (9, 1, None, "sicht_ereignis"),
+    "uv_index":          (10, 2, None, "max_mit_zeit_ampel"),
+    "freezing_level":    (11, 2, None, None),
+    "snowfall_limit":    (12, 2, None, None),
+    "humidity":          (13, 1, None, "feuchte_ereignis"),
+    "dewpoint":          (14, 2, None, "min_mit_zeit"),
+    "sunshine":          (15, 2, None, "stundensumme"),
+    # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Abendbriefing).
+    "temperature_night": (16, 2, None, None),
+}
+_METRICS = [
+    replace(m, pille_rang=p[0], pille_klasse=p[1], pille_aggregation=p[2],
+            pille_form=p[3]) if (p := _PILLE.get(m.id)) else m
+    for m in _METRICS
+]
 
 # Lookup by id
 _METRICS_BY_ID: dict[str, MetricDefinition] = {m.id: m for m in _METRICS}
