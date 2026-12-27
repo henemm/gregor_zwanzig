@@ -53,10 +53,10 @@ class Modell:
     versuche: int    # Anlaeufe bei 503
 
     def lauf(self) -> datetime:
-        return self.modul._latest_run(datetime.now(timezone.utc))
+        return self.modul._latest_run(_Festuhr.now(timezone.utc))
 
     def kandidaten(self) -> list[datetime]:
-        return self.modul._thunder_run_candidates(datetime.now(timezone.utc))
+        return self.modul._thunder_run_candidates(_Festuhr.now(timezone.utc))
 
     def abruf(self, ort=None, stunden: int = 2, ab_h: int = 0):
         """Fenster beginnt am Lauf: kein Anker-Abruf, Offsets = Zeitschritte."""
@@ -77,8 +77,27 @@ EU = Modell("eu", dwd_eu, dwd_eu.DwdEuDirectProvider, 9.0,
 BEIDE = [pytest.param(D2, id="de_direct"), pytest.param(EU, id="eu_direct")]
 
 
+class _Festuhr(datetime):
+    """Feste Uhr (#3894): Test und Abrufweg sehen denselben Augenblick. Mit der echten
+    Uhr fiel `Modell.lauf()` im Test und `_latest_run(now)` im Abruf zu jeder vollen
+    dritten Stunde UTC auf verschiedene Laeufe, und das Fenster lag vor dem neuen Lauf."""
+
+    jetzt: datetime = datetime.now(timezone.utc)
+
+    @classmethod
+    def now(cls, tz=None):
+        return cls.jetzt if tz is None else cls.jetzt.astimezone(tz)
+
+
+def _uhr_festsetzen(monkeypatch, jetzt: datetime) -> None:
+    monkeypatch.setattr(_Festuhr, "jetzt", jetzt)
+    monkeypatch.setattr(dwd, "datetime", _Festuhr)
+    monkeypatch.setattr(dwd_eu, "datetime", _Festuhr)
+
+
 @pytest.fixture(autouse=True)
 def _ausgangslage(monkeypatch):
+    _uhr_festsetzen(monkeypatch, datetime.now(timezone.utc))
     dwd._RASTER_CACHE.clear()
     for methode in (dwd.DwdDirectProvider._request, dwd.DwdDirectProvider._thunder_request,
                     dwd_eu.DwdEuDirectProvider._request):
@@ -978,3 +997,22 @@ def test_unlesbare_datendateien_gelten_als_ausfall_und_werden_nicht_gemerkt(monk
         assert len(srv.datenabrufe) == 18
         stand["inhalt"] = gut
         assert D2.abruf()["lpi"] == {1: 7.0, 2: 7.0}
+
+
+# ---------------------------------------------------------------------------
+# Gegenprobe #3894: Abruf ist unabhaengig von der Uhrzeit, auch an der Laufgrenze
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("jetzt", [
+    datetime(2026, 12, 16, 20, 59, 59, 999000, tzinfo=timezone.utc),
+    datetime(2026, 12, 16, 21, 0, 0, tzinfo=timezone.utc),
+    datetime(2026, 12, 16, 21, 0, 0, 1000, tzinfo=timezone.utc),
+])
+@pytest.mark.parametrize("modell", BEIDE)
+def test_abruf_liefert_an_der_laufgrenze_denselben_wert(monkeypatch, modell, jetzt):
+    _uhr_festsetzen(monkeypatch, jetzt)
+    g = modell.gitter(halbe_weite=0.1)
+    with ablage_server(monkeypatch, modell.modul,
+                       daten=lambda a: konstante_datei(g, 7.0),
+                       koordinaten=lambda a: koordinaten_antwort(a, g)):
+        assert modell.abruf(stunden=1)["lpi"] == {1: 7.0}
