@@ -380,6 +380,7 @@ export function ergaenzeVersandStandard(rc: ReportConfig | undefined): ReportCon
 // und in derselben Reihenfolge (erst VersandTab (gelöscht, #3297), dann MailInhaltCard (gelöscht, #3297) auf dem
 // lebenden Blob). Gesetzte Werte gewinnen (Lade-Funktionen lesen den Blob),
 // unbekannte Bestandsfelder bleiben erhalten. Rein: die Eingabe wird nicht veraendert.
+// #4020 B1: `daily_summary_metrics` wird nicht vorbelegt; fehlt es, setzt der Python-Lader die Grundauswahl.
 export function ergaenzeStandardwerteReportConfig(rc: ReportConfig | undefined): ReportConfig {
 	const basis = { ...((rc ?? {}) as Record<string, unknown>) };
 	const nachVersand = ergaenzeVersandStandard(rc) as Record<string, unknown>;
@@ -387,6 +388,6 @@ export function ergaenzeStandardwerteReportConfig(rc: ReportConfig | undefined):
 	return mergeReportConfig({
 		snapshot: basis,
 		live: nachVersand,
-		own: { ...mail, daily_summary_metrics: [...mail.daily_summary_metrics] }
+		own: { ...mail }
 	}) as ReportConfig;
 }

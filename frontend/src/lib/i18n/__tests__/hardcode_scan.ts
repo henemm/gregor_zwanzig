@@ -260,14 +260,14 @@ export const TS_KOMPONENTEN_ORDNER = [
 	'lib/components/shared/weather-metrics-tab/',
 	'lib/components/shared/trip-metrics/',
 	'lib/i18n/metricLabel.ts',
-	// F8 (#2657): Layout-Reiter, Korridor-Editor, Mail-Inhalt-Konstanten, GPX-Seite
+	// F8 (#2657): Layout-Reiter, Korridor-Editor, GPX-Seite (Mail-Inhalt-Konstanten mit #4020 B1 geloescht)
 	'lib/components/shared/layout-tab/',
 	// #2794 S3a Teil-PR 4a: die Korridor-Logikmodule zogen aus corridor-editor/ nach
 	// shared/wetter-tab/ um (Oberflaeche entfernt) — sie bleiben unter der TS-Ratsche.
 	'lib/components/shared/wetter-tab/corridorEditorState.ts',
 	'lib/components/shared/wetter-tab/compareMetricCatalogLoader.ts',
 	'lib/components/shared/wetter-tab/wertebereicheVergleichSpeicherung.ts',
-	'lib/components/shared/mailInhaltKonstanten.ts',
+	// #4020 B1: lib/components/shared/mailInhaltKonstanten.ts geloescht.
 	'routes/gpx-upload/',
 	// F9 (#2658): Aktionsliste, Reiter, Anlege-Logik, Etappen-Editor, Vorschau-Rahmen, Trip-Loader.
 	// trip-detail/metricsEditor.ts bleibt aussen vor: ohne Nutzertexte, nur Kennungen

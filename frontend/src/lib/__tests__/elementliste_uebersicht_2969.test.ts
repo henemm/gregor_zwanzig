@@ -182,7 +182,13 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32 + 8;
 // Keine ID neu oder entfallen, Reihenfolge, Lücken (44) und Mockup-Hash gleich (Diff je ID geprüft).
 // #3988 (25.12.; vorher cab9f081…cb1ad2e, Mockup-Hash vorher fe3d80aa…f142eb4): Einheit „m rel.“ bei Nullgrad- und
 // Schneefallgrenze (#3947) im Mockup nachgezogen: 4 Untertitel geändert, 8 Zeilen neu, keine entfallen (Diff je ID geprüft).
-const ALT_SHA = 'c30e48ddc38ce0e87ee83e3a8391ac32c4489b599f90d639fc9c2d3dec05991b';
+// #4020 B1 (27.12.; vorher c30e48dd…3dec05991b): die 12 Bausteintexte layout.mail_inhalt.* entfallen mit der toten
+// mailInhaltKonstanten.ts; Liste browserfrei aus ihren Roh-Texten mit baueElemente neu aufgebaut (Mockup unverändert).
+// 12 Zeilen „Etappen-Kennzahlen“/„Vortag-Vergleich“/„Großwetterlage“ (was-steht-wo, trip × normal/luecken) wechseln
+// auf die Schlüssel der Karte wetter.wsw.bloecke.etappen/vortag/grosswetterlage; bei den 4 „Großwetterlage“-Zeilen
+// EN „Weather pattern“ → „General weather situation“ (Wortlaut der Karte, Alternativen entfallen). Keine ID neu oder
+// entfallen, Reihenfolge, Lücken (44) und Mockup-Hash gleich (Diff je ID geprüft).
+const ALT_SHA = '697d49f58e9a7ef88bc39ee79d5d5324de466851d5ecae2e57ace90645cfa214';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
 // #3642: vier Metrikzeilen ohne „(Gehzeit)“ (vorher 74379dab…d502dceb).

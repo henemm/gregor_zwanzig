@@ -8,7 +8,8 @@
 //
 // Server-Render der ECHTEN Datei organisms/wetter-tab/WasStehtWoKarte.svelte; die Antwort des Endpoints setzt
 // startzustandHook.mjs als Startwert (Muster rework_3036_bloecke_schalter.test.ts). Dazu die echten Module
-// `wasStehtWoSpeicherung.ts` (Kartenmodell) und `mailInhaltKonstanten.ts`.
+// `wasStehtWoSpeicherung.ts` (Kartenmodell). #4020 B1: `mailInhaltKonstanten.ts` (tote Bausteintexte der
+// gelöschten MailInhaltCard) ist gelöscht; Titel und Hinweise der Haken stehen an der Karte selbst.
 //
 //   cd frontend && npm test -- src/lib/components/organisms/__tests__/rework_3020_karte_schalter.test.ts
 
@@ -30,7 +31,6 @@ const { de } = await import(pathToFileURL(path.join(FRONTEND, 'src/lib/i18n/mess
 const { felderAusAntwort, felderNutzlast } = await import(
 	pathToFileURL(path.join(FRONTEND, 'src/lib/components/shared/wetter-tab/wasStehtWoSpeicherung.ts')).href
 );
-const { mailInhaltBausteine } = await import(pathToFileURL(path.join(FRONTEND, 'src/lib/components/shared/mailInhaltKonstanten.ts')).href);
 after(() => locale.set('de'));
 
 type J = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -109,13 +109,5 @@ describe('Rework #3020 AC-15: Haken „Großwetterlage“ folgt show_stability, 
 		const rumpf = felderNutzlast('route', { ...start, show_stability: false }, start);
 		assert.deepEqual(rumpf, { report_config: { show_stability: false } });
 		assert.ok(!JSON.stringify(rumpf).includes('show_outlook'));
-	});
-	test('mailInhaltKonstanten: der Baustein „Großwetterlage“ ist show_stability; show_outlook ist kein Baustein', () => {
-		locale.set('de');
-		const b = mailInhaltBausteine();
-		assert.equal(b.show_stability?.label, de['layout.mail_inhalt.grosswetterlage']);
-		assert.equal('show_outlook' in b, false, 'show_outlook darf kein Mail-Inhalt-Baustein sein');
-		const grossWetter = Object.entries(b).filter(([, v]) => (v as { label: string }).label === de['layout.mail_inhalt.grosswetterlage']);
-		assert.deepEqual(grossWetter.map(([k]) => k), ['show_stability']);
 	});
 });

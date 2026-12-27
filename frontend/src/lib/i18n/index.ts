@@ -19,6 +19,12 @@ export function trFor(lang: Lang | undefined, key: MessageKey, params?: Params):
 	return translate(KATALOGE, lang ?? 'de', key, params);
 }
 
+/** Existiert der Textschluessel im deutschen Katalog? (#4020 B1: Hinweis-Menge des Reiters Wetter;
+ *  en ist durch den Paritaetstest der Kataloge abgedeckt.) */
+export function hatText(key: string): key is MessageKey {
+	return Object.hasOwn(de, key);
+}
+
 /** Plural mit ausdruecklicher Sprache; `key` ohne `.one`/`.other`. */
 export function trnFor(lang: Lang | undefined, key: string, count: number, params?: Params): string {
 	return translatePlural(KATALOGE, lang ?? 'de', key, count, params);

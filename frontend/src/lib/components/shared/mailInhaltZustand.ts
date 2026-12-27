@@ -2,8 +2,6 @@
 // Aus dem Baustein ausgelagert, damit die Restore-Logik (typeof-Pruefungen, Defaults,
 // Bestandsfelder) ohne onMount/$effect testbar ist (Kern-Suite ist SSR-only).
 
-import { DEFAULT_DAILY_SUMMARY_METRICS } from './mailInhaltKonstanten.ts';
-
 export interface MailZustand {
 	email_format: 'full' | 'compact';
 	show_stage_stats: boolean;
@@ -14,7 +12,8 @@ export interface MailZustand {
 	show_quick_take_tags: boolean;
 	show_stability: boolean;
 	show_highlights: boolean;
-	daily_summary_metrics: string[];
+	/** #4020 B1: fehlt im Blob -> fehlt hier; die Grundauswahl setzt der Python-Lader (TAGES_SUMME_GRUNDAUSWAHL). */
+	daily_summary_metrics?: string[];
 	show_metrics_summary: boolean;
 }
 
@@ -36,9 +35,7 @@ export function ladeMailZustand(blob: object | null | undefined): MailZustand {
 		// #3237 F002: Haken "Grosswetterlage"; gespeichertes null blendet sie im Kern aus (wie E8).
 		show_stability: pyBool(c.show_stability, true),
 		show_highlights: bool(c.show_highlights, true),
-		daily_summary_metrics: Array.isArray(c.daily_summary_metrics)
-			? [...(c.daily_summary_metrics as string[])]
-			: [...DEFAULT_DAILY_SUMMARY_METRICS],
+		...(Array.isArray(c.daily_summary_metrics) ? { daily_summary_metrics: [...(c.daily_summary_metrics as string[])] } : {}),
 		show_metrics_summary: bool(c.show_metrics_summary, false),
 	};
 }

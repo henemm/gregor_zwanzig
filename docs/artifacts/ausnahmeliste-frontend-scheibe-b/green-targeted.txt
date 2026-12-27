@@ -1,0 +1,12 @@
+# #4020 B1 GREEN gezielter Lauf — 2026-12-27 19:51 CET — HEAD adeddff8b
+
+## Python: uv run pytest -q (Ratsche, Tages-Summe 4020, 2955, Golden-Freigabe, Besitzerlisten 2913/3007)
+
+117 passed in 2.22s (uv run pytest -p no:warnings, dieselben 6 Dateien)
+
+## Frontend gezielt (cd frontend && npm test -- 25 Dateien: drei *_4020, angepasste Tests, Waisen-Wächter, Schlüssel-Verwender, Elementliste)
+ℹ tests 485
+ℹ pass 485
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

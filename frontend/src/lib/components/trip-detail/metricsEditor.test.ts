@@ -131,7 +131,7 @@ test('selectTableColumns > gibt leeres Array bei leerer enabledMap', () => {
 	assert.equal(cols.length, 0);
 });
 
-test('selectTableColumns > respektiert Kategorie-Reihenfolge (temperature vor wind)', () => {
+test('selectTableColumns > folgt der Kategorienfolge der Katalog-Antwort (wind vor temperature, #4020 B1)', () => {
 	const catalog = {
 		wind: [
 			{ id: 'wind', label: 'Wind', unit: 'km/h', category: 'wind', default_enabled: true, has_friendly_format: false },
@@ -142,9 +142,9 @@ test('selectTableColumns > respektiert Kategorie-Reihenfolge (temperature vor wi
 	};
 	const enabledMap = { wind: true, temperature: true };
 	const cols = selectTableColumns(catalog, enabledMap);
-	// temperature (Kategorie index 0) sollte vor wind (index 1) kommen
-	assert.equal(cols[0].id, 'temperature');
-	assert.equal(cols[1].id, 'wind');
+	// #4020 B1: keine feste Kategorienliste mehr; die Schluesselfolge der Antwort (/api/metrics) gilt.
+	assert.equal(cols[0].id, 'wind');
+	assert.equal(cols[1].id, 'temperature');
 });
 
 // =============================================================================

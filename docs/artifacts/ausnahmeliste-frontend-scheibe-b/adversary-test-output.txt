@@ -1,0 +1,15 @@
+  ✔ F8: kein Allowlist-Eintrag deckt Layout-Reiter, Korridor-Editor, Ausgabe-Layout, Mail-Inhalt oder GPX-Seite (184.582208ms)
+  ✔ F8: .ts-Helfer von Layout-Reiter, Korridor-Editor und Mail-Inhalt werden gescannt und sind ohne Treffer (193.595083ms)
+  ✔ F9: kein Allowlist-Eintrag deckt Trip-Hub, Anlegen, Etappen-Editor, Vorschau-Rahmen, SubscriptionHeader, BriefingHistory (182.55375ms)
+  ✔ F7: .ts-Helfer unter alarme-tab/ und alerts-tab/ werden gescannt und sind ohne Treffer (182.324291ms)
+  ✔ Allowlist enthaelt die acht F11-Praefixe nicht mehr (0.048ms)
+✔ TypeScript-Ratsche (F11, AC-6) (1518.809292ms)
+ℹ tests 337
+ℹ suites 58
+ℹ pass 337
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2834.981375
+......................................................................   [100%]

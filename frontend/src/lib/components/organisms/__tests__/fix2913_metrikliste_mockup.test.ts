@@ -4,11 +4,11 @@
 //
 // Vertrag (hier festgelegt, /50 baut danach):
 //   ampelModell.ts
-//     HINWEIS_IDS: readonly string[]          Metriken mit eigenem Hinweis (Katalog wetter.hinweis.<id>)
+//     (#4020 B1: keine eigene Hinweis-Liste mehr — Metriken mit eigenem Hinweis = Textschlüssel wetter.hinweis.<id> im Katalog)
 //     hinweisSchluessel(id, eig, context) -> string|null
 //         display_only  -> 'wetter.untertitel.nur_anzeige'   („nur Anzeige, keine Ampel“)
 //         is_precursor  -> 'wetter.untertitel.vorbote'       („Vorbote, kein Alarm“)
-//         id in HINWEIS_IDS -> `wetter.hinweis.${id}`  (#3947: Höhenbezug beider relativer Größen je Kontext)
+//         wetter.hinweis.<id> im Textkatalog -> `wetter.hinweis.${id}`  (#3947: Höhenbezug beider relativer Größen je Kontext)
 //         sonst null
 //     untertitel(id, eig, uebersetze: (schluessel) => string, context) -> string
 //         [eig.unit, Hinweistext].filter(Boolean).join(' · ')  — nie ein endender/führender Trennpunkt
@@ -136,6 +136,8 @@ const atRegeln = (css: string, re: RegExp) => bloecke(ohneKommentare(css)).filte
 // ── Daten: echte Metrik-Eigenschaften aus /api/metrics ───────────────────────
 
 const M = await ampelModell();
+/** Hinweise laut Mockup Fassung 3 (Testdaten; die Produktquelle ist der Textkatalog, #4020 B1). */
+const MOCKUP_HINWEISE = ['temperature', 'temperature_night', 'wind', 'gust', 'precipitation', 'thunder', 'visibility', 'cloud_low', 'uv_index', 'freezing_level', 'snowfall_limit', 'sunshine'];
 const EIG: Record<string, any> = M.eigenschaftenAusKatalog(live().metrics);
 
 // ─── AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog ────────────────────
@@ -185,8 +187,8 @@ describe('AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN', () => {
 	});
 
 	test('Metrik ohne Hinweis: nur die Einheit, kein endender Trennpunkt', () => {
-		const ohne = Object.values(EIG).find((e: any) => !e.is_precursor && !e.display_only && e.unit && !M.HINWEIS_IDS?.includes(e.id));
-		assert.ok(ohne, 'keine Metrik ohne Hinweis gefunden (oder HINWEIS_IDS fehlt)');
+		const ohne = Object.values(EIG).find((e: any) => !e.is_precursor && !e.display_only && !e.threshold_relative && e.unit && !(`wetter.hinweis.${e.id}` in DE));
+		assert.ok(ohne, 'keine Metrik ohne Hinweis-Textschlüssel gefunden');
 		assert.equal(M.hinweisSchluessel(ohne.id, ohne, 'route'), null);
 		assert.equal(M.untertitel(ohne.id, ohne, uebersetzer(DE), 'route'), ohne.unit);
 		assert.equal(M.untertitel('frei', { ...ohne, id: 'frei', unit: '', threshold_unit: '' }, uebersetzer(DE), 'route'), '');
@@ -199,17 +201,18 @@ describe('AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN', () => {
 		assert.match(M.untertitel('rain_probability', EIG.rain_probability, uebersetzer(EN), 'route'), /^% · \S/);
 	});
 
-	test('HINWEIS_IDS deckt die Mockup-Hinweise ab', () => {
-		for (const id of ['temperature', 'temperature_night', 'wind', 'gust', 'precipitation', 'thunder', 'visibility', 'cloud_low', 'uv_index', 'freezing_level', 'snowfall_limit', 'sunshine']) {
-			assert.ok(M.HINWEIS_IDS?.includes(id), `TDD RED: ${id} fehlt in HINWEIS_IDS`);
+	test('Mockup-Hinweise: jede dieser Metriken bekommt ihren eigenen Hinweis', () => {
+		for (const id of MOCKUP_HINWEISE) {
+			assert.ok(EIG[id], `Metrik ${id} nicht in /api/metrics`);
+			assert.equal(M.hinweisSchluessel(id, EIG[id], 'route'), `wetter.hinweis.${id}`, `${id}: kein eigener Hinweis`);
 		}
 	});
 });
 
 describe('AC-5: Katalogvollständigkeit DE/EN', () => {
 	test('jeder Hinweis- und abgeleitete Schlüssel existiert in DE und EN, nicht leer', () => {
-		const schluessel = [...(M.HINWEIS_IDS ?? []).map((id: string) => `wetter.hinweis.${id}`), 'wetter.untertitel.vorbote', 'wetter.untertitel.nur_anzeige'];
-		assert.ok(schluessel.length >= 14, 'TDD RED: HINWEIS_IDS fehlt oder ist zu kurz');
+		const schluessel = [...MOCKUP_HINWEISE.map((id: string) => `wetter.hinweis.${id}`), 'wetter.untertitel.vorbote', 'wetter.untertitel.nur_anzeige'];
+		assert.ok(schluessel.length >= 14, 'Hinweis-Liste zu kurz');
 		for (const k of schluessel) {
 			for (const [sprache, kat] of [['de', DE], ['en', EN]] as const) {
 				assert.ok(typeof kat[k] === 'string' && kat[k].trim() !== '', `${sprache}: ${k} fehlt oder leer`);

@@ -59,7 +59,7 @@ export const BLEIBT = [
 	'weatherMetricsCompareSave.ts',
 	'compareChannelMetricLayouts.ts',
 	'mailInhaltZustand.ts',
-	'mailInhaltKonstanten.ts',
+	// #4020 B1: 'mailInhaltKonstanten.ts' gelöscht (letzter Aufrufer entfiel mit der Tages-Summe-Vorbelegung).
 	'pickEigenfelder.ts'
 ];
 

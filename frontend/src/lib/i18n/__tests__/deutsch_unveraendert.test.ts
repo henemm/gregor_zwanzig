@@ -196,15 +196,9 @@ const NEU_IN_F8 = [
 	'layout.profil_metrik.precip_sum_mm', 'layout.profil_metrik.thunder_level_max',
 	'layout.profil_metrik.uv_index_max', 'layout.profil_metrik.temp_max_c',
 	// #3297/#3020: layout.ausblick.* und layout.mail_inhalt.titel/format/ausfuehrlich/kompakt/kompakt_hinweis
-	// entfallen mit OutlookLayoutControls/MailInhaltCard (geloescht).
-	'layout.mail_inhalt.etappen_kennzahlen', 'layout.mail_inhalt.etappen_kennzahlen_text',
-	'layout.mail_inhalt.quick_take', 'layout.mail_inhalt.quick_take_text',
-	'layout.mail_inhalt.metriken_ueberblick', 'layout.mail_inhalt.metriken_ueberblick_text',
-	// #3155: layout.mail_inhalt.ausblick/_text entfallen (Haken traegt die Grosswetterlage-Texte).
-	'layout.mail_inhalt.grosswetterlage',
-	'layout.mail_inhalt.grosswetterlage_text', 'layout.mail_inhalt.zusammenfassung',
-	'layout.mail_inhalt.zusammenfassung_text', 'layout.mail_inhalt.vortag_vergleich',
-	'layout.mail_inhalt.vortag_vergleich_text', 'layout.gpx.titel', 'layout.gpx.import_titel',
+	// entfallen mit OutlookLayoutControls/MailInhaltCard (geloescht). #3155: layout.mail_inhalt.ausblick/_text
+	// entfallen. #4020 B1: die 12 Bausteintexte layout.mail_inhalt.* entfallen mit mailInhaltKonstanten.ts.
+	'layout.gpx.titel', 'layout.gpx.import_titel',
 	'layout.gpx.import_text', 'layout.gpx.datei', 'layout.gpx.datum', 'layout.gpx.startzeit',
 	'layout.gpx.hochladen', 'layout.gpx.wird_hochgeladen', 'layout.gpx.vorschau', 'layout.gpx.spalte_name',
 	'layout.gpx.spalte_lat', 'layout.gpx.spalte_lon', 'layout.gpx.spalte_hoehe', 'layout.gpx.spalte_zeitfenster',

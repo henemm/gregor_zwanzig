@@ -41,7 +41,6 @@ const variante = async (datei: string, ersetzungen: [string, string][]) =>
 export const { locale, tr, trFor } = await imp(path.join(FRONTEND, 'src/lib/i18n/index.ts'));
 export const lt = await imp(path.join(LT, 'ltChannels.ts'));
 export const ce = await imp(path.join(SHARED, 'wetter-tab', 'corridorEditorState.ts'));
-export const { CONTENT_MODULE_DESCRIPTIONS } = await imp(path.join(SHARED, 'mailInhaltKonstanten.ts'));
 
 // #3366: der Layout-Reiter (LayoutTab, LTCapNote, LTChannelPicker, LTCutLine) war ohne
 // Produktionsaufrufer und ist geloescht; seine Render-Faelle samt Golden entfallen.
@@ -142,8 +141,7 @@ export function funktionsTabelle(): string {
 	}
 	for (const [profil, liste] of Object.entries(ce.PROFILE_METRICS_WITH_SCALES as Record<string, { key: string; label: string }[]>))
 		z.push(`PROFILE_METRICS_WITH_SCALES(${profil}) → ${j(liste.map((m) => ({ key: m.key, label: m.label })))}`);
-	for (const k of Object.keys(CONTENT_MODULE_DESCRIPTIONS))
-		z.push(`CONTENT_MODULE_DESCRIPTIONS(${k}) → ${j({ label: CONTENT_MODULE_DESCRIPTIONS[k].label, description: CONTENT_MODULE_DESCRIPTIONS[k].description })}`);
+	// #4020 B1: CONTENT_MODULE_DESCRIPTIONS (mailInhaltKonstanten.ts) ohne Produktionsaufrufer geloescht.
 	return z.join('\n');
 }
 

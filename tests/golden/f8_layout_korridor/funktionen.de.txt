@@ -16,9 +16,3 @@ PROFILE_METRICS_WITH_SCALES(WINTERSPORT) → [{"key":"snow_depth_cm","label":"Sc
 PROFILE_METRICS_WITH_SCALES(ALPINE_TOURING) → [{"key":"snow_new_sum_cm","label":"Neuschnee"},{"key":"visibility_min_m","label":"Sichtweite min"},{"key":"wind_max_kmh","label":"Windspitzen"}]
 PROFILE_METRICS_WITH_SCALES(SUMMER_TREKKING) → [{"key":"precip_sum_mm","label":"Niederschlag"},{"key":"thunder_level_max","label":"Gewitter"},{"key":"wind_max_kmh","label":"Windspitzen"},{"key":"uv_index_max","label":"UV-Index max"},{"key":"visibility_min_m","label":"Sichtweite min"}]
 PROFILE_METRICS_WITH_SCALES(ALLGEMEIN) → [{"key":"temp_max_c","label":"Temperatur max"},{"key":"wind_max_kmh","label":"Windspitzen"},{"key":"precip_sum_mm","label":"Niederschlag"},{"key":"visibility_min_m","label":"Sichtweite min"}]
-CONTENT_MODULE_DESCRIPTIONS(show_stage_stats) → {"label":"Etappen-Kennzahlen","description":"Distanz, Auf-/Abstieg und maximale Höhe der Etappe als Zahlenraster."}
-CONTENT_MODULE_DESCRIPTIONS(show_quick_take_tags) → {"label":"Quick-Take-Chips","description":"Farbige Schlagwort-Pillen oben, z. B. „Trocken\", „Windig\"."}
-CONTENT_MODULE_DESCRIPTIONS(show_metrics_summary) → {"label":"Metriken-Überblick","description":"Ersetzt Quick-Take-Chips und Tages-Summe durch eine farbige Pille je aktiver Metrik."}
-CONTENT_MODULE_DESCRIPTIONS(show_stability) → {"label":"Großwetterlage","description":"Einordnung der Wetterstabilität, z. B. „stabile Hochdrucklage\"."}
-CONTENT_MODULE_DESCRIPTIONS(show_highlights) → {"label":"Zusammenfassung","description":"Kurzer Fließtext mit den wichtigsten Wetter-Highlights des Tages."}
-CONTENT_MODULE_DESCRIPTIONS(show_yesterday_comparison) → {"label":"Vortag-Vergleich","description":"Vergleich des heutigen Wetters mit dem Vortag als Kurzzeile im Briefing."}

@@ -38,7 +38,6 @@ import {
 	trFor,
 	lt,
 	ce,
-	CONTENT_MODULE_DESCRIPTIONS,
 	gpxRendern,
 	htmlFaelle,
 	funktionsTabelle,
@@ -100,27 +99,8 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 	});
 });
 
-describe('AC-1: Mail-Inhalt je Sprache', () => {
-	// #3366: Kanal-Umschalter, Kappungs-Hinweis und Schnittlinie gehoerten zum geloeschten
-	// Layout-Reiter. #3020 R2: der Ausgabe-Layout-Editor (OutputLayoutEditor) ist ebenfalls
-	// geloescht, seine Render-Faelle und die Schluessel layout.ausgabe.* entfallen.
-	test('Mail-Inhalt: Bausteintexte der Konstantenliste je Sprache', () => {
-		const { de, en } = deDannEn(() =>
-			Object.fromEntries(Object.keys(CONTENT_MODULE_DESCRIPTIONS).map((k) => [k, { ...CONTENT_MODULE_DESCRIPTIONS[k] }]))
-		);
-		assert.deepEqual(Object.keys(en), Object.keys(de));
-		// #3297: show_outlook entfaellt (Altschluessel); die Grosswetterlage traegt show_stability.
-		assert.equal(en.show_quick_take_tags.label, 'Quick-take chips');
-		assert.equal(en.show_quick_take_tags.description, 'Coloured keyword pills at the top, e.g. “Dry”, “Windy”.');
-		assert.equal(en.show_stability.label, 'Weather pattern');
-		assert.equal(en.show_highlights.label, 'Summary');
-		assert.equal(en.show_metrics_summary.label, 'Metrics overview');
-		for (const k of Object.keys(de)) {
-			assert.notEqual(en[k].label, de[k].label, k);
-			assert.notEqual(en[k].description, de[k].description, k);
-		}
-	});
-});
+// #4020 B1: „AC-1: Mail-Inhalt je Sprache“ entfaellt mit mailInhaltKonstanten.ts (Bausteintexte der geloeschten
+// MailInhaltCard ohne Produktionsaufrufer; die Haken der Karte „Was steht wo“ tragen eigene Katalogtexte).
 
 // #2794 S3a Teil-PR 4a (AC-31): die Render-Faelle des Korridor-Editors (Desktop und mobil,
 // Lade- und Fehlerzustaende, Sprachwechsel ohne Neuladen) entfallen mit der Oberflaeche.

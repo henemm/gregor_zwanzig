@@ -10,6 +10,7 @@
 
 import type { Ampel, AmpelAlarmAb, AmpelFarbe, AmpelMetrik, AmpelSeite } from '../../../types.ts';
 import { klon } from './klon.ts';
+import { hatText } from '../../../i18n/index.ts';
 import { DERIVED_METRIC_RULES } from '../../trip-detail/metricsEditor.ts';
 
 export type { Ampel, AmpelMetrik, AmpelSeite };
@@ -55,7 +56,6 @@ const ALARM_AB: readonly AlarmAb[] = ['never', 'yellow', 'orange', 'red'];
 const ALARM_AB_GEWITTER: readonly AlarmAb[] = ['never', 'orange', 'red'];
 const RANG: Record<string, number> = { yellow: 1, orange: 2, red: 3 };
 /** Gruppenfolge der Zeilen (Gesamt-Spec §4); welche Metrik in welche Gruppe gehoert, sagt `/api/metrics`. */
-const GRUPPEN_FOLGE = ['temperature', 'wind', 'precip_thunder', 'sky_visibility', 'snow_height'];
 
 export const ohneZeile = (): AmpelMetrik => ({ enabled: false, lower: {}, upper: {}, alarm_ab: 'never' });
 const istObjekt = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -204,22 +204,6 @@ export function gruenZeile(eintrag: AmpelMetrik, eig: MetrikEigenschaften | unde
 
 // ── Untertitel `Einheit · Hinweis` (#2913 Fix Metrik-Liste, AC-5, Mockup Z. ~434) ──
 
-/** Metriken mit eigenem Hinweis im Katalog (`wetter.hinweis.<id>`, Mockup Fassung 3). */
-export const HINWEIS_IDS: readonly string[] = [
-	'temperature',
-	'temperature_night',
-	'wind',
-	'gust',
-	'precipitation',
-	'thunder',
-	'visibility',
-	'cloud_low',
-	'uv_index',
-	'freezing_level',
-	'snowfall_limit',
-	'sunshine'
-];
-
 /** Hinweis relativer Groessen je Kontext (#3947): Orte haben keine „hoechste Stelle“; `null` = Metrik-Hinweis. */
 const HINWEIS_RELATIV: Record<Kontext, string | null> = {
 	route: null,
@@ -227,11 +211,11 @@ const HINWEIS_RELATIV: Record<Kontext, string | null> = {
 };
 
 /** Katalogschluessel des Hinweises: Vorbote vor reiner Anzeige (#2955, Luftdruck) vor Kontext-Hinweis (#3947)
- *  vor Metrik-Hinweis; sonst keiner. */
+ *  vor Metrik-Hinweis (Textschluessel `wetter.hinweis.<id>` im Textkatalog, #4020 B1); sonst keiner. */
 export function hinweisSchluessel(id: string, eig: MetrikEigenschaften | undefined, context: Kontext): string | null {
 	if (eig?.is_precursor) return 'wetter.untertitel.vorbote';
 	if (eig?.display_only) return 'wetter.untertitel.nur_anzeige';
-	return (eig?.threshold_relative ? HINWEIS_RELATIV[context] : null) ?? (HINWEIS_IDS.includes(id) ? `wetter.hinweis.${id}` : null);
+	return (eig?.threshold_relative ? HINWEIS_RELATIV[context] : null) ?? (hatText(`wetter.hinweis.${id}`) ? `wetter.hinweis.${id}` : null);
 }
 
 /** Untertitel unter dem Metrik-Namen: `[Einheit, Hinweis]` mit „ · “ verbunden, ohne leere Teile. */
@@ -274,7 +258,8 @@ export function erklaersatz(id: string, eintrag: AmpelMetrik, eig: MetrikEigensc
 
 // ── Gruppen und Auswahl (AC-15, AC-37, AC-39) ────────────────────────────────
 
-/** Zeilen je Gruppe in fester Gruppenfolge, nur belegte; Metriken ohne Katalog-Eintrag fallen weg.
+/** Zeilen je Gruppe, nur belegte; Metriken ohne Katalog-Eintrag fallen weg. Gruppen nach dem kleinsten `rang`
+ *  ihrer Metriken (#4020 B1), Gruppen ohne Rang dahinter, sonst Erstauftreten in der Auswahl.
  *  Je Gruppe stabil nach `rang` aus `/api/metrics` (#2955); gleicher oder fehlender Rang behaelt die Auswahl-Reihenfolge. */
 export function zeilenGruppen(auswahl: string[], eig: Record<string, MetrikEigenschaften>): { gruppe: string; metriken: string[] }[] {
 	const je = new Map<string, string[]>();
@@ -284,8 +269,16 @@ export function zeilenGruppen(auswahl: string[], eig: Record<string, MetrikEigen
 		if (!je.has(g)) je.set(g, []);
 		if (!je.get(g)!.includes(id)) je.get(g)!.push(id);
 	}
-	const folge = [...GRUPPEN_FOLGE, ...[...je.keys()].filter((g) => !GRUPPEN_FOLGE.includes(g))];
-	return folge.filter((g) => je.has(g)).map((g) => ({ gruppe: g, metriken: nachRang(je.get(g)!, eig) }));
+	const folge = [...je.keys()]
+		.map((g, i) => ({ g, i, r: kleinsterRang(je.get(g)!, eig) }))
+		.sort((a, b) => (a.r !== b.r ? a.r - b.r : a.i - b.i))
+		.map((x) => x.g);
+	return folge.map((g) => ({ gruppe: g, metriken: nachRang(je.get(g)!, eig) }));
+}
+
+/** Kleinster `rang` der Metriken einer Gruppe; ohne Rang `Infinity` (Gruppe steht hinten). */
+function kleinsterRang(ids: string[], eig: Record<string, MetrikEigenschaften>): number {
+	return Math.min(...ids.map((id) => eig[id]?.rang).filter((r): r is number => typeof r === 'number'));
 }
 
 /** Stabile Sortierung nach `rang`; vergleicht nur, wenn beide einen Rang haben (sonst Auswahl-Reihenfolge). */

@@ -21,6 +21,8 @@
 // Browser, Muster standardwerte_payload_paritaet_trip.test.ts). Ohne das Tagesfenster des Reiters Wetter
 // (von #3332 unberührt). Neu erzeugen NUR bei bewusster Rumpf-Änderung:
 //   cd frontend && GZ_FIXTURE_SCHREIBEN=1 npm test -- src/lib/components/trip-new/__tests__/trip_anlegen_zustellung_verdrahtung_3332.test.ts
+// #4020 B1 (bewusste Rumpf-Änderung, von Hand nachgezogen): `report_config.daily_summary_metrics` entfällt aus
+// dem Körper; fehlt es, setzt der Python-Lader die Grundauswahl (standardwerte_tages_summe_aus_python_4020.test.ts).
 //
 //   cd frontend && npm test -- src/lib/components/trip-new/__tests__/trip_anlegen_zustellung_verdrahtung_3332.test.ts
 

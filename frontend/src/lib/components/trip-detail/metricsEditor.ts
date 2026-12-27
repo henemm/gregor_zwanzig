@@ -10,15 +10,6 @@ export type { MetricEntry };
 
 export type MetricCatalog = Record<string, MetricEntry[]>;
 
-// Kategorie-Reihenfolge fuer Tabellen-Vorschau (Spec §5 + AC-5).
-export const CATEGORY_ORDER: readonly string[] = [
-	'temperature',
-	'wind',
-	'precipitation',
-	'atmosphere',
-	'winter',
-];
-
 // =============================================================================
 // dirty-State (#178, Spec §1) — AC-1, AC-2
 // =============================================================================
@@ -69,20 +60,15 @@ export function countActiveInCategory(
 // =============================================================================
 
 /**
- * Liefert alle aktivierten Metriken in CATEGORY_ORDER-Reihenfolge.
- * Kategorien ausserhalb von CATEGORY_ORDER werden hinten alphabetisch
- * (Insertion-Order von Object.keys) angehaengt.
+ * Liefert alle aktivierten Metriken in der Kategorienfolge der Katalog-Antwort
+ * (`/api/metrics`, Schluesselfolge des Objekts; #4020 B1, ADR-0127 Nr. 3).
  */
 export function selectTableColumns(
 	catalog: MetricCatalog,
 	enabledMap: Record<string, boolean>,
 ): MetricEntry[] {
-	const knownCats = Object.keys(catalog);
-	const ordered = CATEGORY_ORDER.filter((c) => knownCats.includes(c)).concat(
-		knownCats.filter((c) => !CATEGORY_ORDER.includes(c)),
-	);
 	const cols: MetricEntry[] = [];
-	for (const cat of ordered) {
+	for (const cat of Object.keys(catalog)) {
 		for (const m of catalog[cat] ?? []) {
 			if (enabledMap[m.id] === true) cols.push(m);
 		}
