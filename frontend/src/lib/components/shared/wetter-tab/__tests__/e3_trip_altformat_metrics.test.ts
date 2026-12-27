@@ -13,12 +13,14 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { aufgeloestVon, live } from './wetterTabDaten.ts';
-import { vorlagenAusTemplates } from '../ampelModell.ts';
+import { aufgeloestVon, fixture, live } from './wetterTabDaten.ts';
+import { eigenschaftenAusKatalog, vorlagenAusTemplates } from '../ampelModell.ts';
 import { standAusAbo, type AboSicht } from '../wetterZustand.ts';
 import { tripNutzlast } from '../wetterTabSpeicherung.ts';
 
 const vorlagen = () => vorlagenAusTemplates(live().templates);
+/** #4020 B2: Eigenschaften (samt Ableitungsregeln) aus der Fixture der echten `/api/metrics`-Antwort. */
+const EIG = eigenschaftenAusKatalog(fixture('api_metrics_4020.json').metrics);
 
 function trip(metrics: unknown[]): AboSicht {
 	return {
@@ -33,21 +35,21 @@ const ALTFORMAT = () => ['wind', { metric_id: 'gust', bucket: 'primary', order: 
 
 function nutzlastFuer(abo: AboSicht) {
 	const v = vorlagen();
-	const s = standAusAbo('route', abo, aufgeloestVon(abo));
+	const s = standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG });
 	return { s, n: tripNutzlast({ client: null as never, stand: () => s, vorlagen: () => v, abo: () => abo }) };
 }
 
 describe('E3: Trip-Altformat metrics[] wird wie in Python gelesen', () => {
 	test('Zeichenkette und Objekt ohne enabled gelten als gewaehlt, enabled:false nicht', () => {
 		const abo = trip(ALTFORMAT());
-		const s = standAusAbo('route', abo, aufgeloestVon(abo));
+		const s = standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG });
 		assert.deepEqual(s.auswahl, ['wind', 'gust']);
 	});
 
 	test('Eintrag ohne metric_id (gespreizte Zeichenkette) zaehlt nicht als Auswahl', () => {
 		const kaputt = { 0: 'w', 1: 'i', 2: 'n', 3: 'd', enabled: true };
 		const abo = trip([kaputt, { metric_id: 'gust', enabled: true }]);
-		const s = standAusAbo('route', abo, aufgeloestVon(abo));
+		const s = standAusAbo('route', abo, aufgeloestVon(abo), {}, { eig: EIG });
 		assert.deepEqual(s.auswahl, ['gust']);
 	});
 });

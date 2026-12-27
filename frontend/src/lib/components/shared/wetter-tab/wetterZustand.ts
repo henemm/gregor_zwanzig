@@ -11,8 +11,8 @@ import { amtlicheWarnungenAn, type WarnFelder } from './amtlicheWarnungen.ts';
 import type { Aufgeloest } from './ampelAufloesung.ts';
 import { abweichungsMenge } from './ampelSchreiben.ts';
 import { klon } from './klon.ts';
-import { DERIVED_METRIC_RULES } from '../../trip-detail/metricsEditor.ts';
 import {
+	ableitungsRegeln,
 	aktiveMetriken,
 	alarmAbFuerAlle,
 	ausgebbarTeilen,
@@ -23,6 +23,7 @@ import {
 	vergleichsKatalogIds,
 	zuruecksetzen,
 	STANDARD_VORLAGE,
+	type AbleitungsRegel,
 	type AlarmAb,
 	type AltSchluessel,
 	type AuswahlQuellen,
@@ -43,6 +44,8 @@ export type WetterStand = {
 	warnungenAn: boolean;
 	radarAn: boolean;
 	tagesfenster: Tagesfenster;
+	/** #4020 B2: Kind→Elter-Paare der Ableitung aus `/api/metrics` (`ableitungsRegeln`), beim Laden gesetzt. */
+	regeln: AbleitungsRegel[];
 };
 
 /** Abo (Trip oder Vergleichs-Preset) in der Sicht des Reiters — locker typisiert. */
@@ -119,7 +122,8 @@ export function standAusAbo(
 		auswahl: quellen.alsVorlage ? nurAusgebbar(context, auswahl, alt) : auswahl,
 		warnungenAn: amtlicheWarnungenAn(abo as WarnFelder),
 		radarAn: RADAR_LESEN[context](abo?.radar_alert_enabled),
-		tagesfenster: tagesfensterLesen(context, abo)
+		tagesfenster: tagesfensterLesen(context, abo),
+		regeln: ableitungsRegeln(quellen.eig ?? {})
 	};
 }
 
@@ -137,10 +141,10 @@ function mitEnabled(v: Ampel, ids: string[], an: (id: string) => boolean): Ampel
  *  - vergleich: nicht ausgebbare Groessen (nicht im Katalog) sind neutral, ihr `enabled` folgt der
  *    Auswahl (#3047 E6: weggefiltert oder gesperrt erhalten ist keine Abweichung). Ohne bekannten
  *    Katalog bleibt die Rohvorlage (analog `nurAusgebbar`). */
-const BASIS_IM_KONTEXT: Record<Kontext, (v: Ampel, auswahl: string[], alt: AltSchluessel) => Ampel> = {
-	route: (v) => {
+const BASIS_IM_KONTEXT: Record<Kontext, (v: Ampel, auswahl: string[], alt: AltSchluessel, regeln: readonly AbleitungsRegel[]) => Ampel> = {
+	route: (v, _auswahl, _alt, regeln) => {
 		const aktiv = aktiveMetriken(v);
-		const kinder = AUSWAHL_ABLEITUNG.route(aktiv).filter((id) => !aktiv.includes(id));
+		const kinder = AUSWAHL_ABLEITUNG.route(aktiv, regeln).filter((id) => !aktiv.includes(id));
 		return mitEnabled(v, kinder, () => true);
 	},
 	vergleich: (v, auswahl, alt) => {
@@ -160,7 +164,7 @@ export function vorlageImKontext(
 	context: Kontext,
 	alt: AltSchluessel = {}
 ): { vorlage: Ampel; aufgeloest: Ampel } {
-	const vorlage = BASIS_IM_KONTEXT[context](vorlagen[s.vorlageId], s.auswahl, alt);
+	const vorlage = BASIS_IM_KONTEXT[context](vorlagen[s.vorlageId], s.auswahl, alt, s.regeln);
 	const aufgeloest = klon(s.ampel);
 	aufgeloest.metrics = aufgeloest.metrics ?? {};
 	for (const [id, e] of Object.entries(vorlage.metrics ?? {})) if (!(id in aufgeloest.metrics)) aufgeloest.metrics[id] = klon(e);
@@ -199,7 +203,7 @@ export function aboAmpelVon(s: WetterStand, vorlagen: VorlagenAmpeln, context: K
 export function mitVorlage(s: WetterStand, vorlageId: string, vorlagen: VorlagenAmpeln, context: Kontext = 'route', alt: AltSchluessel = {}): WetterStand {
 	const r = zuruecksetzen(vorlageId, vorlagen);
 	r.ampel.template = vorlageId;
-	return { ...s, vorlageId, ampel: r.ampel, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](r.auswahl), alt), folgeNeu: true };
+	return { ...s, vorlageId, ampel: r.ampel, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](r.auswahl, s.regeln), alt), folgeNeu: true };
 }
 
 /** #3725: nach erfolgreichem Speichern gilt die Folge der Vorlage als geschrieben; das Kennzeichen faellt weg. */
@@ -213,21 +217,21 @@ export function mitEigenerVorlage(s: WetterStand, ampel: Ampel, vorlagen: Vorlag
 	const neu = klon(ampel);
 	neu.template = vorlageId;
 	const auswahl = Object.entries(neu.metrics ?? {}).filter(([, e]) => e?.enabled === true).map(([id]) => id);
-	return { ...s, vorlageId, ampel: neu, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](auswahl), alt) };
+	return { ...s, vorlageId, ampel: neu, auswahl: nurAusgebbar(context, AUSWAHL_ABLEITUNG[context](auswahl, s.regeln), alt) };
 }
 
 /** Kinder, die mit dem Elter mitgelaufen sind: die abgeleiteten Groessen, die in der Auswahl lueckenlos
  *  direkt hinter ihm stehen (Elter-Folge, `auswahlMitAbgeleiteten`). Ein einzeln umgezogenes Kind steht
  *  nicht dort und bleibt (#3363, DEC-6). */
-function mitgelaufeneKinder(auswahl: string[], elter: string): string[] {
-	const kinder = new Set(DERIVED_METRIC_RULES.filter((r) => r.parent === elter).map((r) => r.child));
+function mitgelaufeneKinder(auswahl: string[], elter: string, regeln: readonly AbleitungsRegel[]): string[] {
+	const kinder = new Set(regeln.filter((r) => r.parent === elter).map((r) => r.child));
 	const aus: string[] = [];
 	for (let i = auswahl.indexOf(elter) + 1; i > 0 && i < auswahl.length && kinder.has(auswahl[i]); i++) aus.push(auswahl[i]);
 	return aus;
 }
 
 /** Abwahl je Kontext als Daten: nur der Trip leitet Kinder ab, also nimmt nur er sie mit (#3363). */
-const ABWAHL_MIT_KINDERN: Record<Kontext, (auswahl: string[], id: string) => string[]> = {
+const ABWAHL_MIT_KINDERN: Record<Kontext, (auswahl: string[], id: string, regeln: readonly AbleitungsRegel[]) => string[]> = {
 	route: mitgelaufeneKinder,
 	vergleich: () => []
 };
@@ -235,7 +239,7 @@ const ABWAHL_MIT_KINDERN: Record<Kontext, (auswahl: string[], id: string) => str
 /** „−": Metrik aus dem Briefing nehmen (AC-19); im Trip mit den abgeleiteten Groessen, die mit ihr
  *  mitgelaufen sind (#3363, #2454 AC-2). */
 export function ohneMetrik(s: WetterStand, id: string, context: Kontext = 'route'): WetterStand {
-	const weg = new Set([id, ...ABWAHL_MIT_KINDERN[context](s.auswahl, id)]);
+	const weg = new Set([id, ...ABWAHL_MIT_KINDERN[context](s.auswahl, id, s.regeln)]);
 	return { ...s, auswahl: s.auswahl.filter((x) => !weg.has(x)) };
 }
 
@@ -243,7 +247,7 @@ export function ohneMetrik(s: WetterStand, id: string, context: Kontext = 'route
  *  (#3047 p5c — vorhandene Auswahl bleibt, auch ein bewusst abgewaehltes Kind eines anderen Elters). */
 export function mitMetrik(s: WetterStand, id: string, context: Kontext = 'route'): WetterStand {
 	if (s.auswahl.includes(id)) return s;
-	const neu = AUSWAHL_ABLEITUNG[context]([id]).filter((x) => x === id || !s.auswahl.includes(x));
+	const neu = AUSWAHL_ABLEITUNG[context]([id], s.regeln).filter((x) => x === id || !s.auswahl.includes(x));
 	return { ...s, auswahl: [...s.auswahl, ...neu] };
 }
 

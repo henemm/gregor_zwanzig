@@ -53,6 +53,7 @@ const wetterEingabe = (warnungenAn: boolean): J => {
 		displayConfig: {},
 		aggregationFuer: () => 'max',
 		folgeNeu: false,
+		regeln: [], // #4020 B2: Auswahl nur `wind` (ohne abgeleitete Kinder)
 		warnFelder: null,
 		warnungenAn,
 		radarAn: true,

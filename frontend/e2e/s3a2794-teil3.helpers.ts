@@ -11,9 +11,23 @@
 
 import { expect, type APIRequestContext, type Page, type Request, type Locator } from '@playwright/test';
 import { createTestLocation, hubApiPath, openHub, seedHub, HUB_SEL, type HubKind, type SeededHub } from './helpers';
-import { DERIVED_METRIC_RULES } from '../src/lib/components/trip-detail/metricsEditor.ts';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+/** #4020 B2: Kind→Elter-Paare der Ableitung aus der Fixture der echten `/api/metrics`-Antwort
+ *  (`tests/fixtures/api_metrics_4020.json`, Felder `abgeleitet_von`/`ableitung_rang` je Eintrag), keine Frontend-Kopie. */
+export const ABLEITUNGS_REGELN: { child: string; parent: string }[] = (() => {
+	const pfad = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'tests', 'fixtures', 'api_metrics_4020.json');
+	const antwort = JSON.parse(readFileSync(pfad, 'utf-8')).metrics as Record<string, Json[]>;
+	return Object.values(antwort)
+		.flat()
+		.filter((e) => typeof e.abgeleitet_von === 'string' && typeof e.ableitung_rang === 'number')
+		.sort((a, b) => a.ableitung_rang - b.ableitung_rang)
+		.map((e) => ({ child: e.id as string, parent: e.abgeleitet_von as string }));
+})();
 
 export const DESKTOP = { width: 1280, height: 900 };
 export const MOBIL = { width: 390, height: 844 };
@@ -121,10 +135,10 @@ export async function metriken(request: APIRequestContext): Promise<Record<strin
  *  bringt „+“ an einem Elter (Temperatur, Windchill) seine abgeleiteten Kind-Groessen mit. Faelle, die
  *  genau EINE neue Zeile je „+“ messen, waehlen deshalb Kandidaten ohne Kinder; die Kinder-Ableitung
  *  selbst pruefen die Kern-Tests p5c/p15 unter src/lib/components/shared/wetter-tab/__tests__/. */
-export const OHNE_KINDER = (id: string): boolean => !DERIVED_METRIC_RULES.some((r) => r.parent === id);
+export const OHNE_KINDER = (id: string): boolean => !ABLEITUNGS_REGELN.some((r) => r.parent === id);
 /** Im Trip abgeleitete Kinder einer Auswahl (fuer Mengenvergleiche mit dem Serverstand). */
 export const abgeleiteteKinder = (kind: HubKind, auswahl: string[]): string[] =>
-	kind === 'route' ? DERIVED_METRIC_RULES.filter((r) => auswahl.includes(r.parent)).map((r) => r.child) : [];
+	kind === 'route' ? ABLEITUNGS_REGELN.filter((r) => auswahl.includes(r.parent)).map((r) => r.child) : [];
 
 export const aktiveDerVorlage = (v: Json): string[] =>
 	Object.entries(v.ampel.metrics as Record<string, Json>).filter(([, e]) => e.enabled === true).map(([id]) => id);

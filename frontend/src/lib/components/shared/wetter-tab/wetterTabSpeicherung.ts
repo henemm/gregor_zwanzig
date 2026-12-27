@@ -75,6 +75,7 @@ export function tripNutzlast(o: SpeicherOptionen) {
 		aufgeloest: basis.aufgeloest,
 		auswahl: s.auswahl,
 		folgeNeu: s.folgeNeu,
+		regeln: s.regeln,
 		displayConfig: (abo.display_config ?? {}) as Parameters<typeof tripSpeicherPayload>[0]['displayConfig'],
 		warnFelder: abo as WarnFelder,
 		warnungenAn: s.warnungenAn,

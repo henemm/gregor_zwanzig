@@ -11,7 +11,6 @@
 import type { Ampel, AmpelAlarmAb, AmpelFarbe, AmpelMetrik, AmpelSeite } from '../../../types.ts';
 import { klon } from './klon.ts';
 import { hatText } from '../../../i18n/index.ts';
-import { DERIVED_METRIC_RULES } from '../../trip-detail/metricsEditor.ts';
 
 export type { Ampel, AmpelMetrik, AmpelSeite };
 export type AlarmAb = AmpelAlarmAb;
@@ -39,7 +38,14 @@ export type MetrikEigenschaften = {
 	trip_default_rank?: number | null;
 	/** Zeilenfolge im Reiter (#2955), aus `/api/metrics` (Python `_REITER_WETTER`), keine Frontend-Tabelle. */
 	rang?: number;
+	/** Elter-ID einer abgeleiteten Kind-Groesse (#4020 B2, Python `ABGELEITETE_GROESSEN`); `null` = kein Kind. */
+	abgeleitet_von?: string | null;
+	/** Position des Kind→Elter-Paars in `ABGELEITETE_GROESSEN` (Ableitungsfolge, #4020 B2); `null` = kein Kind. */
+	ableitung_rang?: number | null;
 };
+
+/** Ein Kind→Elter-Paar der Python-Ableitung (`_append_derived_metrics`), aus `/api/metrics` (#4020 B2). */
+export type AbleitungsRegel = { child: string; parent: string };
 
 /** Katalogschluessel + Platzhalter-Werte (der Text kommt aus `wetter.json`). */
 export type KatalogModell<A extends string = string> = {
@@ -90,11 +96,22 @@ export function eigenschaftenAusKatalog(apiMetrics: Record<string, Record<string
 				label_de: k.label_de as string | undefined,
 				label_en: k.label_en as string | undefined,
 				trip_default_rank: typeof k.trip_default_rank === 'number' ? k.trip_default_rank : null,
-				rang: typeof k.rang === 'number' ? k.rang : undefined
+				rang: typeof k.rang === 'number' ? k.rang : undefined,
+				abgeleitet_von: typeof k.abgeleitet_von === 'string' ? k.abgeleitet_von : null,
+				ableitung_rang: typeof k.ableitung_rang === 'number' ? k.ableitung_rang : null
 			};
 		}
 	}
 	return aus;
+}
+
+/** Kind→Elter-Paare der Ableitung aus `/api/metrics` (#4020 B2, ADR-0127 Nr. 3) in der Folge von
+ *  `ableitung_rang` (Python `ABGELEITETE_GROESSEN`); ohne Katalog `[]` — dann wird nichts abgeleitet. */
+export function ableitungsRegeln(eig: Record<string, MetrikEigenschaften>): AbleitungsRegel[] {
+	return Object.values(eig ?? {})
+		.filter((e) => typeof e?.abgeleitet_von === 'string' && typeof e?.ableitung_rang === 'number')
+		.sort((a, b) => (a.ableitung_rang as number) - (b.ableitung_rang as number))
+		.map((e) => ({ child: e.id, parent: e.abgeleitet_von as string }));
 }
 
 // ── Grenzen vergleichen ──────────────────────────────────────────────────────
@@ -361,9 +378,9 @@ export function imBriefing(e: TripMetrikEintrag): boolean {
 /** Python `_append_derived_metrics` (loader.py) auf gespeicherten Eintraegen (#3047 E7): fehlt ein
  *  Kind (Nacht-Tiefst, Tagestief/-hoch, Windchill-Kinder), uebernimmt es `enabled` (irgendein Elter an)
  *  sowie `bucket`/`order` des ersten Elter-Eintrags; ohne Elter wird nichts erfunden. */
-export function mitAbgeleiteten(eintraege: TripMetrikEintrag[]): TripMetrikEintrag[] {
+export function mitAbgeleiteten(eintraege: TripMetrikEintrag[], regeln: readonly AbleitungsRegel[]): TripMetrikEintrag[] {
 	const aus = [...eintraege];
-	for (const { child, parent } of DERIVED_METRIC_RULES) {
+	for (const { child, parent } of regeln) {
 		const eltern = eintraege.filter((e) => e.metric_id === parent);
 		if (!eltern.length || eintraege.some((e) => e.metric_id === child)) continue;
 		const kind: TripMetrikEintrag = { metric_id: child, enabled: eltern.some((e) => e.enabled === true) };
@@ -377,19 +394,19 @@ export function mitAbgeleiteten(eintraege: TripMetrikEintrag[]): TripMetrikEintr
  *  Elters gilt als gewaehlt (loader `_append_derived_metrics`: Kind uebernimmt `enabled` des Elters)
  *  und steht direkt hinter seinem Elter (Elter-Folge). Fuer Vorlagen und „+“ — dort gibt es keinen
  *  Kind-Eintrag, Python leitete das Kind ab; nur ein bewusstes „−“ nimmt es heraus. */
-export function auswahlMitAbgeleiteten(auswahl: string[]): string[] {
+export function auswahlMitAbgeleiteten(auswahl: string[], regeln: readonly AbleitungsRegel[]): string[] {
 	const aus = [...auswahl];
-	for (const { child, parent } of DERIVED_METRIC_RULES) {
+	for (const { child, parent } of regeln) {
 		if (aus.includes(child) || !aus.includes(parent)) continue;
 		let nach = aus.indexOf(parent) + 1;
-		while (nach < aus.length && DERIVED_METRIC_RULES.some((r) => r.parent === parent && r.child === aus[nach])) nach++;
+		while (nach < aus.length && regeln.some((r) => r.parent === parent && r.child === aus[nach])) nach++;
 		aus.splice(nach, 0, child);
 	}
 	return aus;
 }
 
 /** Ableitung je Kontext als Daten: nur der Trip leitet Kinder ab (der Vergleich gibt sie nicht aus). */
-export const AUSWAHL_ABLEITUNG: Record<Kontext, (auswahl: string[]) => string[]> = {
+export const AUSWAHL_ABLEITUNG: Record<Kontext, (auswahl: string[], regeln: readonly AbleitungsRegel[]) => string[]> = {
 	route: auswahlMitAbgeleiteten,
 	vergleich: (auswahl) => auswahl
 };
@@ -410,7 +427,7 @@ export function vergleichsKatalogIds(alt: AltSchluessel): string[] {
 
 /** Woraus die Grundauswahl „nie eingestellt" kommt (#3047 E1, Spec-Nachtrag Runde 7). */
 export type AuswahlQuellen = {
-	/** `/api/metrics` (Register-Rang fuer den Trip-Standard). */
+	/** `/api/metrics` (Register-Rang fuer den Trip-Standard, Ableitungsregeln #4020 B2). */
 	eig?: Record<string, MetrikEigenschaften>;
 	/** Anlege-Kette: ohne Liste gilt die Vorlage (einziger verbliebener Vorlagen-Rueckfall). */
 	alsVorlage?: boolean;
@@ -457,10 +474,11 @@ export function auswahlLesen(
 	quellen: AuswahlQuellen = {}
 ): string[] {
 	if (grundauswahlNoetig(context, displayConfig, quellen) && quellen.grundauswahl) return [...quellen.grundauswahl.metrics];
-	const liste = AUSWAHL_QUELLE[context](displayConfig, alt);
+	const regeln = ableitungsRegeln(quellen.eig ?? {});
+	const liste = AUSWAHL_QUELLE[context](displayConfig, alt, regeln);
 	if (liste) return liste;
 	const standard = quellen.alsVorlage ? [] : MAIL_STANDARD[context](quellen.eig ?? {}, alt);
-	return standard.length ? standard : AUSWAHL_ABLEITUNG[context](aktiveMetriken(aufgeloest));
+	return standard.length ? standard : AUSWAHL_ABLEITUNG[context](aktiveMetriken(aufgeloest), regeln);
 }
 
 /** Mail-Standard „nie eingestellt" je Kontext als Daten (Ratsche context_herkunft_zweige_eingefroren). */
@@ -471,11 +489,14 @@ const MAIL_STANDARD: Record<Kontext, (eig: Record<string, MetrikEigenschaften>, 
 
 /** Auswahl-Quelle je Kontext als Daten (Trip `metrics[]` mit `enabled`, Vergleich `active_metrics`);
  *  `null` = Liste fehlt. Tabelle statt Kontext-Weiche (Ratsche context_herkunft_zweige_eingefroren). */
-const AUSWAHL_QUELLE: Record<Kontext, (dc: AuswahlQuelle | null | undefined, alt: AltSchluessel) => string[] | null> = {
-	route: (dc) => {
+const AUSWAHL_QUELLE: Record<
+	Kontext,
+	(dc: AuswahlQuelle | null | undefined, alt: AltSchluessel, regeln: readonly AbleitungsRegel[]) => string[] | null
+> = {
+	route: (dc, _alt, regeln) => {
 		const liste = tripMetrikEintraege(dc?.metrics);
 		if (liste.length === 0) return null;
-		return [...new Set(mitAbgeleiteten(liste).filter(imBriefing).map((m) => m.metric_id))];
+		return [...new Set(mitAbgeleiteten(liste, regeln).filter(imBriefing).map((m) => m.metric_id))];
 	},
 	vergleich: (dc, alt) => (Array.isArray(dc?.active_metrics) ? [...new Set(dc.active_metrics.map((m) => vergleichsMetrikId(m, alt)))] : null)
 };

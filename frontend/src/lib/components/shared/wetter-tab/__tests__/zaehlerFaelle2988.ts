@@ -8,7 +8,7 @@
 // Die Sollwerte darin stammen aus dem Code VOR dem Umbau (Stand siehe `_quelle` der Fixture) und
 // werden nie aus dem neuen Code nacherzeugt.
 
-import { fixture, type Json } from './wetterTabDaten.ts';
+import { fixture, fixtureRegeln, type Json } from './wetterTabDaten.ts';
 import { mitAlarmAb, mitEntwurf, mitMetrik, mitVorlage as mitVorlageStand, ohneMetrik, type WetterStand } from '../wetterZustand.ts';
 
 /** Die Faelle sind eingefrorene Sollwerte VOR dem Umbau (Folge der bestehenden Liste). Seit #3368 setzt
@@ -26,13 +26,17 @@ export type Fall = { name: string; context: Kontext; alt: Json; stand: WetterSta
 
 export const referenz = (): Json => fixture('ampel_zaehler_referenz_2988.json');
 
+/** #4020 B2: Kind→Elter-Regeln aus der Fixture der echten `/api/metrics`-Antwort (keine Frontend-Kopie). */
+const REGELN = await fixtureRegeln();
+
 const leer = (vorlageId: string): WetterStand => ({
 	vorlageId,
 	ampel: { template: vorlageId, metrics: {}, thunder: {} },
 	auswahl: [],
 	warnungenAn: true,
 	radarAn: false,
-	tagesfenster: { start: 6, end: 20 }
+	tagesfenster: { start: 6, end: 20 },
+	regeln: REGELN
 });
 
 type Geste = (s: WetterStand, context: Kontext, g: Grundlage) => WetterStand;
@@ -85,7 +89,7 @@ export function alleFaelle(g: Grundlage): Fall[] {
 		}
 		for (const { name, ampel } of g.abweichungsFaelle) {
 			const aktiv = Object.entries(ampel.metrics as Json).filter(([, e]) => (e as Json).enabled).map(([id]) => id);
-			const auswahl = AUSWAHL_ABLEITUNG[context](aktiv);
+			const auswahl = AUSWAHL_ABLEITUNG[context](aktiv, REGELN);
 			aus.push({ name: `${context}|fixture|${name}`, context, alt, stand: { ...leer(ampel.template), ampel: structuredClone(ampel), auswahl } });
 		}
 	}

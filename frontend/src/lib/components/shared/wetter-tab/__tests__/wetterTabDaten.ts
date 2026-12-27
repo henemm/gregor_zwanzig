@@ -217,6 +217,13 @@ export const ampelModell = () => lade('ampelModell.ts');
 export const ampelSchreiben = () => lade('ampelSchreiben.ts');
 export const amtlicheWarnungen = () => lade('amtlicheWarnungen.ts');
 
+/** #4020 B2: Kind→Elter-Regeln der Ableitung aus der Fixture der echten `/api/metrics`-Antwort
+ *  (`tests/fixtures/api_metrics_4020.json`, gebildet von `ableitungsRegeln`), keine Frontend-Kopie der Paare. */
+export async function fixtureRegeln(): Promise<{ child: string; parent: string }[]> {
+	const m = await ampelModell();
+	return m.ableitungsRegeln(m.eigenschaftenAusKatalog(fixture('api_metrics_4020.json').metrics));
+}
+
 /** DE-/EN-Katalog des Bereichs `wetter` (Datei fehlt -> Test rot mit klarer Meldung). */
 export function wetterKatalog(lang: 'de' | 'en'): Record<string, string> {
 	const pfad = join(FRONTEND, 'src', 'lib', 'i18n', 'messages', lang, 'wetter.json');

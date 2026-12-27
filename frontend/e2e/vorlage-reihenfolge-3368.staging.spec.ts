@@ -17,9 +17,8 @@ import { test, expect, type APIRequestContext, type Locator, type Page } from '@
 import { assertNotProdBaseURL } from './prodUrlGuard';
 import { cleanupTracked, createTestLocation, seedHub, type HubKind, type SeededHub } from './helpers';
 import {
-	DESKTOP, WT, aktiveDerVorlage, oeffneWetter, seedWetter, stand, vorlageImReiterWaehlen, vorlagen, warteAufSpeichern, type Json
+	ABLEITUNGS_REGELN, DESKTOP, WT, aktiveDerVorlage, oeffneWetter, seedWetter, stand, vorlageImReiterWaehlen, vorlagen, warteAufSpeichern, type Json
 } from './s3a2794-teil3.helpers';
-import { DERIVED_METRIC_RULES } from '../src/lib/components/trip-detail/metricsEditor.ts';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -40,8 +39,8 @@ async function zielVorlage(request: APIRequestContext): Promise<{ id: string; fo
 	return { id: id!, folge: aktiveDerVorlage(alle[id!]) };
 }
 
-const istKind = (id: string) => DERIVED_METRIC_RULES.some((r) => r.child === id);
-const hatKinder = (id: string) => DERIVED_METRIC_RULES.some((r) => r.parent === id);
+const istKind = (id: string) => ABLEITUNGS_REGELN.some((r) => r.child === id);
+const hatKinder = (id: string) => ABLEITUNGS_REGELN.some((r) => r.parent === id);
 
 /** Trip: gewählte Größen in Listenfolge und in Folge nach `order` (Mail), dazu die Einträge selbst. */
 function tripFolgen(s: Json): { liste: string[]; mail: string[]; eintraege: Json[] } {

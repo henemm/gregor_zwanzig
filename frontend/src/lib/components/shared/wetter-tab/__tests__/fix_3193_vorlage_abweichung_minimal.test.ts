@@ -17,7 +17,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { aufloesungPost, aufgeloestVon, WETTER_TAB, live, liveVergleichsKatalog, vergleichsKatalogFetch } from './wetterTabDaten.ts';
+import { aufloesungPost, aufgeloestVon, fixtureRegeln, WETTER_TAB, live, liveVergleichsKatalog, vergleichsKatalogFetch } from './wetterTabDaten.ts';
 import { attributAusdruck, findeKomponenten, ohneTypen, umgebungFuer, werte, type Knoten } from '../../__tests__/svelteInstanzPruefstand.ts';
 import { aktiveMetriken, AUSWAHL_ABLEITUNG, vorlagenAusTemplates, type Ampel } from '../ampelModell.ts';
 import { tripNutzlast, vergleichNutzlast } from '../wetterTabSpeicherung.ts';
@@ -46,6 +46,8 @@ const api = {
 };
 
 const aktiv = (id: string) => aktiveMetriken(VORLAGEN[id]);
+/** #4020 B2: Kind→Elter-Regeln aus der Fixture der echten `/api/metrics`-Antwort. */
+const REGELN = await fixtureRegeln();
 
 type Reiter = {
 	u: Knoten;
@@ -158,7 +160,7 @@ describe('Messaufbau', () => {
 		assert.ok(KATALOG_IDS.has('gust'), 'Boeen nicht im Vergleichs-Katalog');
 		assert.ok(!KATALOG_IDS.has('temperature_night'), 'temperature_night ist ausgebbar — Vergleichsfall misst nichts');
 		assert.ok(aktiv('wandern').includes('temperature_night'), 'wandern schaltet temperature_night nicht ein');
-		const kinder = AUSWAHL_ABLEITUNG.route(aktiv('wandern')).filter((k) => !aktiv('wandern').includes(k));
+		const kinder = AUSWAHL_ABLEITUNG.route(aktiv('wandern'), REGELN).filter((k) => !aktiv('wandern').includes(k));
 		assert.ok(kinder.includes('temperature_day_low'), `wandern leitet kein temperature_day_low ab: ${kinder.join(',')}`);
 	});
 });
@@ -220,7 +222,7 @@ describe('Test 4: Vergleichs-Bestand mit gesperrtem temperature_night (AC-4/AC-6
 const RAUSCH: Record<Kontext, { ampel: Record<string, unknown>; auswahl: string[]; extra: Record<string, unknown> }> = {
 	route: {
 		ampel: { metrics: { temperature_day_low: { enabled: true }, temperature_day_high: { enabled: true } } },
-		auswahl: AUSWAHL_ABLEITUNG.route(aktiv('wandern')),
+		auswahl: AUSWAHL_ABLEITUNG.route(aktiv('wandern'), REGELN),
 		extra: { report_config: { day_window_start_hour: 6, day_window_end_hour: 20, send_evening: true } }
 	},
 	vergleich: {

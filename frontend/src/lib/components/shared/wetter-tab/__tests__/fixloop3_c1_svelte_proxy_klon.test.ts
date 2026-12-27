@@ -97,6 +97,7 @@ describe('C1: Modell-Funktionen klonen Svelte-$state-Proxys (Stand und Abo aus d
 			vorlage: vorlagen[plain.vorlageId],
 			aufgeloest: x(plain.ampel),
 			auswahl: x(plain.auswahl),
+			regeln: x(plain.regeln),
 			displayConfig: x(dc),
 			reportConfig: x(TRIP_ABO.report_config),
 			warnFelder: x(TRIP_ABO),

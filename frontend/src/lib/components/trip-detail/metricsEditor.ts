@@ -164,66 +164,6 @@ export function move(b: Buckets, id: string, from: keyof Buckets, to: keyof Buck
 	return next;
 }
 
-// =============================================================================
-// Bug #2454 — Elter->Kind-Ableitung (Editor), gespiegelt aus
-// src/app/loader.py::_DERIVED_METRIC_RULES. Spec:
-// docs/specs/bugfix/bug_2454_kurzform_gefuehlte_temperatur.md, Abschnitt 1+2.
-// =============================================================================
-
-export const DERIVED_METRIC_RULES: ReadonlyArray<{ child: string; parent: string }> = [
-	{ child: 'temperature_night',    parent: 'temperature' },
-	{ child: 'wind_chill_night',     parent: 'wind_chill' },
-	{ child: 'temperature_day_low',  parent: 'temperature' },
-	{ child: 'temperature_day_high', parent: 'temperature' },
-	{ child: 'wind_chill_day_low',   parent: 'wind_chill' },
-	{ child: 'wind_chill_day_high',  parent: 'wind_chill' },
-];
-
-/**
- * AC-1: Ergaenzt fehlende Kind-Eintraege einer Metrik-Liste (global ODER eine
- * einzelne Kanal-Liste). Ein FEHLENDES Kind uebernimmt enabled/bucket/order
- * vom Elter DERSELBEN Liste; ein bereits vorhandener expliziter Eintrag
- * (auch enabled:false) bleibt BYTE-IDENTISCH stehen (DEC-6). Ohne Elter in
- * der Liste wird nichts erfunden (Roundtrip-Invarianz).
- */
-export function deriveMissingChildMetrics<
-	T extends { metric_id: string; enabled: boolean; bucket?: string; order?: number },
->(metrics: ReadonlyArray<T>): T[] {
-	const byId = new Set(metrics.map((m) => m.metric_id));
-	const parentById = new Map(metrics.map((m) => [m.metric_id, m]));
-	const extra: T[] = [];
-	for (const { child, parent } of DERIVED_METRIC_RULES) {
-		if (byId.has(child)) continue;
-		const p = parentById.get(parent);
-		if (!p) continue;
-		extra.push({ metric_id: child, enabled: p.enabled, bucket: p.bucket, order: p.order } as T);
-	}
-	return [...metrics, ...extra];
-}
-
-/**
- * AC-2: Verschiebt `id` (temperature/wind_chill) samt seiner "mitgelaufenen"
- * Kinder — Kinder, die VOR der Verschiebung im selben Bucket standen wie der
- * Elter — in denselben Ziel-Bucket, direkt hinter dem Elter einsortiert
- * (verhindert eine Wiederholung von #1947). Ein Kind, dessen Bucket VOR der
- * Verschiebung vom Elter abweicht (individuell umgezogen), bleibt unangetastet
- * (DEC-6). Iteriert bewusst ueber `b[from]` (die ORIGINAL-Reihenfolge vor der
- * Verschiebung), damit die Kinder in genau der Reihenfolge folgen, in der sie
- * dort bereits standen.
- */
-export function moveWithDerivedChildren(
-	b: Buckets, id: string, from: keyof Buckets, to: keyof Buckets,
-): Buckets {
-	let next = move(b, id, from, to);
-	const childIds = new Set(
-		DERIVED_METRIC_RULES.filter((r) => r.parent === id).map((r) => r.child),
-	);
-	for (const candidate of b[from]) {
-		if (childIds.has(candidate)) next = move(next, candidate, from, to);
-	}
-	return next;
-}
-
 /**
  * AC-5: Liefert je Kanal, ob die primary-Spaltenzahl das Budget ueberschreitet.
  * `> budget` (nicht `>=`) — exakt am Budget ist noch ok. Signal entfernt (#610).

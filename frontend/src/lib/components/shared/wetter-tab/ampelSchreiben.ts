@@ -9,8 +9,7 @@
 // Kein Browser-/SvelteKit-Import, lauffaehig unter node --experimental-strip-types.
 
 import type { Ampel, AmpelMetrik, AmpelSeite } from './ampelModell.ts';
-import { aktiveMetriken, BERICHT_FLAGS, gleicheSeite, imBriefing, mitAbgeleiteten, tripMetrikEintraege, vergleichsKatalogIds, vergleichsMetrikId, type AltSchluessel } from './ampelModell.ts';
-import { DERIVED_METRIC_RULES } from '../../trip-detail/metricsEditor.ts';
+import { aktiveMetriken, BERICHT_FLAGS, gleicheSeite, imBriefing, mitAbgeleiteten, tripMetrikEintraege, vergleichsKatalogIds, vergleichsMetrikId, type AbleitungsRegel, type AltSchluessel } from './ampelModell.ts';
 import { getCompareDefaultOrder } from './compareDefaultOrder.ts';
 import { klon } from './klon.ts';
 import { amtlicheWarnungenFelder, type WarnFelder } from './amtlicheWarnungen.ts';
@@ -74,10 +73,10 @@ function ohneMetrikAltfeld<T>(e: T): T {
  *  eine Folge (oder ist sie leer), bekommt jeder hinten angehaengte Eintrag `order` hinter dem
  *  bisherigen Maximum (#3047 B-TM2, Register-Standard E1). Kind-Groessen leitet Python wie gelesen ab
  *  (`mitAbgeleiteten`); ein Kind ausserhalb der Auswahl mit aktivem Elter steht ausdruecklich aus (E7). */
-function tripMetriken(bestand: unknown, auswahl: string[], folgeNeu = false): TripMetrik[] {
+function tripMetriken(bestand: unknown, auswahl: string[], regeln: readonly AbleitungsRegel[], folgeNeu = false): TripMetrik[] {
 	// #3047 E3: Altformat (Zeichenkette, ohne `enabled`) normalisiert, Eintraege ohne `metric_id` entfallen.
 	const roh = tripMetrikEintraege(bestand) as TripMetrik[];
-	const alt = mitAbgeleiteten(roh) as TripMetrik[];
+	const alt = mitAbgeleiteten(roh, regeln) as TripMetrik[];
 	// #3364: mit Bericht-Flags zaehlt, ob ein Briefing die Groesse fuehrt (wie beim Lesen).
 	const aktiv = (e: TripMetrik) => (mitFlag(e) ? imBriefing(e) : e.enabled !== false);
 	const aktivImBestand = new Set(alt.filter(aktiv).map((e) => e.metric_id));
@@ -95,7 +94,7 @@ function tripMetriken(bestand: unknown, auswahl: string[], folgeNeu = false): Tr
 		if (bisher.length) for (const e of bisher) liste.push(hinten(ohneFlags({ ...klon(e), enabled: true })));
 		else liste.push(hinten({ metric_id: id, enabled: true }));
 	}
-	const fertig = kinderAusdruecklich(liste).map(ohneMetrikAltfeld);
+	const fertig = kinderAusdruecklich(liste, regeln).map(ohneMetrikAltfeld);
 	return folgeNeu ? inAuswahlFolge(fertig, auswahl) : fertig;
 }
 
@@ -130,8 +129,8 @@ function ohneFlags(e: TripMetrik): TripMetrik {
 
 /** Ein Kind ohne eigenen Eintrag, dessen Elter an ist, leitete Python als gewaehlt ab: es steht
  *  nicht in der Auswahl, also ausdruecklich `enabled: false` (#3047 E7). */
-function kinderAusdruecklich(liste: TripMetrik[]): TripMetrik[] {
-	for (const { child, parent } of DERIVED_METRIC_RULES) {
+function kinderAusdruecklich(liste: TripMetrik[], regeln: readonly AbleitungsRegel[]): TripMetrik[] {
+	for (const { child, parent } of regeln) {
 		const elterAn = liste.some((e) => e.metric_id === parent && e.enabled);
 		if (elterAn && !liste.some((e) => e.metric_id === child)) liste.push({ metric_id: child, enabled: false });
 	}
@@ -182,6 +181,8 @@ export type TripSpeicherEingabe = {
 	displayConfig: { metrics?: TripMetrik[] } & Record<string, unknown>;
 	/** #3368: Folge der uebernommenen Vorlage statt der bestehenden Liste schreiben. */
 	folgeNeu?: boolean;
+	/** #4020 B2: Kind→Elter-Paare der Ableitung aus `/api/metrics` (`WetterStand.regeln`). */
+	regeln: readonly AbleitungsRegel[];
 	warnFelder: WarnFelder | null | undefined;
 	warnungenAn: boolean;
 	/** #2800: Radar-Regen-Schalter des Trips (`radar_alert_enabled`). */
@@ -196,7 +197,7 @@ export function tripSpeicherPayload(e: TripSpeicherEingabe) {
 	return {
 		weatherConfig: {
 			ampel: abweichungsMenge(e.vorlage, e.aufgeloest, e.auswahl),
-			metrics: tripMetriken(e.displayConfig?.metrics, e.auswahl, e.folgeNeu)
+			metrics: tripMetriken(e.displayConfig?.metrics, e.auswahl, e.regeln, e.folgeNeu)
 		},
 		tripFelder: {
 			official_alerts_enabled: warn.official_alerts_enabled,
