@@ -54,10 +54,7 @@
     "src/output/renderers/narrow.py": {
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 7
-    },
-    "src/services/risk_engine.py": {
-      "VERARBEITUNG_AUSSEN": 13
     }
   },
-  "hoechststand": 57
+  "hoechststand": 44
 }

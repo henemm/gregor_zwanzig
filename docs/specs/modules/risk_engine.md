@@ -92,6 +92,23 @@ class RiskEngine:
 
 Die Engine prueft folgende Metriken in dieser Reihenfolge. Jede Regel erzeugt 0 oder 1 `Risk`-Objekt pro Segment.
 
+> **Seit #4082 (ADR-0127, „ein Katalog, eine Verarbeitung“):** Die Bewertungsregeln
+> wohnen in `src/output/metric_format.py`, die Engine sammelt nur noch die Ergebnisse
+> plus Zusatzfelder (`gust_kmh`, `amount_mm`, `feels_like_c`, `visibility_m`) in
+> `assess_segment`. Die frueheren Methoden `_check_thunder`, `_check_catalog_metric`,
+> `_check_confidence` und `_check_wind_exposition` gibt es nicht mehr.
+> - Regel 1: `gewitter_risiko_stufe(level)` — HIGH→HIGH, MED→MODERATE, LOW→LOW, sonst `None`
+>   (Tabelle je kanonischem Ordinal `thunder_ordinal`).
+> - Regeln 3–8: `risiko_stufe(metric_id, wert)` — `risk_thresholds` des Katalogs, zuerst
+>   `high_lt` (`<`), dann `high` (`>`), dann `medium` (`>=`); die Pseudo-Vergleiche unten
+>   sind historisch, massgeblich ist diese Reihenfolge.
+> - Regel 9: `exposition_risiko_stufe(wind_kmh, boe_kmh)` — `exposition_risk_thresholds`
+>   (`>=`), hoch vor mittel; nur wenn das Segment einen exponierten Abschnitt
+>   ueberlappt (Geometrie bleibt in der Engine, `_overlaps_exposed`).
+> - Regel 10: `vorhersage_unsicher(confidence_pct_min)` plus ein HOHES Gewitter-, Wind-
+>   oder Regen-Risiko → `LOW_CONFIDENCE` (MODERATE), inline in `assess_segment`.
+> - Regel 2 (CAPE) ist seit #1592 C2 gestrichen.
+
 **Regel 1: Thunder (enum-basiert)**
 ```python
 if agg.thunder_level_max == ThunderLevel.HIGH:

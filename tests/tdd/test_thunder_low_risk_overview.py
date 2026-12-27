@@ -2,7 +2,8 @@
 
 SPEC: docs/specs/modules/feat_1474_gewitter_befund_stufen.md v2.3 Abschnitt 4
 
-`RiskEngine._check_thunder()` kennt heute nur HIGH->RiskLevel.HIGH und
+Die Gewitter-Regel der RiskEngine (bis #4082 `_check_thunder()`, seither
+`metric_format.gewitter_risiko_stufe`) kannte damals nur HIGH->RiskLevel.HIGH und
 MED->RiskLevel.MODERATE; LOW kommt in keinem Zweig vor. Ohne Erweiterung ist
 "leicht" in der fertigen Risiko-Uebersicht nicht bloss abwesend, sondern
 FALSCH beschriftet: `sms_trip.py::_detect_risk` (und bis #3819 das tote
@@ -70,7 +71,7 @@ def _segment_data(thunder_level_max) -> SegmentWeatherData:
 # ─────────────────────── RiskEngine (Kern der Kette) ──────────────────────
 
 def test_ac12_risk_engine_erzeugt_low_risiko():
-    """Vorstufe: RiskEngine._check_thunder() erzeugt bei LOW ueberhaupt einen
+    """Vorstufe: RiskEngine.assess_segment() erzeugt bei LOW ueberhaupt einen
     Risk-Eintrag (RiskLevel.LOW, RiskType.THUNDERSTORM)."""
     from app.models import RiskLevel, RiskType
     from services.risk_engine import RiskEngine
@@ -81,7 +82,7 @@ def test_ac12_risk_engine_erzeugt_low_risiko():
     assert thunder_risks, (
         "RiskEngine erzeugt bei ThunderLevel.LOW keinen THUNDERSTORM-Risk-"
         "Eintrag -- der dritte Zweig (LOW -> RiskLevel.LOW) fehlt in "
-        "_check_thunder()"
+        "metric_format.gewitter_risiko_stufe()"
     )
     assert thunder_risks[0].level == RiskLevel.LOW
 
