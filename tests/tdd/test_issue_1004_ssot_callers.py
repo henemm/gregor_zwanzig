@@ -28,6 +28,7 @@ SPEC: docs/specs/modules/issue_1004_startzeit_ssot.md (AC-3)
 """
 from __future__ import annotations
 
+import re
 from datetime import date, time, timedelta
 
 from app.loader import load_all_trips, save_trip
@@ -42,6 +43,16 @@ _TRIP_ID = "tdd-1004-ac3-trip"
 _TARGET = date.today() + timedelta(days=1)
 _NEW_START = "14:00"
 _OLD_IMPORT = "07:00"
+
+
+# Der Mail-Fuss nennt den Erzeugungszeitpunkt ("2026-12-17 07:00 UTC"); der
+# stammt von der Uhr und ist keine Etappen-/Importzeit (#3898). Vor dem
+# Vergleich entfernen, sonst wird der Test um 07:00/14:00 UTC falsch rot/gruen.
+_ERZEUGT_RE = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC")
+
+
+def _ohne_erzeugungszeit(text: str) -> str:
+    return _ERZEUGT_RE.sub("", text)
 
 
 def _imported_tw(hhmm: str) -> TimeWindow:
@@ -99,6 +110,7 @@ def test_ac3_alle_vier_produkt_pfade_konsistent():
         ps, _TRIP_ID, user_id=_USER, report_type="morning",
         target_date=_TARGET.isoformat(), demo=True,
     )
+    html = _ohne_erzeugungszeit(html)
     assert _OLD_IMPORT not in html, (
         f"Trip-Detail-Vorschau zeigt weiterhin die alte Importzeit "
         f"{_OLD_IMPORT} (Etappen-Startzeit ist {_NEW_START})"
@@ -119,6 +131,7 @@ def test_ac3_alle_vier_produkt_pfade_konsistent():
         ps, _TRIP_ID, user_id=_USER, report_type="morning",
         target_date=_TARGET.isoformat(), demo=True,
     )
+    tg_body = _ohne_erzeugungszeit(tg_body)
     assert _OLD_IMPORT not in tg_body, (
         f"Telegram-Bubbles zeigen weiterhin die alte Importzeit {_OLD_IMPORT}"
     )
@@ -135,3 +148,11 @@ def test_ac3_alle_vier_produkt_pfade_konsistent():
         f"Die 4 Produkt-Pfade liefern nicht einheitlich {_NEW_START}: "
         f"{observed}"
     )
+
+
+def test_erzeugungszeit_wird_ausgenommen_echte_importzeit_nicht():
+    """#3898: Stempel um 07:00/14:00 UTC zaehlt nicht, echte Zeit in der Etappe schon."""
+    for stempel in ("2026-12-17 07:00 UTC", "2026-12-17 14:00 UTC"):
+        assert "07:00" not in _ohne_erzeugungszeit(f"x {stempel} · openmeteo")
+        assert "14:00" not in _ohne_erzeugungszeit(f"x {stempel} · openmeteo")
+    assert "07:00" in _ohne_erzeugungszeit("Start 07:00 | 2026-12-17 07:00 UTC")
