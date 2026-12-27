@@ -499,7 +499,7 @@ def test_reserve_ohne_user_id_wird_abgewiesen(core_client):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.timeout(60)
-def test_parallele_anfragen_ueberbuchen_das_restbudget_nicht(core_client, kleiner_deckel):
+def test_parallele_anfragen_ueberbuchen_das_restbudget_nicht(core_client, kleiner_deckel, monkeypatch):
     """AC-12.
 
     Given Restbudget fuer genau 6 Reservierungen (je 2 Einheiten, Deckel 20,
@@ -511,6 +511,16 @@ def test_parallele_anfragen_ueberbuchen_das_restbudget_nicht(core_client, kleine
          Zahl der erlaubten Antworten gewachsen.
     """
     import threading
+
+    from services import forecast_budget as fb
+
+    # #4025: Unter Rechnerlast (iMac, load ~58) erreichen 24 Threads die
+    # Dateisperre nicht innerhalb der Produktiv-Frist von 2 s. Das ist der
+    # dokumentierte Fail-open-Weg (Buchung verloren, Anfrage erlaubt), KEIN
+    # Wettlauf: Pruefen+Buchen laufen unter derselben Sperre. Der Test misst
+    # die Atomaritaet, nicht die Frist -- darum eine Frist, die Last uebersteht.
+    monkeypatch.setattr(fb, "LOCK_TIMEOUT_SECONDS", 60.0)
+    verloren_vorher = fb.forecast_budget_lost_bookings
 
     for _ in range(4):
         _erlaube(core_client, NUTZER_A)
@@ -553,6 +563,10 @@ def test_parallele_anfragen_ueberbuchen_das_restbudget_nicht(core_client, kleine
     assert all(
         set(b) == {"allowed", "retry_after_s"} and isinstance(b["retry_after_s"], int)
         for b in abgelehnt
+    )
+    assert fb.forecast_budget_lost_bookings == verloren_vorher, (
+        "Sperr-Timeout statt Wettlauf: Buchungen gingen fail-open verloren "
+        "(Rechnerlast), die Zusicherung unten waere dann nicht aussagekraeftig"
     )
     assert len(erlaubt) <= rest, (
         f"AC-12: {len(erlaubt)} erlaubt bei Restbudget {rest} (Ueberbuchung)"
