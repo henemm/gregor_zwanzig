@@ -11,7 +11,7 @@ selection.py -- dort bleibt das °C-Suffix, nur der Trenner wechselt).
 
 Getestet wird ausschliesslich das BEOBACHTBARE Ergebnis (``row["cells"]``
 bzw. der gerenderte HTML-/Klartext-Zellentext), nicht die interne Aufteilung
-zwischen ``outlook_columns()``/``format_outlook_value()`` und der
+zwischen ``outlook_columns()``/``outlook_zellentext()`` und der
 ``cells``-Schleife von ``build_outlook_row()`` -- die Spec laesst dem
 GREEN-Schritt hier ausdruecklich die Wahl ("geteilt zwischen Trip und
 Compare, keine zweite Kopie").

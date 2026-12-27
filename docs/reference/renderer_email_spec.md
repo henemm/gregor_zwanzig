@@ -134,7 +134,7 @@ Detaillierte Sektionsspezifikationen: siehe `docs/specs/_archive/modules/issue_8
 - **Zahl + Einheit im Ausblick (seit Issue #3762):** Einzelwert-Zellen schreiben `°`, `°C` und `%`
   ohne Leerzeichen (`250°`, `8°C`, `60%`), alle anderen Einheiten mit (`20 km/h`, `48.0 mm`) —
   dieselbe Form wie die Orte-Übersicht (früher „Vergleichstabelle“). Die Regel steht nur in
-  `metric_format.mit_einheit` (Ausblick-Zelle `_outlook_text`, `format_value`,
+  `metric_format.mit_einheit` (Rohzahl-Zelle `metric_format.ausblick_zahl_text`, aufgerufen von `_outlook_text`; ferner `format_value`,
   `compare_html._fmt_metric`). Gilt in HTML, Nur-Text und Kompakt (Kompakt in ASCII: `8C`, `70%`).
 - **Gewitter-Badge:** `⚡ Gewitter {zeitangabe}` in `#a8104a` mit light-red Hintergrund und Border
 
