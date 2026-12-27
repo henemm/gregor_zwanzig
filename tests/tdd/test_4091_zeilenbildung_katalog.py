@@ -154,6 +154,16 @@ def test_ac3_nacht_wert_regelfall():
                       [PrecipType.SNOW, PrecipType.RAIN]) == PrecipType.RAIN
 
 
+@pytest.mark.parametrize("aggs", [("max", "min"), ("avg", "min")])
+def test_ac3_mehrere_aggregationen_mit_min_liefern_das_minimum(aggs):
+    """Regelfall-Zweig "mehrere Aggregationen inkl. min -> min" auch dann, wenn
+    ``min`` NICHT an erster Stelle steht (im Katalog steht es heute immer vorn)."""
+    from output.metric_format import nacht_wert
+
+    definition = dataclasses.replace(get_metric("gust"), default_aggregations=aggs)
+    assert nacht_wert(definition, [30.0, 10.0, 50.0]) == 10.0
+
+
 def test_ac3_regel_wirkt_aus_dem_feld_nicht_aus_der_kennung():
     """Eine Groesse mit ``max`` im Katalog liefert mit ``nacht_aggregation="letzter"``
     den letzten Wert; mit ``"stufe_max"`` die hoechste Stufe."""
