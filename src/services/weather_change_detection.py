@@ -121,6 +121,18 @@ _ALERTABLE_METRIC_VALUES: frozenset[str] = frozenset({
     "thunder_level",
 })
 
+# Issue #4021: Einheit und Schweregrad der Standard-Regel je alarmfaehiger Groesse
+# (Schwelle: metric_catalog.default_change_threshold). Go liest das Ergebnis als
+# `DefaultDeltaThreshold`, erzeugt von `scripts/generate_go_metrik_wissen.py`.
+_ALERTABLE_METRIC_EINHEIT_SCHWEREGRAD: dict[str, tuple[str, AlertSeverity]] = {
+    "wind_gust": ("km/h", AlertSeverity.WARNING),
+    "precipitation_sum": ("mm", AlertSeverity.WARNING),
+    "temperature_min": ("°C", AlertSeverity.WARNING),
+    "temperature_max": ("°C", AlertSeverity.INFO),
+    "snow_line": ("m", AlertSeverity.INFO),
+    "thunder_level": ("", AlertSeverity.WARNING),
+}
+
 
 def catalog_id_to_alert_metrics() -> dict[str, set[str]]:
     """Vorwärts-Abbildung Katalog-ID → alarmfähige AlertMetric-Werte.

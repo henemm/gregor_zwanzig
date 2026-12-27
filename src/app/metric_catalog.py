@@ -1488,7 +1488,8 @@ TAGES_SUMME_GRUNDAUSWAHL: tuple[str, ...] = ("precipitation", "wind", "visibilit
 # Issue #1981: Alt-Schluessel (Summary-Vokabular) in ``metric_alert_levels``
 # -> Alarm-Name, ``None`` = verwerfen (#959 ``snow_line``; #4096, vormals
 # ``app.loader._ALT_ALERT_LEVEL_KEYS``).
-# Deckungsgleich mit Go (internal/store/trip.go `legacyAlertLevelKeys`).
+# Go liest dieselbe Tabelle als `legacyAlertLevelKeys`, erzeugt von
+# scripts/generate_go_metrik_wissen.py (#4021); nach Aenderung laufen lassen.
 ALARM_ALT_SCHLUESSEL: dict[str, Optional[str]] = {
     "temp_max_c": "temperature_max",
     "temp_min_c": "temperature_min",

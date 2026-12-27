@@ -376,22 +376,8 @@ func (s *Store) DeleteTrip(id string) error {
 	return err
 }
 
-// legacyAlertLevelKeys: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name,
-// "" = verwerfen. Deckungsgleich mit Python `_ALT_ALERT_LEVEL_KEYS` (Issue #1981).
-var legacyAlertLevelKeys = map[string]string{
-	"temp_max_c":        "temperature_max",
-	"temp_min_c":        "temperature_min",
-	"gust_max_kmh":      "wind_gust",
-	"precip_sum_mm":     "precipitation_sum",
-	"visibility_min_m":  "visibility",
-	"cape_max_jkg":      "cape",
-	"thunder_level_max": "thunder_level",
-	"wind_max_kmh":      "wind_change",
-	"snow_line":         "freezing_level", // Issue #959/#1000
-	"wind_chill_min_c":  "",
-}
-
-// normalizeMetricAlertLevels uebersetzt Alt-Schluessel in-place; ein vorhandener
+// normalizeMetricAlertLevels uebersetzt Alt-Schluessel (legacyAlertLevelKeys,
+// erzeugt aus der Python-Quelle, #4021) in-place; ein vorhandener
 // Neu-Schluessel gewinnt, andere Schluessel bleiben unveraendert (idempotent).
 func normalizeMetricAlertLevels(levels map[string]interface{}) {
 	for alt, neu := range legacyAlertLevelKeys {
