@@ -98,9 +98,8 @@ VERARBEITUNGS_FUNKTIONEN = frozenset({
     "_find_rain_pattern", "_format_wind", "_find_wind_peak", "_format_thunder",
     # src/output/renderers/narrow.py: Wort-/Schwellenfunktionen
     "_thunder_severity", "_day_window_thunder_severity", "_tg_day_footer", "_gelb",
-    # src/services/risk_engine.py: Bewertungsfunktionen
-    "_check_thunder", "_check_catalog_metric", "_check_confidence",
-    "_check_wind_exposition",
+    # src/services/risk_engine.py: Bewertungsfunktionen seit #4082 entfernt
+    # (metric_format.gewitter_risiko_stufe/risiko_stufe/exposition_risiko_stufe).
 })
 
 MESSWERT_MUSTER = re.compile(

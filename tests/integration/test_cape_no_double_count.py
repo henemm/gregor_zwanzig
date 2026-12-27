@@ -6,7 +6,8 @@ neuen Test, s. Spec).
 `RiskEngine` zaehlt CAPE heute ZWEIMAL: einmal ueber die Fusion
 (`thunder_level_max`, bereits in Scheibe 1 auf `ThunderLevel.LOW` gedeckelt)
 und einmal ueber eine eigene, unbelegte Katalogleiter (1000/2000 J/kg) in
-`_check_catalog_metric(agg, "cape", ...)`. `_deduplicate()` behaelt je
+der Katalog-Regel fuer "cape" (frueher `_check_catalog_metric`, seit #4082
+`metric_format.risiko_stufe`). `_deduplicate()` behaelt je
 `RiskType` die hoechste Stufe -- die ungedeckelte zweite Zaehlung gewinnt
 gegen die gedeckelte erste und unterlaeuft damit ADR-0048.
 
@@ -247,17 +248,18 @@ def test_cape_hoch_mit_leichter_fusion_erzeugt_genau_ein_low_risiko():
     When RiskEngine.assess_segment() aufgerufen wird / Then enthaelt das
     Ergebnis GENAU EIN Risk(THUNDERSTORM, ...) der Stufe LOW.
 
-    RED-Ursache (heute, gemessen): Regel 1 (`_check_thunder`) haengt
-    Risk(THUNDERSTORM, LOW) ein, Regel 2 (`_check_catalog_metric(agg,
-    "cape", ...)`) zaehlt CAPE=2500 zusaetzlich gegen die ungedeckelte Leiter
-    1000/2000 und haengt Risk(THUNDERSTORM, HIGH) ein.
+    RED-Ursache (damals, gemessen): Regel 1 (Gewitterstufe, seit #4082
+    `metric_format.gewitter_risiko_stufe`) haengt Risk(THUNDERSTORM, LOW)
+    ein, Regel 2 (Katalog-Regel fuer "cape") zaehlt CAPE=2500 zusaetzlich
+    gegen die ungedeckelte Leiter 1000/2000 und haengt Risk(THUNDERSTORM,
+    HIGH) ein.
     `_deduplicate()` behaelt je RiskType die hoechste Stufe -> heraus kommen
     ZWEI Eintraege vor der Deduplizierung, und nach der Deduplizierung
     gewinnt HIGH gegen den gedeckelten LOW-Befund -- die Deckelung aus
     ADR-0048 wird unterlaufen.
 
     Nutzt die echte Einstiegsfunktion assess_segment(), nicht
-    _check_thunder()/_check_catalog_metric() direkt.
+    die einzelnen Regeln direkt.
     """
     seg = _make_segment_weather(
         thunder_level_max=ThunderLevel.LOW, cape_max_jkg=2500.0
