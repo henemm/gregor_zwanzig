@@ -1,0 +1,59 @@
+{
+  "verified_commit": "bde7e1a412e4cb72dea109af275e99e458185b53",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging auf bde7e1a41: Trip-Briefing (mail-pruefen beide, de und en) Exit 0; Tages-Summe-Grundauswahl unveraendert (Niederschlag, Wind, Sicht, Gewitter)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Alt-Schluessel-Migration per Unit-Tests belegt (Alt-Schluessel verschoben/verworfen, Neu-Schluessel gewinnt); Staging-Mail beider Sprachen Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Abgeleitete Tag/Nacht-Groessen: Unit-Tests gruen, Trip- und Orte-Mail auf Staging de und en Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Ratsche gruen, Hoechststand 119 (main 128 minus 9), loader.py und models.py nicht mehr in der Ausnahmeliste; qa_gate Komplettlauf 34815 passed",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Mail-Pruefung de und en Exit 0; Telegram-Live 10 passed, 0 skipped, 0 failures; bestehende Tests ohne geaenderte Erwartungswerte",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T11:54:14.197194+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4096 AC-1 bis AC-5 auf Staging gemessen (Mail de/en, Telegram live)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4096 AC-1 bis AC-5 auf Staging gemessen (Mail de/en, Telegram live)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T11:54:14.197194+00:00"
+    }
+  }
+}
