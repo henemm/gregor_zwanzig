@@ -4844,7 +4844,7 @@ Alerts sind personalisierbare Benachrichtigungen bei Wetteränderungen auf einem
 type AlertRule struct {
     ID          string   `json:"id"`
     Kind        string   `json:"kind"`                   // "absolute" | "delta"
-    Metric      string   `json:"metric"`                 // wind_gust, precipitation_sum, … (AlertMetric-Konstanten, internal/model/trip.go:38-48)
+    Metric      string   `json:"metric"`                 // wind_gust, precipitation_sum, … (AlertMetric-Konstanten, seit #4021 erzeugt in `internal/model/alert_metric.generated.go`)
     Threshold   float64  `json:"threshold"`
     Unit        string   `json:"unit,omitempty"`
     Severity    string   `json:"severity"`               // "info", "warning", "critical" (Label nur; nicht mehr für Versand-Entscheidung)
@@ -5243,6 +5243,8 @@ Summary-Vokabular enthalten (`temp_max_c`, `gust_max_kmh`, `cape_max_jkg`, `prec
 `visibility_min_m`, `thunder_level_max`, `wind_max_kmh`, `wind_chill_min_c`, `snow_line`).
 Diese werden beim Laden in Python (`src/app/loader.py`) und Go (`internal/store/trip.go`,
 `internal/store/compare_preset.go`) auf Alarm-Namen übersetzt (`temperature_max`, `wind_gust` …);
+die Go-Schlüsselliste kommt seit #4021 aus der erzeugten Datei `internal/store/legacy_alert_level_keys.generated.go`
+(Quelle `metric_catalog.ALARM_ALT_SCHLUESSEL`);
 `wind_chill_min_c` wird verworfen. Ein existierender Neu-Schlüssel gewinnt bei Doppelbelegung.
 Fremde Schlüssel bleiben unverändert. Der Normalisierer ist idempotent. Die
 normalisierten Stufen sind nur noch gespeichert und wirken auf keinen Alarm (#3960).
