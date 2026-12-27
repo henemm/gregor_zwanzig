@@ -1,0 +1,45 @@
+{
+  "verified_commit": "457c902e1cac5af019d28bd4ce480cc5dd6cc7af",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Staging 457c902e1: mail-pruefen beide de: trip GZM 271233-07ce7f9a briefing_mail_validator Exit 0, compare Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Staging 457c902e1: mail-pruefen beide en: trip GZM 271233-c9e3f117 Exit 0, compare Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Staging 457c902e1: telegram-live passed=10 failures=0, Nachweis e2e_telegram_live/457c902e1cac.json",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T12:48:07.629802+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip- und Vergleichsmail de/en Validator Exit 0, Telegram live 10/10 auf Staging 457c902e1 (#4091)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip- und Vergleichsmail de/en Validator Exit 0, Telegram live 10/10 auf Staging 457c902e1 (#4091)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T12:48:07.629802+00:00"
+    }
+  }
+}
