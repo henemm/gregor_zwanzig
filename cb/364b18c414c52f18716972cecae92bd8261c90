@@ -1,0 +1,52 @@
+{
+  "verified_commit": "cb364b18c414c52f18716972cecae92bd8261c90",
+  "findings": [
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "mail:trip-briefing",
+      "evidence": "Trip-Briefing echt ueber Staging zugestellt, briefing_mail_validator Exit 0 (inkl. Kompass-Kuerzel-Pruefung der Wind-Zelle), DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "mail:compare",
+      "evidence": "Orte-Mail echt ueber Staging zugestellt, email_spec_validator Exit 0, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1..AC-4",
+      "status": "PASS",
+      "url": "tests",
+      "evidence": "Kern-Tests gruen (34558 passed), Adversary VERIFIED",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Telegram",
+      "status": "PASS",
+      "url": "telegram-live",
+      "evidence": "Telegram-Live auf Staging cb364b18c: 10 passed, 0 skipped",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T05:29:04.982152+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-5: Trip- und Orte-Mail DE/EN echt zugestellt, Validatoren gruen; Telegram-Live 10/10",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-5: Trip- und Orte-Mail DE/EN echt zugestellt, Validatoren gruen; Telegram-Live 10/10",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T05:29:04.982152+00:00"
+    }
+  }
+}
