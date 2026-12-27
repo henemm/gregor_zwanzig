@@ -1,0 +1,45 @@
+{
+  "verified_commit": "edda71a964550d5aee69028b564309c28bddc48c",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide de",
+      "evidence": "Trip- und Orts-Vergleich-Mail DE zugestellt, Validator Exit 0 auf Staging-Stand edda71a96",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide en",
+      "evidence": "Trip- und Orts-Vergleich-Mail EN zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "staging mail-pruefen deviation de/en",
+      "evidence": "Abweichungs-Alarm Trip und Vergleich DE+EN, deviation_alert_mail_validator Exit 0 (Schwellen aus dem Katalog)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T01:44:20.175704+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Refactor Schwellen in Katalog (#4043): Trip-/Vergleichs-Mail und Abweichungs-Alarm DE+EN auf Staging edda71a96 Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Refactor Schwellen in Katalog (#4043): Trip-/Vergleichs-Mail und Abweichungs-Alarm DE+EN auf Staging edda71a96 Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T01:44:20.175704+00:00"
+    }
+  }
+}
