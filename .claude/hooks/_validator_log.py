@@ -45,6 +45,17 @@ from datetime import datetime
 from pathlib import Path
 
 
+def log_dir_override() -> "Path | None":
+    """Umleitung des Log-Ordners (#3914): ``GZ_WORKFLOW_LOG_DIR`` hat Vorrang.
+
+    Testlaeufe setzen sie (tests/conftest.py) auf ein temporaeres Verzeichnis,
+    damit kein Test Nachweise unter der ID des aktiven Workflows ins geteilte
+    ``_log`` schreibt, das ``renderer_mail_gate`` liest. Im Betrieb ungesetzt.
+    """
+    wert = os.environ.get("GZ_WORKFLOW_LOG_DIR", "").strip()
+    return Path(wert) if wert else None
+
+
 def place_exclusively(tmp_path, log_dir, workflow_id: str, kind: str,
                       timestamp: "str | None" = None) -> Path:
     """Legt die fertig geschriebene Temp-Datei ab, ohne je eine bestehende

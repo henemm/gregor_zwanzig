@@ -763,7 +763,7 @@ def _write_validation_log(success: bool, errors: list, warnings: list | None = N
             shared = _e2e_paths.shared_repo_dir(cwd=hooks_dir)
         except Exception:
             shared = None
-        log_dir = (shared or hooks_dir.parent.parent) / ".claude" / "workflows" / "_log"
+        log_dir = _validator_log.log_dir_override() or ((shared or hooks_dir.parent.parent) / ".claude" / "workflows" / "_log")
         log_dir.mkdir(parents=True, exist_ok=True)
         workflow_id = os.environ.get("OPENSPEC_ACTIVE_WORKFLOW", "unknown")
         q = lambda s: "'" + str(s).replace("'", "''") + "'"  # noqa: E731

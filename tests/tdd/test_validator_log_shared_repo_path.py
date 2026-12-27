@@ -33,6 +33,14 @@ from pathlib import Path
 
 import pytest
 
+
+@pytest.fixture(autouse=True)
+def _standard_log_pfad(monkeypatch):
+    """#3914: hier wird die Betriebs-Aufloesung geprueft (Hook-Kopien in
+    tmp_path) -- die Testlauf-Umleitung aus tests/conftest.py ist aus."""
+    monkeypatch.delenv("GZ_WORKFLOW_LOG_DIR", raising=False)
+
+
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _HOOKS_SRC = _REPO_ROOT / ".claude" / "hooks"
 
