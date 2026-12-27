@@ -2,7 +2,7 @@
 entity_id: go_ausnahmeliste_null_4021
 type: fast
 created: 2026-12-27
-status: draft
+status: implemented
 supersedes: []
 ---
 
