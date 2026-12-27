@@ -1,0 +1,31 @@
+{
+  "verified_commit": "fe0ec0b7298ae2d43f20204a3a21210091d9f30e",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail",
+      "evidence": "Trip- und Compare-Mail auf Staging (Commit fe0ec0b72) DE und EN zugestellt, Validatoren Exit 0; Windzelle-Richtung aus in_spalte_von abgeleitet",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T22:15:16.494285+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Trip+Compare-Mail DE/EN auf Staging fe0ec0b72, Validatoren Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Trip+Compare-Mail DE/EN auf Staging fe0ec0b72, Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T22:15:16.494285+00:00"
+    }
+  }
+}
