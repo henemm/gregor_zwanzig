@@ -269,3 +269,67 @@ def test_ac6_sechs_dateien_ohne_kennungsfund():
     funde = [str(f) for f in scanne_python(SECHS_DATEIEN)
              if f.art in (ID_SAMMLUNG, ID_VERZWEIGUNG)]
     assert funde == []
+
+
+# --------------------------------------------------- Wirkungstests (Adversary)
+
+def _vortag_vergleich(*, temp_max: float, wind_chill_min: float, wind_max: float):
+    """Ein Segment mit Deltas heute - gestern (echte Dataclasses, kein Mock)."""
+    from services.day_comparison import (
+        DayComparison, DayComparisonEntry, _missing_delta, _scalar_delta,
+    )
+
+    return DayComparison([DayComparisonEntry(
+        segment_id=1,
+        temp_min=_missing_delta(), temp_max=_scalar_delta(temp_max),
+        wind_max=_scalar_delta(wind_max, lower_is_better=True),
+        gust_max=_missing_delta(), precip_sum=_missing_delta(), thunder=_missing_delta(),
+        wind_chill_min=_scalar_delta(wind_chill_min),
+    )])
+
+
+@pytest.mark.parametrize("lang,erwartet", [
+    ("de", "Vergleich zum Vortag: heute windiger und gefühlt kälter als gestern"),
+    ("en", "Compared with yesterday: today windier and colder (feels-like) than yesterday"),
+])
+def test_ac2_gefuehlte_temperatur_verdraengt_temperatur_im_vortagssatz(lang, erwartet):
+    """AC-2 (Adversary F001): Temperatur (+6 °C, Schwelle 3) UND gefuehlte
+    Temperatur (-5 °C, Schwelle 3) liegen ueber der Schwelle -- im Satz steht
+    nur die gefuehlte Temperatur, das Temperatur-Wort fehlt. Wind (+15 km/h)
+    zeigt, dass nur die verdraengte Metrik wegfaellt. Ohne Verdraengung stuende
+    ``wärmer``/``warmer`` (|6| > |5|) vor dem gefuehlten Wort."""
+    from services.day_comparison import summarize_day_comparison
+
+    vergleich = _vortag_vergleich(temp_max=6.0, wind_chill_min=-5.0, wind_max=15.0)
+    satz = summarize_day_comparison(
+        vergleich, selected_metrics=["temperature", "wind_chill", "wind"], lang=lang)
+    assert satz == erwartet
+
+
+def test_ac2_temperatur_bleibt_ohne_gefuehlte_temperatur():
+    """Gegenstueck: ohne gewaehlte gefuehlte Temperatur bleibt das Temperatur-Wort."""
+    from services.day_comparison import summarize_day_comparison
+
+    vergleich = _vortag_vergleich(temp_max=6.0, wind_chill_min=-5.0, wind_max=15.0)
+    satz = summarize_day_comparison(
+        vergleich, selected_metrics=["temperature", "wind"], lang="de")
+    assert satz == "Vergleich zum Vortag: heute windiger und wärmer als gestern"
+
+
+def test_ac4_schnappschuss_stundenfelder_werden_wieder_enums():
+    """AC-4 (Adversary F002): beim Laden eines Schnappschusses werden
+    Gewitterstufe und Niederschlagsart aus dem gespeicherten Text wieder
+    Enum-Instanzen; andere Felder bleiben unveraendert."""
+    from services.weather_snapshot import _deserialize_timeseries
+
+    reihe = _deserialize_timeseries({"hourly": [{
+        "ts": "2026-07-01T12:00:00+00:00", "t2m_c": 12.5,
+        "thunder_level": "HIGH", "precip_type": "SNOW",
+    }]}, "openmeteo")
+
+    punkt = reihe.data[0]
+    assert type(punkt.thunder_level) is ThunderLevel
+    assert punkt.thunder_level is ThunderLevel.HIGH
+    assert type(punkt.precip_type) is PrecipType
+    assert punkt.precip_type is PrecipType.SNOW
+    assert punkt.t2m_c == 12.5
