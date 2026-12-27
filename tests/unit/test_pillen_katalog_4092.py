@@ -11,7 +11,6 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-import pytest
 
 #: (Rang = bisherige Listenposition, Klasse, Aggregation, Form)
 SOLL = {
