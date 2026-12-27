@@ -37,15 +37,6 @@
     "frontend/src/routes/account/+page.server.ts": {
       "FRONTEND_LISTE": 7
     },
-    "src/output/renderers/alert/hours.py": {
-      "ID_VERZWEIGUNG": 3
-    },
-    "src/output/renderers/alert/project.py": {
-      "ID_VERZWEIGUNG": 1
-    },
-    "src/output/renderers/alert/render.py": {
-      "ID_SAMMLUNG": 1
-    },
     "src/output/renderers/compare_hourly_metric_ids.py": {
       "ID_SAMMLUNG": 2
     },
@@ -62,11 +53,7 @@
     },
     "src/output/renderers/email/thunder_branch.py": {
       "ID_VERZWEIGUNG": 1
-    },
-    "src/output/renderers/narrow.py": {
-      "ID_SAMMLUNG": 1,
-      "ID_VERZWEIGUNG": 7
     }
   },
-  "hoechststand": 58
+  "hoechststand": 45
 }
