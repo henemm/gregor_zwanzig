@@ -1,23 +1,13 @@
-........................................................................ [  5%]
 ........................................................................ [ 10%]
-........................................................................ [ 15%]
-........................................................................ [ 20%]
-........................................................................ [ 25%]
-........................................................................ [ 31%]
-........................................................................ [ 36%]
-........................................................................ [ 41%]
-........................................................................ [ 46%]
-........................................................................ [ 51%]
-........................................................................ [ 56%]
-........................................................................ [ 62%]
-........................................................................ [ 67%]
-........................................................................ [ 72%]
-........................................................................ [ 77%]
-........................................................................ [ 82%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 76%]
 ........................................................................ [ 87%]
-........................................................................ [ 93%]
 ........................................................................ [ 98%]
-........................                                                 [100%]
+............                                                             [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
   /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4018-s6d4a/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
@@ -30,12 +20,12 @@ tests/conftest.py:130
   /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4018-s6d4a/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient
 
-tests/tdd/test_befehle_telegram_e2e.py::test_matrix_zelle_telegram_text[beide_kinds-L4]
-tests/tdd/test_befehle_telegram_e2e.py::test_ac8_jeder_knopf_antwortet_in_po_lage_l4_l5[act_pause-L4]
-tests/tdd/test_befehle_telegram_e2e.py::test_ac29_vergleichshilfe_ohne_dauer_und_pause_mit_dauer_ist_unbefristet
-  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4018-s6d4a/src/services/scheduler_dispatch_service.py:675: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
-    now_iso = _datetime.utcnow().isoformat() + "Z"
+tests/test_selection_conservation_rendered.py::test_ac9_kurzform_telegram_traegt_den_sms_text_mit_zaehler
+tests/test_selection_conservation_rendered.py::test_ac13_premium_sms_bekommt_denselben_text_wie_sms_inklusive_zaehler
+tests/test_selection_conservation_rendered.py::test_ac18_vorschau_und_versand_tragen_denselben_zaehler
+tests/test_selection_conservation_rendered.py::test_ac18_wirkort_mail_und_telegram_versand_gleich_vorschau
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4018-s6d4a/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-1392 passed, 5 warnings in 12.65s
 exit=0
