@@ -1,0 +1,143 @@
+FFFFFFFFFFFFFFFFF....................................................... [ 36%]
+........................................................................ [ 72%]
+..............FFFF........FF...............F.FF.......                   [100%]
+=================================== FAILURES ===================================
+E   AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+      src/output/renderers/narrow.py:545 [ID_VERZWEIGUNG] if metric_id == "temperature":
+      src/output/renderers/narrow.py:547 [ID_VERZWEIGUNG] elif metric_id == "wind_chill":
+      src/output/renderers/narrow.py:581 [ID_SAMMLUNG] if metric_id in ("temperature", "wind_chill") and report_type == "evening":
+      src/output/renderers/narrow.py:582 [ID_VERZWEIGUNG] _night_val = (night_min_c if metric_id == "temperature"
+      src/output/renderers/narrow.py:612 [ID_VERZWEIGUNG] if metric_id == "thunder":
+      src/output/renderers/narrow.py:1276 [ID_VERZWEIGUNG] wert = k["night_min"] if mid == "temperature_night" else k["night_felt"]
+      src/output/renderers/narrow.py:1304 [ID_VERZWEIGUNG] if (mid == "wind_direction" and should_merge_wind_dir(dc)) or mid in VISIBILITY_GATE_IDS:
+      src/output/renderers/narrow.py:1322 [ID_VERZWEIGUNG] if mid == "thunder":
+    assert not ['src/output/renderers/narrow.py:545 [ID_VERZWEIGUNG] if metric_id == "temperature":', 'src/output/renderers/narrow.py...nderers/narrow.py:1276 [ID_VERZWEIGUNG] wert = k["night_min"] if mid == "temperature_night" else k["night_felt"]', ...]
+tests/tdd/test_schmalform_alarm_katalog_4094.py:54: AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+E   AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+      src/output/renderers/alert/hours.py:39 [ID_VERZWEIGUNG] if metric_id == "thunder":
+      src/output/renderers/alert/hours.py:48 [ID_VERZWEIGUNG] if metric_id == "thunder":
+      src/output/renderers/alert/hours.py:176 [ID_VERZWEIGUNG] if col == "thunder":
+    assert not ['src/output/renderers/alert/hours.py:39 [ID_VERZWEIGUNG] if metric_id == "thunder":', 'src/output/renderers/alert/hou...ZWEIGUNG] if metric_id == "thunder":', 'src/output/renderers/alert/hours.py:176 [ID_VERZWEIGUNG] if col == "thunder":']
+tests/tdd/test_schmalform_alarm_katalog_4094.py:54: AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+E   AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+      src/output/renderers/alert/project.py:310 [ID_VERZWEIGUNG] if metric_id != "thunder":
+    assert not ['src/output/renderers/alert/project.py:310 [ID_VERZWEIGUNG] if metric_id != "thunder":']
+tests/tdd/test_schmalform_alarm_katalog_4094.py:54: AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+E   AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+      src/output/renderers/alert/render.py:231 [ID_SAMMLUNG] _AMPEL_SEITEN_LABEL = {
+    assert not ['src/output/renderers/alert/render.py:231 [ID_SAMMLUNG] _AMPEL_SEITEN_LABEL = {']
+tests/tdd/test_schmalform_alarm_katalog_4094.py:54: AssertionError: Kennungs-Wissen ausserhalb des Katalogs:
+E   AssertionError: assert not True
+     +  where True = hasattr(<module 'output.renderers.alert.render' from 'src/output/renderers/alert/render.py'>, '_AMPEL_SEITEN_LABEL')
+tests/tdd/test_schmalform_alarm_katalog_4094.py:61: AssertionError: assert not True
+E   AttributeError: 'MetricDefinition' object has no attribute 'tiefst_quelle'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:69: AttributeError: 'MetricDefinition' object has no attribute 'tiefst_quelle'
+E   AttributeError: 'MetricDefinition' object has no attribute 'stufenwert'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:69: AttributeError: 'MetricDefinition' object has no attribute 'stufenwert'
+E   AttributeError: 'MetricDefinition' object has no attribute 'hagel_aussage'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:69: AttributeError: 'MetricDefinition' object has no attribute 'hagel_aussage'
+E   AttributeError: 'MetricDefinition' object has no attribute 'ampel_seite_label'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:69: AttributeError: 'MetricDefinition' object has no attribute 'ampel_seite_label'
+E   AttributeError: 'MetricDefinition' object has no attribute 'ampel_seite_label'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:97: AttributeError: 'MetricDefinition' object has no attribute 'ampel_seite_label'
+E   AttributeError: module 'output.metric_format' has no attribute 'tiefst_quelle'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:111: AttributeError: module 'output.metric_format' has no attribute 'tiefst_quelle'
+E   AttributeError: module 'output.metric_format' has no attribute 'ist_stufenwert'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:123: AttributeError: module 'output.metric_format' has no attribute 'ist_stufenwert'
+E   AttributeError: module 'output.metric_format' has no attribute 'ampel_seite_label'
+tests/tdd/test_schmalform_alarm_katalog_4094.py:134: AttributeError: module 'output.metric_format' has no attribute 'ampel_seite_label'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'tiefst_quelle'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'tiefst_quelle'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'stufenwert'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'stufenwert'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'hagel_aussage'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'hagel_aussage'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'ampel_seite_label'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'ampel_seite_label'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'ampel_seite_label'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'ampel_seite_label'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'stufenwert'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'stufenwert'
+E   TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'tiefst_quelle'
+~/.local/share/uv/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/dataclasses.py:1588: TypeError: MetricDefinition.__init__() got an unexpected keyword argument 'tiefst_quelle'
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+      (a) NEU: src/output/renderers/alert/hours.py [ID_VERZWEIGUNG] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          src/output/renderers/alert/hours.py:39 [ID_VERZWEIGUNG] if metric_id == "thunder":
+          src/output/renderers/alert/hours.py:48 [ID_VERZWEIGUNG] if metric_id == "thunder":
+          src/output/renderers/alert/hours.py:176 [ID_VERZWEIGUNG] if col == "thunder":
+      (a) NEU: src/output/renderers/alert/project.py [ID_VERZWEIGUNG] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          src/output/renderers/alert/project.py:310 [ID_VERZWEIGUNG] if metric_id != "thunder":
+      (a) NEU: src/output/renderers/alert/render.py [ID_SAMMLUNG] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          src/output/renderers/alert/render.py:231 [ID_SAMMLUNG] _AMPEL_SEITEN_LABEL = {
+      (a) NEU: src/output/renderers/narrow.py [ID_SAMMLUNG] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          src/output/renderers/narrow.py:581 [ID_SAMMLUNG] if metric_id in ("temperature", "wind_chill") and report_type == "evening":
+      (a) NEU: src/output/renderers/narrow.py [ID_VERZWEIGUNG] hat 7 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+          src/output/renderers/narrow.py:545 [ID_VERZWEIGUNG] if metric_id == "temperature":
+          src/output/renderers/narrow.py:547 [ID_VERZWEIGUNG] elif metric_id == "wind_chill":
+          src/output/renderers/narrow.py:582 [ID_VERZWEIGUNG] _night_val = (night_min_c if metric_id == "temperature"
+          src/output/renderers/narrow.py:612 [ID_VERZWEIGUNG] if metric_id == "thunder":
+          src/output/renderers/narrow.py:1276 [ID_VERZWEIGUNG] wert = k["night_min"] if mid == "temperature_night" else k["night_felt"]
+          src/output/renderers/narrow.py:1304 [ID_VERZWEIGUNG] if (mid == "wind_direction" and should_merge_wind_dir(dc)) or mid in VISIBILITY_GATE_IDS:
+          src/output/renderers/narrow.py:1322 [ID_VERZWEIGUNG] if mid == "thunder":
+    assert not ['(a) NEU: src/output/renderers/alert/hours.py [ID_VERZWEIGUNG] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den ...ir(dc)) or mid in VISIBILITY_GATE_IDS:\n    src/output/renderers/narrow.py:1322 [ID_VERZWEIGUNG] if mid == "thunder":']
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:77: AssertionError: Ratsche Ein Katalog (ADR-0127):
+E   AssertionError: assert (6 == 1)
+     +  where 6 = len(['(a) NEU: src/output/renderers/alert/hours.py [ID_VERZWEIGUNG] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den ...in metric_format (ADR-0127). Fundstellen:\n    src/output/renderers/neu_renderer.py:2 [SCHWELLE] return wind_kmh > 40'])
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:147: AssertionError: assert (6 == 1)
+E   assert 5 == 1
+     +  where 5 = len(['(a) NEU: src/output/renderers/alert/hours.py [ID_VERZWEIGUNG] hat 3 Funde, gelistet 0. Metrik-Wissen gehoert in den ...ir(dc)) or mid in VISIBILITY_GATE_IDS:\n    src/output/renderers/narrow.py:1322 [ID_VERZWEIGUNG] if mid == "thunder":'])
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:157: assert 5 == 1
+E   assert (5 == 1)
+     +  where 5 = len(['(a) NEU: src/output/renderers/alert/hours.py [ID_VERZWEIGUNG] hat 2 Funde, gelistet 0. Metrik-Wissen gehoert in den ...ir(dc)) or mid in VISIBILITY_GATE_IDS:\n    src/output/renderers/narrow.py:1322 [ID_VERZWEIGUNG] if mid == "thunder":'])
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:264: assert (5 == 1)
+E   assert (['(a) NEU: sr...nur gesenkt.'] == ['(a) NEU: sr...= "thunder":']
+      
+      Left contains 5 more items, first extra item: '(a) NEU: src/output/renderers/alert/project.py [ID_VERZWEIGUNG] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den...at (ADR-0127). Fundstellen:\n    src/output/renderers/alert/project.py:310 [ID_VERZWEIGUNG] if metric_id != "thunder":'
+      Use -v to get more diff)
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:284: assert (['(a) NEU: sr...nur gesenkt.'] == ['(a) NEU: sr...= "thunder":']
+E   AssertionError: assert ['(a)', '(a)'... '(a)', '(d)'] == ['(d)']
+      
+      At index 0 diff: '(a)' != '(d)'
+      Left contains 5 more items, first extra item: '(a)'
+      Use -v to get more diff
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:295: AssertionError: assert ['(a)', '(a)'... '(a)', '(d)'] == ['(d)']
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac1_keine_kennungs_sammlung_oder_verzweigung[src/output/renderers/narrow.py]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac1_keine_kennungs_sammlung_oder_verzweigung[src/output/renderers/alert/hours.py]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac1_keine_kennungs_sammlung_oder_verzweigung[src/output/renderers/alert/project.py]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac1_keine_kennungs_sammlung_oder_verzweigung[src/output/renderers/alert/render.py]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac1_ampel_seitenbeschriftung_nicht_mehr_im_renderer
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_tiefst_quelle_nur_temperatur_und_gefuehlt_samt_nachtwert
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_stufenwert_und_hagel_aussage_nur_gewitter[stufenwert]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_stufenwert_und_hagel_aussage_nur_gewitter[hagel_aussage]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_ampel_seite_label_mit_den_bisherigen_schluesseln
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_ampel_seite_label_schluessel_existieren_in_beiden_sprachen
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_tiefst_quelle_leser
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_ist_stufenwert_und_traegt_hagel_leser
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_ampel_seite_label_leser
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_leser_folgen_dem_katalogfeld[tiefst_quelle-gefuehlt-tiefst_quelle-gefuehlt]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_leser_folgen_dem_katalogfeld[stufenwert-True-ist_stufenwert-True]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_leser_folgen_dem_katalogfeld[hagel_aussage-True-traegt_hagel-True]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac2_leser_folgen_dem_katalogfeld[ampel_seite_label-alarm.ampel.label.precip-ampel_seite_label-alarm.ampel.label.precip]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac5_verfaelschtes_katalogfeld_faellt_im_gleichheitstest_auf[precipitation_ohne_seitenlabel]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac5_verfaelschtes_katalogfeld_faellt_im_gleichheitstest_auf[thunder_ohne_stufenwert]
+FAILED tests/tdd/test_schmalform_alarm_katalog_4094.py::test_ac5_verfaelschtes_katalogfeld_faellt_im_gleichheitstest_auf[wind_chill_tiefst_min]
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot

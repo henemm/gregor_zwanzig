@@ -160,6 +160,16 @@ class MetricDefinition:
     pille_klasse: Optional[int] = None
     pille_aggregation: Optional[tuple] = None
     pille_form: Optional[str] = None
+    # Issue #4094: Telegram-Schmalform und Alarm-Bausteine. tiefst_quelle:
+    # Tiefstwert-Quelle der Wanderextrema/Nachtzeile ("min" = Temperatur,
+    # "gefuehlt" = gefuehlte Temperatur, "" = keine); stufenwert: Stundenwert
+    # ist eine Stufe (Ordinale), keine Zahl; hagel_aussage: Alarm traegt das
+    # Hagel-Kennzeichen; ampel_seite_label: i18n-Schluessel der
+    # Seitenbeschriftung im Ampel-Alarm.
+    tiefst_quelle: str = ""
+    stufenwert: bool = False
+    hagel_aussage: bool = False
+    ampel_seite_label: str = ""
 
     @property
     def has_friendly_format(self) -> bool:
@@ -197,6 +207,7 @@ _METRICS: list[MetricDefinition] = [
     MetricDefinition(
         id="temperature", label_de="Temperatur", unit="°C",
         vortag_feld="temp_max", kanal_prioritaet=95,  # #4095
+        tiefst_quelle="min", ampel_seite_label="alarm.ampel.label.temp_max",  # #4094
         kuerzel_bedeutung_en={"T": "temp"}, kuerzel_bedeutung_de={"T": "Temperatur"},
         dp_field="t2m_c", category="temperature",
         default_aggregations=("min", "max", "avg"),
@@ -227,6 +238,7 @@ _METRICS: list[MetricDefinition] = [
     # The "temperature" entry (above) covers the warm direction (cmp="über").
     MetricDefinition(
         id="temperature_cold", label_de="Tiefsttemperatur-Alarm", unit="°C",
+        ampel_seite_label="alarm.ampel.label.temp_min",  # #4094
         dp_field="t2m_c", category="temperature",
         default_aggregations=("min",),
         compact_label="TN", col_key="temp_cold", col_label="TmpMin",
@@ -248,6 +260,7 @@ _METRICS: list[MetricDefinition] = [
     # noch Spalte), nur der Rueckweg Feld -> Groesse fuer den Alarm "Nacht".
     MetricDefinition(
         id="temperature_night", label_de="Tiefsttemperatur Nacht", unit="°C",
+        tiefst_quelle="min",  # #4094
         kuerzel_bedeutung_en={"N": "night"}, kuerzel_bedeutung_de={"N": "Nacht"},
         dp_field="t2m_c", category="temperature",
         default_aggregations=("min",),
@@ -319,6 +332,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="wind_chill", label_de="Gefühlte Temperatur", unit="°C",
+        tiefst_quelle="gefuehlt",  # #4094
         vortag_feld="wind_chill_min", vortag_salienz=3.0,  # #4095
         vortag_verdraengt=("temperature",), kanal_prioritaet=70, invers_min_ampel=True,
         kuerzel_bedeutung_en={"TF": "feels like"}, kuerzel_bedeutung_de={"TF": "gefühlt"},
@@ -358,6 +372,7 @@ _METRICS: list[MetricDefinition] = [
     # "wind_chill") entfaellt ERSATZLOS -- verdoppelte nachweislich "FK".
     MetricDefinition(
         id="wind_chill_night", label_de="Gefühlte Tiefsttemperatur Nacht",
+        tiefst_quelle="gefuehlt",  # #4094
         kuerzel_bedeutung_en={"FN": "N feels like"}, kuerzel_bedeutung_de={"FN": "N gefühlt"},
         unit="°C", dp_field="wind_chill_c", category="temperature",
         default_aggregations=("min",),
@@ -503,6 +518,7 @@ _METRICS: list[MetricDefinition] = [
     MetricDefinition(
         id="precipitation", label_de="Niederschlag", unit="mm",
         vortag_feld="precip_sum", drilldown_token="precip", kanal_prioritaet=78,  # #4095
+        ampel_seite_label="alarm.ampel.label.precip",  # #4094
         kuerzel_bedeutung_en={"R": "rain mm"}, kuerzel_bedeutung_de={"R": "Regen mm"},
         dp_field="precip_1h_mm", category="precipitation",
         default_aggregations=("sum",),
@@ -564,6 +580,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="thunder", label_de="Gewitter", unit="",
+        stufenwert=True, hagel_aussage=True,  # #4094
         # #4095: Vortag nur bei Stufenwechsel (Salienz 0,5); Drilldown holt Hagel mit.
         vortag_feld="thunder", vortag_salienz=0.5, drilldown_token="thunder",
         drilldown_zusatzfeld="hail_flag", aufzaehlung="ThunderLevel", kanal_prioritaet=60,

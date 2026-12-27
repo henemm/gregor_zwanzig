@@ -15,6 +15,7 @@ from app.metric_catalog import (
     ONSET_AGGREGATION, get_cmp, metric_and_aggregation_for_field,
     metric_id_for_field_direction,
 )
+from output.metric_format import traegt_hagel
 from utils.timezone import (
     _as_utc, day_offset, local_dt, local_fmt, resolve_location_tz,
 )
@@ -307,7 +308,7 @@ def _hail_flag_for(metric_id: str, entry) -> bool | None:
     Segment-Aggregat (`SegmentWeatherData.aggregated.hail_flag`, dieselbe
     Punktmenge wie `thunder_level_max`). Ein blanker `TripSegment`-Eintrag
     ohne Aggregat liefert `None` -> keine Hagelaussage."""
-    if metric_id != "thunder":
+    if not traegt_hagel(metric_id):
         return None
     return getattr(getattr(entry, "aggregated", None), "hail_flag", None)
 

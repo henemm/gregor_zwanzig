@@ -585,6 +585,30 @@ def in_windzelle(metric_id: object) -> bool:
     return bool(m is not None and m.windzelle_richtung)
 
 
+def tiefst_quelle(metric_id: object) -> str:
+    """Issue #4094: Tiefstwert-Quelle ("min" | "gefuehlt"); sonst ``""``."""
+    m = _katalog_eintrag(metric_id)
+    return m.tiefst_quelle if m is not None else ""
+
+
+def ist_stufenwert(metric_id: object) -> bool:
+    """Issue #4094: Stundenwert ist eine Stufe (Ordinale), keine Zahl."""
+    m = _katalog_eintrag(metric_id)
+    return bool(m is not None and m.stufenwert)
+
+
+def traegt_hagel(metric_id: object) -> bool:
+    """Issue #4094: Alarm dieser Metrik traegt das Hagel-Kennzeichen."""
+    m = _katalog_eintrag(metric_id)
+    return bool(m is not None and m.hagel_aussage)
+
+
+def ampel_seite_label(metric_id: object) -> str:
+    """Issue #4094: i18n-Schluessel der Ampel-Seitenbeschriftung; sonst ``""``."""
+    m = _katalog_eintrag(metric_id)
+    return m.ampel_seite_label if m is not None else ""
+
+
 def invers_min_ampel_metrik(symbol: object) -> Optional[str]:
     """SMS-Kuerzel eines Invers-Min-Tokens mit Ampel-Leser -> Kennung."""
     from app.metric_catalog import _METRICS

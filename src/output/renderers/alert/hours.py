@@ -13,7 +13,7 @@ import re
 from app.ampel import AMPEL_RELATIV
 from app.metric_catalog import get_metric
 from i18n import Lang
-from output.metric_format import ist_kein_wert
+from output.metric_format import ist_kein_wert, ist_stufenwert
 from output.renderers.email.design_tokens import tone_css
 from output.renderers.email.helpers import _AMPEL_CAPABLE_METRIC_IDS, ampel_level
 from utils.timezone import _as_utc, local_fmt
@@ -36,7 +36,7 @@ def _numeric(metric_id: str, raw) -> float | None:
     """Anzeige-/Rechenwert einer Stunde (Gewitter: Ordinale 0..3)."""
     if raw is None:
         return None
-    if metric_id == "thunder":
+    if ist_stufenwert(metric_id):
         from output.metric_format import thunder_ordinal
         return float(thunder_ordinal(raw))
     return None if ist_kein_wert(metric_id, raw) else raw  # ADR-0127: 0 = kein Wert
@@ -45,7 +45,7 @@ def _numeric(metric_id: str, raw) -> float | None:
 def _stage(metric_id: str, value, *, ampel: dict) -> int | None:
     """Stufe einer Stunde (Gewitter: Ordinale, sonst Ampelband-Index aus der
     durchgereichten Ampel, Issue #2792 S1c-1)."""
-    if metric_id == "thunder":
+    if ist_stufenwert(metric_id):
         return int(round(value))
     from output.renderers.email.helpers import _AMPEL_STAGE_ORDER
     level = ampel_level(metric_id, value, ampel=ampel)
@@ -173,7 +173,7 @@ def format_cell(
 
     col = get_metric(metric_id).col_key
     key = _CELL_KEY_ALIAS.get(col, col)
-    if col == "thunder":
+    if ist_stufenwert(metric_id):
         value = _THUNDER_JE_ORDINAL.get(int(round(value)))
     if html:
         zelle = fmt_val(
