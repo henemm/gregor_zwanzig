@@ -77,6 +77,11 @@ def wetterdienst(monkeypatch, tmp_path):
     Modell-Endpunkte."""
     server = []
     monkeypatch.delenv("GZ_TEST_FIXTURE_DIR", raising=False)
+    # #4090: Gewittersignale kommen aus einer eigenen Quelle (Meteo-France u. a.)
+    # und waeren bei offenem Netz echt abgefragt; ihre Ersatz-Herkunft traegt sich
+    # in ``fallback_metrics`` ein. Diese Datei prueft Niederschlagsart/Temperatur,
+    # nicht die Gewitterquelle: ohne Anreicherung bleibt der Lauf netzunabhaengig.
+    monkeypatch.setattr(om.OpenMeteoProvider, "_enrich_thunder", lambda self, *a, **k: None)
 
     def start(antwort: dict, je_pfad: dict | None = None) -> None:
         class _Handler(BaseHTTPRequestHandler):
