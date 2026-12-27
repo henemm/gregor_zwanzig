@@ -4,58 +4,35 @@
     {
       "ac": "AC-1",
       "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com/trips:AC-1",
-      "evidence": "rev=390b0f95c. trip-outlook-metric-selection (Trip-Hub, Metrik-Editor): DE 5/5 gruen; EN 4/5, der eine Fehlschlag ist ein deutsch fest verdrahteter Test-Text ('E-Mail und Telegram' erwartet, UI zeigt korrekt 'Email and Telegram'), keine Regression.",
+      "url": "staging mail trip+compare de",
+      "evidence": "mail-pruefen beide de: Exit 0, Trip-Briefing und Orts-Vergleich zugestellt, Validatoren bestanden; Risiko-Bewertung ueber metric_format unveraendert",
       "workflow": "unknown"
     },
     {
       "ac": "AC-2",
       "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com/trips/edit:AC-2",
-      "evidence": "vorlage-reihenfolge-3368 (Trip + Orts-Vergleich, Vorlage uebernehmen/zuruecksetzen) DE 4/4 und EN 4/4 gruen.",
-      "workflow": "unknown"
-    },
-    {
-      "ac": "AC-3",
-      "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com/account:AC-3",
-      "evidence": "dark-mode-alle-routen (alle Routen inkl. /account, /trips/<id>/edit, /compare/<id>/edit, Login) DE 38 passed/1 skipped, EN 38 passed/1 skipped (AC-14 Karte ist spec-seitig uebersprungen).",
+      "url": "staging mail trip+compare en",
+      "evidence": "mail-pruefen beide en: Exit 0, Validatoren bestanden",
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-27T17:37:07.390807+00:00",
+  "verified_at": "2026-12-27T17:50:49.683210+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Frontend-only Loeschung, Trip-Metrik-Editor, Vorlagen, Konto und Alle-Routen-Lauf in DE und EN ohne Regression",
-  "scope": "frontend-only",
+  "staging_verdict": "VERIFIED: Risiko-Bewertung ueber metric_format: Trip- und Orts-Mail de/en auf Staging zugestellt, Validatoren Exit 0",
+  "scope": "backend",
   "langs": [
     "de",
     "en"
   ],
-  "frontend_pages_checked": [
-    "/",
-    "/trips",
-    "/trips/new",
-    "/compare",
-    "/compare/new",
-    "/locations"
-  ],
   "verdicts": {
     "unknown": {
-      "verdict": "VERIFIED: Frontend-only Loeschung, Trip-Metrik-Editor, Vorlagen, Konto und Alle-Routen-Lauf in DE und EN ohne Regression",
-      "scope": "frontend-only",
+      "verdict": "VERIFIED: Risiko-Bewertung ueber metric_format: Trip- und Orts-Mail de/en auf Staging zugestellt, Validatoren Exit 0",
+      "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-27T17:37:07.390807+00:00",
-      "frontend_pages_checked": [
-        "/",
-        "/trips",
-        "/trips/new",
-        "/compare",
-        "/compare/new",
-        "/locations"
-      ]
+      "at": "2026-12-27T17:50:49.683210+00:00"
     }
   }
 }
