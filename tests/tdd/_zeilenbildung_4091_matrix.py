@@ -69,7 +69,9 @@ KONFIGURATIONEN: dict[str, tuple[tuple[str, object], ...]] = {
 
 _GEWITTER = (ThunderLevel.NONE, ThunderLevel.HIGH, ThunderLevel.MED, ThunderLevel.NONE,
              ThunderLevel.LOW, ThunderLevel.NONE)
-_ART = (PrecipType.RAIN, PrecipType.SNOW, PrecipType.MIXED, PrecipType.RAIN)
+# #4091 F001: Dreierfolge, damit 2h-Nachtbloecke "Maximum" (alphabetisch, str-Enum)
+# und "letzter Wert" unterscheiden (z. B. SNOW dann RAIN, RAIN dann MIXED).
+_ART = (PrecipType.SNOW, PrecipType.RAIN, PrecipType.MIXED)
 
 
 def _punkt(ts: datetime, i: int) -> ForecastDataPoint:
