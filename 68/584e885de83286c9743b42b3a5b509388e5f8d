@@ -1,0 +1,45 @@
+{
+  "verified_commit": "68584e885de83286c9743b42b3a5b509388e5f8d",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/api/forecast",
+      "evidence": "Staging 68584e885: /api/forecast 24 Stunden mit Werten; Test-Trip per PUT gespeichert, Alt-Schluessel gust_max_kmh als wind_gust gelesen, Delta-Regeln mit Standardschwellen, Trip geloescht",
+      "workflow": "go-ausnahmeliste-null-4021"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/trips",
+      "evidence": "Alt-Schluessel uebersetzt, fremder Schluessel erhalten",
+      "workflow": "go-ausnahmeliste-null-4021"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/forecast",
+      "evidence": "staging_mail_pruefen beide und deviation, DE und EN, je Exit 0",
+      "workflow": "go-ausnahmeliste-null-4021"
+    }
+  ],
+  "verified_at": "2026-12-27T14:33:43.370382+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging-Abnahme #4021 (Mails, Abweichungs-Alarm DE+EN, AC-6)",
+  "scope": "docs-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "go-ausnahmeliste-null-4021": {
+      "verdict": "VERIFIED: Staging-Abnahme #4021 (Mails, Abweichungs-Alarm DE+EN, AC-6)",
+      "scope": "docs-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T14:33:43.370382+00:00"
+    }
+  }
+}
