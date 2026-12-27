@@ -103,7 +103,6 @@ def test_bekannte_fundstellen_der_bestandsaufnahme_werden_erkannt(bestand):
         # #4021: Go haelt kein Metrik-Wissen mehr (OHNE_BESTAND).
         # #4046: Python haelt keine SCHWELLE mehr (OHNE_BESTAND).
         ("src/output/renderers/email/helpers.py", ID_SAMMLUNG),
-        ("src/output/renderers/email/helpers.py", ID_VERZWEIGUNG),
         # #2988 S4: die Stelle in ampelModell.ts (Spiegel windrichtungUngueltig) faellt weg.
         ("frontend/src/lib/components/ui/wicon/WIcon.svelte", "FRONTEND_VERZWEIGUNG"),
     }
