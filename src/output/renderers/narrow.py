@@ -56,9 +56,9 @@ from output.renderers.day_window import (
 )
 from app.thunder_scale import mit_luecke, thunder_label
 from output.metric_format import (
-    NO_VALUE, ausblick_wert, fmt_val, gewitter_stufenwort, max_thunder, mit_einheit,
-    tagesfenster_gewitter, tagesfenster_hagel, tagesfenster_luecke, tg_tagesfuss,
-    thunder_ordinal,
+    NO_VALUE, ausblick_wert, fmt_val, gewitter_stufenwort, in_windzelle, ist_stufenwert,
+    max_thunder, mit_einheit, tagesfenster_gewitter, tagesfenster_hagel, tagesfenster_luecke,
+    tg_tagesfuss, thunder_ordinal, tiefst_quelle,
 )
 from output.renderers.compare_outlook_metric_ids import outlook_columns
 from output.renderers.email.helpers import format_trend_tokens
@@ -541,11 +541,9 @@ def _overview_teile(
         return (label, wert, *_stufe_der_zahlen(
             metric_id, [tag] if tag is not None else [], ampel=ampel), wert)
 
-    hiking = None
-    if metric_id == "temperature":
-        hiking = hiking_temp_extrema
-    elif metric_id == "wind_chill":
-        hiking = hiking_felt_extrema
+    # #4094: Wanderextrema und Nachtwert nach der Tiefstwert-Quelle des Katalogs.
+    quelle = tiefst_quelle(metric_id)
+    hiking = {"min": hiking_temp_extrema, "gefuehlt": hiking_felt_extrema}.get(quelle)
 
     # #3926: Schneefallgrenze <= 0 heisst "kein Wert" und verdeckt keine echte Stunde.
     hits = [r for rows in seg_tables for r in rows if r.get(key) is not None
@@ -578,9 +576,8 @@ def _overview_teile(
             min_hour = lo_row.get("time", "")
         lo_is_night = False
         lo_zahl = lo_num
-        if metric_id in ("temperature", "wind_chill") and report_type == "evening":
-            _night_val = (night_min_c if metric_id == "temperature"
-                          else night_wind_chill_min_c)
+        if quelle and report_type == "evening":
+            _night_val = night_min_c if quelle == "min" else night_wind_chill_min_c
             if _night_val is not None:
                 lo = f"{_night_val:.1f}"
                 lo_is_night = True
@@ -609,7 +606,7 @@ def _overview_teile(
             value, blick = f"{lo}-{hi}{tag}", _spanne(lo, hi, tag)
     except (TypeError, ValueError):
         stufe = (None, _KEINE_SCHAERFE)
-        if metric_id == "thunder":
+        if ist_stufenwert(metric_id):
             if day_thunder_level is not None:
                 # #1498: identische Quelle UND identisches Wort wie die
                 # Fusszeile (``metric_format.tagesfenster_gewitter``, #4081)
@@ -1273,7 +1270,7 @@ def _nacht_wertzeile(mid: str, k: dict, enabled: set[str], report_type: str,
     """Issue #1484/#1660: eigene Zeile der Nacht-Untergrenze (``<tag>_night``)
     nur abends und nur ohne die zugehoerige Tagesgroesse ``<tag>`` (die traegt
     den Nachtwert selbst)."""
-    wert = k["night_min"] if mid == "temperature_night" else k["night_felt"]
+    wert = k["night_min"] if tiefst_quelle(mid) == "min" else k["night_felt"]
     if mid.removesuffix("_night") in enabled or report_type != "evening" or wert is None:
         return None
     return _wertzeile(mid, f"{wert:.1f}", *_stufe_der_zahlen(mid, [wert], ampel=ampel), lang)
@@ -1301,7 +1298,7 @@ def _blick_zeilen(segments: list[SegmentWeatherData], dc: UnifiedWeatherDisplayC
             continue
         # #2422 S6 (B5): zusammengefuehrte Windrichtung steckt in der Windzeile;
         # #1728: die vier Tagesrichtungen sind reine Sichtbarkeits-Gates.
-        if (mid == "wind_direction" and should_merge_wind_dir(dc)) or mid in VISIBILITY_GATE_IDS:
+        if (in_windzelle(mid) and should_merge_wind_dir(dc)) or mid in VISIBILITY_GATE_IDS:
             continue
         _label, _kurz, stufe, schaerfe, wert = _overview_teile(
             mid, tabellen, fkeys, report_type=report_type,
@@ -1319,7 +1316,7 @@ def _zelle_ab_gelb(mid: str, wert, *, ampel: dict) -> bool:
     """Erreicht eine Stundenzelle der Segment-Tabelle gelb oder schlechter?"""
     if wert is None:
         return False
-    if mid == "thunder":
+    if ist_stufenwert(mid):
         return _gewitter_stufe(wert, ampel=ampel)[0] is not None
     if not faerbt_an("telegram_stunde", mid):
         return False
