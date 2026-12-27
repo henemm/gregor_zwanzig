@@ -110,11 +110,13 @@ def test_ac4_struktureller_beleg_format_thunder_ruft_hail_helfer_auf():
     Funktion und verlangt einen Aufruf von `format_hail_note` ODER
     `hail_priority` -- eine bloss existierende Funktion ohne diesen Aufruf
     laesst den Test rot."""
-    from output.renderers.compact_summary import CompactSummaryFormatter
+    # Issue #4080: der Gewittersatz der Kurzfassung wohnt jetzt in
+    # ``metric_format.gewitter_satz`` (CompactSummaryFormatter ruft ihn).
+    from output.metric_format import gewitter_satz
 
-    source = inspect.getsource(CompactSummaryFormatter._format_thunder)
+    source = inspect.getsource(gewitter_satz)
     assert ("format_hail_note" in source) or ("hail_priority" in source), (
-        "compact_summary.py::_format_thunder() ruft weder 'format_hail_note' "
+        "metric_format.gewitter_satz() ruft weder 'format_hail_note' "
         "noch 'hail_priority' auf -- die S5a-Behauptung 'bereits abgedeckt' "
         "war ohne Code-Beleg falsch, AC-4 verlangt einen ECHTEN Aufruf. "
         f"Quelltext:\n{source}"
