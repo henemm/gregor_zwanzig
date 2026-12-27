@@ -19,16 +19,17 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { aufgeloestVon, live, pythonAufloesung } from './wetterTabDaten.ts';
+import { aufgeloestVon, fixtureRegeln, live, pythonAufloesung } from './wetterTabDaten.ts';
 import { aktiveMetriken, auswahlLesen, eigenschaftenAusKatalog, registerStandard, vorlagenAusTemplates } from '../ampelModell.ts';
 import { mitMetrik, standAusAbo, type AboSicht } from '../wetterZustand.ts';
 import { tripNutzlast } from '../wetterTabSpeicherung.ts';
-import { DERIVED_METRIC_RULES } from '../../../trip-detail/metricsEditor.ts';
 
 const vorlagen = () => vorlagenAusTemplates(live().templates);
 const EIG = eigenschaftenAusKatalog(live().metrics);
 const STANDARD = registerStandard(EIG);
 const sortiert = (a: string[]) => [...a].sort();
+/** #4020 B2: Kind→Elter-Paare aus der Fixture der echten `/api/metrics`-Antwort. */
+const REGELN = await fixtureRegeln();
 
 const TRIP_LEER: AboSicht = {
 	id: 'trip-f007',
@@ -59,7 +60,7 @@ describe('F007 (#3047 E1): Trip mit metrics: [] zeigt den Mail-Standard, keine l
 		// #3047 p5c (Tech-Lead-Entscheidung, Ausgabe unveraendert): samt der Kinder, die Python aus den
 		// Eltern der Vorlage ableitet (Mail-Nachweis: p5c_ableitung_hub_orte_ausgabe.test.ts).
 		const vorlage = aktiveMetriken(v.wandern);
-		const kinder = DERIVED_METRIC_RULES.filter((r) => vorlage.includes(r.parent) && !vorlage.includes(r.child)).map((r) => r.child);
+		const kinder = REGELN.filter((r) => vorlage.includes(r.parent) && !vorlage.includes(r.child)).map((r) => r.child);
 		assert.deepEqual(sortiert(s.auswahl), sortiert([...vorlage, ...kinder]));
 	});
 

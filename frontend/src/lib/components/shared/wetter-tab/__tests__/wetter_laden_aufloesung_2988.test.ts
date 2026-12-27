@@ -5,7 +5,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { AUFLOESUNG, KONTEXTE, aufgeloestVon, baue, echterPost, funktion, grundauswahlVon, json, modul, oeffne, pythonAufloesung, refVorlagen, referenzLaden, sollAmpel, type Json } from './laden2988.ts';
-import { live, liveVergleichsKatalog } from './wetterTabDaten.ts';
+import { fixtureRegeln, live, liveVergleichsKatalog } from './wetterTabDaten.ts';
 import { toCompareSelectionEntries } from '../../weather-metrics-tab/compareMetricSelection.ts';
 import type { Kontext } from '../ampelModell.ts';
 
@@ -333,7 +333,7 @@ describe('F004 (#2988): geladene Ampel ist vollständig, aboAmpelVon traegt sie'
 describe('F007 (#2988): mitEigenerVorlage waehlt nur Eingeschaltetes und Ausgebbares', () => {
 	async function uebernommen(context: Kontext, ampel: Json, alt: Json): Promise<string[]> {
 		const Z = await modul('wetterZustand.ts');
-		const leer = { vorlageId: 'allgemein', ampel: {}, auswahl: [], warnungenAn: true, radarAn: false, tagesfenster: { start: 4, end: 19 } };
+		const leer = { vorlageId: 'allgemein', ampel: {}, auswahl: [], warnungenAn: true, radarAn: false, tagesfenster: { start: 4, end: 19 }, regeln: await fixtureRegeln() };
 		return Z.mitEigenerVorlage(leer, ampel, refVorlagen(), context, alt).auswahl;
 	}
 	/** „allgemein“, alles aus, dann `enabled` wie angegeben. */
@@ -360,7 +360,7 @@ describe('F007 (#2988): mitEigenerVorlage waehlt nur Eingeschaltetes und Ausgebb
 		const Z = await modul('wetterZustand.ts');
 		const ampel = { ...gemischt(), template: 'gibt-es-nicht' };
 		const vorher = structuredClone(ampel);
-		const s = Z.mitEigenerVorlage({ auswahl: [] }, ampel, refVorlagen(), 'route');
+		const s = Z.mitEigenerVorlage({ auswahl: [], regeln: await fixtureRegeln() }, ampel, refVorlagen(), 'route');
 		assert.equal(s.ampel.template, 'allgemein');
 		s.ampel.metrics.gust.upper.yellow = -1;
 		s.ampel.thunder.mittel = 'x';

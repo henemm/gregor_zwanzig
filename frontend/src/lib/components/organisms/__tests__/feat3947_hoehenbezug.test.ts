@@ -305,7 +305,7 @@ describe('#3947: WetterTabInhalt reicht seinen Kontext an die Zeilen durch', () 
 	const auswahl = [...RELATIV, 'visibility'];
 	const katalogIds = liveVergleichsKatalog().metrics.map((k: any) => k.metric_id);
 	const daten = { eig: EIG, vorlagen, liste: [{ id: 'alpen-trekking', label: 'Alpen-Trekking', anzahl: 0, stichworte: [] }], eigene: [] };
-	const stand = { vorlageId: 'alpen-trekking', ampel, auswahl, warnungenAn: false, radarAn: false, tagesfenster: { start: 6, end: 20 } };
+	const stand = { vorlageId: 'alpen-trekking', ampel, auswahl, warnungenAn: false, radarAn: false, tagesfenster: { start: 6, end: 20 }, regeln: M.ableitungsRegeln(EIG) };
 	const START: [string, string][] = [
 		["$state<'laedt' | 'fehler' | 'bereit'>('laedt')", "$state<'laedt' | 'fehler' | 'bereit'>('bereit')"],
 		['let daten = $state<WetterDaten | null>(null);', `let daten = $state<WetterDaten | null>(${JSON.stringify(daten)});`],

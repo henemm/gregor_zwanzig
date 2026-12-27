@@ -10,16 +10,16 @@
 // `rehydrateActiveMetrics()` (Laden, compareEditorLoad.ts, ruft intern
 // `normalizeStoredActiveMetrics()` aus compareMetricSelection.ts),
 // `toStoredActiveMetrics()` (Speichern,
-// compareMetricSelection.ts). `deriveMissingChildMetrics()`/
-// `moveWithDerivedChildren()` (metricsEditor.ts) werden aus KEINEM dieser
-// Bausteine aufgerufen -- Spec Abschnitt 3.
+// compareMetricSelection.ts). Die Kind-Ableitung des Trip-Reiters
+// (`mitAbgeleiteten()` in ampelModell.ts, Regeln aus `/api/metrics`, #4020 B2)
+// wird aus KEINEM dieser Bausteine aufgerufen -- Spec Abschnitt 3.
 //
 // Fixture 1:1 aus src/output/renderers/compare_metric_catalog.py (Zeilen
 // 129-168): die wind_chill/temperature-Eintraege des Ortsvergleichs tragen
 // `metric_id: "wind_chill"`/`"temperature"` UND (fuer wind_chill)
 // `kuerzel_metric_id` in Form von ZWEI der sechs Trip-Kind-IDs
 // (`wind_chill_day_low`/`wind_chill_day_high`) -- eine realistische
-// Kollisionsgefahr, kein Strohmann: ein Aufruf von `deriveMissingChildMetrics()`
+// Kollisionsgefahr, kein Strohmann: ein Aufruf der Trip-Kind-Ableitung
 // gegen die gespeicherte Compare-Auswahl (Objekte mit `metric_id: "wind_chill"`)
 // wuerde die sechs Trip-Kind-IDs tatsaechlich erfinden, wenn er stattfaende.
 //

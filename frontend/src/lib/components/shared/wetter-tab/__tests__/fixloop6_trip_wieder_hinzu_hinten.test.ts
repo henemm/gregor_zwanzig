@@ -17,6 +17,10 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { tripSpeicherPayload } from '../ampelSchreiben.ts';
+import { fixtureRegeln } from './wetterTabDaten.ts';
+
+/** #4020 B2: Kind→Elter-Regeln aus der Fixture der echten `/api/metrics`-Antwort. */
+const REGELN = await fixtureRegeln();
 
 type Eintrag = { metric_id: string; enabled: boolean } & Record<string, unknown>;
 
@@ -25,6 +29,7 @@ function speichern(bestand: Eintrag[], auswahl: string[]): Eintrag[] {
 		vorlage: { template: 'wandern', metrics: {} },
 		aufgeloest: { template: 'wandern', metrics: {} },
 		auswahl,
+		regeln: REGELN,
 		displayConfig: { metrics: structuredClone(bestand) },
 		warnFelder: {},
 		warnungenAn: false,

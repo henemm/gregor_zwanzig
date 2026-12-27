@@ -111,10 +111,12 @@ def get_alert_metric_channel_keys():
 def get_metrics():
     from app.ampel import AMPEL_RELATIV
     from app.metric_catalog import (
-        aggregation_label, aggregation_label_de,
+        ABGELEITETE_GROESSEN, aggregation_label, aggregation_label_de,
         available_aggregations, get_all_metrics, reiter_wetter_eigenschaften,
     )
     metrics = get_all_metrics()
+    # #4020 B2: Kind->Elter-Paare der Ableitung je Kind-Eintrag (Position = Ableitungsfolge).
+    ableitung = {kind: (elter, rang) for rang, (kind, elter) in enumerate(ABGELEITETE_GROESSEN)}
     result = {}
     for m in metrics:
         cat = m.category
@@ -177,5 +179,9 @@ def get_metrics():
             # Issue #2794 S3a (AC-27): group, alertable, is_precursor,
             # allowed_sides, display_only fuer den Reiter Wetter; #2955: rang.
             **reiter_wetter_eigenschaften(m),
+            # Issue #4020 B2: Elter-ID und Position in ABGELEITETE_GROESSEN,
+            # `null` bei allen Metriken, die nicht abgeleitet werden.
+            "abgeleitet_von": ableitung.get(m.id, (None, None))[0],
+            "ableitung_rang": ableitung.get(m.id, (None, None))[1],
         })
     return result

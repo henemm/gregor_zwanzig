@@ -27,15 +27,16 @@
 
 import { test, describe, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { ampelModell, ampelSchreiben, amtlicheWarnungen, live, ohneOffene, pythonAufloesung, vergleichsKatalogFetch, type Json } from './wetterTabDaten.ts';
+import { ampelModell, ampelSchreiben, amtlicheWarnungen, fixtureRegeln, live, ohneOffene, pythonAufloesung, vergleichsKatalogFetch, type Json } from './wetterTabDaten.ts';
 import { getCompareDefaultOrder, loadCompareMetricCatalog } from '../compareMetricCatalogLoader.ts';
 
-async function umgebung(): Promise<{ m: Json; s: Json; w: Json; vorlagen: Json; eig: Json }> {
+async function umgebung(): Promise<{ m: Json; s: Json; w: Json; vorlagen: Json; eig: Json; regeln: Json }> {
 	const m = await ampelModell();
 	const s = await ampelSchreiben();
 	const w = await amtlicheWarnungen();
 	const daten = live();
-	return { m, s, w, vorlagen: m.vorlagenAusTemplates(daten.templates), eig: m.eigenschaftenAusKatalog(daten.metrics) };
+	// #4020 B2: Kind→Elter-Regeln aus der Fixture der echten `/api/metrics`-Antwort.
+	return { m, s, w, vorlagen: m.vorlagenAusTemplates(daten.templates), eig: m.eigenschaftenAusKatalog(daten.metrics), regeln: await fixtureRegeln() };
 }
 
 const enabledIds = (ampel: Json): string[] =>
@@ -159,11 +160,12 @@ async function tripFall(auswahlAenderung: (a: string[]) => string[], warnungenAn
 	const u = await umgebung();
 	const v = u.vorlagen.wandern;
 	const aufgeloest = aufl('wandern', TRIP_DC.ampel);
-	const auswahl = auswahlAenderung(u.m.auswahlLesen('route', TRIP_DC, aufgeloest));
+	const auswahl = auswahlAenderung(u.m.auswahlLesen('route', TRIP_DC, aufgeloest, {}, { eig: u.eig }));
 	const eingabe = {
 		vorlage: v,
 		aufgeloest,
 		auswahl,
+		regeln: u.regeln,
 		displayConfig: structuredClone(TRIP_DC),
 		reportConfig: structuredClone(TRIP_RC),
 		warnFelder: { official_alerts_enabled: true, official_warnings: { enabled: false, sources: ['dwd'] } },
@@ -349,6 +351,7 @@ describe('AC-11/AC-12: Vorlagenwechsel ersetzt Auswahl, Grenzen, Alarmstufen —
 			vorlage: u.vorlagen.wandern,
 			aufgeloest: neu.ampel,
 			auswahl: neu.auswahl,
+			regeln: u.regeln,
 			displayConfig: vorher,
 			reportConfig: structuredClone(TRIP_RC),
 			warnFelder: {},

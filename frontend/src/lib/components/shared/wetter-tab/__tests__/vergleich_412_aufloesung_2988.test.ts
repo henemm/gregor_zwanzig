@@ -12,6 +12,7 @@ import { createPutQueue } from '../../../compare/compareHubPersistenz.ts';
 import { createController as baueController } from '../../__tests__/versandVergleichPruefstand.ts';
 import { createGoMergeServer, vollerVergleich, type GoMergeServer } from '../../__tests__/goMergeServerPruefstand.ts';
 import { AUFLOESUNG, aufgeloestVon, echterPost, funktion, json, modul, oeffne, refVorlagen, tick, tor, type Json } from './laden2988.ts';
+import { fixtureRegeln } from './wetterTabDaten.ts';
 
 const ID = 'cp-2988-412';
 const PFAD = `/api/compare/presets/${ID}`;
@@ -823,9 +824,10 @@ describe('AC-12 (#2988): der Trip bleibt unberührt', () => {
 	test('trip_speicherer_fragt_keine_aufloesung', async () => {
 		const tripNutzlast = await funktion('wetterTabSpeicherung.ts', 'tripNutzlast');
 		const a = aufgeloestVon({ display_config: { ampel: { template: 'wandern' } } });
+		const regeln = await fixtureRegeln();
 		const n = tripNutzlast({
 			client: api,
-			stand: () => ({ vorlageId: 'wandern', ampel: a.ampel, auswahl: ['gust'], warnungenAn: true, radarAn: true, tagesfenster: { start: 4, end: 19 } }),
+			stand: () => ({ vorlageId: 'wandern', ampel: a.ampel, auswahl: ['gust'], warnungenAn: true, radarAn: true, tagesfenster: { start: 4, end: 19 }, regeln }),
 			vorlagen: () => refVorlagen(),
 			abo: () => ({ id: 't', display_config: {} })
 		});

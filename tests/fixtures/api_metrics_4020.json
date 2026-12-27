@@ -51,7 +51,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 0
+        "rang": 0,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "temperature_night",
@@ -83,7 +85,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 1
+        "rang": 1,
+        "abgeleitet_von": "temperature",
+        "ableitung_rang": 0
       },
       {
         "id": "temperature_day_low",
@@ -115,7 +119,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 2
+        "rang": 2,
+        "abgeleitet_von": "temperature",
+        "ableitung_rang": 2
       },
       {
         "id": "temperature_day_high",
@@ -147,7 +153,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 3
+        "rang": 3,
+        "abgeleitet_von": "temperature",
+        "ableitung_rang": 3
       },
       {
         "id": "wind_chill",
@@ -192,7 +200,9 @@
         "is_precursor": true,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 4
+        "rang": 4,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "wind_chill_night",
@@ -224,7 +234,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 5
+        "rang": 5,
+        "abgeleitet_von": "wind_chill",
+        "ableitung_rang": 1
       },
       {
         "id": "wind_chill_day_low",
@@ -256,7 +268,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 6
+        "rang": 6,
+        "abgeleitet_von": "wind_chill",
+        "ableitung_rang": 4
       },
       {
         "id": "wind_chill_day_high",
@@ -288,7 +302,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 7
+        "rang": 7,
+        "abgeleitet_von": "wind_chill",
+        "ableitung_rang": 5
       },
       {
         "id": "humidity",
@@ -327,7 +343,9 @@
         "is_precursor": true,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 8
+        "rang": 8,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "dewpoint",
@@ -366,7 +384,9 @@
         "is_precursor": true,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 9
+        "rang": 9,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       }
     ],
     "wind": [
@@ -408,7 +428,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 10
+        "rang": 10,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "gust",
@@ -448,7 +470,9 @@
         "is_precursor": false,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 11
+        "rang": 11,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "wind_direction",
@@ -488,7 +512,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 12
+        "rang": 12,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       }
     ],
     "precipitation": [
@@ -530,7 +556,9 @@
         "is_precursor": false,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 13
+        "rang": 13,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "rain_probability",
@@ -570,7 +598,9 @@
         "is_precursor": true,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 15
+        "rang": 15,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "thunder",
@@ -610,7 +640,9 @@
         "is_precursor": false,
         "allowed_sides": "level",
         "display_only": false,
-        "rang": 14
+        "rang": 14,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "snowfall_limit",
@@ -649,7 +681,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 26
+        "rang": 26,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "precip_type",
@@ -688,7 +722,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 16
+        "rang": 16,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       }
     ],
     "atmosphere": [
@@ -730,7 +766,9 @@
         "is_precursor": true,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 18
+        "rang": 18,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "cloud_low",
@@ -770,7 +808,9 @@
         "is_precursor": false,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 19
+        "rang": 19,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "cloud_mid",
@@ -810,7 +850,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 20
+        "rang": 20,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "cloud_high",
@@ -850,7 +892,9 @@
         "is_precursor": false,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 21
+        "rang": 21,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "visibility",
@@ -889,7 +933,9 @@
         "is_precursor": false,
         "allowed_sides": "lower",
         "display_only": false,
-        "rang": 17
+        "rang": 17,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "sunshine",
@@ -929,7 +975,9 @@
         "is_precursor": false,
         "allowed_sides": "lower",
         "display_only": false,
-        "rang": 23
+        "rang": 23,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "uv_index",
@@ -968,7 +1016,9 @@
         "is_precursor": false,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 22
+        "rang": 22,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "pressure",
@@ -1007,7 +1057,9 @@
         "is_precursor": true,
         "allowed_sides": null,
         "display_only": true,
-        "rang": 24
+        "rang": 24,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       }
     ],
     "winter": [
@@ -1048,7 +1100,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 25
+        "rang": 25,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "snow_depth",
@@ -1087,7 +1141,9 @@
         "is_precursor": false,
         "allowed_sides": "both",
         "display_only": false,
-        "rang": 28
+        "rang": 28,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       },
       {
         "id": "fresh_snow",
@@ -1126,7 +1182,9 @@
         "is_precursor": false,
         "allowed_sides": "upper",
         "display_only": false,
-        "rang": 27
+        "rang": 27,
+        "abgeleitet_von": null,
+        "ableitung_rang": null
       }
     ]
   }

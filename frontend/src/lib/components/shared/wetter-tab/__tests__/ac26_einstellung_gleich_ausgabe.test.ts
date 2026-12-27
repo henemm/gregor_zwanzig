@@ -25,7 +25,7 @@ import { register } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 
-import { aufloesungPost, aufgeloestVon, FRONTEND, WETTER_TAB, live, vergleichsKatalogFetch } from './wetterTabDaten.ts';
+import { aufloesungPost, aufgeloestVon, fixtureRegeln, FRONTEND, WETTER_TAB, live, vergleichsKatalogFetch } from './wetterTabDaten.ts';
 import { ebene1, pythonAusgabe, type Konfigs } from './ausgabeOrakel.ts';
 import { aktiveMetriken, altSchluesselAusKatalog, ausgebbarTeilen, eigenschaftenAusKatalog, vorlagenAusTemplates } from '../ampelModell.ts';
 import { loadCompareSelectionEntries } from '../compareMetricCatalogLoader.ts';
@@ -38,7 +38,6 @@ const stilAus = (abo: Abo): KanalStilStand => ({ stil: (abo.report_config as Rec
 import { ladeMailZustand } from '../../mailInhaltZustand.ts';
 import { baueReportConfigPayload, ladeReportZustand } from '../../versand-tab/reportConfigPayload.ts';
 import { umgebungFuer } from '../../__tests__/svelteInstanzPruefstand.ts';
-import { DERIVED_METRIC_RULES } from '../../../trip-detail/metricsEditor.ts';
 
 type Abo = Record<string, unknown> & { display_config?: Record<string, unknown>; report_config?: Record<string, unknown> };
 
@@ -54,6 +53,8 @@ const aggregation = (id: string) => KATALOG.find((e) => e.metric_id === id)?.agg
 /** Zeilen-Schluessel der Vergleichstabelle (temp_max_c …) -> Groesse. */
 const ZEILE_ZU_ID = Object.fromEntries(KATALOG.map((e) => [(e as { metric?: string }).metric, e.metric_id]));
 const menge = (a: string[]) => [...new Set(a)].sort();
+/** #4020 B2: Kind→Elter-Paare aus der Fixture der echten `/api/metrics`-Antwort. */
+const REGELN = await fixtureRegeln();
 
 // ── Gespeicherte Konfigurationen (Persistenzformat), je Nutzer eigene ─────────────────────────
 const TRIPS: Record<string, Abo> = {
@@ -280,7 +281,7 @@ describe('AC-26 Anlege-Kette: Vorlage gilt, im Vergleich nur ausgebbare Groessen
 		// p5c (Tech-Lead-Entscheidung, Ausgabe unveraendert): die Vorlage samt der Kinder, die Python aus
 		// ihren Eltern ableitet (Mail-Nachweis: p5c_ableitung_hub_orte_ausgabe.test.ts).
 		const vorlage = aktiveMetriken(VORLAGEN['alpen-trekking']);
-		const kinder = DERIVED_METRIC_RULES.filter((r) => vorlage.includes(r.parent)).map((r) => r.child);
+		const kinder = REGELN.filter((r) => vorlage.includes(r.parent)).map((r) => r.child);
 		assert.deepEqual(menge(s.auswahl), menge([...vorlage, ...kinder]));
 	});
 	test('vergleich_anlegen_vorlage_ohne_nicht_ausgebbare', () => {

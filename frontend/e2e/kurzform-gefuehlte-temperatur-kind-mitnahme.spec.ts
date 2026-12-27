@@ -3,7 +3,7 @@
 // Spec: docs/specs/bugfix/bug_2454_kurzform_gefuehlte_temperatur.md (AC-1/AC-2/AC-3).
 //
 // Der Adversary hat belegt: die Ableitungs-/Mitnahme-Logik selbst
-// (deriveMissingChildMetrics/moveWithDerivedChildren/computeInitialBuckets/
+// (Kind-Ableitung/-Mitnahme in metricsEditor.ts, mit #4020 B2 entfernt, computeInitialBuckets/
 // toggleGlobalMetric) ist solide unit-getestet, aber KEIN Test erreicht den
 // echten Wirkort in WeatherMetricsTab.svelte (initFromTrip()/onToggleMetric()/
 // onRestoreMetric()/onRemove()) — die Frontend-Unit-Harness ist SSR-only,
@@ -56,10 +56,10 @@
 //      durch die Vor-#2454-Fassung ersetzt (move() ohne      | Payload nach dem globalen
 //      Kind-Mitnahme; die Kanal-Durchschreibung bei Abwahl   | Einschalten") — ISOLIERT, S1/S3/S4 gruen
 //      blieb TEIL der Vor-Fassung und damit erhalten)        |
-//   D: moveWithDerivedChildren()->move() in onRestoreMetric()| S3 ("fehlt im gespeicherten
+//   D: Mitnahme-Funktion()->move() in onRestoreMetric()      | S3 ("fehlt im gespeicherten
 //      (Z. ~834)                                             | SMS-Kanal-Layout ... Wiederherstellung")
 //                                                             | — ISOLIERT, S1/S2/S4 gruen
-//   F004: moveWithDerivedChildren()->move() in onRemove()    | S4 ("ist im SMS-Kanal-Layout nach
+//   F004: Mitnahme-Funktion()->move() in onRemove()          | S4 ("ist im SMS-Kanal-Layout nach
 //      (Z. ~820)                                             | dem Entfernen noch aktiv")
 //                                                             | — ISOLIERT, S1/S2/S3 gruen
 //
@@ -70,9 +70,9 @@
 // ALLEN Buckets, nicht nur dem Ziel-Bucket) und kein zusätzlicher Befund.
 //
 // Reine Funktion statt Wirkort-Test fuer onRemove() bewusst NICHT ergaenzt:
-// die einzige Logik dort ist der moveWithDerivedChildren()-Aufruf selbst,
-// der schon in metricsEditor.ts unit-getestet ist (kindmetriken_ableitung_
-// und_mitnahme.test.ts) — eine weitere reine Funktion würde denselben Pfad
+// die einzige Logik dort war der Aufruf der Mitnahme-Funktion selbst,
+// die damals in metricsEditor.ts unit-getestet war (Funktion samt Test mit
+// #4020 B2 entfernt) — eine weitere reine Funktion würde denselben Pfad
 // doppelt pruefen, ohne den Wirkort (das eigentliche Loch) zusaetzlich abzudecken.
 //
 // Ausführen (gegen einen isolierten lokalen Stack oder Staging):
@@ -187,7 +187,7 @@ test.describe('Bug #2454 Fix-Loop 2: WeatherMetricsTab-Wirkort (Findings F001/F0
 	// Die Kind-Größen von „Gefühlte Temperatur" sind im Katalog eigene Zeilen. Die Kernaussage von
 	// Bug #2454 bleibt dieselbe und wird am neuen Träger geprüft: der Editor darf fehlende Kind-Größen
 	// NIE abgewählt festschreiben (Einfrieren, das die Elter→Kind-Ableitung des Loaders
-	// `_DERIVED_METRIC_RULES` dauerhaft blockiert), weder global (`enabled:false`) noch in der
+	// (Katalog `ABGELEITETE_GROESSEN`) dauerhaft blockiert), weder global (`enabled:false`) noch in der
 	// SMS-Spalte der Tabelle (`places.sms = false`) — und `wind_chill` selbst bleibt bzw. wird aktiv
 	// gespeichert.
 	const metrikenIm = (body: { metrics?: Array<{ metric_id: string; enabled: boolean }> } | undefined) => body?.metrics ?? [];
