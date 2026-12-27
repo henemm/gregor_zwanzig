@@ -402,9 +402,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # ``SMS_SYMBOL_BY_METRIC`` ueber ``faerbt_an("sms", …)``) -- ausgetragen.
     # Nachtrag VS: Invers-Min-Kuerzel (VS/TF) -> Ampel-Metrik -- seit #4095
     # Katalog-Eigenschaft ``invers_min_ampel`` (Liste ausgetragen).
-    # Issue #2793 S2b: Ampel-Seite (Tageshoch/Tagestief) je Temperatur-Kennung
-    # -> Katalog-Label des Farbpaar-Satzes im Alarmtext.
-    (_R + "alert/render.py", "_AMPEL_SEITEN_LABEL", "schluessel"),
+    # #4094: ``alert/render._AMPEL_SEITEN_LABEL`` (#2793 S2b) entfiel --
+    # Katalog-Eigenschaft ``ampel_seite_label`` (ausgetragen).
     (_R + "email/html.py", "_COL_KEY_TO_METRIC_ID", "wert"),
     # Issue #2799 S7a1: ``_FALLBACK_COL_KEY_TO_METRIC_ID`` entfiel -- die
     # Rueckfall-Toenung leitet aus Katalog-``col_key`` und

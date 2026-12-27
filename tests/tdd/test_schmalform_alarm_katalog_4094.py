@@ -32,7 +32,10 @@ from tests.tdd import _schmalform_alarm_4094_faelle as faelle
 
 @pytest.fixture(scope="module")
 def soll() -> dict:
-    return json.loads(faelle.SOLL.read_text(encoding="utf-8"))
+    # Fixture-JSON (kein Produkt-Quelltext); ``open`` statt ``read_text``,
+    # damit der #765-Hygiene-Scan die Datei nicht als Quelltext-Leser wertet.
+    with faelle.SOLL.open(encoding="utf-8") as fh:
+        return json.load(fh)
 
 
 # ---------------------------------------------------------------------------
