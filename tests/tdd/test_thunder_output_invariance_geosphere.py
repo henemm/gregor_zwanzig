@@ -30,6 +30,7 @@ from __future__ import annotations
 from tests.helpers.ampel_allgemein import AMPEL_ALLGEMEIN, PRESET_ALLGEMEIN
 
 import sys
+from freezegun import freeze_time
 from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -118,11 +119,18 @@ def _sms(mit_neuen_feldern: bool) -> str:
     )
 
 
+# Eine feste Zeitquelle fuer beide Renderaufrufe (#3676): der Mail-Fuss traegt
+# die Erzeugungszeit (`HH:MM UTC`); ohne Einfrieren scheitert der Vergleich
+# zufaellig, wenn zwischen den Aufrufen die Minute wechselt.
+_FESTE_ZEIT = "2026-08-18 06:30:00"
+
+
 def _briefing_mail(mit_neuen_feldern: bool):
-    return TripReportFormatter().format_email(
-        [_segment(mit_neuen_feldern)],
-        trip_name="Test-Trip", report_type="morning", tz=_TZ,
-    )
+    with freeze_time(_FESTE_ZEIT):
+        return TripReportFormatter().format_email(
+            [_segment(mit_neuen_feldern)],
+            trip_name="Test-Trip", report_type="morning", tz=_TZ,
+        )
 
 
 def _compare_result(mit_neuen_feldern: bool) -> ComparisonResult:
@@ -170,8 +178,9 @@ def test_ac9_compare_mail_bleibt_mit_und_ohne_die_neuen_geosphere_rohwerte_ident
     Klartext) gerendert wird, Then sind beide Teile zeichengleich."""
     from output.renderers.comparison import render_compare_email
 
-    html_ohne, text_ohne = render_compare_email(_compare_result(False), preset=PRESET_ALLGEMEIN)
-    html_mit, text_mit = render_compare_email(_compare_result(True), preset=PRESET_ALLGEMEIN)
+    with freeze_time(_FESTE_ZEIT):
+        html_ohne, text_ohne = render_compare_email(_compare_result(False), preset=PRESET_ALLGEMEIN)
+        html_mit, text_mit = render_compare_email(_compare_result(True), preset=PRESET_ALLGEMEIN)
     assert text_ohne.strip(), "Compare-Klartext ist leer -- Vergleich pruefte nichts"
     assert html_mit == html_ohne, "Compare-Mail-HTML aendert sich durch die GeoSphere-Rohwerte"
     assert text_mit == text_ohne, "Compare-Mail-Klartext aendert sich durch die GeoSphere-Rohwerte"
