@@ -54,7 +54,8 @@ def test_weather_metrics_active_api_intact():
     Service-Kern bleiben erhalten — aggregate_stage hat einen echten Nutzer
     (tests/tdd/test_issue_721_email_outlook.py, Confidence-Propagation)."""
     mod = importlib.import_module("services.weather_metrics")
-    for name in ["aggregate_stage", "WeatherMetricsService", "get_weather_emoji"]:
+    # #4077: get_weather_emoji ist bewusst nach metric_format.wetter_emoji gewandert.
+    for name in ["aggregate_stage", "WeatherMetricsService", "compute_dominant_wmo"]:
         assert hasattr(mod, name), (
             f"services.weather_metrics.{name} fehlt — Über-Löschung! "
             f"Nur der Legacy-Block darf entfernt werden."
