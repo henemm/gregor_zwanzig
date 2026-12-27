@@ -320,7 +320,9 @@ def test_ac5_ausnahmeliste_ohne_eintrag_der_fuenf_dateien():
     """GIVEN die neu erzeugte Ausnahmeliste der Ratsche
     WHEN sie gelesen wird
     THEN enthaelt sie keinen Eintrag mehr fuer die fuenf Dateien."""
-    d = json.loads((Path(__file__).parent / "ein_katalog_ausnahmen.json")
-                   .read_text(encoding="utf-8"))
+    from tests.helpers.katalog_verarbeitung_scan import AUSNAHMEN_PFAD
+
+    with open(AUSNAHMEN_PFAD, encoding="utf-8") as f:
+        d = json.load(f)
     uebrig = sorted(set(d["eintraege"]) & set(FUENF_DATEIEN))
     assert uebrig == []
