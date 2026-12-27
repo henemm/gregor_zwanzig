@@ -772,6 +772,32 @@ def bereich_verletzt(metric_id: str, wert: Optional[float]) -> Optional[str]:
     return f"{unten}..{oben}"
 
 
+def vorhersage_unsicher(pct: Optional[float]) -> bool:
+    """Liegt die Vorhersage-Sicherheit unter ``VORHERSAGE_UNSICHER_UNTER_PCT``
+    (Katalog)? Unbekannt (``None``) gilt nicht als unsicher. Issue #4044."""
+    from app.metric_catalog import VORHERSAGE_UNSICHER_UNTER_PCT
+
+    return pct is not None and pct < VORHERSAGE_UNSICHER_UNTER_PCT
+
+
+def aufklappen_lohnt(metric_id: str, wert: Optional[float]) -> bool:
+    """Erreicht der Tageswert die Grenze fuer den Detail-Knopf (Katalog
+    ``AUFKLAPPEN_AB``, einschliesslich)? ``None`` nie. Kennung ohne Grenze:
+    ``KeyError``. Issue #4044."""
+    from app.metric_catalog import AUFKLAPPEN_AB
+
+    grenze = AUFKLAPPEN_AB[metric_id]
+    return wert is not None and wert >= grenze
+
+
+def regen_spitze_sticht_heraus(spitze: float, schnitt: float) -> bool:
+    """Ist die staerkste Stunde mindestens das ``REGEN_SPITZE_AB_SCHNITT_FAKTOR``-
+    fache des Stundenschnitts (Katalog)? Bei Schnitt 0 nie. Issue #4044."""
+    from app.metric_catalog import REGEN_SPITZE_AB_SCHNITT_FAKTOR
+
+    return schnitt > 0 and spitze >= schnitt * REGEN_SPITZE_AB_SCHNITT_FAKTOR
+
+
 
 
 # THUNDER_LABEL_DE liegt seit #2176 in `app/thunder_scale.py` (Domaenenschicht)

@@ -2697,7 +2697,7 @@ class TripCommandProcessor:
     def _timeline_buttons(self, timeline, target_date, day_token: str, tz) -> dict:
         """Drilldown-Buttons je kritischer Metrik + immer Zurück."""
         from app.models import ThunderLevel
-        from output.metric_format import thunder_ordinal
+        from output.metric_format import aufklappen_lohnt, thunder_ordinal
         back = {"text": self._ml("knopf.zurueck"), "callback_data": "glance"}
         agg = self._aggregate_day(timeline, target_date, tz) if timeline.available else None
         if not agg:
@@ -2711,9 +2711,10 @@ class TripCommandProcessor:
         if thunder is not None and thunder_ordinal(thunder) >= thunder_ordinal(ThunderLevel.MED):
             drilldown.append({"text": self._ml("knopf.drill_gewitter"),
                               "callback_data": f"dd_thunder_{day_token}"})
-        if agg["wind_max"] is not None and agg["wind_max"] >= 40:
+        if aufklappen_lohnt("wind", agg["wind_max"]):
             drilldown.append({"text": "🔍 Wind", "callback_data": f"dd_wind_{day_token}"})
-        if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:
+        if (aufklappen_lohnt("rain_probability", agg["pop"])
+                or aufklappen_lohnt("precipitation", agg["precip"])):
             drilldown.append({"text": self._ml("knopf.drill_niederschlag"),
                               "callback_data": f"dd_precip_{day_token}"})
 

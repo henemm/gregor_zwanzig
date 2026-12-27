@@ -854,6 +854,22 @@ STUNDENWERT_NUR_UEBER_NULL: frozenset = frozenset({
 # ``metric_format.anzeige_zaehlt``.
 ANZEIGE_NUR_UEBER_NULL: frozenset = frozenset({"precipitation", "fresh_snow"})
 
+# Issue #4044 (S6d3f, #4017): Vorhersage-Sicherheit (%), unter der die
+# Risiko-Bewertung den Unsicherheits-Hinweis gibt; Leser
+# ``metric_format.vorhersage_unsicher``. Macht ``confidence`` nicht waehlbar (#710).
+VORHERSAGE_UNSICHER_UNTER_PCT: int = 40
+
+# Issue #4044: Tageswert, ab dem (einschliesslich) die Telegram-Zeitleiste den
+# Detail-Knopf zeigt; Leser ``metric_format.aufklappen_lohnt``.
+AUFKLAPPEN_AB: dict[str, float] = {
+    "wind": 40, "rain_probability": 30, "precipitation": 1.0,
+}
+
+# Issue #4044: Regen den ganzen Tag -- ab dem Wievielfachen des Stundenschnitts
+# die Kurzfassung die Spitzenstunde nennt; Leser
+# ``metric_format.regen_spitze_sticht_heraus``.
+REGEN_SPITZE_AB_SCHNITT_FAKTOR: int = 2
+
 # Issue #4041 (S6d3c, #4017): plausibler Bereich (unten, oben) der Tageswerte,
 # Grenzen eingeschlossen, ganze Zahlen (stehen so im Warntext); Leser
 # ``metric_format.bereich_verletzt``.
