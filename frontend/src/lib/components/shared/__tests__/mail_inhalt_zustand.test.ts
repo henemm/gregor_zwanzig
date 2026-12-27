@@ -15,7 +15,6 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parse } from 'svelte/compiler';
 import { ladeMailZustand } from '../mailInhaltZustand.ts';
-import { DEFAULT_DAILY_SUMMARY_METRICS } from '../mailInhaltKonstanten.ts';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -57,7 +56,7 @@ describe('ladeMailZustand: Restore der gespeicherten Werte', () => {
 		show_quick_take_tags: true,
 		show_stability: true,
 		show_highlights: true,
-		daily_summary_metrics: [...DEFAULT_DAILY_SUMMARY_METRICS],
+		// #4020 B1: fehlt die Tages-Summe im Blob, fehlt sie auch im Zustand (Python-Lader setzt die Grundauswahl).
 		show_metrics_summary: false
 	};
 

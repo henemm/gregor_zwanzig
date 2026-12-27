@@ -61,8 +61,10 @@ const VERSAND = {
 const MAIL = {
 	email_format: 'full', show_stage_stats: true, show_yesterday_comparison: true,
 	show_compact_summary: true, wind_exposition_min_elevation_m: null, show_quick_take_tags: true, show_stability: true,
-	show_highlights: true, daily_summary_metrics: ['precipitation', 'wind', 'visibility', 'thunder'], show_metrics_summary: false
+	show_highlights: true, show_metrics_summary: false
 };
+// #4020 B1: `daily_summary_metrics` gehoert nicht mehr zu den Standardwerten; fehlt es, setzt der Python-Lader die
+// Grundauswahl (Nachweis standardwerte_tages_summe_aus_python_4020.test.ts). Ein gesetzter Wert bleibt (Fall BESTAND).
 /** Felder der Eingabe zuerst (Read-Modify-Write), dann Standard, dann die Abweichungen des Falls. */
 const erwartet = (blob: Knoten, abweichung: Knoten = {}): Knoten => ({ ...blob, ...VERSAND, ...MAIL, ...abweichung });
 
@@ -101,9 +103,9 @@ describe('AC-6: Ergaenzer gegen feste Koerper', () => {
 			const ein = klon(blob);
 			const rc = ergaenzer()(ein);
 			assert.equal(JSON.stringify(rc), JSON.stringify(erwartet(blob ?? {}, abweichung)));
-			rc.daily_summary_metrics.push('x'); // Kopie: weder Eingabe noch Standardliste duerfen mitwachsen
+			if (Array.isArray(rc.daily_summary_metrics)) rc.daily_summary_metrics.push('x'); // Kopie: die Eingabe darf nicht mitwachsen
 			assert.deepEqual(ein, blob);
-			assert.deepEqual(ergaenzer()({}).daily_summary_metrics, MAIL.daily_summary_metrics);
+			assert.equal('daily_summary_metrics' in ergaenzer()({}), false, 'Standardwerte schreiben die Tages-Summe');
 		});
 	}
 

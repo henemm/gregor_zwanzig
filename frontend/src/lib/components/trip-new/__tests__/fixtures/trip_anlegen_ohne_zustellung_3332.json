@@ -16,12 +16,6 @@
     "show_quick_take_tags": true,
     "show_stability": true,
     "show_highlights": true,
-    "daily_summary_metrics": [
-      "precipitation",
-      "wind",
-      "visibility",
-      "thunder"
-    ],
     "show_metrics_summary": false,
     "email_format": "full",
     "show_yesterday_comparison": true

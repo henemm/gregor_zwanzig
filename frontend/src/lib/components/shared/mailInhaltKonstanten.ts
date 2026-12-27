@@ -3,14 +3,6 @@
 
 import { tr, type MessageKey } from '../../i18n/index.ts';
 
-/** Default-Auswahl der Tages-Summe-Kennzahlen: Regen/Wind/Sicht/Gewitter aktiv, Temperatur aus. */
-export const DEFAULT_DAILY_SUMMARY_METRICS: readonly string[] = [
-	'precipitation',
-	'wind',
-	'visibility',
-	'thunder',
-] as const;
-
 /** Issue #2657 (i18n F8): Katalogschluessel (Name, Beschreibung) je Inhalts-Baustein. */
 const BAUSTEIN_TEXTE: Record<string, [label: MessageKey, description: MessageKey]> = {
 	show_stage_stats: ['layout.mail_inhalt.etappen_kennzahlen', 'layout.mail_inhalt.etappen_kennzahlen_text'],

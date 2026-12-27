@@ -9,9 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { CONTENT_MODULE_DESCRIPTIONS, DEFAULT_DAILY_SUMMARY_METRICS } = await import(
-	'../mailInhaltKonstanten.ts'
-);
+const { CONTENT_MODULE_DESCRIPTIONS } = await import('../mailInhaltKonstanten.ts');
 
 test('CONTENT_MODULE_DESCRIPTIONS erklaert die Bausteine inkl. show_stability', () => {
 	for (const key of ['show_stage_stats', 'show_metrics_summary', 'show_stability']) {
@@ -29,6 +27,6 @@ test('die drei angezeigten Schalter tragen die Labels der Karte', () => {
 	assert.equal(CONTENT_MODULE_DESCRIPTIONS.show_yesterday_comparison.label, 'Vortag-Vergleich');
 });
 
-test('DEFAULT_DAILY_SUMMARY_METRICS: Regen/Wind/Sicht/Gewitter an, Temperatur aus', () => {
-	assert.deepEqual([...DEFAULT_DAILY_SUMMARY_METRICS], ['precipitation', 'wind', 'visibility', 'thunder']);
-});
+// #4020 B1: die Grundauswahl der Tages-Summe (Regen/Wind/Sicht/Gewitter) hat keine Frontend-Kopie mehr; sie
+// kommt aus dem Python-Lader (TAGES_SUMME_GRUNDAUSWAHL). Nachweis: trip-new/__tests__/
+// standardwerte_tages_summe_aus_python_4020.test.ts und tests/unit/test_tages_summe_vorbelegung_4020.py.

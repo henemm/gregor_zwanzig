@@ -24,8 +24,8 @@ import type { MetricCatalog } from '../../../trip-detail/metricsEditor.ts';
 import type { WeatherConfigMetric } from '$lib/types';
 
 // Realistisches Katalog-Fixture — Struktur wie GET /api/metrics:
-// Record<category, MetricEntry[]>. Kategorien in CATEGORY_ORDER-Reihenfolge
-// (metricsEditor.ts): temperature, wind, precipitation, atmosphere, winter.
+// Record<category, MetricEntry[]>. Kategorien in der Folge der API-Antwort
+// (#4020 B1): temperature, wind, precipitation, atmosphere, winter.
 const catalog: MetricCatalog = {
 	temperature: [
 		{

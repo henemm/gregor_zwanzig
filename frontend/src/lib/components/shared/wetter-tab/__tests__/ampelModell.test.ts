@@ -23,7 +23,7 @@
 //   alarmAbOptionen(id, eig)                         -> AlarmAb[] (Gewitter ohne 'yellow'; nicht alarmfaehig -> [])
 //   gruenZeile(eintrag, eig)                         -> {art: 'von_bis'|'ab'|'bis'|'immer', schluessel, werte}
 //   erklaersatz(id, eintrag, eig, thunder?)          -> {art: 'normal'|'gewitter'|'gewitter_nie'|'nie'|'vorbote'|'anzeige'|'ohne_grenze', schluessel, werte}
-//   zeilenGruppen(auswahl, eig)                      -> {gruppe, metriken: string[]}[] (feste Gruppenfolge, nur belegte, unbekannte Ids fallen weg)
+//   zeilenGruppen(auswahl, eig)                      -> {gruppe, metriken: string[]}[] (Gruppenfolge nach kleinstem rang, #4020 B1; nur belegte, unbekannte Ids fallen weg)
 //   aktiveMetriken(aufgeloest)                       -> string[] (enabled === true)
 //   auswahlLesen(context, displayConfig, aufgeloest) -> string[] (Trip: metrics[].enabled; Vergleich: active_metrics, fehlt -> aus Ampel)
 //   alarmAbFuerAlle(ampel, auswahl, stufe, eig)      -> Ampel (nur gewaehlte alarmfaehige Metriken; Gewitter nie 'yellow')
@@ -36,9 +36,16 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { ampelModell, ampelSchreiben, live, ohneOffene, pruefeKatalogModell, pythonAufloesung, wetterKatalog, type Json } from './wetterTabDaten.ts';
+import { execFileSync } from 'node:child_process';
+import { REPO, ampelModell, ampelSchreiben, live, ohneOffene, pruefeKatalogModell, pythonAufloesung, wetterKatalog, type Json } from './wetterTabDaten.ts';
 
-const GRUPPEN_FOLGE = ['temperature', 'wind', 'precip_thunder', 'sky_visibility', 'snow_height'];
+/** #4020 B1: Gruppenfolge = Python `metric_catalog.WETTER_GRUPPEN`, live gelesen statt Abschrift. */
+const WETTER_GRUPPEN: string[] = JSON.parse(
+	execFileSync('uv', ['run', 'python3', '-c', "import sys, json; sys.path.insert(0, 'src'); from app.metric_catalog import WETTER_GRUPPEN; print(json.dumps(list(WETTER_GRUPPEN)))"], {
+		cwd: REPO,
+		encoding: 'utf-8'
+	}).trim()
+);
 
 async function umgebung(): Promise<{ m: Json; vorlagen: Json; eig: Json }> {
 	const m = await ampelModell();
@@ -263,7 +270,7 @@ describe('AC-15: Metrik-Zeilen in fuenf Gruppen (aus /api/metrics), keine CAPE-Z
 		const auswahl = [...enabledIds(vorlagen['alpen-trekking']), 'cape', 'gibt_es_nicht'];
 		const g = m.zeilenGruppen(auswahl, eig) as Array<{ gruppe: string; metriken: string[] }>;
 		const folge = g.map((x) => x.gruppe);
-		assert.deepEqual(folge, GRUPPEN_FOLGE.filter((x) => folge.includes(x)), `Gruppenfolge ${folge.join(',')}`);
+		assert.deepEqual(folge, WETTER_GRUPPEN.filter((x) => folge.includes(x)), `Gruppenfolge ${folge.join(',')}`);
 		for (const x of g) {
 			assert.ok(x.metriken.length > 0, `leere Gruppe ${x.gruppe}`);
 			for (const id of x.metriken) assert.equal(eig[id].group, x.gruppe, `${id} in falscher Gruppe ${x.gruppe}`);

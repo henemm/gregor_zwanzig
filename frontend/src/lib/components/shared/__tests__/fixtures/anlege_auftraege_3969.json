@@ -68,12 +68,6 @@
 			"show_quick_take_tags": true,
 			"show_stability": true,
 			"show_highlights": true,
-			"daily_summary_metrics": [
-				"precipitation",
-				"wind",
-				"visibility",
-				"thunder"
-			],
 			"show_metrics_summary": false
 		},
 		"corridors": [],
@@ -166,12 +160,6 @@
 			"show_quick_take_tags": true,
 			"show_stability": true,
 			"show_highlights": true,
-			"daily_summary_metrics": [
-				"precipitation",
-				"wind",
-				"visibility",
-				"thunder"
-			],
 			"show_metrics_summary": false
 		},
 		"corridors": [],

@@ -4,6 +4,8 @@
 // Referenz: fixtures/anlege_auftraege_3969.json, vor der Löschung aus dem Ist-Verhalten erzeugt und
 // eingefroren. Neu erzeugen NUR bei bewusster Rumpf-Änderung:
 //   cd frontend && GZ_FIXTURE_SCHREIBEN=1 npm test -- src/lib/components/shared/__tests__/anlege_auftraege_unveraendert_3969.test.ts
+// #4020 B1 (bewusste Rumpf-Änderung, so neu erzeugt): `report_config.daily_summary_metrics` entfällt im Trip-Auftrag;
+// fehlt es, setzt der Python-Lader die Grundauswahl.
 //
 // Messaufbau: die ECHTEN Instanz-Skripte von TripNewEditor.svelte und CompareNewEditor.svelte
 // (standardwerteEditorPruefstand.ts). Bedient wird über die ECHTEN Rückkanäle (`onAnlegeStand`), die der
