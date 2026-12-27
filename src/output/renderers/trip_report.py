@@ -412,7 +412,8 @@ class TripReportFormatter:
                 # 'thunder' bekommt seine Spec(s) ausschliesslich ueber die
                 # SMS_MULTI_SYMBOLS_BY_METRIC-Schleife unten (TH:/TH+:) --
                 # sonst entstuende ein zweiter, konkurrierender 'TH:'-Eintrag.
-                and metric_id != "thunder"
+                # #4091: als Mengenfrage statt Kennungs-Vergleich.
+                and metric_id not in SMS_MULTI_SYMBOLS_BY_METRIC
             )
         ]
         # Root-Cause-Fix (Adversary/Staging-E2E #1660 B, Prod-Bug): vorher
@@ -648,12 +649,14 @@ class TripReportFormatter:
         h = local_hour(dps[0].ts, self._tz)
         block_hour = h - (h % interval)
         row: dict = {"time": f"{block_hour:02d}"}
-        merge_wind_dir = self._should_merge_wind_dir(dc)
+        from output.metric_format import in_fremder_spalte, nacht_wert
+        fremd = in_fremder_spalte(dc)
+        merge_wind_dir = bool(fremd)
 
         for mc in dc.metrics:
             if not mc.enabled:
                 continue
-            if mc.metric_id == "wind_direction" and merge_wind_dir:
+            if mc.metric_id in fremd:
                 continue
             # #1484: Nachtfenster-Skalar, keine Stundenspalte — EINE Quelle
             # der Regel: email/helpers.NO_HOURLY_COLUMN_METRIC_IDS.
@@ -681,33 +684,9 @@ class TripReportFormatter:
                 row[metric_def.col_key] = None
                 continue
 
-            # Special handling for enum types
-            if metric_def.dp_field == "thunder_level":
-                # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
-                from output.metric_format import max_thunder
-                row[metric_def.col_key] = max_thunder(values)
-                continue
-            if metric_def.dp_field == "precip_type":
-                row[metric_def.col_key] = values[-1]
-                continue
-
-            # Night aggregation rule:
-            # Multi-agg metrics with "min" → use min (Temperatur, Nullgradgrenze)
-            # All others → use their default_aggregations[0]
-            agg = metric_def.default_aggregations[0]
-            if len(metric_def.default_aggregations) > 1 and "min" in metric_def.default_aggregations:
-                agg = "min"
-
-            if agg == "min":
-                row[metric_def.col_key] = min(values)
-            elif agg == "max":
-                row[metric_def.col_key] = max(values)
-            elif agg == "sum":
-                row[metric_def.col_key] = sum(values)
-            elif agg == "avg":
-                row[metric_def.col_key] = sum(values) / len(values)
-            else:
-                row[metric_def.col_key] = values[0]
+            # #4091: Nacht-Aggregat aus dem Katalog (Gewitter-Stufe, letzte
+            # Art, Regelfall: mehrere Aggregationen inkl. min -> min).
+            row[metric_def.col_key] = nacht_wert(metric_def, values)
 
         if merge_wind_dir and "wind" in row:
             import math
@@ -751,11 +730,13 @@ class TripReportFormatter:
         wind value (e.g. "20 NW") instead of creating a separate column.
         """
         row: dict = {"time": f"{local_hour(dp.ts, self._tz):02d}"}
-        merge_wind_dir = self._should_merge_wind_dir(dc)
+        from output.metric_format import in_fremder_spalte
+        fremd = in_fremder_spalte(dc)
+        merge_wind_dir = bool(fremd)
         for mc in dc.metrics:
             if not mc.enabled:
                 continue
-            if mc.metric_id == "wind_direction" and merge_wind_dir:
+            if mc.metric_id in fremd:
                 continue  # Merged into wind column below
             # #1484: Nachtfenster-Skalar, keine Stundenspalte — EINE Quelle
             # der Regel: email/helpers.NO_HOURLY_COLUMN_METRIC_IDS.

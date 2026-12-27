@@ -21,7 +21,9 @@ from app.models import (
     Corridor, SegmentWeatherData, ThunderLevel, UnifiedWeatherDisplayConfig,
     WeatherChange,
 )
-from output.metric_format import fmt_val, gewitter_stufe, konfidenz_stufe, severity_for, zeilen_stufe
+from output.metric_format import (
+    fmt_val, gewitter_stufe, konfidenz_stufe, nacht_hinweis_minimum, severity_for, zeilen_stufe,
+)
 from output.renderers.email.helpers import _thunder_band
 
 if TYPE_CHECKING:
@@ -1074,7 +1076,7 @@ def render_html_mit_ampel(
     if night_rows and visible_cols(night_rows):
         last_seg = segments[-1].segment
         night_hint = ""
-        if any(mc.enabled and mc.metric_id in ("temperature", "freezing_level") for mc in dc.metrics):
+        if nacht_hinweis_minimum(dc):  # #4091: Katalogfeld
             night_hint = f'<p style="color:{G_INK_FAINT};font-size:11px;margin-top:4px">{t("mail.nacht.hinweis_minimum", lang)}</p>'
         night_elev = int(last_seg.end_point.elevation_m or 0)
         night_header = "🌙 " + t("mail.nacht.am_ziel", lang, hoehe=night_elev)

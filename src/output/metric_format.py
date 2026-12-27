@@ -78,6 +78,10 @@ __all__ = [
     # Issue #4081: Gewitterstufe und Tagesfuss der Telegram-Kurzform.
     "tagesfenster_gewitter",
     "tg_tagesfuss",
+    # Issue #4091: Zeilenbildung der Trip-Mail aus dem Katalog.
+    "nacht_wert",
+    "in_fremder_spalte",
+    "nacht_hinweis_minimum",
     # Issue #3260 S1b: die EINE Darstellung je Zelle.
     "Zelle",
     "darstellung",
@@ -1060,6 +1064,65 @@ def max_thunder(levels: Iterable[ThunderLevel]) -> ThunderLevel:
     Nacktes ``max()`` waere alphabetisch falsch (``"NONE" > "MED" > "LOW" > "HIGH"``).
     """
     return max(levels, key=thunder_ordinal)
+
+
+def nacht_wert(metric_def, values: list):
+    """#4091: Nacht-Aggregat eines 2h-Blocks aus dem Katalog.
+
+    ``nacht_aggregation`` "stufe_max" = hoechste Stufe, "letzter" = letzter
+    Wert; sonst Regelfall: mehrere Aggregationen inkl. ``min`` -> ``min``,
+    ansonsten ``default_aggregations[0]`` (min/max/sum/avg, sonst erster Wert).
+    """
+    art = metric_def.nacht_aggregation
+    if art == "stufe_max":
+        return max_thunder(values)
+    if art == "letzter":
+        return values[-1]
+    aggs = metric_def.default_aggregations
+    agg = "min" if len(aggs) > 1 and "min" in aggs else aggs[0]
+    if agg == "min":
+        return min(values)
+    if agg == "max":
+        return max(values)
+    if agg == "sum":
+        return sum(values)
+    if agg == "avg":
+        return sum(values) / len(values)
+    return values[0]
+
+
+def in_fremder_spalte(dc) -> frozenset[str]:
+    """#4091: Kennungen, die in der Spalte einer anderen Groesse erscheinen.
+
+    Eigene Groesse aktiv im wirksamen Format ``scale`` (Aufloesung
+    ``app.loader._resolve_format_mode``) und Gastgeber ``in_spalte_von`` aktiv.
+    """
+    from app.loader import _resolve_format_mode
+    from app.metric_catalog import _METRICS_BY_ID
+
+    aktiv = {mc.metric_id for mc in dc.metrics if mc.enabled}
+    gaeste: set[str] = set()
+    for mc in dc.metrics:
+        definition = _METRICS_BY_ID.get(mc.metric_id)  # unbekannt: nie Gast
+        gastgeber = definition.in_spalte_von if definition else ""
+        if not mc.enabled or not gastgeber or gastgeber not in aktiv:
+            continue
+        modus = _resolve_format_mode({
+            "format_mode": getattr(mc, "format_mode", None),
+            "use_friendly_format": getattr(mc, "use_friendly_format", True),
+        }, mc.metric_id)
+        if modus == "scale":
+            gaeste.add(mc.metric_id)
+    return frozenset(gaeste)
+
+
+def nacht_hinweis_minimum(dc) -> bool:
+    """#4091: eine aktive Groesse traegt ``nacht_hinweis_minimum`` (Hinweis
+    "Minimum im 2h-Block" unter dem Nachtblock)."""
+    from app.metric_catalog import _METRICS_BY_ID
+
+    return any(mc.enabled and getattr(_METRICS_BY_ID.get(mc.metric_id), "nacht_hinweis_minimum", False)
+               for mc in dc.metrics)
 
 
 # Blitzdichte-Schwellen (Blitze/km²/3h), Beleg: ECMWF Forecast User Guide
