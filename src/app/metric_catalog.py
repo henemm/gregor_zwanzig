@@ -143,6 +143,15 @@ class MetricDefinition:
     windzelle_richtung: bool = False
     # Invers-Min-Kuerzel (SMS) liest die Ampel dieser Metrik.
     invers_min_ampel: bool = False
+    # Issue #4091: Zeilenbildung der Trip-Mail (metric_format.nacht_wert,
+    # in_fremder_spalte, nacht_hinweis_minimum). nacht_aggregation: "" =
+    # Regelfall aus default_aggregations, "stufe_max" = hoechste Stufe,
+    # "letzter" = letzter Wert des 2h-Blocks.
+    nacht_aggregation: str = ""
+    # Nachtblock zeigt das Minimum und nennt es im Hinweis unter der Tabelle.
+    nacht_hinweis_minimum: bool = False
+    # Kennung der Groesse, in deren Spalte diese im Format "scale" erscheint.
+    in_spalte_von: str = ""
 
     @property
     def has_friendly_format(self) -> bool:
@@ -183,6 +192,7 @@ _METRICS: list[MetricDefinition] = [
         kuerzel_bedeutung_en={"T": "temp"}, kuerzel_bedeutung_de={"T": "Temperatur"},
         dp_field="t2m_c", category="temperature",
         default_aggregations=("min", "max", "avg"),
+        nacht_hinweis_minimum=True,  # #4091
         compact_label="T", col_key="temp", col_label="Temp",
         providers={"openmeteo": True, "geosphere": True},
         summary_fields={"min": "temp_min_c", "max": "temp_max_c", "avg": "temp_avg_c"},
@@ -479,6 +489,7 @@ _METRICS: list[MetricDefinition] = [
         default_format_mode="scale",
         # Issue #1362 Scheibe S5b: sms_code = bestehender compact_label.
         sms_code="WD",
+        in_spalte_von="wind",  # #4091: im Format "scale" in der Windspalte
     ),
     # === PRECIPITATION ===
     MetricDefinition(
@@ -552,6 +563,7 @@ _METRICS: list[MetricDefinition] = [
         kuerzel_bedeutung_de={"TH": "Gewitter", "TH+": "Gewitter Folge-Etappe"},
         dp_field="thunder_level", category="precipitation",
         default_aggregations=("max",),
+        nacht_aggregation="stufe_max",  # #4091
         compact_label="⚡", col_key="thunder", col_label="Thdr",
         providers={"openmeteo": True, "geosphere": False},
         summary_fields={"max": "thunder_level_max",
@@ -631,6 +643,7 @@ _METRICS: list[MetricDefinition] = [
         providers={"openmeteo": True, "geosphere": True},
         default_enabled=False,
         summary_fields={"max": "precip_type_dominant"},
+        nacht_aggregation="letzter",  # #4091: letzter Wert des 2h-Blocks
         # Enum type: no numeric delta comparison for alerts
         # Issue #1362 Scheibe S5b: sms_code = bestehender compact_label.
         sms_code="PT",
@@ -799,6 +812,7 @@ _METRICS: list[MetricDefinition] = [
         kuerzel_bedeutung_en={"FZ": "0C level m"}, kuerzel_bedeutung_de={"FZ": "Nullgradgrenze m"},
         dp_field="freezing_level_m", category="winter",
         default_aggregations=("min", "max"),
+        nacht_hinweis_minimum=True,  # #4091
         compact_label="FZ", col_key="freeze_lvl", col_label="0°Line",
         providers={"openmeteo": True, "geosphere": False},
         default_enabled=False,
