@@ -136,11 +136,11 @@ class TestCompactSummaryLocalTime:
     def test_rain_pattern_hour_is_local(self):
         """
         GIVEN: Rain starting at 14:00 UTC
-        WHEN: Compact summary _find_rain_pattern with CET timezone
+        WHEN: Compact summary rain pattern (metric_format, #4080) with CET timezone
         THEN: Pattern start_hour shows 15 (not 14)
         """
         from app.models import ForecastDataPoint
-        from output.renderers.compact_summary import CompactSummaryFormatter
+        from output.metric_format import _regen_muster
 
         # Create data points: dry until 14:00 UTC, then rain
         hourly = []
@@ -152,10 +152,7 @@ class TestCompactSummaryLocalTime:
             )
             hourly.append(dp)
 
-        fmt = CompactSummaryFormatter()
-        fmt._tz = ZoneInfo("Europe/Madrid")
-
-        pattern = fmt._find_rain_pattern(hourly)
+        pattern = _regen_muster(hourly, ZoneInfo("Europe/Madrid"))
         assert pattern is not None, "Should detect rain pattern"
         assert pattern["kind"] == "starts_later"
         # Rain starts at 14:00 UTC = 15:00 CET

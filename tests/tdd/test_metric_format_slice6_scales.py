@@ -58,10 +58,11 @@ class TestAC3CompactSummaryNewScale:
         Kompakt-Zusammenfassung Wolken im friendly-Modus formatiert / THEN
         zeigt sie in den Delta-Zonen das NEUE Emoji (15%/35%/85%)."""
         from app.models import SegmentWeatherSummary
-        from output.renderers.compact_summary import CompactSummaryFormatter
+        # Issue #4080: Wolkensatz der Kurzfassung aus metric_format.
+        from output.metric_format import wolken_satz
 
         summary = SegmentWeatherSummary(cloud_avg_pct=pct)
-        out = CompactSummaryFormatter._format_clouds(summary, friendly=True)
+        out = wolken_satz(summary, friendly=True)
         assert out == expected, f"{pct}%: erwartet {expected}, bekam {out}"
 
 

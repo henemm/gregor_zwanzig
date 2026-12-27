@@ -75,9 +75,6 @@
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 1
     },
-    "src/output/renderers/compact_summary.py": {
-      "VERARBEITUNG_AUSSEN": 12
-    },
     "src/output/renderers/compare_hourly_metric_ids.py": {
       "ID_SAMMLUNG": 2
     },
@@ -141,5 +138,5 @@
       "ID_SAMMLUNG": 1
     }
   },
-  "hoechststand": 204
+  "hoechststand": 192
 }
