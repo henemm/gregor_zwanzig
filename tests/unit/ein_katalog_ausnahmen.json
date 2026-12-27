@@ -55,12 +55,6 @@
     "internal/store/trip.go": {
       "GO_LISTE": 1
     },
-    "src/app/loader.py": {
-      "ID_SAMMLUNG": 8
-    },
-    "src/app/models.py": {
-      "ID_SAMMLUNG": 1
-    },
     "src/output/renderers/alert/hours.py": {
       "ID_VERZWEIGUNG": 3
     },
@@ -102,5 +96,5 @@
       "VERARBEITUNG_AUSSEN": 13
     }
   },
-  "hoechststand": 118
+  "hoechststand": 109
 }
