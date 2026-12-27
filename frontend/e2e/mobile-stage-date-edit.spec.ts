@@ -82,6 +82,47 @@ test('Mobile: jede Etappen-Karte hat ein inline-Datumsfeld mit Trip-Start-Marker
 	await expect(feldEingabe(dateInputOf(second))).toHaveText('02.08.2026');
 });
 
+// #3220: Auf dem Handy (390 px) überdeckt kein Teil des Datumsfelds ein anderes — weder der
+// Kalender-Knopf die Jahreszahl noch das Datumsfeld den „Trip-Start"-Hinweis — und nichts ragt
+// aus der Karte. Geprüft zu und aufgeklappt (Tap auf den Titel klappt die Karte auf).
+test('Mobile 390 px: Datumsfeld der ersten Etappe überlappt weder Jahr noch Trip-Start', async ({
+	page
+}) => {
+	await openStagesTabMobile(page);
+	const card = page.getByTestId('stage-cardm').first();
+	const feld = card.getByTestId('stage-date-field');
+	const box = async (loc: ReturnType<Page['locator']>) => {
+		const b = await loc.boundingBox();
+		expect(b, 'Element sichtbar').not.toBeNull();
+		return b!;
+	};
+	const schnitt = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+		Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+		Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+	const pruefe = async (zustand: string) => {
+		const jahr = await box(feld.locator('[data-segment="year"]'));
+		const knopf = await box(feld.locator('[data-slot="datum-feld-kalender-knopf"]'));
+		const hinweis = await box(feld.locator('.trip-start'));
+		const chip = await box(feld.locator('.wd'));
+		const karte = await box(card);
+		expect(schnitt(jahr, knopf), `${zustand}: Kalender-Knopf überdeckt die Jahreszahl`).toBeLessThan(1);
+		expect(schnitt(knopf, hinweis), `${zustand}: Kalender-Knopf überdeckt „Trip-Start"`).toBeLessThan(1);
+		expect(schnitt(jahr, hinweis), `${zustand}: Jahreszahl überdeckt „Trip-Start"`).toBeLessThan(1);
+		expect(schnitt(chip, jahr), `${zustand}: Wochentag überdeckt die Jahreszahl`).toBeLessThan(1);
+		for (const [name, b] of [['Jahr', jahr], ['Knopf', knopf], ['Trip-Start', hinweis]] as const) {
+			expect(b.x + b.width, `${zustand}: ${name} ragt rechts aus der Karte`).toBeLessThanOrEqual(
+				karte.x + karte.width + 0.5
+			);
+		}
+	};
+
+	await pruefe('zugeklappt');
+	await card.locator('.title').click();
+	await expect(page.getByTestId('stage-cardm-row').first()).toHaveAttribute('aria-expanded', 'true');
+	await pruefe('nach Tippen auf die Karte');
+});
+
 // AC-1/Tap-Konflikt: Der Fokus-Klick ins Eingabefeld darf den Karten-Toggle
 // der Zeile (`.stage-cardm-row`) NICHT auslösen — die Karte bleibt zu.
 test('Mobile: Datum ändern öffnet die Karte nicht — Kaskaden-Frage erscheint inline', async ({
