@@ -1,0 +1,61 @@
+{
+  "verified_commit": "390b0f95c488fe69c0fd0907e564a54c8f37dc28",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips:AC-1",
+      "evidence": "rev=390b0f95c. trip-outlook-metric-selection (Trip-Hub, Metrik-Editor): DE 5/5 gruen; EN 4/5, der eine Fehlschlag ist ein deutsch fest verdrahteter Test-Text ('E-Mail und Telegram' erwartet, UI zeigt korrekt 'Email and Telegram'), keine Regression.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/trips/edit:AC-2",
+      "evidence": "vorlage-reihenfolge-3368 (Trip + Orts-Vergleich, Vorlage uebernehmen/zuruecksetzen) DE 4/4 und EN 4/4 gruen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com/account:AC-3",
+      "evidence": "dark-mode-alle-routen (alle Routen inkl. /account, /trips/<id>/edit, /compare/<id>/edit, Login) DE 38 passed/1 skipped, EN 38 passed/1 skipped (AC-14 Karte ist spec-seitig uebersprungen).",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T17:37:07.390807+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Frontend-only Loeschung, Trip-Metrik-Editor, Vorlagen, Konto und Alle-Routen-Lauf in DE und EN ohne Regression",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Frontend-only Loeschung, Trip-Metrik-Editor, Vorlagen, Konto und Alle-Routen-Lauf in DE und EN ohne Regression",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T17:37:07.390807+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
