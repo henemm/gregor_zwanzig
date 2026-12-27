@@ -4,28 +4,21 @@
     {
       "ac": "AC-7",
       "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com",
-      "evidence": "Staging 457c902e1: mail-pruefen beide de: trip GZM 271233-07ce7f9a briefing_mail_validator Exit 0, compare Exit 0",
+      "url": "staging mail-pruefen",
+      "evidence": "Trip-Briefing und Orts-Vergleich-Mail, de und en, auf Staging 328e575 zugestellt; briefing_mail_validator und email_spec_validator Exit 0",
       "workflow": "unknown"
     },
     {
-      "ac": "AC-7",
+      "ac": "Telegram",
       "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com",
-      "evidence": "Staging 457c902e1: mail-pruefen beide en: trip GZM 271233-c9e3f117 Exit 0, compare Exit 0",
-      "workflow": "unknown"
-    },
-    {
-      "ac": "AC-7",
-      "status": "PASS",
-      "url": "https://staging.gregor20.henemm.com",
-      "evidence": "Staging 457c902e1: telegram-live passed=10 failures=0, Nachweis e2e_telegram_live/457c902e1cac.json",
+      "url": "staging telegram-live",
+      "evidence": "telegram-live auf Staging 328e575: 10 bestanden, 0 uebersprungen, 0 Fehler, Nachweis-Datei angelegt",
       "workflow": "unknown"
     }
   ],
-  "verified_at": "2026-12-27T12:48:07.629802+00:00",
+  "verified_at": "2026-12-27T13:10:14.600214+00:00",
   "environment": "staging",
-  "staging_verdict": "VERIFIED: Trip- und Vergleichsmail de/en Validator Exit 0, Telegram live 10/10 auf Staging 457c902e1 (#4091)",
+  "staging_verdict": "VERIFIED: AC-7 und Telegram-Schmalform auf Staging gemessen, Validatoren Exit 0, telegram-live 10/10",
   "scope": "backend",
   "langs": [
     "de",
@@ -33,13 +26,13 @@
   ],
   "verdicts": {
     "unknown": {
-      "verdict": "VERIFIED: Trip- und Vergleichsmail de/en Validator Exit 0, Telegram live 10/10 auf Staging 457c902e1 (#4091)",
+      "verdict": "VERIFIED: AC-7 und Telegram-Schmalform auf Staging gemessen, Validatoren Exit 0, telegram-live 10/10",
       "scope": "backend",
       "langs": [
         "de",
         "en"
       ],
-      "at": "2026-12-27T12:48:07.629802+00:00"
+      "at": "2026-12-27T13:10:14.600214+00:00"
     }
   }
 }
