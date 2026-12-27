@@ -584,6 +584,7 @@ sondern nach dem Wert `wind_unerwuenscht_kmh` je Stunde (Helfer `zeilen_wert_kmh
   Ausblick-Zelle bleibt bis zur Scheibe S3 ungefärbt.
 - Rückenwind, Seitenwind und Windstärken unter der gelben Grenze bleiben ungefärbt. Alt-Trips ohne
   Feld `modus` bleiben unverändert.
+- **Herkunft der Regel (seit #4091, 2026-12-27):** Dass die Windrichtung in der Wind-Spalte steht und welche Groesse sie dort als Gast führt, liest die Trip-Mail aus dem Katalog (`in_spalte_von` an der Windrichtung, Auswertung `metric_format.in_fremder_spalte`), nicht mehr aus einer festen Kennungsliste im Renderer. Die Ausgabe bleibt unverändert; Details in `docs/reference/metric_output_matrix.md`.
 - Telegram, SMS und Premium-SMS bleiben in S2 unverändert; sie folgen in S3 (Epic #3222).
 
 ---

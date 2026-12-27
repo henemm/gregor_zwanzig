@@ -35,7 +35,9 @@ from app.thunder_scale import mit_luecke
 from utils.timezone import local_dt, local_fmt, local_hour
 
 from i18n import Lang, fmt_weekday, t
-from output.metric_format import THUNDER_LABEL_DE, konfidenz_stufe
+from output.metric_format import (
+    THUNDER_LABEL_DE, in_fremder_spalte, konfidenz_stufe, nacht_wert,
+)
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
 )
@@ -71,17 +73,9 @@ def should_merge_wind_dir(dc: UnifiedWeatherDisplayConfig) -> bool:
     pre-#435 data (catalog default is "scale" for wind_direction), but a
     user with explicit `format_mode="raw"` now sees the wind-direction as a
     separate degree column instead of a compass-merged cell.
+    #4091: Regel aus dem Katalog (``in_spalte_von``, metric_format.in_fremder_spalte).
     """
-    wind_enabled = False
-    wdir_enabled_scale = False
-    for mc in dc.metrics:
-        if mc.metric_id == "wind" and mc.enabled:
-            wind_enabled = True
-        if (mc.metric_id == "wind_direction"
-                and mc.enabled
-                and _effective_format_mode(mc) == "scale"):
-            wdir_enabled_scale = True
-    return wind_enabled and wdir_enabled_scale
+    return bool(in_fremder_spalte(dc))
 
 
 # ----------------------------------------------------------------------
@@ -103,11 +97,12 @@ def dp_to_row(dp: ForecastDataPoint, dc: UnifiedWeatherDisplayConfig,
               *, tz: ZoneInfo) -> dict:
     """Convert a single ForecastDataPoint → row dict via MetricCatalog."""
     row: dict = {"time": f"{local_hour(dp.ts, tz):02d}"}
-    merge_wind_dir = should_merge_wind_dir(dc)
+    fremd = in_fremder_spalte(dc)
+    merge_wind_dir = bool(fremd)
     for mc in dc.metrics:
         if not mc.enabled:
             continue
-        if mc.metric_id == "wind_direction" and merge_wind_dir:
+        if mc.metric_id in fremd:
             continue
         try:
             metric_def = get_metric(mc.metric_id)
@@ -161,12 +156,13 @@ def aggregate_night_block(dps: list[ForecastDataPoint],
     h = local_hour(dps[0].ts, tz)
     block_hour = h - (h % interval)
     row: dict = {"time": f"{block_hour:02d}"}
-    merge_wind_dir = should_merge_wind_dir(dc)
+    fremd = in_fremder_spalte(dc)
+    merge_wind_dir = bool(fremd)
 
     for mc in dc.metrics:
         if not mc.enabled:
             continue
-        if mc.metric_id == "wind_direction" and merge_wind_dir:
+        if mc.metric_id in fremd:
             continue
         try:
             metric_def = get_metric(mc.metric_id)
@@ -185,27 +181,8 @@ def aggregate_night_block(dps: list[ForecastDataPoint],
         if not values:
             row[metric_def.col_key] = None
             continue
-        if metric_def.dp_field == "thunder_level":
-            # Issue #1214 Scheibe 6: kanonische Ordnungsquelle statt lokalem Dict.
-            from output.metric_format import max_thunder
-            row[metric_def.col_key] = max_thunder(values)
-            continue
-        if metric_def.dp_field == "precip_type":
-            row[metric_def.col_key] = values[-1]
-            continue
-        agg = metric_def.default_aggregations[0]
-        if len(metric_def.default_aggregations) > 1 and "min" in metric_def.default_aggregations:
-            agg = "min"
-        if agg == "min":
-            row[metric_def.col_key] = min(values)
-        elif agg == "max":
-            row[metric_def.col_key] = max(values)
-        elif agg == "sum":
-            row[metric_def.col_key] = sum(values)
-        elif agg == "avg":
-            row[metric_def.col_key] = sum(values) / len(values)
-        else:
-            row[metric_def.col_key] = values[0]
+        # #4091: Nacht-Aggregat aus dem Katalog (Gewitter-Stufe, letzte Art, Regelfall).
+        row[metric_def.col_key] = nacht_wert(metric_def, values)
 
     if merge_wind_dir and "wind" in row:
         dirs = [dp.wind_direction_deg for dp in dps if dp.wind_direction_deg is not None]
