@@ -11,7 +11,7 @@ from app.ampel import (
 from app.thunder_scale import mit_luecke
 from utils.ascii_fold import fold_ascii
 
-from output.metric_format import tagesgrenze_m
+from output.metric_format import invers_min_ampel_metrik, tagesgrenze_m
 
 from output.tokens.dto import (
     DailyForecast, MetricSpec, NormalizedForecast, ReportType,
@@ -287,8 +287,9 @@ def _mk_metric(symbol: str, samples: tuple, spec: Optional[MetricSpec],
 
 
 #: Issue #2792 S1c-4b (Nachtrag VS, §5 Punkt 5 + 9): Invers-Min-Kuerzel mit
-#: Ampel-Leser. ``FZ`` (Nullgradgrenze) hat keinen und bleibt unveraendert.
-INVERS_MIN_AMPEL_METRIK: dict[str, str] = {"VS": "visibility", "TF": "wind_chill"}
+#: Ampel-Leser (VS, TF). ``FZ`` (Nullgradgrenze) hat keinen und bleibt unveraendert.
+#: Issue #4095: Kuerzel -> Kennung aus dem Katalog (``invers_min_ampel``,
+#: ``metric_format.invers_min_ampel_metrik``).
 
 
 def _fz_tagesgrenze(samples: tuple, *, ampel: dict) -> str:
@@ -313,7 +314,7 @@ def _mk_inverse_min_metric(symbol: str, samples: tuple, spec: Optional[MetricSpe
     if spec and _spec_uses_friendly_token(spec) and spec.friendly_label:
         value = f"\x00{spec.friendly_label}"
     else:
-        metrik = INVERS_MIN_AMPEL_METRIK.get(symbol)
+        metrik = invers_min_ampel_metrik(symbol)
         if metrik is not None:
             value = render_inverse_min_value(symbol, samples, None,
                                               unit_factor=unit_factor, decimals=decimals)

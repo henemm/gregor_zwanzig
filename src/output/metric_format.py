@@ -497,6 +497,62 @@ def trend_notiz_spuerbar(metric_id: str, wert: float) -> bool:
     return wert > TREND_NOTIZ_UEBER[metric_id]
 
 
+# --- Issue #4095 (#4019): Ableitungen aus Katalog-Eigenschaften der Dienste ---
+
+def _katalog_eintrag(metric_id: object):
+    from app.metric_catalog import _METRICS_BY_ID
+
+    return _METRICS_BY_ID.get(metric_id) if isinstance(metric_id, str) else None
+
+
+def vortag_feld(metric_id: object) -> Optional[str]:
+    """Feld des DayComparisonEntry dieser Metrik (= hat Richtungswort);
+    unbekannt oder ohne Vortagsvergleich: ``None``."""
+    m = _katalog_eintrag(metric_id)
+    return m.vortag_feld if m is not None else None
+
+
+def vortag_verdraengte(metric_ids: Iterable[str]) -> frozenset:
+    """Kennungen, die eine der vorhandenen Metriken im Vortagssatz verdraengt
+    (gefuehlte Temperatur verdraengt Temperatur)."""
+    verdraengt: set[str] = set()
+    for mid in metric_ids:
+        m = _katalog_eintrag(mid)
+        if m is not None:
+            verdraengt.update(m.vortag_verdraengt)
+    return frozenset(verdraengt)
+
+
+def drilldown_metrik(token: object) -> Optional[str]:
+    """Telegram-Button-Token (``thunder``/``wind``/``precip``) -> Kennung."""
+    from app.metric_catalog import _METRICS
+
+    return next((m.id for m in _METRICS if token and m.drilldown_token == token), None)
+
+
+def aufzaehlungs_felder() -> dict:
+    """Stundenfeld (``dp_field``) -> Enum-Klasse aus ``app.models`` fuer jede
+    Metrik mit ``aufzaehlung``."""
+    import app.models as modelle
+    from app.metric_catalog import _METRICS
+
+    return {m.dp_field: getattr(modelle, m.aufzaehlung) for m in _METRICS if m.aufzaehlung}
+
+
+def in_windzelle(metric_id: object) -> bool:
+    """Richtung steht bei Zusammenfuehrung in der Windzelle (keine eigene Spalte)."""
+    m = _katalog_eintrag(metric_id)
+    return bool(m is not None and m.windzelle_richtung)
+
+
+def invers_min_ampel_metrik(symbol: object) -> Optional[str]:
+    """SMS-Kuerzel eines Invers-Min-Tokens mit Ampel-Leser -> Kennung."""
+    from app.metric_catalog import _METRICS
+
+    return next((m.id for m in _METRICS
+                 if symbol and m.invers_min_ampel and m.sms_code == symbol), None)
+
+
 def _wolken_stufe(pct: float) -> tuple:
     """Zeile der Katalog-Skala ``WOLKEN_STUFEN`` (#3260: EINE Skala fuer
     Wolken-Symbol und ASCII-Wortstufe)."""

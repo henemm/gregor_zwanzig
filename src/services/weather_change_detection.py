@@ -20,6 +20,7 @@ from app.models import (
     ChangeSeverity,
     WeatherChange,
 )
+from app.metric_catalog import ALARM_KATALOG_IDS
 from utils.timezone import _as_utc as _as_utc_aware
 
 if TYPE_CHECKING:
@@ -92,28 +93,11 @@ _ALERT_DELTA_METRIC_TO_FIELDS: dict[AlertMetric, tuple[str, ...]] = {
 # OR-policy per Issue #961 (Übergangslösung, see spec / Issue #959). The FIRST id
 # ("freezing_level", cmp="unter") drives the comparison direction.
 # VISIBILITY uses Threshold-Crossing logic, no cmp entry (excluded below).
+# Issue #4095: die Tabelle steht im Katalog (``ALARM_KATALOG_IDS``, Schluessel =
+# AlertMetric-Wert); Name und Form (Schluessel- und Tupel-Reihenfolge) bleiben
+# fuer alert_preset, compare_alert, deviation_alert_engine und loader erhalten.
 _ALERT_METRIC_TO_CATALOG_ID: dict[AlertMetric, tuple[str, ...]] = {
-    AlertMetric.WIND_GUST: ("gust",),
-    AlertMetric.PRECIPITATION_SUM: ("precipitation",),
-    AlertMetric.TEMPERATURE_MIN: ("temperature_cold", "temperature"),  # cmp="unter" (Kältealarm); Weather-Tab: temperature
-    AlertMetric.TEMPERATURE_MAX: ("temperature",),        # cmp="über"
-    AlertMetric.THUNDER_LEVEL: ("thunder",),
-    AlertMetric.SNOW_LINE: ("snowfall_limit", "freezing_level"),  # Issue #961: OR-Policy; cmp aus "snowfall_limit" (unter)
-    AlertMetric.FREEZING_LEVEL: ("freezing_level",),  # Issue #959: cmp="unter" aus Katalog
-    AlertMetric.FRESH_SNOW: ("fresh_snow",),
-    AlertMetric.CAPE: ("cape",),
-    # Issue #961: Delta-Change-Metriken + Sichtweite ergänzt (nur für Weather-Tab-
-    # Aktivierungs-Check via is_alert_metric_active; cmp wird für Delta-Metriken
-    # nicht genutzt, ist aber wohldefiniert, da die catalog_ids existieren).
-    AlertMetric.TEMPERATURE_CHANGE: ("temperature",),
-    AlertMetric.WIND_CHANGE: ("wind",),
-    AlertMetric.PRECIPITATION_CHANGE: ("precipitation",),
-    AlertMetric.VISIBILITY: ("visibility",),
-    # Issue #1468: haengt an denselben Katalog-Groessen wie der Stufen-/
-    # Summen-Alarm -- wer Gewitter nicht beobachtet, will auch keinen
-    # Gewitterbeginn-Alarm (Aktivierungs-Kopplung, Spec Known Limitations).
-    AlertMetric.THUNDER_ONSET: ("thunder",),
-    AlertMetric.PRECIPITATION_HEAVY_ONSET: ("precipitation",),
+    AlertMetric(alarm): katalog_ids for alarm, katalog_ids in ALARM_KATALOG_IDS.items()
 }
 
 # Issue #961: VISIBILITY nutzt Threshold-Crossing (cmp="unter"), soll aber NICHT im

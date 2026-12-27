@@ -26,36 +26,16 @@ _NEUTRAL = frozenset({"temp_min_c", "temp_max_c"})
 # Floating-point Toleranz für EQUAL-Erkennung
 _FLOAT_EPS = 0.01
 
-# Mapping: metric_id → DayComparisonEntry-Attributname (AC-3/briefing-mail-inhalt)
-_METRIC_ID_TO_ENTRY_ATTR: Dict[str, str] = {
-    "wind": "wind_max",
-    "gust": "gust_max",
-    "precipitation": "precip_sum",
-    "temperature": "temp_max",
-    "wind_chill": "wind_chill_min",
-    "thunder": "thunder",
-    "cloud_total": "cloud_avg",
-    "rain_probability": "pop_max",
-    "uv_index": "uv_index_max",
-    "sunshine": "sunshine_sum",
-    "visibility": "visibility_min",
-    "dewpoint": "dewpoint_avg",
-    "freezing_level": "freezing_level",
-    "humidity": "humidity_avg",
-    "pressure": "pressure_avg",
-}
-
-# Richtungs-Wörter pro metric_id: Katalog ``vergleich.vortag.hoeher.<id>`` (höherer
-# Wert) bzw. ``vergleich.vortag.tiefer.<id>`` (Issue #2666, vorher _DIRECTION_WORDS).
-_DIRECTION_METRICS: frozenset[str] = frozenset({
-    "wind", "gust", "precipitation", "temperature", "wind_chill", "thunder",
-    "cloud_total", "rain_probability", "uv_index", "sunshine", "visibility",
-    "dewpoint", "freezing_level", "humidity", "pressure",
-})
+# Issue #4095: Feld des DayComparisonEntry je metric_id (AC-3/briefing-mail-inhalt)
+# und "hat Richtungswort" stehen im Katalog (``MetricDefinition.vortag_feld``);
+# Richtungs-Woerter: Katalog ``vergleich.vortag.hoeher.<id>`` (hoeherer Wert)
+# bzw. ``vergleich.vortag.tiefer.<id>`` (Issue #2666).
 
 
 def _direction_word(metric_id: str, higher: bool, lang: Lang) -> str:
-    if metric_id not in _DIRECTION_METRICS:
+    from output.metric_format import vortag_feld
+
+    if vortag_feld(metric_id) is None:
         return t("vergleich.vortag.anders", lang)
     return t(f"vergleich.vortag.{'hoeher' if higher else 'tiefer'}.{metric_id}", lang)
 
@@ -232,15 +212,9 @@ _SALIENCE_FACTOR = 0.6
 # (metric_catalog.default_change_threshold). Seit #889/ADR-0010 ist der Katalog-Wert für
 # Vorboten-Metriken None (kein Alert-Trigger) — das ist korrekt für Alerts, aber ungeeignet
 # als Anzeige-Schwelle: der _get_threshold-Fallback (3.0) macht die Vortags-Zeile für
-# %-Metriken (humidity, cloud_total) zu geschwätzig. Werte = effektiver Stand vor #889.
-_DISPLAY_SALIENCE_OVERRIDES: dict[str, float] = {
-    "humidity": 12.0,
-    "rain_probability": 12.0,
-    "cloud_total": 18.0,
-    "pressure": 6.0,
-    "wind_chill": 3.0,
-    "dewpoint": 3.0,
-}
+# %-Metriken (humidity, cloud_total) zu geschwätzig. Werte = effektiver Stand vor #889,
+# seit #4095 als ``MetricDefinition.vortag_salienz`` im Katalog (Gewitter 0,5 =
+# nur bei echter Stufenänderung).
 
 
 def _get_threshold(metric_id: str) -> float:
@@ -250,11 +224,11 @@ def _get_threshold(metric_id: str) -> float:
     metric_catalog.default_change_threshold bleibt unverändert (AC-6).
     Issue #896: Vorboten-Metriken nutzen eine entkoppelte Anzeige-Salienz.
     """
-    if metric_id in _DISPLAY_SALIENCE_OVERRIDES:
-        return _DISPLAY_SALIENCE_OVERRIDES[metric_id]
     try:
         from app.metric_catalog import get_metric
         m = get_metric(metric_id)
+        if m.vortag_salienz is not None:
+            return float(m.vortag_salienz)
         if m.default_change_threshold is not None:
             return float(m.default_change_threshold) * _SALIENCE_FACTOR
     except Exception:
@@ -280,9 +254,11 @@ def _salient_words(
     """Richtungswoerter der spuerbar veraenderten Metriken (max. 6, nach
     |delta| absteigend); leer = keine spuerbare Veraenderung."""
     # Durchschnittsdelta pro Metrik über alle Segmente berechnen
+    from output.metric_format import vortag_feld, vortag_verdraengte
+
     avg_deltas: List[tuple[str, float]] = []
     for mid in selected_metrics:
-        attr = _METRIC_ID_TO_ENTRY_ATTR.get(mid)
+        attr = vortag_feld(mid)
         if attr is None:
             continue
         vals = [
@@ -296,22 +272,16 @@ def _salient_words(
         avg = sum(vals) / len(vals)
         avg_deltas.append((mid, avg))
 
-    # Relevanz-Filter: |avg| >= Schwelle
-    salient: List[tuple[str, float]] = []
-    for mid, avg in avg_deltas:
-        if mid == "thunder":
-            # Thunder nur bei echter Level-Änderung (ordinal-Delta != 0)
-            if abs(avg) >= 0.5:
-                salient.append((mid, avg))
-        else:
-            thr = _get_threshold(mid)
-            if abs(avg) >= thr:
-                salient.append((mid, avg))
+    # Relevanz-Filter: |avg| >= Schwelle (Gewitter: Katalog-Salienz 0,5 =
+    # nur bei echter Level-Änderung, #4095)
+    salient: List[tuple[str, float]] = [
+        (mid, avg) for mid, avg in avg_deltas if abs(avg) >= _get_threshold(mid)
+    ]
 
     # AC-5: wind_chill verdrängt temperature wenn beide über Schwelle
-    mid_set = {m for m, _ in salient}
-    if "wind_chill" in mid_set and "temperature" in mid_set:
-        salient = [(m, d) for m, d in salient if m != "temperature"]
+    # (Katalog ``vortag_verdraengt``, #4095)
+    verdraengt = vortag_verdraengte(m for m, _ in salient)
+    salient = [(m, d) for m, d in salient if m not in verdraengt]
 
     # Nach |delta| absteigend sortieren, max. 6 nehmen
     salient.sort(key=lambda x: abs(x[1]), reverse=True)

@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from app.metric_catalog import FENSTER_METRIC_IDS
+from app.metric_catalog import _METRICS, FENSTER_METRIC_IDS
+from output.metric_format import in_windzelle
 from i18n import Lang, t, tn
 
 if TYPE_CHECKING:  # pragma: no cover - nur fuer Typannotation
@@ -61,13 +62,10 @@ CHANNEL_LIMITS = {
 
 # Heuristik-Prioritaet fuer die Auto-Verteilung (Katalog-IDs, nicht #331-JS-IDs).
 # Hoeher = wichtiger. Die 5 wichtigsten landen im ``primary``-Bucket.
-METRIC_PRIORITY = {
-    "temperature": 95, "wind": 90, "gust": 88, "rain_probability": 85,
-    "precipitation": 78, "wind_chill": 70, "cloud_total": 65, "thunder": 60,
-    "fresh_snow": 55, "visibility": 55, "freezing_level": 50, "uv_index": 45,
-    "wind_direction": 40, "snow_depth": 35, "precip_type": 35, "snowfall_limit": 35,
-    "cloud_low": 30, "humidity": 25, "sunshine": 25, "dewpoint": 20,
-    "pressure": 18, "cape": 15, "cloud_mid": 12, "cloud_high": 10, "confidence": 8,
+# Issue #4095: Rang aus dem Katalog (``MetricDefinition.kanal_prioritaet``);
+# Metriken ohne Rang fehlen (Leser: ``.get(…, 0)``).
+METRIC_PRIORITY: dict[str, int] = {
+    m.id: m.kanal_prioritaet for m in _METRICS if m.kanal_prioritaet is not None
 }
 
 # Anzahl Metriken, die die Auto-Verteilung als ``primary`` markiert.
@@ -143,7 +141,7 @@ def render_for_channel(
     import dataclasses
     from output.renderers.email.helpers import should_merge_wind_dir
     if should_merge_wind_dir(dataclasses.replace(dc, metrics=enabled)):
-        enabled = [m for m in enabled if m.metric_id != "wind_direction"]
+        enabled = [m for m in enabled if not in_windzelle(m.metric_id)]
     primary = sorted(
         [m for m in enabled if m.bucket == "primary"], key=lambda m: m.order,
     )

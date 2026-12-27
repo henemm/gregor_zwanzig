@@ -1,0 +1,130 @@
+.FFFFFFFFFFFFFFFFF.F.F                                                   [100%]
+=================================== FAILURES ===================================
+_____________ test_ac1_katalogfeld_gleich_handtabelle[vortag_feld] _____________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'vortag_feld'
+___________ test_ac1_katalogfeld_gleich_handtabelle[vortag_salienz] ____________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'vortag_salienz'
+__________ test_ac1_katalogfeld_gleich_handtabelle[vortag_verdraengt] __________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'vortag_verdraengt'
+___________ test_ac1_katalogfeld_gleich_handtabelle[drilldown_token] ___________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'drilldown_token'
+________ test_ac1_katalogfeld_gleich_handtabelle[drilldown_zusatzfeld] _________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'drilldown_zusatzfeld'
+_____________ test_ac1_katalogfeld_gleich_handtabelle[aufzaehlung] _____________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'aufzaehlung'
+__________ test_ac1_katalogfeld_gleich_handtabelle[aufzaehlung_i18n] ___________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'aufzaehlung_i18n'
+__________ test_ac1_katalogfeld_gleich_handtabelle[kanal_prioritaet] ___________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'kanal_prioritaet'
+_________ test_ac1_katalogfeld_gleich_handtabelle[windzelle_richtung] __________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'windzelle_richtung'
+__________ test_ac1_katalogfeld_gleich_handtabelle[invers_min_ampel] ___________
+tests/unit/test_katalog_kennungen_dienste_4095.py:177: in test_ac1_katalogfeld_gleich_handtabelle
+    ist = form(getattr(m, feld))
+               ^^^^^^^^^^^^^^^^
+E   AttributeError: 'MetricDefinition' object has no attribute 'invers_min_ampel'
+________________________ test_ac1_vortag_feld_ableitung ________________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:184: in test_ac1_vortag_feld_ableitung
+    from output.metric_format import vortag_feld
+E   ImportError: cannot import name 'vortag_feld' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+__________________ test_ac1_vortag_schwelle_inkl_gewitter_0_5 __________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:197: in test_ac1_vortag_schwelle_inkl_gewitter_0_5
+    assert ist == pytest.approx(SOLL_SCHWELLE)
+E   AssertionError: assert {'humidity': ...re': 6.0, ...} == approx({'humi....0 ± 1.2e-04})
+E     
+E     comparison failed. Mismatched elements: 1 / 15:
+E     Max absolute difference: 0.09999999999999998
+E     Max relative difference: 0.19999999999999996
+E     Index   | Obtained | Expected     
+E     thunder | 0.6      | 0.5 ± 5.0e-07
+_______________________ test_ac1_verdraengung_allgemein ________________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:201: in test_ac1_verdraengung_allgemein
+    from output.metric_format import vortag_verdraengte
+E   ImportError: cannot import name 'vortag_verdraengte' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+_____________________ test_ac1_drilldown_token_loesen_auf ______________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:210: in test_ac1_drilldown_token_loesen_auf
+    from output.metric_format import drilldown_metrik
+E   ImportError: cannot import name 'drilldown_metrik' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+___________________ test_ac4_aufzaehlungs_felder_aus_katalog ___________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:221: in test_ac4_aufzaehlungs_felder_aus_katalog
+    from output.metric_format import aufzaehlungs_felder
+E   ImportError: cannot import name 'aufzaehlungs_felder' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+_________________________ test_ac5_windzelle_richtung __________________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:227: in test_ac5_windzelle_richtung
+    from output.metric_format import in_windzelle
+E   ImportError: cannot import name 'in_windzelle' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+______________________ test_ac5_invers_min_ampel_kuerzel _______________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:234: in test_ac5_invers_min_ampel_kuerzel
+    from output.metric_format import invers_min_ampel_metrik
+E   ImportError: cannot import name 'invers_min_ampel_metrik' from 'output.metric_format' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/output/metric_format.py)
+____________________ test_ac4_alarm_katalog_ids_im_katalog _____________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:249: in test_ac4_alarm_katalog_ids_im_katalog
+    from app.metric_catalog import ALARM_KATALOG_IDS
+E   ImportError: cannot import name 'ALARM_KATALOG_IDS' from 'app.metric_catalog' (/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/src/app/metric_catalog.py)
+___________________ test_ac6_sechs_dateien_ohne_kennungsfund ___________________
+tests/unit/test_katalog_kennungen_dienste_4095.py:271: in test_ac6_sechs_dateien_ohne_kennungsfund
+    assert funde == []
+E   AssertionError: assert ['src/service...tr] = {', ...] == []
+E     
+E     Left contains 14 more items, first extra item: 'src/services/day_comparison.py:30 [ID_SAMMLUNG] _METRIC_ID_TO_ENTRY_ATTR: Dict[str, str] = {'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/twinkling-questing-robin/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[vortag_feld]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[vortag_salienz]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[vortag_verdraengt]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[drilldown_token]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[drilldown_zusatzfeld]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[aufzaehlung]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[aufzaehlung_i18n]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[kanal_prioritaet]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[windzelle_richtung]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_katalogfeld_gleich_handtabelle[invers_min_ampel]
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_vortag_feld_ableitung
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_vortag_schwelle_inkl_gewitter_0_5
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_verdraengung_allgemein
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac1_drilldown_token_loesen_auf
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac4_aufzaehlungs_felder_aus_katalog
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac5_windzelle_richtung
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac5_invers_min_ampel_kuerzel
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac4_alarm_katalog_ids_im_katalog
+FAILED tests/unit/test_katalog_kennungen_dienste_4095.py::test_ac6_sechs_dateien_ohne_kennungsfund
