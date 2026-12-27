@@ -78,15 +78,27 @@ def test_ac1_trip_report_ganz_ohne_kennungs_fund():
     assert not treffer, "\n".join(treffer)
 
 
-@pytest.mark.parametrize("pfad", ["src/output/renderers/email/html.py",
-                                  "src/output/renderers/email/plain.py"])
-def test_ac1_nacht_hinweis_ohne_kennungs_sammlung(pfad):
-    zeilen = (REPO_ROOT / pfad).read_text(encoding="utf-8").splitlines()
-    hinweis = [i + 1 for i, z in enumerate(zeilen) if "mail.nacht.hinweis_minimum" in z]
-    assert hinweis, pfad
-    treffer = [str(f) for f in _funde(pfad)
-               if any(h - 3 <= f.zeile <= h for h in hinweis)]
-    assert not treffer, "\n".join(treffer)
+@pytest.mark.parametrize("lang", ["de", "en"])
+@pytest.mark.parametrize("fall,hinweis", [
+    ("nur_gefuehlt", True), ("nur_temperatur", False), ("nur_nullgradgrenze", False),
+])
+def test_ac1_nacht_hinweis_folgt_dem_katalogfeld(fall, hinweis, lang, monkeypatch):
+    """Katalogfeld getauscht: der Hinweis haengt am Feld, nicht an der Kennung."""
+    import pydantic.v1.types  # noqa: F401
+    from freezegun import freeze_time
+
+    import app.metric_catalog as katalog
+    from i18n import t
+    from tests.tdd._zeilenbildung_4091_matrix import GESTELLTE_UHR, render
+
+    for mid, wert in (("temperature", False), ("freezing_level", False), ("wind_chill", True)):
+        monkeypatch.setitem(katalog._METRICS_BY_ID, mid,
+                            dataclasses.replace(katalog._METRICS_BY_ID[mid], nacht_hinweis_minimum=wert))
+    with freeze_time(GESTELLTE_UHR):
+        aus = render(fall, lang)
+    text = t("mail.nacht.hinweis_minimum", lang)
+    assert (text in aus["mail_html"]) is hinweis
+    assert (text in aus["mail_text"]) is hinweis
 
 
 # ---------------------------------------------------------------------------
