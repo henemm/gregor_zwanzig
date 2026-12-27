@@ -1,0 +1,52 @@
+{
+  "verified_commit": "aaddcd124eb0b0c0cea85cfe1d46339ebac33267",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Ratsche gruen, Hoechststand 187, CI 6/6 gruen",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Paritaetstests mit festen Werten gruen, Adversary VERIFIED",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Altnamen in weather_metrics nicht mehr vorhanden",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "mail-pruefen beide de und en: trip und compare Validator Exit 0 auf Stand aaddcd124",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T06:24:09.533645+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-4 belegt: CI 6/6, Paritaetstests, Adversary VERIFIED, mail-pruefen beide de+en Exit 0 auf aaddcd124",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-4 belegt: CI 6/6, Paritaetstests, Adversary VERIFIED, mail-pruefen beide de+en Exit 0 auf aaddcd124",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T06:24:09.533645+00:00"
+    }
+  }
+}
