@@ -1382,6 +1382,14 @@ WORTSKALA: dict[str, dict[str, str]] = {
     "thunder": {"stunde": "gewitter", "tag": "gewitter"},
 }
 
+# 8-Sektor-Kompass je Sprache, im Uhrzeigersinn ab Nord, je 45 Grad (#4076,
+# vormals ``utils.geo._COMPASS_LABELS``). Ausgewertet nur in
+# ``output.metric_format.himmelsrichtung``.
+KOMPASS_SEKTOREN: dict[str, tuple[str, ...]] = {
+    "en": ("N", "NE", "E", "SE", "S", "SW", "W", "NW"),
+    "de": ("N", "NO", "O", "SO", "S", "SW", "W", "NW"),
+}
+
 
 @dataclass(frozen=True)
 class Wortskala:
@@ -1412,6 +1420,9 @@ WORTSKALEN: dict[str, Wortskala] = {
         (None, "sehr_wahrscheinlich"))),
     "sicht": Wortskala("telegram.fuss.sicht_", ">=", (
         (10000, "gut"), (4000, "maessig"), (None, "schlecht"))),
+    # Sonnenstunden einer Tagessumme (Issue #2049 AC-8, als Daten seit #4077).
+    "sunshine": Wortskala("api.skala.sonne.", "<", (
+        (2, "truebe"), (5, "wechselhaft"), (8, "freundlich"), (None, "sonnig"))),
 }
 
 # Bewoelkung in Prozent: Obergrenze (einschliesslich, ``None`` = Rest),
@@ -1433,6 +1444,19 @@ NACHT_EMOJI_STUFEN: tuple[tuple[Optional[float], str], ...] = (
     (80, "🌙☁️"),
     (None, "☁️"),
 )
+# WMO-Codes fuer Niederschlag/Nebel/Gewitter -> Emoji; schlaegt Nacht, DNI und
+# Wolken (Leser ``metric_format.wetter_emoji``, aus weather_metrics seit #4077).
+WMO_EMOJI: dict[int, str] = {
+    45: "🌫️", 48: "🌫️",                       # Fog
+    51: "🌦️", 53: "🌦️", 55: "🌧️",           # Drizzle
+    56: "🌧️", 57: "🌧️",                       # Freezing drizzle
+    61: "🌧️", 63: "🌧️", 65: "🌧️",           # Rain
+    66: "🌨️", 67: "🌨️",                       # Freezing rain
+    71: "❄️", 73: "❄️", 75: "❄️", 77: "❄️",   # Snow
+    80: "🌦️", 81: "🌧️", 82: "🌧️",           # Rain showers
+    85: "🌨️", 86: "🌨️",                       # Snow showers
+    95: "⛈️", 96: "⛈️", 99: "⛈️",             # Thunderstorm
+}
 # Tag nach Direktstrahlung W/m2: Untergrenze, ob sie selbst NICHT zaehlt
 # (strikt), Emoji; ``None`` = Rest.
 DNI_EMOJI_STUFEN: tuple[tuple[Optional[float], bool, str], ...] = (

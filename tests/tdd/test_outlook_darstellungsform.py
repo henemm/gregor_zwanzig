@@ -85,7 +85,7 @@ def test_ac2_ohne_outlook_metric_formats_bleibt_die_ausgabe_roh():
 # gleichermassen "-" und der Test praefe an dieser Stelle nichts (verletzt
 # "Gegenprobe muss den mutierten Zweig erreichen"). 'gust' ist dagegen echt
 # befuellt (gust_max_kmh, aggregation "max"); die drei Fixtur-Tage liefern
-# 44/52/33 km/h -- format_wind_strength() ergibt dafuer "sehr stark"/
+# 44/52/33 km/h -- wort('wind_strength', ...) ergibt dafuer "sehr stark"/
 # "sehr stark"/"stark", alle drei ASCII-rein, sodass die ASCII-Faltung der
 # Kompaktmail (fold_ascii) keinen fuenften Wert einfuehrt.
 # =============================================================================
@@ -310,39 +310,31 @@ def test_ac11_merge_min_max_pairs_reicht_friendly_flag_durch():
 
 def test_ac9_niederschlag_tagessumme_nutzt_eigene_skala_nicht_stundenskala():
     """AC-9: Given 4 mm und 12 mm Niederschlag-Tagessumme / When
-    ``format_precip_daily_sum`` (neue Tagesskala, <=0/<=5/<=20/>20 mm)
+    ``wort('precip_daily_sum', ...)`` (neue Tagesskala, <=0/<=5/<=20/>20 mm)
     formatiert / Then lautet der Text 'leicht' bzw. 'maessig' -- NICHT
-    'maessig'/'stark', was die STUNDEN-Skala ``format_precip_intensity``
+    'maessig'/'stark', was die STUNDEN-Skala ``wort('precip_intensity', ...)``
     (<=0/<=2/<=10/>10 mm) fuer dieselben Werte liefert. Kontrast-Assertion
     im selben Test: die alte Skala muss an genau diesen zwei Werten
     ABWEICHEN, sonst koennte jemand sie unbemerkt weiterverwenden."""
-    from services.weather_metrics import format_precip_intensity
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
-    try:
-        from services.weather_metrics import format_precip_daily_sum
-    except ImportError as exc:
-        raise AssertionError(
-            "services.weather_metrics kennt 'format_precip_daily_sum()' noch "
-            f"nicht (#2049, AC-9).\nUrsprungsfehler: {exc}"
-        ) from exc
-
-    assert format_precip_daily_sum(4) == "leicht", (
-        f"format_precip_daily_sum(4) == {format_precip_daily_sum(4)!r} statt "
+    assert wort('precip_daily_sum', 4) == "leicht", (
+        f"wort('precip_daily_sum', 4) == {wort('precip_daily_sum', 4)!r} statt "
         "'leicht' (Tagesskala <=5 mm)."
     )
-    assert format_precip_daily_sum(12) == "mäßig", (
-        f"format_precip_daily_sum(12) == {format_precip_daily_sum(12)!r} "
+    assert wort('precip_daily_sum', 12) == "mäßig", (
+        f"wort('precip_daily_sum', 12) == {wort('precip_daily_sum', 12)!r} "
         "statt 'mäßig' (Tagesskala <=20 mm)."
     )
     # Kontrast: dieselben Werte auf der STUNDEN-Skala ergeben andere Woerter
     # -- der Beleg, dass hier zwei verschiedene Skalen am Werk sind.
-    assert format_precip_intensity(4) == "mäßig", (
-        f"Vorbedingung verletzt: format_precip_intensity(4) == "
-        f"{format_precip_intensity(4)!r} statt 'mäßig' (Stundenskala)."
+    assert wort('precip_intensity', 4) == "mäßig", (
+        f"Vorbedingung verletzt: wort('precip_intensity', 4) == "
+        f"{wort('precip_intensity', 4)!r} statt 'mäßig' (Stundenskala)."
     )
-    assert format_precip_intensity(12) == "stark", (
-        f"Vorbedingung verletzt: format_precip_intensity(12) == "
-        f"{format_precip_intensity(12)!r} statt 'stark' (Stundenskala)."
+    assert wort('precip_intensity', 12) == "stark", (
+        f"Vorbedingung verletzt: wort('precip_intensity', 12) == "
+        f"{wort('precip_intensity', 12)!r} statt 'stark' (Stundenskala)."
     )
 
 
@@ -360,18 +352,11 @@ def test_ac7_regenwahrscheinlichkeit_wortskala(pct, erwartet):
     """AC-7: Given eine Regenwahrscheinlichkeit von ``pct`` Prozent / When
     Einfach aktiv ist / Then lautet der Text ``erwartet`` -- Grenzwerte
     24/25, 49/50, 74/75 Prozent."""
-    try:
-        from services.weather_metrics import format_rain_probability_scale
-    except ImportError as exc:
-        raise AssertionError(
-            "services.weather_metrics kennt "
-            f"'format_rain_probability_scale()' noch nicht (#2049, AC-7)."
-            f"\nUrsprungsfehler: {exc}"
-        ) from exc
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
-    text = format_rain_probability_scale(pct)
+    text = wort('rain_probability', pct)
     assert text == erwartet, (
-        f"format_rain_probability_scale({pct}) == {text!r} statt {erwartet!r}."
+        f"wort('rain_probability', {pct}) == {text!r} statt {erwartet!r}."
     )
 
 
@@ -389,17 +374,11 @@ def test_ac8_sonnenstunden_wortskala(stunden, erwartet):
     """AC-8: Given eine Sonnenstunden-Tagessumme / When Einfach aktiv ist /
     Then lautet der Text ``erwartet`` -- Grenzwerte 1,9/2, 4,9/5, 7,9/8
     Stunden."""
-    try:
-        from services.weather_metrics import format_sunshine_scale
-    except ImportError as exc:
-        raise AssertionError(
-            "services.weather_metrics kennt 'format_sunshine_scale()' noch "
-            f"nicht (#2049, AC-8).\nUrsprungsfehler: {exc}"
-        ) from exc
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
-    text = format_sunshine_scale(stunden)
+    text = wort('sunshine', stunden)
     assert text == erwartet, (
-        f"format_sunshine_scale({stunden}) == {text!r} statt {erwartet!r}."
+        f"wort('sunshine', {stunden}) == {text!r} statt {erwartet!r}."
     )
 
 
@@ -418,15 +397,15 @@ def test_ac6_einfach_zeigt_nur_wort_kein_ampelpunkt_im_text():
 
     from output.renderers.email.outlook import _metric_column_bg
     from output.renderers.compare_outlook_metric_ids import format_outlook_value
-    from services.weather_metrics import format_wind_strength
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
     column = {"metric_id": "gust", "kind": "range", "unit": "km/h",
               "decimals": 0, "friendly": True}
     text = format_outlook_value(44, column)
-    erwartet = format_wind_strength(44)
+    erwartet = wort('wind_strength', 44)
     assert text == erwartet, (
         f"format_outlook_value(44, friendly=True) == {text!r} statt der "
-        f"Wortstufe {erwartet!r} aus format_wind_strength() (AC-6/AC-10)."
+        f"Wortstufe {erwartet!r} aus wort('wind_strength', ...) (AC-6/AC-10)."
     )
 
     escaped = _html.escape(text)
@@ -467,19 +446,17 @@ def test_ac6_einfach_zeigt_nur_wort_kein_ampelpunkt_im_text():
 def test_ac10_vier_groessen_nutzen_die_bestehenden_helfer_nicht_neue_logik():
     """AC-10: Given Windrichtung, Bewoelkung, Wind und Boeen auf 'Einfach' /
     When der Ausblick-Zellentext gebaut wird / Then stammt er aus
-    ``degrees_to_compass``/``cloud_emoji``/``format_wind_strength`` -- die
+    ``himmelsrichtung``/``cloud_emoji``/``wort(wind_strength, ...)`` -- die
     Erwartung wird HIER aus dem echten Helfer berechnet, nicht als Literal
     hingeschrieben, damit eine spaeter abdriftende Parallel-Logik rot wird."""
     from output.renderers.compare_outlook_metric_ids import format_outlook_value
-    from output.metric_format import cloud_emoji
-    from services.weather_metrics import format_wind_strength
-    from utils.geo import degrees_to_compass
+    from output.metric_format import cloud_emoji, himmelsrichtung, wort  # #4077
 
     faelle = [
-        ("wind_direction", 225, degrees_to_compass(225)),
+        ("wind_direction", 225, himmelsrichtung(225)),
         ("cloud_total", 50, cloud_emoji(50)),
-        ("wind", 45, format_wind_strength(45)),
-        ("gust", 44, format_wind_strength(44)),
+        ("wind", 45, wort('wind_strength', 45)),
+        ("gust", 44, wort('wind_strength', 44)),
     ]
     for metric_id, raw, erwartet in faelle:
         column = {"metric_id": metric_id, "kind": "range", "unit": "",
@@ -619,10 +596,10 @@ def test_ac5_ortsvergleich_zeigt_wortstufe_in_html_und_klartext():
     gerendert wird / Then zeigt der HTML-Ausblick den Ampelpunkt (#3260 S1b)
     und der Klartext-Ausblick die Wortstufe statt der km/h-Zahl (der
     Pflicht-Validator liest nur HTML und ist im Klartext blind, #1366)."""
-    from services.weather_metrics import format_wind_strength
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
     html, plain = _compare_mail({"gust": True})
-    erwartet = format_wind_strength(25.0)
+    erwartet = wort('wind_strength', 25.0)
 
     # #3260 S1b (loest #2049 AC-6 fuer HTML ab): HTML-Ausblick auf Einfach =
     # Ampelpunkt, kein Wort; der Klartext zeigt die Wortstufe.
@@ -730,9 +707,9 @@ from tests.tdd.test_compare_outlook import (  # noqa: E402
 # Literale notiert (Muster T9/AC-10): eine spaeter abdriftende Skala macht
 # diese Tests rot, statt sie an einer veralteten Kopie vorbeilaufen zu lassen.
 def _wind_wortstufen() -> set[str]:
-    from services.weather_metrics import format_wind_strength
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
-    return {format_wind_strength(v) for v in (5.0, 20.0, 30.0, 50.0)}
+    return {wort('wind_strength', v) for v in (5.0, 20.0, 30.0, 50.0)}
 
 
 class _CompareMailErzeugt(Exception):

@@ -1,0 +1,846 @@
+..................................FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 31%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..... [ 62%]
+........................................FFFFFFFFFFFFF........FF......... [ 93%]
+.....F.FF.......                                                         [100%]
+=================================== FAILURES ===================================
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-None-\u2013-\u2013] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-0-tr\xfcbe-overcast] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-1.9-tr\xfcbe-overcast] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-2-wechselhaft-changeable] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-4.9-wechselhaft-changeable] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-5-freundlich-fair] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-7.9-freundlich-fair] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+___ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-8-sonnig-sunny] ___
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+__ test_wort_liefert_die_woerter_der_altfunktionen[sunshine-14-sonnig-sunny] ___
+tests/unit/test_4077_wortfunktionen_paritaet.py:229: in test_wort_liefert_die_woerter_der_altfunktionen
+    assert metric_format.wort(skala, wert, "de") == de
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+______________________ test_wort_ohne_sprache_ist_deutsch ______________________
+tests/unit/test_4077_wortfunktionen_paritaet.py:235: in test_wort_ohne_sprache_ist_deutsch
+    assert metric_format.wort("sunshine", 8) == "sonnig"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:617: in wort
+    stufe = wortstufe(skala, wert)
+            ^^^^^^^^^^^^^^^^^^^^^^
+src/output/metric_format.py:604: in wortstufe
+    s = WORTSKALEN[skala]
+        ^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+__ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente0-\U0001f319] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+__ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente1-\U0001f319] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+__ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente2-\U0001f319] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente3-\U0001f319\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente4-\U0001f319\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente5-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente6-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente7-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente8-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente9-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente10-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente11-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente12-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente13-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente14-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente15-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+______ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente16-?] ______
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+______ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente17-?] ______
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente18-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente19-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente20-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente21-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente22-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente23-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente24-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente25-\U0001f324\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente26-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente27-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente28-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+___ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente29-\u26c5] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente30-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente31-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente32-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente33-\U0001f325\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente34-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente35-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente36-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente37-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente38-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente39-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente40-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente41-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente42-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente43-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente44-\u2600\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente45-\u2601\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente46-\U0001f32b\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente47-\U0001f32b\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente48-\U0001f32b\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente49-\U0001f32b\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente50-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente51-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente52-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente53-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente54-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente55-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente56-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente57-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente58-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente59-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente60-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente61-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente62-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente63-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente64-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente65-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente66-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente67-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente68-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente69-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente70-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente71-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente72-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente73-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente74-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente75-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente76-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente77-\u2744\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente78-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente79-\U0001f326\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente80-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente81-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente82-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente83-\U0001f327\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente84-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente85-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente86-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente87-\U0001f328\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente88-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente89-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente90-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente91-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente92-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+_ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente93-\u26c8\ufe0f] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+______ test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente94-?] ______
+tests/unit/test_4077_wortfunktionen_paritaet.py:243: in test_wetter_emoji_liefert_das_emoji_der_altfunktion
+    assert metric_format.wetter_emoji(**argumente) == erwartet
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'output.metric_format' has no attribute 'wetter_emoji'
+____________________ test_sonnenskala_ist_daten_im_katalog _____________________
+tests/unit/test_4077_wortfunktionen_paritaet.py:257: in test_sonnenskala_ist_daten_im_katalog
+    skala = WORTSKALEN["sunshine"]
+            ^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'sunshine'
+_____ test_altfunktion_ist_aus_weather_metrics_entfernt[get_weather_emoji] _____
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+_______ test_altfunktion_ist_aus_weather_metrics_entfernt[_night_emoji] ________
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+________ test_altfunktion_ist_aus_weather_metrics_entfernt[_dni_emoji] _________
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+_____ test_altfunktion_ist_aus_weather_metrics_entfernt[_cloud_pct_emoji] ______
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+___ test_altfunktion_ist_aus_weather_metrics_entfernt[format_wind_strength] ____
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+__ test_altfunktion_ist_aus_weather_metrics_entfernt[format_precip_intensity] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+__ test_altfunktion_ist_aus_weather_metrics_entfernt[format_precip_daily_sum] __
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+_ test_altfunktion_ist_aus_weather_metrics_entfernt[format_rain_probability_scale] _
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+___ test_altfunktion_ist_aus_weather_metrics_entfernt[format_sunshine_scale] ___
+tests/unit/test_4077_wortfunktionen_paritaet.py:265: in test_altfunktion_ist_aus_weather_metrics_entfernt
+    with pytest.raises(ImportError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ImportError
+_____________ test_get_weather_symbol_ist_aus_dem_service_entfernt _____________
+tests/unit/test_4077_wortfunktionen_paritaet.py:271: in test_get_weather_symbol_ist_aus_dem_service_entfernt
+    assert not hasattr(weather_metrics.WeatherMetricsService, "get_weather_symbol")
+E   AssertionError: assert not True
+E    +  where True = hasattr(<class 'services.weather_metrics.WeatherMetricsService'>, 'get_weather_symbol')
+E    +    where <class 'services.weather_metrics.WeatherMetricsService'> = weather_metrics.WeatherMetricsService
+_____________ test_wmo_tabelle_liegt_nicht_mehr_in_weather_metrics _____________
+tests/unit/test_4077_wortfunktionen_paritaet.py:276: in test_wmo_tabelle_liegt_nicht_mehr_in_weather_metrics
+    assert not hasattr(weather_metrics, "_WMO_PRECIP_EMOJI")
+E   AssertionError: assert not True
+E    +  where True = hasattr(weather_metrics, '_WMO_PRECIP_EMOJI')
+__________________ test_bestand_entspricht_der_ausnahmeliste ___________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:75: in test_bestand_entspricht_der_ausnahmeliste
+    assert not befunde, "Ratsche Ein Katalog (ADR-0127):\n" + "\n".join(befunde)
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+E     (a) NEU: src/output/renderers/email/helpers.py [VERARBEITUNG_AUSSEN] hat 7 Funde, gelistet 3. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         src/output/renderers/email/helpers.py:745 [VERARBEITUNG_AUSSEN] def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
+E         src/output/renderers/email/helpers.py:851 [VERARBEITUNG_AUSSEN] s = format_wind_strength(val, lang=lang)
+E         src/output/renderers/email/helpers.py:868 [VERARBEITUNG_AUSSEN] compass = degrees_to_compass(row["_wind_dir_deg"])
+E         src/output/renderers/email/helpers.py:875 [VERARBEITUNG_AUSSEN] return format_precip_intensity(val, lang=lang)
+E         src/output/renderers/email/helpers.py:900 [VERARBEITUNG_AUSSEN] return get_weather_emoji(
+E         src/output/renderers/email/helpers.py:915 [VERARBEITUNG_AUSSEN] return format_rain_probability_scale(val, lang=lang)
+E         src/output/renderers/email/helpers.py:939 [VERARBEITUNG_AUSSEN] return degrees_to_compass(val) or str(val)
+E     (a) NEU: src/services/weather_metrics.py [VERARBEITUNG_AUSSEN] hat 14 Funde, gelistet 1. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         src/services/weather_metrics.py:53 [VERARBEITUNG_AUSSEN] def get_weather_emoji(
+E         src/services/weather_metrics.py:74 [VERARBEITUNG_AUSSEN] return _night_emoji(cloud_pct)
+E         src/services/weather_metrics.py:77 [VERARBEITUNG_AUSSEN] return _dni_emoji(dni_wm2)
+E         src/services/weather_metrics.py:79 [VERARBEITUNG_AUSSEN] return _cloud_pct_emoji(cloud_pct)
+E         src/services/weather_metrics.py:82 [VERARBEITUNG_AUSSEN] def _night_emoji(cloud_pct: Optional[int]) -> str:
+E         src/services/weather_metrics.py:88 [VERARBEITUNG_AUSSEN] def _dni_emoji(dni_wm2: float) -> str:
+E         src/services/weather_metrics.py:94 [VERARBEITUNG_AUSSEN] def _cloud_pct_emoji(cloud_pct: Optional[int]) -> str:
+E         src/services/weather_metrics.py:109 [VERARBEITUNG_AUSSEN] def format_wind_strength(kmh: Optional[float], *, lang: Lang = "de") -> str:
+E         src/services/weather_metrics.py:115 [VERARBEITUNG_AUSSEN] def format_precip_intensity(mm: Optional[float], *, lang: Lang = "de") -> str:
+E         src/services/weather_metrics.py:122 [VERARBEITUNG_AUSSEN] def format_precip_daily_sum(mm: Optional[float], *, lang: Lang = "de") -> str:
+E         src/services/weather_metrics.py:129 [VERARBEITUNG_AUSSEN] def format_rain_probability_scale(pct: Optional[float], *, lang: Lang = "de") -> str:
+E         src/services/weather_metrics.py:136 [VERARBEITUNG_AUSSEN] def format_sunshine_scale(hours: Optional[float], *, lang: Lang = "de") -> str:
+E         src/services/weather_metrics.py:203 [VERARBEITUNG_AUSSEN] def degrees_to_compass(degrees: int | None) -> str:
+E         src/services/weather_metrics.py:307 [VERARBEITUNG_AUSSEN] def get_weather_symbol(
+E   assert not ['(a) NEU: src/output/renderers/email/helpers.py [VERARBEITUNG_AUSSEN] hat 7 Funde, gelistet 3. Metrik-Wissen gehoert ...s(degrees: int | None) -> str:\n    src/services/weather_metrics.py:307 [VERARBEITUNG_AUSSEN] def get_weather_symbol(']
+____________ test_neuer_verstoss_im_renderer_macht_die_ratsche_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:149: in test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(a)")
+E   AssertionError: assert (3 == 1)
+E    +  where 3 = len(['(a) NEU: src/output/renderers/email/helpers.py [VERARBEITUNG_AUSSEN] hat 7 Funde, gelistet 3. Metrik-Wissen gehoert ...s(degrees: int | None) -> str:\n    src/services/weather_metrics.py:307 [VERARBEITUNG_AUSSEN] def get_weather_symbol('])
+________ test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen ________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:159: in test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+    assert len(befunde) == 1
+E   AssertionError: assert 3 == 1
+E    +  where 3 = len(['(a) NEU: src/core/segment_builder.py [SCHWELLE] hat 4 Funde, gelistet 3. Metrik-Wissen gehoert in den Katalog, Verar...s(degrees: int | None) -> str:\n    src/services/weather_metrics.py:307 [VERARBEITUNG_AUSSEN] def get_weather_symbol('])
+___________ test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot ____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:258: in test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(b)")
+E   AssertionError: assert (3 == 1)
+E    +  where 3 = len(['(a) NEU: src/output/renderers/email/helpers.py [VERARBEITUNG_AUSSEN] hat 7 Funde, gelistet 3. Metrik-Wissen gehoert ...rn (python -m tests.helpers.katalog_verarbeitung_scan --schreibe-ausnahmen), damit der Rueckgang festgeschrieben ist.'])
+____________________ test_erhoehter_hoechststand_macht_rot _____________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:278: in test_erhoehter_hoechststand_macht_rot
+    assert befunde == [befunde[0]] and befunde[0].startswith("(d)")
+E   AssertionError: assert (['(a) NEU: sr...nur gesenkt.'] == ['(a) NEU: sr... or str(val)']
+E     
+E     Left contains 2 more items, first extra item: '(a) NEU: src/services/weather_metrics.py [VERARBEITUNG_AUSSEN] hat 14 Funde, gelistet 1. Metrik-Wissen gehoert in den...ss(degrees: int | None) -> str:\n    src/services/weather_metrics.py:307 [VERARBEITUNG_AUSSEN] def get_weather_symbol('
+E     Use -v to get more diff)
+____________ test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:289: in test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+    assert [b[:3] for b in befunde] == ["(d)"]
+E   AssertionError: assert ['(a)', '(a)', '(d)'] == ['(d)']
+E     
+E     At index 0 diff: '(a)' != '(d)'
+E     Left contains 2 more items, first extra item: '(a)'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/shimmering-scribbling-walrus/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/shimmering-scribbling-walrus/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-None-\u2013-\u2013]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-0-tr\xfcbe-overcast]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-1.9-tr\xfcbe-overcast]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-2-wechselhaft-changeable]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-4.9-wechselhaft-changeable]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-5-freundlich-fair]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-7.9-freundlich-fair]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-8-sonnig-sunny]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_liefert_die_woerter_der_altfunktionen[sunshine-14-sonnig-sunny]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wort_ohne_sprache_ist_deutsch
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente0-\U0001f319]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente1-\U0001f319]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente2-\U0001f319]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente3-\U0001f319\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente4-\U0001f319\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente5-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente6-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente7-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente8-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente9-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente10-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente11-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente12-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente13-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente14-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente15-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente16-?]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente17-?]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente18-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente19-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente20-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente21-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente22-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente23-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente24-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente25-\U0001f324\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente26-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente27-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente28-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente29-\u26c5]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente30-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente31-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente32-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente33-\U0001f325\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente34-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente35-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente36-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente37-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente38-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente39-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente40-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente41-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente42-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente43-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente44-\u2600\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente45-\u2601\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente46-\U0001f32b\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente47-\U0001f32b\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente48-\U0001f32b\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente49-\U0001f32b\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente50-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente51-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente52-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente53-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente54-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente55-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente56-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente57-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente58-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente59-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente60-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente61-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente62-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente63-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente64-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente65-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente66-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente67-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente68-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente69-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente70-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente71-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente72-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente73-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente74-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente75-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente76-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente77-\u2744\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente78-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente79-\U0001f326\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente80-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente81-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente82-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente83-\U0001f327\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente84-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente85-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente86-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente87-\U0001f328\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente88-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente89-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente90-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente91-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente92-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente93-\u26c8\ufe0f]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wetter_emoji_liefert_das_emoji_der_altfunktion[argumente94-?]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_sonnenskala_ist_daten_im_katalog
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[get_weather_emoji]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[_night_emoji]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[_dni_emoji]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[_cloud_pct_emoji]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[format_wind_strength]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[format_precip_intensity]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[format_precip_daily_sum]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[format_rain_probability_scale]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_altfunktion_ist_aus_weather_metrics_entfernt[format_sunshine_scale]
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_get_weather_symbol_ist_aus_dem_service_entfernt
+FAILED tests/unit/test_4077_wortfunktionen_paritaet.py::test_wmo_tabelle_liegt_nicht_mehr_in_weather_metrics
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot

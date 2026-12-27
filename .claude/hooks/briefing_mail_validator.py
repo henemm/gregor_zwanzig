@@ -1009,7 +1009,7 @@ def _soll_darstellung(html: str, plain: str, s: dict, lang: str) -> list[str]:
     return fehler
 
 
-#: Kompassrichtungen der Wind-Zelle (``utils.geo.degrees_to_compass``, EN und DE).
+#: Kompassrichtungen der Wind-Zelle (``metric_format.himmelsrichtung``, EN und DE).
 _KOMPASS_RE = re.compile(r"(?<![A-Za-z])(?:N|NE|NO|E|O|SE|SO|S|SW|W|NW)(?![A-Za-z])")
 
 

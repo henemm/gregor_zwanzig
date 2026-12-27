@@ -16,7 +16,7 @@ import math
 from collections.abc import Iterable
 from typing import Any, Optional
 
-from utils.geo import bearing_deg, degrees_to_compass, haversine_km
+from utils.geo import bearing_deg, haversine_km
 
 #: Modi von ``ampel.metrics.wind_direction.modus``; fehlt das Feld, gilt "aus".
 MODI = ("aus", "gegenwind", "sektoren")
@@ -28,9 +28,11 @@ MIN_LUFTLINIE_KM = 0.3
 
 def sektor_von(herkunft_deg: Optional[float]) -> Optional[str]:
     """8er-Sektor einer Herkunftsrichtung (Grenzen +-22,5 Grad, 359 -> N).
-    Dieselbe Zuordnung wie die Anzeige ``WD:{Sektor}`` (``degrees_to_compass``),
+    Dieselbe Zuordnung wie die Anzeige ``WD:{Sektor}`` (``metric_format.himmelsrichtung``),
     damit gefaerbter Sektor und angezeigter Sektor nie auseinanderfallen."""
-    return degrees_to_compass(herkunft_deg, language="de") or None
+    from output.metric_format import himmelsrichtung  # lokal: Importzyklus ueber app.ampel
+
+    return himmelsrichtung(herkunft_deg, lang="de") or None
 
 
 def gegenwind_kmh(wind_kmh: float, herkunft_deg: float, peilung_deg: float) -> float:

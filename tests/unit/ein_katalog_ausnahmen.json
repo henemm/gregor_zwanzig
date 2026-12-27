@@ -89,7 +89,7 @@
     "src/output/renderers/email/compare_html.py": {
       "ID_SAMMLUNG": 2,
       "ID_VERZWEIGUNG": 1,
-      "VERARBEITUNG_AUSSEN": 6
+      "VERARBEITUNG_AUSSEN": 5
     },
     "src/output/renderers/email/helpers.py": {
       "ID_SAMMLUNG": 6,
@@ -98,9 +98,6 @@
     "src/output/renderers/email/html.py": {
       "ID_SAMMLUNG": 2,
       "ID_VERZWEIGUNG": 2
-    },
-    "src/output/renderers/email/outlook.py": {
-      "VERARBEITUNG_AUSSEN": 1
     },
     "src/output/renderers/email/plain.py": {
       "ID_SAMMLUNG": 1
@@ -128,24 +125,14 @@
     },
     "src/services/trip_command_processor.py": {
       "ID_SAMMLUNG": 1,
-      "ID_VERZWEIGUNG": 2,
-      "VERARBEITUNG_AUSSEN": 2
+      "ID_VERZWEIGUNG": 2
     },
     "src/services/weather_change_detection.py": {
       "ID_SAMMLUNG": 2
     },
-    "src/services/weather_metrics.py": {
-      "VERARBEITUNG_AUSSEN": 14
-    },
     "src/services/weather_snapshot.py": {
       "ID_SAMMLUNG": 1
-    },
-    "src/services/windrichtung.py": {
-      "VERARBEITUNG_AUSSEN": 1
-    },
-    "src/utils/geo.py": {
-      "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 185
+  "hoechststand": 165
 }

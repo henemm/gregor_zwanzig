@@ -384,7 +384,7 @@ def cloud_emoji(pct: Optional[float]) -> str:
     produktweiten Wahrheit fuer alle Konsumenten (Mail, Kompakt-Zusammenfassung,
     Sonnen-Emoji-Fallback). ``None`` -> ``_NO_VALUE`` ("–"), konsistent mit
     ``format_value``. Aufrufer mit abweichender Alt-Semantik fuer ``None``
-    (z.B. ``weather_metrics._cloud_pct_emoji`` -> "?") behalten ihren eigenen
+    (z.B. der Wolken-Rueckfall in ``wetter_emoji`` -> "?") behalten ihren eigenen
     Guard VOR dem Aufruf dieser Funktion.
     """
     if pct is None:
@@ -411,6 +411,27 @@ def dni_emoji(dni_wm2: float) -> str:
         e for g, strikt, e in DNI_EMOJI_STUFEN
         if g is None or (dni_wm2 > g if strikt else dni_wm2 >= g)
     )
+
+
+def wetter_emoji(
+    *,
+    is_day: Optional[int] = None,
+    dni_wm2: Optional[float] = None,
+    wmo_code: Optional[int] = None,
+    cloud_pct: Optional[float] = None,
+) -> str:
+    """Zentrales Wetter-Emoji (vormals ``weather_metrics.get_weather_emoji``,
+    #4077). Kette: WMO-Code (Katalog ``WMO_EMOJI``) vor Nacht (``is_day=0``)
+    vor Tag mit DNI vor Wolken %; ohne Wolkenwert im Rueckfall ``"?"``."""
+    from app.metric_catalog import WMO_EMOJI
+
+    if wmo_code is not None and wmo_code in WMO_EMOJI:
+        return WMO_EMOJI[wmo_code]
+    if is_day is not None and is_day == 0:
+        return nacht_emoji(cloud_pct)
+    if is_day == 1 and dni_wm2 is not None:
+        return dni_emoji(dni_wm2)
+    return "?" if cloud_pct is None else cloud_emoji(cloud_pct)
 
 
 def wetter_symbol(
@@ -624,14 +645,12 @@ def wort(skala: str, wert, lang: str = "de") -> str:
 def _wortskalen() -> dict:
     """Name aus ``metric_catalog.WORTSKALA`` -> Wortfunktion ``(wert, lang)``."""
     from i18n import t
-    from services import weather_metrics as wm
 
     from app.metric_catalog import WORTSKALEN
     from app.thunder_scale import thunder_label
 
     return {
         **{name: (lambda v, lang, _n=name: wort(_n, v, lang)) for name in WORTSKALEN},
-        "sunshine": lambda v, lang: wm.format_sunshine_scale(_als_zahl(v), lang=lang),
         "wolken": lambda v, lang: t(_wolken_stufe(_als_zahl(v))[2], lang),
         "gewitter": lambda v, lang: thunder_label(v, lang=lang),
     }
@@ -652,15 +671,24 @@ def _symbol(metric_id: str, wert, wertart: str, lang: str) -> str:
 
     if WORTSKALA.get(metric_id, {}).get(wertart) == "wolken":
         return cloud_emoji(_als_zahl(wert))
-    from services.weather_metrics import get_weather_emoji
+    return wetter_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
 
-    return get_weather_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
+
+def himmelsrichtung(grad, *, lang: str = "en", leer: str = "") -> str:
+    """Windrichtung in Grad als 8-Sektor-Kompass-Text (#4076).
+
+    ``None`` liefert ``leer``; sonst ganze Grad mod 360, auf den 45er-Sektor
+    gerundet. Unbekannte Sprache faellt auf EN zurueck."""
+    from app.metric_catalog import KOMPASS_SEKTOREN
+
+    if grad is None:
+        return leer
+    sektoren = KOMPASS_SEKTOREN.get(lang, KOMPASS_SEKTOREN["en"])
+    return sektoren[round((int(grad) % 360) / 45) % 8]
 
 
 def _kompass(metric_id: str, wert, wertart: str, lang: str) -> str:
-    from utils.geo import degrees_to_compass
-
-    return degrees_to_compass(_als_zahl(wert)) or str(wert)
+    return himmelsrichtung(_als_zahl(wert)) or str(wert)
 
 
 def _zahl_text(metric_id: str, wert, wertart: str = "stunde", lang: str = "de") -> str:
@@ -1357,8 +1385,7 @@ def _z_wind(key: str, val, k: _ZellKontext) -> str:
     Telegram)."""
     row = k.row
     if k.mode == "simplified" and not k.html:
-        from services.weather_metrics import format_wind_strength
-        s = format_wind_strength(val, lang=k.lang)
+        s = wort("wind_strength", val, k.lang)
     # Issue #814: HTML-Ampel wird durch indicator_keys gesteuert (use_friendly_format),
     # nicht durch mode (build_format_modes liefert immer 'raw' für diese Metriken).
     elif k.html and k.use_ampel and key == "wind" and row and "_wind_dir_deg" in row \
@@ -1373,8 +1400,7 @@ def _z_wind(key: str, val, k: _ZellKontext) -> str:
     # #435 / #3047 F004: die verschmolzene Windrichtung gehoert auch an
     # den Ampelpunkt -- dieselbe Aussage wie der Klartext ("20 W").
     if key == "wind" and row and "_wind_dir_deg" in row:
-        from utils.geo import degrees_to_compass
-        compass = degrees_to_compass(row["_wind_dir_deg"])
+        compass = himmelsrichtung(row["_wind_dir_deg"])
         if compass:
             s = f"{s} {compass}"
     return s
@@ -1382,8 +1408,7 @@ def _z_wind(key: str, val, k: _ZellKontext) -> str:
 
 def _z_precip(key: str, val, k: _ZellKontext) -> str:
     if k.mode == "simplified" and not k.html:
-        from services.weather_metrics import format_precip_intensity
-        return format_precip_intensity(val, lang=k.lang)
+        return wort("precip_intensity", val, k.lang)
     # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
     if k.html and k.use_ampel:
         return _ampel_dot_severity("precipitation", val, ampel=k.ampel)
@@ -1418,8 +1443,7 @@ def _z_sonne(key: str, val, k: _ZellKontext) -> str:
 
 
 def _z_sonne_emoji(val, row: Optional[dict]) -> str:
-    from services.weather_metrics import get_weather_emoji
-    return get_weather_emoji(
+    return wetter_emoji(
         is_day=row.get("_is_day") if row else None,
         dni_wm2=row.get("_dni_wm2") if row else val,
         wmo_code=row.get("_wmo_code") if row else None,
@@ -1435,8 +1459,7 @@ def _z_pop(key: str, val, k: _ZellKontext) -> str:
     # Issue #3156: Einfach im Text -> Wortstufe (Skala 25/50/75, wie
     # Orte-Vergleich und Ausblick).
     if k.mode == "simplified" and not k.html:
-        from services.weather_metrics import format_rain_probability_scale
-        return format_rain_probability_scale(val, lang=k.lang)
+        return wort("rain_probability", val, k.lang)
     # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
     if k.html and k.use_ampel:
         return _ampel_dot_severity("rain_probability", val, ampel=k.ampel)
@@ -1462,13 +1485,12 @@ def _z_nullgrenze(key: str, val, k: _ZellKontext) -> str:
 def _z_windrichtung(key: str, val, k: _ZellKontext) -> str:
     # Issue #435: raw mode -> degree value; scale mode -> compass label
     # (default friendly behaviour for pre-#435 data).
-    from utils.geo import degrees_to_compass
     if k.mode == "raw":
         try:
             return f"{int(val)}°"
         except (TypeError, ValueError):
             return str(val)
-    return degrees_to_compass(val) or str(val)
+    return himmelsrichtung(val) or str(val)
 
 
 #: Spalten-Schluessel -> Teilfunktion; nicht gelistete Schluessel -> ``str(val)``.
