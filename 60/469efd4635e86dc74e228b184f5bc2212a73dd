@@ -1,0 +1,45 @@
+{
+  "verified_commit": "60469efd4635e86dc74e228b184f5bc2212a73dd",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "mail-pruefen beide de",
+      "evidence": "Trip- und Compare-Mail auf Staging zugestellt, Validatoren Exit 0 (GZM 271817)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "mail-pruefen beide en",
+      "evidence": "Trip- und Compare-Mail EN, Validatoren Exit 0 (GZM 271818)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "telegram-live",
+      "evidence": "Telegram-Live 10 passed, 0 skipped, 0 failures; Schmalform/Alarm lesen Katalog (#4094), Staging auf 60469efd4",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T18:24:23.610008+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Mail DE/EN und Telegram-Live auf Staging bestanden (#4094)",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Mail DE/EN und Telegram-Live auf Staging bestanden (#4094)",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T18:24:23.610008+00:00"
+    }
+  }
+}
