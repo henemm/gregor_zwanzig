@@ -12,12 +12,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-	INDICATOR_MAP,
-	indicatorCapable,
 	buildDirtySnapshot,
 	isDirty,
 	countActiveInCategory,
-	buildPresetSummary,
 	selectTableColumns,
 } from './metricsEditor.ts';
 
@@ -29,99 +26,6 @@ import {
 // metricsEditor.ts → in der RED-Phase schlägt der Import fehl (undefined),
 // jeder #364-Test ist rot. KEINE Mocks (pure functions).
 import * as editor from './metricsEditor.ts';
-
-// =============================================================================
-// §4 INDICATOR_MAP — 12 Metriken (AC-4)
-// =============================================================================
-
-test('INDICATOR_MAP > hat genau 12 Eintraege', () => {
-	assert.equal(Object.keys(INDICATOR_MAP).length, 12);
-});
-
-test('INDICATOR_MAP > enthaelt die 8 backend-eligible Metriken (Issue #814 AC-11: visibility entfernt)', () => {
-	// visibility entfernt: hat_friendly_format=false, zeigt immer km-Zahl (AC-11).
-	const backendEligible = [
-		'wind_direction', 'thunder', 'cape',
-		'cloud_total', 'cloud_low', 'cloud_mid', 'cloud_high',
-		'sunshine',
-	];
-	for (const id of backendEligible) {
-		assert.ok(id in INDICATOR_MAP, `${id} fehlt in INDICATOR_MAP`);
-	}
-	assert.equal('visibility' in INDICATOR_MAP, false, 'AC-11: visibility darf nicht in INDICATOR_MAP sein');
-});
-
-test('INDICATOR_MAP > enthaelt die 3 frontend-erweiterten Metriken', () => {
-	assert.ok('wind' in INDICATOR_MAP, 'wind fehlt');
-	assert.ok('gust' in INDICATOR_MAP, 'gust fehlt');
-	assert.ok('rain_probability' in INDICATOR_MAP, 'rain_probability fehlt');
-});
-
-test('INDICATOR_MAP > wind hat Skala ruhig/maessig/stark/sturm', () => {
-	assert.ok(INDICATOR_MAP['wind'].includes('ruhig'), 'erwartet "ruhig" in wind-Skala');
-	assert.ok(INDICATOR_MAP['wind'].includes('sturm'), 'erwartet "sturm" in wind-Skala');
-});
-
-test('INDICATOR_MAP > temperature ist NICHT enthalten', () => {
-	assert.equal('temperature' in INDICATOR_MAP, false);
-});
-
-test('INDICATOR_MAP > precipitation ist enthalten (Issue #814 AC-12: Ampel-Metrik)', () => {
-	// Seit AC-12 ist precipitation eine Ampel-Metrik (leicht/mäßig/stark/extrem).
-	assert.ok('precipitation' in INDICATOR_MAP, 'AC-12: precipitation muss in INDICATOR_MAP sein');
-	assert.ok(INDICATOR_MAP['precipitation'].includes('leicht'), 'Skala beginnt mit "leicht"');
-});
-
-// =============================================================================
-// indicatorCapable — Wrapper ueber INDICATOR_MAP (AC-4)
-// =============================================================================
-
-test('indicatorCapable > gibt true fuer wind_direction', () => {
-	assert.equal(indicatorCapable('wind_direction'), true);
-});
-
-test('indicatorCapable > gibt true fuer wind (frontend-erweitert)', () => {
-	assert.equal(indicatorCapable('wind'), true);
-});
-
-test('indicatorCapable > gibt false fuer temperature', () => {
-	assert.equal(indicatorCapable('temperature'), false);
-});
-
-test('indicatorCapable > gibt false fuer unbekannte ID', () => {
-	assert.equal(indicatorCapable('nonexistent_metric'), false);
-});
-
-// =============================================================================
-// Issue #814 AC-11/AC-12 — INDICATOR_MAP Korrekturen (RED)
-// =============================================================================
-//
-// AC-11 RED: visibility darf KEINEN Umschalter haben (hat_friendly_format=false,
-//   Sicht zeigt immer km-Zahl — kein Ampel-System). Heute: true → FAIL.
-// AC-12 RED: precipitation (Regen mm/h) soll Umschalter haben, weil es eine
-//   Ampel-Metrik ist (wie wind/gust/rain_probability). Heute: false → FAIL.
-
-test('indicator_capable_visibility_is_false', () => {
-	// AC-11 RED: visibility zeigt immer km-Zahl, kein Roh/Einfach-Umschalter.
-	// Heute schlaegt dieser Test FEHL: indicatorCapable('visibility') === true
-	// (visibility ist in INDICATOR_MAP). Nach Fix: visibility entfernt → false.
-	assert.equal(
-		indicatorCapable('visibility'),
-		false,
-		'AC-11 RED: visibility darf KEINEN Indicator-Umschalter haben (heute: true, Bug)',
-	);
-});
-
-test('indicator_capable_precipitation_is_true', () => {
-	// AC-12 RED: precipitation (Regen mm/h) ist Ampel-Metrik und braucht Umschalter.
-	// Heute schlaegt dieser Test FEHL: indicatorCapable('precipitation') === false
-	// (precipitation fehlt in INDICATOR_MAP). Nach Fix: precipitation ergaenzt → true.
-	assert.equal(
-		indicatorCapable('precipitation'),
-		true,
-		'AC-12 RED: precipitation muss Indicator-Umschalter haben (heute: false, Bug)',
-	);
-});
 
 // =============================================================================
 // dirty-State — buildDirtySnapshot + isDirty (AC-1, AC-2)
@@ -196,38 +100,6 @@ test('countActiveInCategory > behandelt fehlende Eintraege in enabledMap als fal
 });
 
 // =============================================================================
-// buildPresetSummary — SavePresetDialog-Zusammenfassung (AC-6)
-// =============================================================================
-
-test('buildPresetSummary > zaehlt aktive, Rohwert, Indikator korrekt', () => {
-	const enabledMap = {
-		temperature: true,
-		wind: true,
-		wind_direction: true,
-		precipitation: false,
-	};
-	const friendlyMap = {
-		wind: false,         // Rohwert
-		wind_direction: true // Indikator
-	};
-	const summary = buildPresetSummary(enabledMap, friendlyMap);
-	// 3 aktiv (temperature, wind, wind_direction)
-	assert.equal(summary.activeCount, 3);
-	// wind ist indicatorCapable + friendlyMap[wind]=false → Rohwert
-	// wind_direction ist indicatorCapable + friendlyMap[wind_direction]=true → Indikator
-	// temperature ist nicht indicatorCapable → weder Roh noch Indikator
-	assert.equal(summary.rawCount, 1);
-	assert.equal(summary.indicatorCount, 1);
-});
-
-test('buildPresetSummary > activeCount 0 bei leerem enabledMap', () => {
-	const summary = buildPresetSummary({}, {});
-	assert.equal(summary.activeCount, 0);
-	assert.equal(summary.rawCount, 0);
-	assert.equal(summary.indicatorCount, 0);
-});
-
-// =============================================================================
 // selectTableColumns — TablePreview Spaltenauswahl (AC-5)
 // =============================================================================
 
@@ -278,8 +150,8 @@ test('selectTableColumns > respektiert Kategorie-Reihenfolge (temperature vor wi
 // =============================================================================
 // Issue #364 (Schritt B) — Bucket-Editor-Logik (AC-1..AC-8)
 // =============================================================================
-// Funktionen autoAssign/move/channelOverflow/CHANNEL_COL_BUDGET/
-// buildWeatherConfigMetrics existieren noch NICHT → RED.
+// Funktionen move/channelOverflow/CHANNEL_COL_BUDGET/buildWeatherConfigMetrics.
+// #4020: autoAssign samt METRIC_PRIORITY ohne Produktaufrufer geloescht.
 
 function m(
 	id: string,
@@ -289,9 +161,7 @@ function m(
 	return { id, label: id, unit: '', category, default_enabled: false, has_friendly_format };
 }
 
-// Katalog (kategorie-keyed) mit IDs, deren Backend-Priorität bekannt ist
-// (#360 METRIC_PRIORITY): temperature 95, wind 90, gust 88, rain_probability 85,
-// precipitation 78, wind_chill 70, cloud_total 65, humidity 25.
+// Katalog (kategorie-keyed) fuer die Bucket-Editor-Tests.
 function buildCatalog(): editor.MetricCatalog {
 	return {
 		temperature: [m('temperature', 'temperature'), m('wind_chill', 'temperature'), m('humidity', 'temperature')],
@@ -300,46 +170,6 @@ function buildCatalog(): editor.MetricCatalog {
 		atmosphere: [m('cloud_total', 'atmosphere', true)],
 	};
 }
-
-// ---------- AC-1: autoAssign — Top-5 → primary, Rest aktiv → secondary --------
-
-test('AC-1: autoAssign verteilt Top-5 nach Priorität in primary (Reihenfolge)', () => {
-	const catalog = buildCatalog();
-	const active = ['cloud_total', 'wind_chill', 'precipitation', 'rain_probability', 'gust', 'wind', 'temperature'];
-	const b = editor.autoAssign(active, catalog);
-	// Top-5 nach Priorität: temperature(95), wind(90), gust(88), rain_probability(85), precipitation(78)
-	assert.deepEqual(b.primary, ['temperature', 'wind', 'gust', 'rain_probability', 'precipitation']);
-	// Rest der aktiven (wind_chill 70, cloud_total 65) → secondary
-	assert.deepEqual(b.secondary, ['wind_chill', 'cloud_total']);
-});
-
-test('AC-1: autoAssign legt inaktive Metriken in off', () => {
-	const catalog = buildCatalog();
-	// nur 3 aktiv; humidity + wind_direction sind im Katalog aber inaktiv → off
-	const active = ['temperature', 'wind', 'precipitation'];
-	const b = editor.autoAssign(active, catalog);
-	assert.ok(b.off.includes('humidity'), 'humidity (inaktiv) muss in off liegen');
-	assert.ok(b.off.includes('wind_direction'), 'wind_direction (inaktiv) muss in off liegen');
-	// aktive dürfen NICHT in off sein
-	assert.equal(b.off.includes('temperature'), false);
-});
-
-test('AC-1: autoAssign legt höchstens 5 Metriken in primary (Signal-safe, == Backend)', () => {
-	const catalog = buildCatalog();
-	const active = ['temperature', 'wind', 'gust', 'rain_probability', 'precipitation', 'wind_chill', 'cloud_total'];
-	const b = editor.autoAssign(active, catalog);
-	assert.equal(b.primary.length, 5);
-});
-
-test('F002: autoAssign dedupliziert doppelte IDs (kein Doppel in primary/secondary)', () => {
-	const catalog = buildCatalog();
-	const b = editor.autoAssign(['temperature', 'temperature', 'wind'], catalog);
-	const all = [...b.primary, ...b.secondary];
-	assert.equal(all.filter((id) => id === 'temperature').length, 1, 'temperature genau einmal');
-	// und insgesamt nur 2 distinct aktive Metriken
-	assert.deepEqual(b.primary, ['temperature', 'wind']);
-	assert.deepEqual(b.secondary, []);
-});
 
 // ---------- AC-2 / AC-6: move zwischen Buckets --------------------------------
 
@@ -449,21 +279,6 @@ test('AC-4: buildWeatherConfigMetrics gibt horizons aus horizonsMap durch', () =
 	assert.deepEqual(byId['temperature'].horizons, horizons);
 });
 
-// ---------- AC-8: Preset-Wechsel überschreibt Buckets via autoAssign ----------
-
-test('AC-8: autoAssign aus Preset-Metriken liefert frische Buckets (überschreibt)', () => {
-	const catalog = buildCatalog();
-	// Preset aktiviert genau diese drei.
-	const presetActive = ['temperature', 'cloud_total', 'rain_probability'];
-	const b = editor.autoAssign(presetActive, catalog);
-	// Top-5-Logik bei nur 3 aktiven → alle drei in primary (nach Priorität sortiert)
-	assert.deepEqual(b.primary, ['temperature', 'rain_probability', 'cloud_total']);
-	assert.deepEqual(b.secondary, []);
-	// Nicht im Preset aktive Metriken landen in off.
-	assert.ok(b.off.includes('wind'));
-	assert.ok(b.off.includes('gust'));
-});
-
 // =============================================================================
 // Issue #587 — bucketsToColumns: verlustfreie Migration secondary → primary
 // =============================================================================
@@ -502,18 +317,6 @@ test('bucketsToColumns: migriertes Ergebnis hat leere secondary (WeatherMetricsT
 	assert.ok(migratedBuckets.primary.includes('temperature'));
 	assert.ok(migratedBuckets.primary.includes('cloud_total'));
 	assert.ok(migratedBuckets.off.includes('humidity'));
-});
-
-// F001-Fix: applyPreset normalisiert nach autoAssign — kein Metrik landet in secondary
-test('F001-fix: autoAssign + bucketsToColumns — secondary ist leer nach Preset-Apply (>5 Metriken)', () => {
-	const catalog = buildCatalog();
-	// 7 aktive IDs → autoAssign legt Top-5 in primary, Rest in secondary
-	const activeIds = ['temperature', 'wind', 'gust', 'rain_probability', 'precipitation', 'wind_chill', 'cloud_total'];
-	const raw = editor.autoAssign(activeIds, catalog);
-	// Wie WeatherMetricsTab nach applyPreset: normalisieren
-	const normalized = { primary: editor.bucketsToColumns(raw), secondary: [] as string[], off: raw.off };
-	assert.deepEqual(normalized.secondary, [], 'secondary muss nach Normalisierung leer sein');
-	assert.equal(normalized.primary.length, 7, 'alle 7 aktiven Metriken landen in primary');
 });
 
 // F002-Fix: onToggleMetric mit active=true → primary, nie secondary

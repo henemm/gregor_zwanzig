@@ -469,28 +469,6 @@ export interface ApiError {
 
 export type ThunderLevel = 'NONE' | 'LOW' | 'MED' | 'HIGH';
 
-export interface ForecastDataPoint {
-	ts: string;
-	t2m_c?: number | null;
-	wind10m_kmh?: number | null;
-	wind_direction_deg?: number | null;
-	gust_kmh?: number | null;
-	precip_1h_mm?: number | null;
-	cloud_total_pct?: number | null;
-	wmo_code?: number | null;
-	thunder_level?: ThunderLevel | null;
-	visibility_m?: number | null;
-	wind_chill_c?: number | null;
-	humidity_pct?: number | null;
-	pop_pct?: number | null;
-	is_day?: number | null;
-	dni_wm2?: number | null;
-	uv_index?: number | null;
-	snow_depth_cm?: number | null;
-	snow_new_24h_cm?: number | null;
-	freezing_level_m?: number | null;
-}
-
 // Issue #251/#454/455 — Compare-Engine (POST /api/compare/run) DTOs.
 // Issue #454 änderte Response-Schema: ranking/matrix/stunden_verlauf.
 export interface CompareMetrics {
@@ -618,18 +596,6 @@ export interface CompareMetricCatalogResponse {
 	metrics: CompareMetricCatalogEntry[];
 	/** #2989: Mail-Standardfolge der waehlbaren Schluessel (CV2_ZEILEN ohne `warn`). */
 	default_order?: string[];
-}
-
-export interface ForecastMeta {
-	provider: string;
-	model: string;
-	grid_res_km: number;
-}
-
-export interface ForecastResponse {
-	timezone: string;
-	meta: ForecastMeta;
-	data: ForecastDataPoint[];
 }
 
 export interface SchedulerJob {

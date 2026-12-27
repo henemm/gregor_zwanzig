@@ -4,7 +4,7 @@
 // Umstellung, Commit a0effc47e) abgeglichen: WeatherMetricsTab.svelte,
 // weather-metrics-tab/{SavePresetDialog,WeatherV2Grundauswahl,
 // WeatherV2PresetBar,WeatherV2Reihenfolge}.svelte, trip-detail/metricsEditor.ts
-// (CATEGORY_LABELS), wetter-tab/compareMetricCatalogLoader.ts (Gewitter-Stufen
+// (damalige Kategorie-Bezeichnungen, mit #4020 geloescht), wetter-tab/compareMetricCatalogLoader.ts (Gewitter-Stufen
 // aus `ordinalLabels`, grossgeschrieben) und dem Register (Auswertungen
 // Minimum/Maximum/Mittel/Summe, src/app/metric_catalog.py). Saetze mit
 // hervorgehobenem Element (<code>, <strong>) stehen mit Platzhalter an dessen Stelle.

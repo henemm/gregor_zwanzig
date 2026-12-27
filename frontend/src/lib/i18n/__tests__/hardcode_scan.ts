@@ -270,8 +270,9 @@ export const TS_KOMPONENTEN_ORDNER = [
 	'lib/components/shared/mailInhaltKonstanten.ts',
 	'routes/gpx-upload/',
 	// F9 (#2658): Aktionsliste, Reiter, Anlege-Logik, Etappen-Editor, Vorschau-Rahmen, Trip-Loader.
-	// trip-detail/metricsEditor.ts bleibt aussen vor: INDICATOR_MAP/CATEGORY_LABELS sind
-	// Katalogdaten (Spec F9 §Affected Files: „IDs, Kataloge, Logik unveraendert").
+	// trip-detail/metricsEditor.ts bleibt aussen vor: ohne Nutzertexte, nur Kennungen
+	// und Logik (Spec F9 §Affected Files: „IDs, Kataloge, Logik unveraendert";
+	// die frueheren Skalen- und Kategorietexte sind mit #4020 entfallen).
 	'lib/components/shared/subscriptionActions.ts',
 	'lib/components/shared/subscriptionTabs.ts',
 	'lib/components/trip-new/',

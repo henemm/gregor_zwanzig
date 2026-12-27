@@ -10,34 +10,6 @@ export type { MetricEntry };
 
 export type MetricCatalog = Record<string, MetricEntry[]>;
 
-// =============================================================================
-// §4 INDICATOR_MAP (#175) — 12 Metriken
-// =============================================================================
-//
-// 9 backend-eligible (has_friendly_format=true im Backend-Katalog)
-// + 3 frontend-erweitert (wind, gust, rain_probability).
-//
-// Hinweis: wind/gust/rain_probability haben has_friendly_format=false im
-// Backend — der Python-Formatter ignoriert use_friendly_format=true fuer
-// diese IDs stillschweigend und gibt Rohwerte aus. Der INDICATOR_MAP steuert
-// nur die Frontend-UI, nicht den Formatter (siehe Spec §4 / Known Limitations).
-export const INDICATOR_MAP: Record<string, string> = {
-	// 8 backend-eligible (visibility entfernt — Issue #814 AC-11: immer km-Zahl)
-	wind_direction:   'N / O / S / W',
-	thunder:          'keins / mittel / hoch / extrem',
-	cape:             'niedrig / mittel / hoch / extrem',
-	cloud_total:      'klar / teilw. / bewölkt / bedeckt',
-	cloud_low:        'klar / teilw. / bewölkt / bedeckt',
-	cloud_mid:        'klar / teilw. / bewölkt / bedeckt',
-	cloud_high:       'klar / teilw. / bewölkt / bedeckt',
-	sunshine:         'hell / wechselhaft / bedeckt',
-	// 4 Ampel-Metriken (Issue #814 AC-12: precipitation ergänzt)
-	wind:             'ruhig / mäßig / stark / sturm',
-	gust:             'harmlos / mäßig / stark / orkan',
-	rain_probability: 'niedrig / mittel / hoch / sehr hoch',
-	precipitation:    'leicht / mäßig / stark / extrem',
-};
-
 // Kategorie-Reihenfolge fuer Tabellen-Vorschau (Spec §5 + AC-5).
 export const CATEGORY_ORDER: readonly string[] = [
 	'temperature',
@@ -46,22 +18,6 @@ export const CATEGORY_ORDER: readonly string[] = [
 	'atmosphere',
 	'winter',
 ];
-
-export const CATEGORY_LABELS: Record<string, string> = {
-	temperature: 'Temperatur',
-	wind: 'Wind',
-	precipitation: 'Niederschlag',
-	atmosphere: 'Atmosphäre',
-	winter: 'Winter / Schnee',
-};
-
-/**
- * Liefert true, wenn die Metrik einen Roh/Indikator-Toggle bekommt.
- * Wrapper ueber INDICATOR_MAP — siehe Spec §4.
- */
-export function indicatorCapable(id: string): boolean {
-	return id in INDICATOR_MAP;
-}
 
 // =============================================================================
 // dirty-State (#178, Spec §1) — AC-1, AC-2
@@ -106,46 +62,6 @@ export function countActiveInCategory(
 		if (enabledMap[id] === true) count++;
 	}
 	return count;
-}
-
-// =============================================================================
-// SavePresetDialog-Zusammenfassung (#177, Spec §6) — AC-6
-// =============================================================================
-
-export interface PresetSummary {
-	activeCount: number;
-	rawCount: number;
-	indicatorCount: number;
-}
-
-/**
- * Liefert die Zaehler fuer die Dialog-Zusammenfassung.
- *
- * - activeCount: alle Metriken mit enabledMap[id]=true
- * - rawCount: indicatorCapable + enabled + friendlyMap[id]===false (Rohwert-Modus)
- * - indicatorCount: indicatorCapable + enabled + friendlyMap[id]===true (Indikator-Modus)
- *
- * Metriken ohne indicatorCapable zaehlen NUR in activeCount, weder bei
- * rawCount noch indicatorCount.
- */
-export function buildPresetSummary(
-	enabledMap: Record<string, boolean>,
-	friendlyMap: Record<string, boolean>,
-): PresetSummary {
-	let activeCount = 0;
-	let rawCount = 0;
-	let indicatorCount = 0;
-	for (const [id, enabled] of Object.entries(enabledMap)) {
-		if (!enabled) continue;
-		activeCount++;
-		if (!indicatorCapable(id)) continue;
-		if (friendlyMap[id] === true) {
-			indicatorCount++;
-		} else if (friendlyMap[id] === false) {
-			rawCount++;
-		}
-	}
-	return { activeCount, rawCount, indicatorCount };
 }
 
 // =============================================================================
@@ -201,24 +117,6 @@ export interface BucketWeatherConfigMetric {
 }
 
 /**
- * Heuristik-Prioritaet — KONSISTENT mit Backend #360
- * (src/output/renderers/channel_layout.py::METRIC_PRIORITY). Hoeher = wichtiger.
- * Die 5 wichtigsten landen via autoAssign im primary-Bucket (Signal-safe).
- */
-export const METRIC_PRIORITY: Record<string, number> = {
-	temperature: 95, wind: 90, gust: 88, rain_probability: 85,
-	precipitation: 78, wind_chill: 70, cloud_total: 65, thunder: 60,
-	fresh_snow: 55, visibility: 55, freezing_level: 50, uv_index: 45,
-	wind_direction: 40, snow_depth: 35, precip_type: 35, snowfall_limit: 35,
-	cloud_low: 30, humidity: 25, sunshine: 25, dewpoint: 20,
-	pressure: 18, cape: 15, cloud_mid: 12, cloud_high: 10,
-};
-
-// Anzahl Metriken, die autoAssign als primary markiert (= Signal-Budget,
-// Uhrzeit nicht mitgezaehlt). Deckt sich mit Backend _PRIMARY_SLOTS = 5.
-const PRIMARY_SLOTS = 5;
-
-/**
  * Waehlbare Metrik-Spalten je Kanal (Uhrzeit NICHT mitgezaehlt).
  * Telegram-Budget = 7 (Issue #1719 S3: von 8 auf 7 korrigiert — die 8. vom
  * Backend gerenderte Telegram-Spalte ist die Uhrzeit, keine Metrik. Beleg:
@@ -259,33 +157,6 @@ function allCatalogIds(catalog: MetricCatalog): string[] {
 		for (const m of metrics) ids.push(m.id);
 	}
 	return ids;
-}
-
-/**
- * AC-1 / AC-8: Verteilt aktive Metrik-IDs auf primary/secondary/off.
- *
- * Top-5 nach METRIC_PRIORITY -> primary (in Prioritaets-Reihenfolge), Rest der
- * aktiven -> secondary, im Katalog vorhandene aber nicht aktive -> off.
- * Stabil: bei gleicher Prioritaet entscheidet die Eingabe-Reihenfolge.
- * Konsistent mit Backend auto_distribute (5 in primary, Signal-safe).
- */
-export function autoAssign(activeIds: string[], catalog: MetricCatalog): Buckets {
-	// F002-Härtung: doppelte IDs entfernen (erste Vorkommen behalten), damit
-	// eine Metrik nie zweimal in primary/secondary landet.
-	const uniqueIds = [...new Set(activeIds)];
-
-	const ranked = uniqueIds
-		.map((id, idx) => ({ id, idx, prio: METRIC_PRIORITY[id] ?? 0 }))
-		.sort((a, b) => (b.prio - a.prio) || (a.idx - b.idx))
-		.map((x) => x.id);
-
-	const primary = ranked.slice(0, PRIMARY_SLOTS);
-	const secondary = ranked.slice(PRIMARY_SLOTS);
-
-	const activeSet = new Set(uniqueIds);
-	const off = allCatalogIds(catalog).filter((id) => !activeSet.has(id));
-
-	return { primary, secondary, off };
 }
 
 /**
@@ -365,77 +236,6 @@ export function moveWithDerivedChildren(
 		if (childIds.has(candidate)) next = move(next, candidate, from, to);
 	}
 	return next;
-}
-
-/**
- * Bug #2454 Fix-Loop 1 (Finding F001): Ableitung von
- * `WeatherMetricsTab.svelte::initFromTrip()` (globale Bucket-Zerlegung aus
- * `display_config.metrics`) als reine, exportierte Funktion — DIESELBE
- * Funktion, die die Komponente UND der Test-Nachbau `_editor_kette.ts`
- * aufrufen (kein zweiter, leicht abweichender Nachbau mehr, s. F001-
- * Remediation). Drei Zweige wie im Original: (1) mindestens ein Eintrag
- * traegt `bucket`/`order` -> Bucket-Zuordnung direkt aus den Feldern, (2)
- * Eintraege ohne Bucket-Feld (Alt-Bestand) -> `autoAssign` nach Prioritaet,
- * (3) kein Bestand -> Vorbelegung nach `trip_default_enabled` (#1552), in
- * der Register-Rangfolge `trip_default_rank` (#3047 N2: dieselbe Folge wie
- * `DEFAULT_TRIP_METRIC_IDS` der Mail); fehlt der Rang, Prioritaet wie bisher.
- * Fehlende Kind-Eintraege werden VOR der Zerlegung ergaenzt (Abschnitt 1).
- */
-export function computeInitialBuckets<
-	T extends { metric_id: string; enabled: boolean; bucket?: string; order?: number },
->(
-	catalog: MetricCatalog,
-	metricById: Record<string, { trip_default_enabled?: boolean; trip_default_rank?: number | null }>,
-	savedMetricsRaw: ReadonlyArray<T> | undefined,
-	allIds: string[],
-): Buckets {
-	const savedMetrics = savedMetricsRaw ? deriveMissingChildMetrics(savedMetricsRaw) : savedMetricsRaw;
-	let b: Buckets;
-	const hasBuckets = savedMetrics?.some((m) => m.bucket || m.order !== undefined);
-
-	if (savedMetrics && hasBuckets) {
-		const prim = savedMetrics
-			.filter((m) => m.enabled && m.bucket === 'primary')
-			.slice()
-			.sort((a, b2) => (a.order ?? 0) - (b2.order ?? 0));
-		const sec = savedMetrics
-			.filter((m) => m.enabled && m.bucket === 'secondary')
-			.slice()
-			.sort((a, b2) => (a.order ?? 0) - (b2.order ?? 0));
-		const looseActive = savedMetrics.filter(
-			(m) => m.enabled && m.bucket !== 'primary' && m.bucket !== 'secondary',
-		);
-		const activeIds = new Set([...prim, ...sec, ...looseActive].map((m) => m.metric_id));
-		b = {
-			primary: prim.map((m) => m.metric_id),
-			secondary: [...sec.map((m) => m.metric_id), ...looseActive.map((m) => m.metric_id)],
-			off: allIds.filter((id) => !activeIds.has(id)),
-		};
-	} else if (savedMetrics && savedMetrics.length) {
-		const activeIds = savedMetrics.filter((m) => m.enabled).map((m) => m.metric_id);
-		b = autoAssign(activeIds, catalog);
-	} else {
-		const activeIds = allIds.filter((id) => metricById[id]?.trip_default_enabled);
-		b = nachTripRang(activeIds, metricById, allIds) ?? autoAssign(activeIds, catalog);
-	}
-
-	// Issue #587: kein Detail-Bucket mehr — secondary migriert verlustfrei nach primary.
-	const mergedColumns = bucketsToColumns(b);
-	return { primary: mergedColumns, secondary: [], off: b.off };
-}
-
-/** #3047 N2: Trip-Anlege-Standard in Register-Rangfolge; `null`, wenn ein
- *  Rang fehlt (aeltere Serverantwort) -- dann gilt die bisherige Prioritaet. */
-function nachTripRang(
-	activeIds: string[],
-	metricById: Record<string, { trip_default_rank?: number | null }>,
-	allIds: string[],
-): Buckets | null {
-	const rang = (id: string) => metricById[id]?.trip_default_rank;
-	if (!activeIds.length || !activeIds.every((id) => typeof rang(id) === 'number')) return null;
-	const primary = [...activeIds].sort((a, c) => (rang(a) as number) - (rang(c) as number));
-	const aktiv = new Set(primary);
-	return { primary, secondary: [], off: allIds.filter((id) => !aktiv.has(id)) };
 }
 
 /**
