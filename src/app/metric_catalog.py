@@ -1457,6 +1457,16 @@ TREND_NOTIZ_UEBER: dict[str, float] = {
     "wind": 40,
 }
 
+# Issue #4045 (S6d3g, #4017): Grenzen der Mail-Bausteine als Daten; Leser
+# ``metric_format.konfidenz_stufe`` / ``sicht_km_text``.
+# Konfidenz-Stufe ab (einschliesslich), absteigend; darunter "niedrig".
+KONFIDENZ_STUFE_AB: dict[str, float] = {
+    "hoch": 80,
+    "mittel": 60,
+}
+# Sichtweite (m): ab hier ganze km ohne Nachkommastelle in der Mail-Zelle.
+SICHT_GANZE_KM_AB_M = 10000
+
 # Orte-Telegram: Einfach traegt bei diesen Groessen die Stunden-Marke ``@h``
 # (Spec feat_3122 Nr. 4, letzter Satz); Leser ab Scheibe C.
 STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_probability"})

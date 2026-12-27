@@ -102,13 +102,11 @@
     "src/output/renderers/email/helpers.py": {
       "ID_SAMMLUNG": 8,
       "ID_VERZWEIGUNG": 26,
-      "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 7
     },
     "src/output/renderers/email/html.py": {
       "ID_SAMMLUNG": 2,
       "ID_VERZWEIGUNG": 2,
-      "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 1
     },
     "src/output/renderers/email/outlook.py": {
@@ -168,5 +166,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 231
+  "hoechststand": 227
 }
