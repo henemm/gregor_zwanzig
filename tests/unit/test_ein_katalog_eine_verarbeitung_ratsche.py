@@ -49,8 +49,10 @@ HOECHSTSTAND = 21  # #4093: -10 (Spaltenschluessel und Gewitter-Sonderwege der M
 #: seit #4082 auch keine VERARBEITUNG_AUSSEN mehr (Beleg: test_aufruf_einer_verarbeitungsfunktion_meldet_verarbeitung_aussen).
 #: Seit #4020 (Scheibe A) haelt das Frontend keine FRONTEND_SCHWELLE mehr (Beleg:
 #: test_frontend_schwelle_auf_messwert_meldet_datei_und_zeile, test_svelte_schwelle_im_markup_wird_erkannt).
+#: Seit #4093 halten die Renderer keine ID_SAMMLUNG und keine ID_VERZWEIGUNG mehr
+#: (Beleg: test_renderer_mit_zweiter_liste_oder_schwelle_meldet_genau_seine_art).
 OHNE_BESTAND = frozenset({GO_LISTE, GO_VERZWEIGUNG, GO_SCHWELLE, VALIDATOR_IMPORT, SCHWELLE,
-                          FRONTEND_SCHWELLE, VERARBEITUNG_AUSSEN})
+                          FRONTEND_SCHWELLE, VERARBEITUNG_AUSSEN, ID_SAMMLUNG, ID_VERZWEIGUNG})
 
 
 @pytest.fixture(scope="module")
@@ -107,8 +109,7 @@ def test_bekannte_fundstellen_der_bestandsaufnahme_werden_erkannt(bestand):
         ("frontend/src/lib/components/trip-detail/metricsEditor.ts", FRONTEND_LISTE),
         # #4021: Go haelt kein Metrik-Wissen mehr (OHNE_BESTAND).
         # #4046: Python haelt keine SCHWELLE mehr (OHNE_BESTAND).
-        # #4093: email/helpers.py ohne ID_SAMMLUNG; Stichprobe jetzt alert/render.py.
-        ("src/output/renderers/alert/render.py", ID_SAMMLUNG),
+        # #4093: Renderer ohne ID_SAMMLUNG/ID_VERZWEIGUNG (OHNE_BESTAND).
         # #2988 S4: die Stelle in ampelModell.ts (Spiegel windrichtungUngueltig) faellt weg.
         ("frontend/src/lib/components/ui/wicon/WIcon.svelte", "FRONTEND_VERZWEIGUNG"),
     }
@@ -162,13 +163,13 @@ def test_neuer_verstoss_im_renderer_macht_die_ratsche_rot(tmp_path, bestand, aus
 
 def test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen(bestand, ausnahmen):
     """Regel a: die Meldung listet JEDE Fundstelle dieser Datei/Art."""
-    vorlage = next(f for f in bestand if f.art == ID_SAMMLUNG)
-    gleich = [f for f in bestand if f.datei == vorlage.datei and f.art == ID_SAMMLUNG]
-    extra = Fund(vorlage.datei, 99999, ID_SAMMLUNG, 'ZWEITE = ("wind", "gust")')
+    vorlage = next(f for f in bestand if f.art == FRONTEND_LISTE)
+    gleich = [f for f in bestand if f.datei == vorlage.datei and f.art == FRONTEND_LISTE]
+    extra = Fund(vorlage.datei, 99999, FRONTEND_LISTE, 'const ZWEITE = ["wind", "gust"];')
     befunde = vergleiche(bestand + [extra], ausnahmen, HOECHSTSTAND)
     assert len(befunde) == 1
     for fund in [*gleich, extra]:
-        assert f"{fund.datei}:{fund.zeile} [{ID_SAMMLUNG}]" in befunde[0]
+        assert f"{fund.datei}:{fund.zeile} [{FRONTEND_LISTE}]" in befunde[0]
 
 
 def test_frontend_liste_mit_zwei_kennungen_meldet_datei_und_zeile(tmp_path):
