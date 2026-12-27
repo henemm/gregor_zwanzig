@@ -11,8 +11,9 @@ SPEC: docs/specs/fast/risk-engine-bewertung-4082.md
 - Leser-Tests: ``gewitter_risiko_stufe``, ``risiko_stufe``,
   ``exposition_risiko_stufe`` in ``output.metric_format`` (RED: fehlen noch;
   Importe stehen deshalb IN den Testfunktionen).
-- AC-4: die vier Bewertungsmethoden gibt es nicht mehr, und ``risk_engine.py``
-  nennt sie nirgends mehr (RED).
+- AC-4: die vier Bewertungsmethoden gibt es nicht mehr (RED); dass
+  ``risk_engine.py`` keinen Fund ``VERARBEITUNG_AUSSEN`` mehr hat, belegt die
+  Ratsche ``test_ein_katalog_eine_verarbeitung_ratsche.py``.
 
 Keine Mocks: echte DTOs, echte Engine. Die Gegenproben tauschen per
 ``monkeypatch.setitem`` nur einen Katalogwert (die Grenze wirkt also ueber den
@@ -20,7 +21,6 @@ Katalog, nicht ueber eine lokale Kopie).
 """
 from __future__ import annotations
 
-import ast
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -37,7 +37,6 @@ from app.models import (
     TripSegment,
 )
 from services.risk_engine import RiskEngine
-from tests.helpers.katalog_verarbeitung_scan import REPO_ROOT
 
 HIGH, MOD, LOW = RiskLevel.HIGH, RiskLevel.MODERATE, RiskLevel.LOW
 BEGINN = datetime(2026, 2, 14, 8, tzinfo=timezone.utc)
@@ -513,25 +512,3 @@ def test_ac4_methode_gibt_es_nicht_mehr(name):
     """GIVEN die Risiko-Bewertung WHEN nach der Methode gefragt wird THEN fehlt sie."""
     assert not hasattr(RiskEngine, name), f"RiskEngine.{name} existiert noch"
 
-
-def test_ac4_risk_engine_nennt_die_methoden_nirgends():
-    """
-    GIVEN der Quelltext der Risiko-Bewertung
-    WHEN  er nach Definition, Aufruf oder Verweis der vier Methoden durchsucht
-          wird (unabhaengig vom Scan-Helfer)
-    THEN  gibt es keinen Treffer.
-    """
-    def _name(knoten: ast.AST) -> str | None:
-        if isinstance(knoten, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            return knoten.name
-        if isinstance(knoten, ast.Attribute):
-            return knoten.attr
-        if isinstance(knoten, ast.Name):
-            return knoten.id
-        return None
-
-    pfad = REPO_ROOT / "src/services/risk_engine.py"
-    baum = ast.parse(pfad.read_text(encoding="utf-8"))
-    treffer = sorted((k.lineno, _name(k)) for k in ast.walk(baum)
-                     if _name(k) in _VIER_METHODEN)
-    assert not treffer, treffer
