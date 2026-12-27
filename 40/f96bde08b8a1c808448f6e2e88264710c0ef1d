@@ -1,0 +1,54 @@
+{
+  "verified_commit": "40f96bde08b8a1c808448f6e2e88264710c0ef1d",
+  "findings": [
+    {
+      "ac": "Mobile 390 px: Datumsfeld \u00fcberlappt weder Jahr noch Trip-Start (de)",
+      "status": "VERIFIED",
+      "url": "https://staging.gregor20.henemm.com/trips/e2e-mobile-datum?tab=etappen",
+      "evidence": "spec-run de: 1 passed, Staging 40f96bde0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "dasselbe, Sprache en",
+      "status": "VERIFIED",
+      "url": "https://staging.gregor20.henemm.com/trips/e2e-mobile-datum?tab=etappen",
+      "evidence": "spec-run --lang en: 1 passed",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T09:19:12.329165+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Datumsfeld bei 390 px ueberdeckt nichts mehr (Browser-Test auf Staging gruen, de und en)",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Datumsfeld bei 390 px ueberdeckt nichts mehr (Browser-Test auf Staging gruen, de und en)",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T09:19:12.329165+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
