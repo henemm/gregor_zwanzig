@@ -912,16 +912,18 @@
    "beleg": "#1996"
   },
   "f8_layout_korridor/funktionen.de.txt": {
-   "sha256": "555427f9f459812efd8d3538d1d25333371bdf8506a1191c805e632bbdb37931",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "46f099c51df0635d1b7534cc6563b58d5cd50d914510b6f34ef13fb0bf23c513",
+   "art": "technisch",
+   "datum": "2026-12-27",
+   "beleg": "#4020",
+   "notiz": "B1: CONTENT_MODULE_DESCRIPTIONS-Zeilen entfallen mit toter mailInhaltKonstanten.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
   },
   "f8_layout_korridor/funktionen.en.txt": {
-   "sha256": "38503629c53736e58b8d13bc974d96c7610db97f566ae0d20e50b23741cd2a07",
-   "art": "bestand",
-   "datum": "2026-11-29",
-   "beleg": "#1996"
+   "sha256": "acc21a718ac7e87cf924ade7c04502821620323998742c68637ea85b06558c80",
+   "art": "technisch",
+   "datum": "2026-12-27",
+   "beleg": "#4020",
+   "notiz": "B1: CONTENT_MODULE_DESCRIPTIONS-Zeilen entfallen mit toter mailInhaltKonstanten.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
   },
   "f8_layout_korridor/gpx_gespeichert.de.html": {
    "sha256": "3b2a11a322a5f5866ec2a332106dc7035d4503933aa9aec3c9a69cfa745892c9",

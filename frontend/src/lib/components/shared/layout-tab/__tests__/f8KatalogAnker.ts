@@ -4,7 +4,7 @@
 // Umstellung, Commit a0effc47e) abgeglichen: LayoutTab/LTCutLine.svelte,
 // ltChannels.ts, CorridorEditor/CorridorEditorMobile.svelte, corridorEditorState.ts,
 // OutputLayoutEditor/OutlookLayoutControls/MailInhaltCard.svelte,
-// mailInhaltKonstanten.ts, routes/gpx-upload/+page.svelte. Satzteile, die im
+// mailInhaltKonstanten.ts (#4020 B1 geloescht), routes/gpx-upload/+page.svelte. Satzteile, die im
 // Bestand um ein Element herum standen (Hervorhebung, Pfeil, Doppelpunkt),
 // stehen ohne dieses Element. Plural: `.one`/`.other` je mit <count>.
 // NICHT aus dem Katalog nachziehen: eine Abweichung ist ein Befund.
@@ -55,21 +55,8 @@ export const F8_ANKER: [schluessel: string, de: string, en: string][] = [
 	['layout.profil_metrik.temp_max_c', 'Temperatur max', 'Temperature max'],
 	// #3020 R2: Ausgabe-Layout-Editor (OutputLayoutEditor) geloescht, layout.ausgabe.* entfallen.
 	// #3297/#3020: Ausblick-Steuerung (OutlookLayoutControls) und Kopf/Format der Karte MailInhaltCard
-	// geloescht, ihre Schluessel entfallen. Bausteintexte (mailInhaltKonstanten.ts) bleiben:
-	['layout.mail_inhalt.etappen_kennzahlen', 'Etappen-Kennzahlen', 'Stage figures'],
-	['layout.mail_inhalt.etappen_kennzahlen_text', 'Distanz, Auf-/Abstieg und maximale Höhe der Etappe als Zahlenraster.', 'Distance, ascent/descent and maximum altitude of the stage as a number grid.'],
-	['layout.mail_inhalt.quick_take', 'Quick-Take-Chips', 'Quick-take chips'],
-	['layout.mail_inhalt.quick_take_text', 'Farbige Schlagwort-Pillen oben, z. B. „Trocken", „Windig".', 'Coloured keyword pills at the top, e.g. “Dry”, “Windy”.'],
-	['layout.mail_inhalt.metriken_ueberblick', 'Metriken-Überblick', 'Metrics overview'],
-	['layout.mail_inhalt.metriken_ueberblick_text', 'Ersetzt Quick-Take-Chips und Tages-Summe durch eine farbige Pille je aktiver Metrik.', 'Replaces quick-take chips and the daily summary with one coloured pill per active metric.'],
-	// #3155 (Spec feat_3155 Entscheidung 8): layout.mail_inhalt.ausblick/_text entfallen --
-	// der Haken show_outlook traegt die Texte der Grosswetterlage.
-	['layout.mail_inhalt.grosswetterlage', 'Großwetterlage', 'Weather pattern'],
-	['layout.mail_inhalt.grosswetterlage_text', 'Einordnung der Wetterstabilität, z. B. „stabile Hochdrucklage".', 'Assessment of weather stability, e.g. “stable high pressure”.'],
-	['layout.mail_inhalt.zusammenfassung', 'Zusammenfassung', 'Summary'],
-	['layout.mail_inhalt.zusammenfassung_text', 'Kurzer Fließtext mit den wichtigsten Wetter-Highlights des Tages.', "Short text with the day's main weather highlights."],
-	['layout.mail_inhalt.vortag_vergleich', 'Vortag-Vergleich', 'Comparison with yesterday'],
-	['layout.mail_inhalt.vortag_vergleich_text', 'Vergleich des heutigen Wetters mit dem Vortag als Kurzzeile im Briefing.', "Today's weather compared with yesterday as a short line in the briefing."],
+	// geloescht, ihre Schluessel entfallen. #4020 B1: die Bausteintexte (mailInhaltKonstanten.ts, ohne
+	// Produktionsaufrufer) sind samt den 12 Schluesseln layout.mail_inhalt.* geloescht.
 	// GPX-Upload (routes/gpx-upload/+page.svelte)
 	['layout.gpx.titel', 'GPX hochladen', 'Upload GPX'],
 	['layout.gpx.import_titel', 'GPX-Datei importieren', 'Import GPX file'],

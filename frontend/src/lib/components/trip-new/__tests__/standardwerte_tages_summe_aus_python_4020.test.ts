@@ -10,9 +10,10 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { ergaenzeStandardwerteReportConfig } from '../tripNewLogic.ts';
-import * as konstanten from '../../shared/mailInhaltKonstanten.ts';
 import { REPO } from '../../shared/wetter-tab/__tests__/wetterTabDaten.ts';
 import type { ReportConfig } from '../../../types.ts';
 
@@ -35,8 +36,18 @@ function pythonLaden(rc: unknown): { geladen: string[]; grundauswahl: string[] }
 }
 
 describe('#4020 B1 AC-4: Tages-Summe-Vorbelegung kommt aus Python', () => {
+	// Architektur-Wächter (doc-compliance-test): die Frontend-Kopie existiert nirgends mehr. #4020 B1: ihr Modul
+	// mailInhaltKonstanten.ts ist samt totem Rest gelöscht; geprüft wird deshalb der ganze Produktcode unter frontend/src.
 	test('mailInhaltKonstanten führt keine eigene Grundauswahl mehr (DEFAULT_DAILY_SUMMARY_METRICS entfällt)', () => {
-		assert.equal((konstanten as Rec).DEFAULT_DAILY_SUMMARY_METRICS, undefined, 'DEFAULT_DAILY_SUMMARY_METRICS ist noch exportiert');
+		const src = join(REPO, 'frontend', 'src');
+		assert.equal(existsSync(join(src, 'lib', 'components', 'shared', 'mailInhaltKonstanten.ts')), false, 'mailInhaltKonstanten.ts existiert noch');
+		const istTest = (rel: string) => /(^|\/)__tests__\//.test(rel) || /\.(test|spec)\.ts$/.test(rel);
+		const quellen = (readdirSync(src, { recursive: true }) as string[])
+			.map((rel) => rel.split('\\').join('/'))
+			.filter((rel) => /\.(ts|js|svelte)$/.test(rel) && !istTest(rel));
+		assert.ok(quellen.length > 100, `Messaufbau: nur ${quellen.length} Quelldateien gefunden`);
+		const mit = quellen.filter((rel) => /\bDEFAULT_DAILY_SUMMARY_METRICS\b/.test(readFileSync(join(src, rel), 'utf-8')));
+		assert.deepEqual(mit, [], 'DEFAULT_DAILY_SUMMARY_METRICS ist noch im Frontend');
 	});
 
 	test('Feld fehlt im Entwurf: Speicherung schreibt daily_summary_metrics nicht', () => {

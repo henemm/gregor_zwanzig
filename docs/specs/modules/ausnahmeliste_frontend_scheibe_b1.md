@@ -125,6 +125,10 @@ Falle bei der Vorbelegung: nie eine leere Liste schreiben (hieße „keine Kennz
 - **ADR-Nr.:** keine neue; folgt ADR-0127 Nr. 3 (Frontend bezieht Metrik-Wissen über die API, Liste nur schrumpfen).
 - **Rationale:** Alle Ersatzquellen (API-Folge, `rang`, Textkatalog, Python-Default) bestehen bereits; keine Entscheidungsfläche ändert sich. Verworfene Alternative: generiertes JSON nach ADR-0045 für alle Funde (ca. 50 Zeilen, kein Signaturwechsel), das den Scanner formal grün machte, aber ADR-0127 Nr. 3 („ausschließlich über die API“) umgeht; dafür müsste ADR-0127 Nr. 3 durch ein neues ADR abgelöst werden. Ebenfalls verworfen: Katalogfeld `hat_hinweis`, weil es eine zweite Liste in Python samt Paritätstest erzeugte.
 
+## Klarstellungen
+
+- 2026-12-27 (Tech Lead, Leitstand-Ja): Nach Wegfall von `DEFAULT_DAILY_SUMMARY_METRICS` hat `frontend/src/lib/components/shared/mailInhaltKonstanten.ts` keinen Aufrufer aus `routes/` mehr (Rest seit #3297 nur in Tests). Die Waisen-Ratsche (Obergrenze Literal 0) bleibt unverändert; die tote Datei wird in B1 mitgelöscht, ebenso die 12 dadurch unbenutzten Textschlüssel `layout.mail_inhalt.*` in `de/en layout.json` und die Testbezüge. Abweichung vom Umfang: 9 statt 6 App-Dateien, ausschließlich Löschung, kein sichtbarer Unterschied. Zahlen der Ratsche: nach Nachziehen auf main 31 auf 27 (statt 44 auf 40); maßgeblich ist der Scan.
+
 ## Changelog
 
 - 2026-12-27: Initial spec created (Scheibe B1 von #4020: CATEGORY_ORDER, GRUPPEN_FOLGE, HINWEIS_IDS, DEFAULT_DAILY_SUMMARY_METRICS)

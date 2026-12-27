@@ -1,129 +1,32 @@
-# #4020 B1 GREEN gezielt — 2026-12-27 19:34 CET — Basis b835c678d + Arbeitsstand
+# #4020 B1 GREEN gezielt (Endstand inkl. Löschung mailInhaltKonstanten.ts) — 2026-12-27 19:48 CET — Basis 89c369339 + Arbeitsstand
 
-## Python: uv run pytest -q tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py tests/unit/test_tages_summe_vorbelegung_4020.py tests/tdd/test_2955_wetter_metrik_inhalte.py
-......................................................................   [100%]
-70 passed in 1.84s
-exit 0
+## Python: uv run pytest tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py tests/unit/test_tages_summe_vorbelegung_4020.py tests/tdd/test_2955_wetter_metrik_inhalte.py tests/test_golden_freigabe.py tests/test_2913_c2_besitzerliste.py tests/test_3007_besitzerliste.py
+117 passed in 2.47s
 
-## Scanner: uv run python -m tests.helpers.katalog_verarbeitung_scan --schreibe-ausnahmen (danach git diff --stat der Ausnahmeliste, leer = unverändert)
+## Scanner: --schreibe-ausnahmen (danach git diff --stat der Ausnahmeliste; leer = unverändert)
 tests/unit/ein_katalog_ausnahmen.json: hoechststand 27
-40:HOECHSTSTAND = 27  # #4020 B1: -4 (Ka
+40:HOECHSTSTAND = 27  # 
 
-## Frontend (cd frontend): npm test -- src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts src/lib/components/trip-detail/metricsEditor.test.ts src/lib/components/shared/wetter-tab/__tests__/ampelModell.test.ts src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts src/lib/components/shared/wetter-tab/__tests__/nicht_im_briefing_kontextkatalog.test.ts src/lib/components/organisms/__tests__/fix2913_metrikliste_mockup.test.ts src/lib/components/shared/__tests__/mail_inhalt_konstanten.test.ts src/lib/components/shared/__tests__/mail_inhalt_zustand.test.ts src/lib/components/trip-new/__tests__/standardwerte_payload_paritaet_trip.test.ts src/lib/components/trip-new/__tests__/trip_anlegen_zustellung_verdrahtung_3332.test.ts src/lib/components/trip-new/__tests__/trip_pfad_ohne_altfelder_3297.test.ts src/lib/components/shared/zustellung-tab/__tests__/rework_3020_defaults_gleich_auslieferung.test.ts  src/lib/components/shared/trip-metrics/__tests__/tripActiveMetricNames.test.ts src/lib/components/shared/__tests__/anlege_auftraege_unveraendert_3969.test.ts
-✔ AC-5: Untertitel `Einheit · Hinweis` aus dem Katalog DE/EN (1.904083ms)
-✔ AC-5: Katalogvollständigkeit DE/EN (0.115375ms)
-✔ MetrikZeile (Server-Render): Untertitel, „grün“, kompakte Bedienelemente (161.910291ms)
-✔ AC-7: Segmented-Atom — Variante kompakt ohne Durchsickern (7.590542ms)
-✔ AC-1/2/4/6: Stil der Metrik-Zeile gegen das Mockup (0.602834ms)
-✔ AC-2/AC-3: Karte ist Container, kein doppeltes Innen-Padding (0.181917ms)
-✔ AC-9: Ampel-Leiste nach Mockup (.ticks/.band) (0.124875ms)
-✔ AC-9: Grenzzahlen überlappen sich auch bei 160 px Mittelspalte nicht (entzerreMarken) (0.635583ms)
-✔ AC-4/AC-8: Zeilenhöhe und Trefferflächen der Aktionsspalte (Messung Staging 12.11.) (0.24575ms)
-✔ Befund 1: Gewitter-Leiste beschriftet „keins · mittel · hoch“ (Mockup Z. 344) (0.738ms)
-✔ Befund 2: Karte 701–960 px (Viewport 1024/1100 mit Seitenleiste) — Aktionsspalte einzeilig (0.957208ms)
-✔ #3969 AC-2: Anlege-Auftrag feldgleich mit dem Stand vor der Löschung (297.5275ms)
-✔ #3969 AC-4: der Anlege-Auftrag hängt nicht an der Sprache (102.882833ms)
-✔ #3969 AC-2: die Referenz trägt die Einstellungen, um die es geht (0.314334ms)
-✔ CONTENT_MODULE_DESCRIPTIONS erklaert die Bausteine inkl. show_stability (0.526916ms)
-✔ die drei angezeigten Schalter tragen die Labels der Karte (0.077834ms)
-✔ ladeMailZustand: Restore der gespeicherten Werte (1.575125ms)
-✔ AC-1: aktivierte Größen erscheinen in Register-Reihenfolge, nicht Einfüge-Reihenfolge (1.071583ms)
-✔ AC-2: keine gespeicherte Auswahl -> Altbestand ohne Namensaufzählung (0.224125ms)
-✔ AC-3: bewusste Leerauswahl (alle enabled:false) ist vom Altbestand unterscheidbar (0.154666ms)
-✔ Adapter: Vorlagen und Eigenschaften kommen aus /api/templates und /api/metrics (363.756042ms)
-✔ AC-17: Reihenfolge-Regeln der Grenzen (Fehlerschluessel statt Text) (5.832625ms)
-✔ AC-18: Gewitter (mittel gelb·orange·rot, hoch orange·rot, kein „Alarm ab Gelb“) (3.103833ms)
-✔ AC-15: „gruen: …“-Zeile (3.658041ms)
-✔ AC-15/AC-16/AC-18: Erklaersatz-Modell (6.655958ms)
-✔ AC-15: Metrik-Zeilen in fuenf Gruppen (aus /api/metrics), keine CAPE-Zeile (0.854ms)
-✔ AC-37/AC-39: Auswahl lesen (822.163708ms)
-✔ AC-14: „Alarm ab fuer alle“ wirkt nur auf gewaehlte alarmfaehige Metriken (177.392125ms)
-✔ AC-12: Zuruecksetzen auf die Vorlage ergibt 0 Abweichungen (3.176541ms)
-✔ #2946: Sichtweite-Zeile nennt die Einheit der Grenzwerte (m), nicht die Anzeige-Einheit (km) (3.390209ms)
-✔ #3947: Höhenbezug kommt aus dem Katalogfeld threshold_relative (2.722916ms)
-✔ AC-3/AC-3b: Zeilenfolge folgt dem Rang aus /api/metrics (275.389875ms)
-✔ AC-1: Vorboten zeigen „Vorbote, kein Alarm“, Gipfel in Wolken nicht (10.865375ms)
-✔ AC-2: Gewitter-Erklärsatz „mittel oder hoch“ (3.172458ms)
-✔ AC-6: Erklärsatz nennt das Stufenwort groß (4.081583ms)
-✔ AC-5: „9 von 13 Metriken … 3 können keinen auslösen“ (2.667042ms)
-✔ AC-4: ein Name überall — der Katalogname (0.559292ms)
-✔ #4020 B1 AC-2: Gruppenfolge folgt `rang` aus /api/metrics (462.882083ms)
-✔ #4020 B1 AC-3: Hinweis-Menge = Textschlüssel `wetter.hinweis.<id>` (2.823583ms)
-✔ #2944 Vorbedingung: die trip-exklusiven Metriken stehen im zentralen, nicht im Vergleichs-Katalog (703.274542ms)
-✔ #2944 AC-1: Orts-Briefing bietet keine Gehzeit- und Nacht-Groessen an (1.187833ms)
-✔ #2944 AC-2: Orts-Briefing bietet alle nicht gewaehlten Vergleichs-Metriken an (1.123916ms)
-✔ #2944 AC-3: Trip-Briefing bleibt unveraendert (0.743917ms)
-✔ #2944 AC-4: bestehende Orts-Auswahl wird nicht angefasst (0.347791ms)
-✔ #2944 AC-6: beide Kontexte ueber dieselbe Funktion (0.380541ms)
-✔ Rework #3020 AC-14 (route): Reiter-Standard beim neuen Trip = Anlege-POST (5.462292ms)
-✔ Rework #3020 AC-14 (vergleich): Reiter-Standard beim neuen Ortsvergleich = Anlege-POST (0.326667ms)
-✔ buildDirtySnapshot > serialisiert enabledMap und friendlyMap (2.351375ms)
-✔ isDirty > false wenn enabledMap und friendlyMap unveraendert (0.119666ms)
-✔ isDirty > true wenn enabledMap geaendert (0.041208ms)
-✔ isDirty > true wenn friendlyMap geaendert (0.031916ms)
-✔ isDirty > false bei leerem Snapshot (initialer Zustand) (0.031625ms)
-✔ countActiveInCategory > zaehlt aktivierte Metriken in einer Kategorie (0.039583ms)
-✔ countActiveInCategory > gibt 0 zurueck wenn keine aktiv (0.023667ms)
-✔ countActiveInCategory > gibt totalCount zurueck wenn alle aktiv (0.023959ms)
-✔ countActiveInCategory > behandelt fehlende Eintraege in enabledMap als false (0.034875ms)
-✔ selectTableColumns > gibt nur aktivierte Metriken zurueck (0.119125ms)
-✔ selectTableColumns > gibt leeres Array bei leerer enabledMap (0.033792ms)
-✔ selectTableColumns > folgt der Kategorienfolge der Katalog-Antwort (wind vor temperature, #4020 B1) (0.030208ms)
-✔ AC-2: move primary→secondary entfernt aus primary, fügt zu secondary (0.054125ms)
-✔ AC-6: move off→primary fügt zu primary, entfernt aus off (0.025083ms)
-✔ AC-6: move off→secondary fügt zu secondary, entfernt aus off (0.020833ms)
-✔ F001: move mit ID die NICHT in `from` liegt ist No-Op (keine Phantom-ID) (0.04475ms)
-✔ AC-5: CHANNEL_COL_BUDGET — telegram 7, sms 0, email unbegrenzt (#610: kein signal) (0.025083ms)
-✔ AC-5: channelOverflow bei 8 primary → Telegram überschritten (0.029625ms)
-✔ AC-5: channelOverflow bei 7 primary → Telegram exakt am Limit (nicht überschritten) (0.017625ms)
-✔ AC-7: buildWeatherConfigMetrics setzt bucket + lückenlosen order je Bucket (0.215542ms)
-✔ AC-4: buildWeatherConfigMetrics spiegelt use_friendly_format aus friendlyMap (0.063875ms)
-✔ AC-4: buildWeatherConfigMetrics gibt horizons aus horizonsMap durch (0.057667ms)
-✔ bucketsToColumns: primary zuerst, dann secondary, off ignoriert (0.038958ms)
-✔ bucketsToColumns: Duplikate zwischen primary und secondary werden entfernt (0.022292ms)
-✔ bucketsToColumns: leere primary + leere secondary → leeres Array (0.015875ms)
-✔ bucketsToColumns: nur secondary → secondary wird zu Spaltenliste (0.018959ms)
-✔ bucketsToColumns: migriertes Ergebnis hat leere secondary (WeatherMetricsTab-Muster) (0.024791ms)
-✔ F002-fix: move off→primary (toggle active=true) — keine Metrik landet in secondary (0.020833ms)
-✔ AC-4: buildBucketSummary zählt Spalten, Detail und Skala (0.037833ms)
-✔ AC-4: buildBucketSummary ignoriert off-Metriken bei der Skala-Zählung (0.015833ms)
-✔ #4020 B1 AC-1: Trip-Hub-Spalten in der Kategorienfolge der API (311.897458ms)
-✔ AC-6: Ergaenzer gegen feste Koerper (3.093708ms)
-✔ AC-6/AC-9/AC-11 an der Wirkstelle: Klick im echten Trip-Editor (331.912333ms)
-✔ F001: Rueckkanal des Wetter-Metriken-Reiters schaltet den Standardwerte-Knopf frei (72.109417ms)
-✔ F002: gesperrtes Gate — jeder Trip-Guard wirkt fuer sich (122.906334ms)
-✔ #4020 B1 AC-4: Tages-Summe-Vorbelegung kommt aus Python (450.971666ms)
-✔ #3332 Referenz-Fixture (Messaufbau) (1.29375ms)
-✔ #3332 Test 3 (AC-4): Reiter nie bedient — POST bitgleich zu heute (283.2375ms)
-✔ #3332 AC-10: Mail-Inhalt ohne MailInhaltCard — Karte „Was steht wo“ wirkt, Bestandsfelder behalten den Standard (78.288583ms)
-✔ #3332 Test 2 (AC-2, AC-3, AC-5): Bedienung im Reiter -> genau der eine POST trägt sie (76.02825ms)
-✔ #3332 Test 4 (AC-7): rasterfremde Uhrzeit — der POST trägt die letzte gültige (73.637041ms)
-✔ #3332 Test 7 (AC-6): Neuaufbau (Wechsel Desktop <-> Mobil, Schritte) behält den Stand (109.121834ms)
-✔ #3332 Test 7b (AC-6, F001): Neuaufbau zeigt den bedienten Stand, auch wo der Trip ihn nicht trägt (146.584125ms)
-✔ #3332 F003: Meldung mit gleichem Inhalt ändert den Editor-Stand nicht (31.403917ms)
-✔ #3297 AC-1: Trip-Anlage (POST) ohne Altschluessel (4.466291ms)
-✔ #3297 AC-2: Anlage „Mit Standardwerten“ ohne Altschluessel, placements aus der Karte (0.44475ms)
-✔ #3297 AC-3: Reiter-PUTs ohne Altschluessel, Bestand bleibt (Go-Merge) (526.468708ms)
-✔ #3297 AC-4: Kanal-Stil-Nutzlast nur mit telegram_style (0.269375ms)
-✔ #3297 AC-6: DisplayConfig kennt placements; #3813: placements allein machen „Wetter“ nicht erledigt (0.111917ms)
-ℹ tests 268
-ℹ suites 64
-ℹ pass 268
+## Frontend gezielt (cd frontend): npm test -- src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts src/lib/components/trip-detail/metricsEditor.test.ts src/lib/components/shared/wetter-tab/__tests__/ampelModell.test.ts src/lib/components/shared/wetter-tab/__tests__/fix2955_metrik_inhalte.test.ts src/lib/components/shared/wetter-tab/__tests__/nicht_im_briefing_kontextkatalog.test.ts src/lib/components/organisms/__tests__/fix2913_metrikliste_mockup.test.ts src/lib/components/shared/__tests__/mail_inhalt_zustand.test.ts src/lib/components/trip-new/__tests__/standardwerte_payload_paritaet_trip.test.ts src/lib/components/trip-new/__tests__/trip_anlegen_zustellung_verdrahtung_3332.test.ts src/lib/components/trip-new/__tests__/trip_pfad_ohne_altfelder_3297.test.ts src/lib/components/shared/zustellung-tab/__tests__/rework_3020_defaults_gleich_auslieferung.test.ts  src/lib/components/shared/trip-metrics/__tests__/tripActiveMetricNames.test.ts src/lib/components/shared/__tests__/anlege_auftraege_unveraendert_3969.test.ts src/lib/__tests__/waisen_waechter.test.ts src/lib/i18n/__tests__/katalog_schluessel_haben_verwender.test.ts src/lib/components/organisms/__tests__/rework_3020_karte_schalter.test.ts src/lib/components/shared/layout-tab/__tests__/layout_korridor_sprache.test.ts src/lib/i18n/__tests__/keine_hartkodierten_nutzertexte.test.ts src/lib/i18n/__tests__/deutsch_unveraendert.test.ts src/lib/__tests__/rework_3020_rueckbau_waechter.test.ts src/lib/__tests__/elementliste_uebersicht_2969.test.ts src/lib/__tests__/elementliste_aktuell.test.ts e2e/fix3241_metrikzeile_erzeuger.test.ts
+ℹ tests 485
+ℹ pass 485
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 1664.113958
 
-## grep -rn CATEGORY_ORDER|GRUPPEN_FOLGE|HINWEIS_IDS|DEFAULT_DAILY_SUMMARY_METRICS frontend/src (ohne die drei RED-Tests *_4020.test.ts, die das Fehlen zusichern)
+## Frontend gesamt (cd frontend && npm test, Node-Suite ohne Browser)
+ℹ tests 12387
+ℹ pass 12385
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+
+## Waisen-Wächter: BEKANNTE_WAISEN leer, OBERGRENZE_WAISEN unverändert
+72:export const OBERGRENZE_WAISEN = 0;
+
+## grep CATEGORY_ORDER|GRUPPEN_FOLGE|HINWEIS_IDS|DEFAULT_DAILY_SUMMARY_METRICS in frontend/src (ohne die drei RED-Tests *_4020.test.ts)
 Treffer: 0
+mailInhaltKonstanten.ts vorhanden: nein
 
-## svelte-check (npm run check): COMPLETED 2217 FILES 27 ERRORS 62 WARNINGS 42 FILES_WITH_PROBLEMS — keine Fehler in geänderten Dateien:
-0
-
-## BEKANNTER BLOCKER (nicht grün): npm test -- src/lib/__tests__/waisen_waechter.test.ts
-ℹ tests 22
-ℹ pass 21
-ℹ fail 1
-  AssertionError [ERR_ASSERTION]: lib/components/shared/mailInhaltKonstanten.ts: neue Waise ohne Aufrufer aus routes/ — löschen oder anbinden (nicht still in BEKANNTE_WAISEN aufnehmen)
-  +   'lib/components/shared/mailInhaltKonstanten.ts: neue Waise ohne Aufrufer aus routes/ — löschen oder anbinden (nicht still in BEKANNTE_WAISEN aufnehmen)'
+## svelte-check (npm run check): COMPLETED 2215 FILES 27 ERRORS 62 WARNINGS 42 FILES_WITH_PROBLEMS
+Fehler in geänderten Dateien: 0
