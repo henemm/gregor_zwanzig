@@ -10,9 +10,13 @@ gewandert (``utils.geo.degrees_to_compass`` ist gelöscht).
 from __future__ import annotations
 
 import importlib
+from datetime import datetime, timezone
 
 import pytest
 
+from app.ampel import resolve_ampel
+from app.metric_catalog import get_metric
+from app.models import ForecastDataPoint, SegmentWeatherSummary, ThunderLevel
 from output.metric_format import himmelsrichtung
 from tests.helpers.katalog_verarbeitung_scan import (
     REPO_ROOT, VERARBEITUNG_AUSSEN, lade_ausnahmen, scanne_alles, scanne_python,
@@ -106,3 +110,93 @@ def test_wiedereingefuehrte_kompassfunktion_wird_erkannt_und_macht_rot(tmp_path)
     bestand = [f for f in scanne_alles() if f.datei != rel]
     befunde = vergleiche(bestand + neu, lade_ausnahmen(), HOECHSTSTAND)
     assert befunde and any("degrees_to_compass" in b for b in befunde)
+
+
+# ------------------------------------------------------- AC-4 (Adversary F001)
+# Jeder Aufrufer reicht Sprache und Leerwert unveraendert durch: die Anzeigen
+# bleiben bei den EN-Kuerzeln (auch bei deutscher Kontosprache), ``None`` ergibt
+# wie vor dem Umbau keinen Anhang (``degrees_to_compass``-Vorgabe
+# ``none_label=""``, Soll von Hand aus dem Stand vor #4076 notiert).
+
+_AMPEL = resolve_ampel(None)
+_WDIR = get_metric("wind_direction")
+#: Von Hand: Grad -> EN-Kuerzel, das die Anzeige auch bei Sprache "de" zeigt.
+_EN_FAELLE = [(45, "NE"), (90, "E"), (135, "SE")]
+
+
+@pytest.mark.parametrize("grad,kuerzel", _EN_FAELLE)
+def test_darstellung_kompassform_zeigt_en_kuerzel(grad, kuerzel):
+    """metric_format._kompass ueber darstellung (Mail, Sprache de)."""
+    from output.metric_format import darstellung
+    zelle = darstellung("wind_direction", grad, stelle="email", ausgabeart="text",
+                        fmt="simplified", ampel=_AMPEL, lang="de")
+    assert zelle.form == "kompass" and zelle.text == kuerzel
+
+
+@pytest.mark.parametrize("grad,kuerzel", _EN_FAELLE)
+def test_befehlsantwort_langform_zeigt_en_kuerzel(grad, kuerzel):
+    """trip_command_processor._metric_formatter (Langform, Sprache de)."""
+    from services.trip_command_processor import _metric_formatter
+    assert _metric_formatter(_WDIR, "de", ampel=_AMPEL)(grad) == kuerzel
+
+
+@pytest.mark.parametrize("grad,kuerzel", _EN_FAELLE)
+def test_befehlsantwort_kurzform_zeigt_en_kuerzel(grad, kuerzel):
+    """trip_command_processor._kurzform_wert (Kurzform)."""
+    from services.trip_command_processor import _kurzform_wert
+    assert _kurzform_wert(_WDIR, grad) == kuerzel
+
+
+@pytest.mark.parametrize("grad,kuerzel", _EN_FAELLE)
+def test_mailzelle_windrichtung_zeigt_en_kuerzel(grad, kuerzel):
+    """email.helpers.fmt_val, Spalte wind_dir im Einfach-Modus."""
+    from output.renderers.email.helpers import fmt_val
+    assert fmt_val("wind_dir", grad, ampel=_AMPEL, lang="de",
+                   format_modes={"wind_dir": "simplified"}) == kuerzel
+
+
+@pytest.mark.parametrize("html", [False, True])
+@pytest.mark.parametrize("grad,kuerzel", [*_EN_FAELLE, (None, None)])
+def test_mailzelle_wind_haengt_richtung_an(html, grad, kuerzel):
+    """email.helpers.fmt_val, Wind-Zelle mit verschmolzener Richtung
+    (Klartext und Ampelpunkt); None haengt nichts an."""
+    from output.renderers.email.helpers import fmt_val
+    row = {"_wind_dir_deg": grad, "_wind_unerwuenscht_kmh": None}
+    text = fmt_val("wind", 20, ampel=_AMPEL, lang="de", html=html, row=row,
+                   indicator_keys={"wind"} if html else None)
+    if kuerzel is None:
+        assert text.rstrip() == text and not text.endswith((" -", " –"))
+        assert text == fmt_val("wind", 20, ampel=_AMPEL, lang="de", html=html, row={},
+                               indicator_keys={"wind"} if html else None)
+    else:
+        assert text.endswith(f" {kuerzel}")
+
+
+@pytest.mark.parametrize("html", [False, True])
+@pytest.mark.parametrize("grad,soll", [(45, "20 NE"), (90, "20 E"), (135, "20 SE"),
+                                       (None, "20")])
+def test_orte_stundenzelle_wind_haengt_richtung_an(html, grad, soll):
+    """email.compare_html.hour_cell_texts (Orte-Mail/Telegram, Sprache de)."""
+    from output.renderers.email.compare_html import (
+        _visible_hour_metrics, build_hour_metrics, hour_cell_texts,
+    )
+    sichtbar = _visible_hour_metrics(["wind10m_kmh"], build_hour_metrics(ampel=_AMPEL))
+    dp = ForecastDataPoint(ts=datetime(2026, 11, 3, 8, tzinfo=timezone.utc),
+                           wind10m_kmh=20.0, wind_direction_deg=grad)
+    assert hour_cell_texts(dp, sichtbar, True, lang="de", ampel=_AMPEL, html=html) == [
+        ("Wind", soll)]
+
+
+@pytest.mark.parametrize("grad,soll", [(45, "NE"), (90, "E"), (135, "SE"), (None, "")])
+def test_ausblick_zeile_windrichtung(grad, soll):
+    """email.outlook.build_outlook_row (Sprache de): Kuerzel bzw. leer."""
+    from output.renderers.email.outlook import build_outlook_row
+    punkte = [ForecastDataPoint(ts=datetime(2026, 11, 3, h, tzinfo=timezone.utc),
+                                t2m_c=8.0, wind10m_kmh=20.0, gust_kmh=30.0,
+                                precip_1h_mm=0.0, thunder_level=ThunderLevel.NONE)
+              for h in (8, 12, 16)]
+    summary = SegmentWeatherSummary(wind_max_kmh=20, gust_max_kmh=30,
+                                    wind_direction_avg_deg=grad)
+    zeile = build_outlook_row(summary, punkte, "Di", timezone.utc, context="vergleich",
+                              ampel=_AMPEL, lang="de")
+    assert zeile["wind_dir"] == soll
