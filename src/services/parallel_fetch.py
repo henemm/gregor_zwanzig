@@ -47,10 +47,10 @@ class FetchOutcome:
 
 def _env_int(name: str, default: int) -> int:
     try:
-        value = int(os.environ.get(name, ""))
+        zahl = int(os.environ.get(name, ""))
     except ValueError:
         return default
-    return value if value > 0 else default
+    return zahl if zahl > 0 else default
 
 
 def _get_executor() -> ThreadPoolExecutor:

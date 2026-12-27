@@ -1483,6 +1483,12 @@ KONFIDENZ_STUFE_AB: dict[str, float] = {
 # Sichtweite (m): ab hier ganze km ohne Nachkommastelle in der Mail-Zelle.
 SICHT_GANZE_KM_AB_M = 10000
 
+# Issue #4046 (S6d3h, #4017): Gueltigkeitsbereich der nordamerikanischen
+# Windchill-Formel (beide Grenzen einschliesslich); Leser
+# ``metric_format.windchill_gueltig``.
+WINDCHILL_GUELTIG_BIS_TEMP_C = 10
+WINDCHILL_GUELTIG_AB_WIND_KMH = 4.8
+
 # Orte-Telegram: Einfach traegt bei diesen Groessen die Stunden-Marke ``@h``
 # (Spec feat_3122 Nr. 4, letzter Satz); Leser ab Scheibe C.
 STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_probability"})

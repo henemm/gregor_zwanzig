@@ -36,14 +36,18 @@ def compute_hiking_time(
     Returns:
         Estimated hiking time in hours.
     """
-    time_h = 0.0
-    if config.speed_flat_kmh > 0:
-        time_h += distance_km / config.speed_flat_kmh
-    if config.speed_ascent_mh > 0 and ascent_m > 0:
-        time_h += ascent_m / config.speed_ascent_mh
-    if config.speed_descent_mh > 0 and descent_m > 0:
-        time_h += descent_m / config.speed_descent_mh
+    time_h = _dauer_h(distance_km, config.speed_flat_kmh)
+    if ascent_m > 0:
+        time_h += _dauer_h(ascent_m, config.speed_ascent_mh)
+    if descent_m > 0:
+        time_h += _dauer_h(descent_m, config.speed_descent_mh)
     return time_h
+
+
+def _dauer_h(menge: float, pro_stunde: float) -> float:
+    """Dauer in Stunden fuer ``menge`` bei ``pro_stunde``; 0 ohne positive
+    Geschwindigkeit (Issue #4046)."""
+    return menge / pro_stunde if pro_stunde > 0 else 0.0
 
 
 def build_segments(
