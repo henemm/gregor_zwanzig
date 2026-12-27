@@ -16,7 +16,7 @@ Gewitter-Stufe und Tages-Fußzeile der Telegram-Kurzform rechnen über die gemei
 
 ## Definition of Done
 
-Der Telegram-Text ist für alle Gewitter-, Datenlücken- und Hagel-Kombinationen identisch zu vorher, und die Prüfliste der Handregeln sinkt von 13 auf 3.
+Der Telegram-Text ist für alle Gewitter-, Datenlücken- und Hagel-Kombinationen identisch zu vorher, und die Handrechnungen in der Telegram-Kurzform sind aus der Prüfliste verschwunden.
 
 ## Wie geprüft wird
 

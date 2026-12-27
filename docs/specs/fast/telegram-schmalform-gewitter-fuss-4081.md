@@ -32,7 +32,7 @@ Ausnahmeliste. Die Regeln gehören an eine Stelle: `src/output/metric_format.py`
   `_day_window_hail_note`, `_day_window_thunder_gap`, soweit der Fuß sie braucht).
   `narrow.py` ruft nur noch die neue Stelle; Tests, die `_tg_day_footer`
   importieren, zeigen auf die neue Stelle.
-- Ausnahmeliste: `narrow.py` VERARBEITUNG_AUSSEN 13 -> 3 (Stand beim Anlegen; nach dem Zusammenführen mit #4086, das die drei `fmt_val`-Funde schon entfernte: 0, `HOECHSTSTAND` 143).
+- Ausnahmeliste: `narrow.py` VERARBEITUNG_AUSSEN 13 -> 3 (Stand beim Anlegen; nach dem Zusammenführen mit #4086, das die drei `fmt_val`-Funde schon entfernte: 0, `HOECHSTSTAND` 132).
 - Keine Umbenennung als Umgehung: die Erkennung läuft über den Namen
   (`VERARBEITUNGS_FUNKTIONEN`); die Funktionen sind weg, nicht umbenannt.
 
@@ -46,7 +46,7 @@ Speicherschlüssel, Abhängigkeiten oder Texte. Mail, SMS und andere Kanäle unb
 
 - **AC-1:** Given ein Trip mit Gewitterstufe LOW, MED, HIGH oder NONE im Tagesfenster und jede Kombination aus Datenlücke (`has_gap`, Lücke im Fenster) und Hagelhinweis, When die Telegram-Kurzform gerendert wird, Then ist der Text (Fußzeile und Kurzübersicht) Zeichen für Zeichen identisch mit dem Stand vor der Änderung (Gegenprobe vorher/nachher je Fall).
 - **AC-2:** Given der Quelltext nach der Änderung, When der Katalog-Scanner (`scanne_python`) über `narrow.py` läuft, Then meldet er VERARBEITUNG_AUSSEN höchstens 3 Mal, und `_thunder_severity`, `_day_window_thunder_severity`, `_tg_day_footer` sind in `narrow.py` weder definiert noch aufgerufen.
-- **AC-3:** Given die Ausnahmeliste und die Ratsche, When `test_ein_katalog_eine_verarbeitung_ratsche.py` läuft, Then ist sie grün mit `narrow.py` VERARBEITUNG_AUSSEN höchstens 3 (nach Zusammenführung mit main: 0) und `HOECHSTSTAND` passend dazu (143).
+- **AC-3:** Given die Ausnahmeliste und die Ratsche, When `test_ein_katalog_eine_verarbeitung_ratsche.py` läuft, Then ist sie grün mit `narrow.py` VERARBEITUNG_AUSSEN höchstens 3 (nach Zusammenführung mit main: 0) und `HOECHSTSTAND` passend dazu (132, Stand nach #4079).
 - **AC-4:** Given Punkte mit gemischten Stufen (NONE, LOW, HIGH, None), When `metric_format.tagesfenster_gewitter` aufgerufen wird, Then liefert sie die höchste Stufe in kanonischer Ordnung (HIGH), bei leerer Menge oder nur None `ThunderLevel.NONE`.
 - **AC-5:** Given die bestehenden Telegram-, SMS- und Mail-Tests (Footer, Gewitter-Wortskala, Kurzübersicht), When sie nach Umstellung der Importe laufen, Then sind sie grün.
 
