@@ -1,0 +1,294 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+..................................................................FFFFFF [ 43%]
+FFFFFF.................................................................. [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+_ test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:163: in test_f001_main_mit_lang_en_prueft_die_englische_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru0/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+BRIEFING-MAIL-VALIDATOR (full + compact) — #733
+======================================================================
+
+✅ Briefing-Mail-Checks bestanden.
+__ test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator] __
+tests/tdd/test_validatoren_lang_verdrahtung.py:163: in test_f001_main_mit_lang_en_prueft_die_englische_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru1/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+E-MAIL SPEC v4.0 COMPLIANCE VALIDATOR
+======================================================================
+
+✅ ALLE SPEC-ANFORDERUNGEN ERFÜLLT!
+
+Du darfst jetzt 'E2E Test bestanden' sagen.
+_ test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:163: in test_f001_main_mit_lang_en_prueft_die_englische_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru2/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+OFFICIAL-ALERT-MAIL-VALIDATOR -- #1197
+======================================================================
+
+OK Official-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+_ test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:163: in test_f001_main_mit_lang_en_prueft_die_englische_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru3/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+RADAR-ALERT-MAIL-VALIDATOR -- #830
+======================================================================
+
+OK Radar-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+_ test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:175: in test_f001_main_mit_lang_de_prueft_die_deutsche_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch, "--lang", "de")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru0/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+BRIEFING-MAIL-VALIDATOR (full + compact) — #733
+======================================================================
+
+✅ Briefing-Mail-Checks bestanden.
+__ test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator] ___
+tests/tdd/test_validatoren_lang_verdrahtung.py:175: in test_f001_main_mit_lang_de_prueft_die_deutsche_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch, "--lang", "de")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru1/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+E-MAIL SPEC v4.0 COMPLIANCE VALIDATOR
+======================================================================
+
+✅ ALLE SPEC-ANFORDERUNGEN ERFÜLLT!
+
+Du darfst jetzt 'E2E Test bestanden' sagen.
+_ test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:175: in test_f001_main_mit_lang_de_prueft_die_deutsche_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch, "--lang", "de")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru2/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+OFFICIAL-ALERT-MAIL-VALIDATOR -- #1197
+======================================================================
+
+OK Official-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+_ test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:175: in test_f001_main_mit_lang_de_prueft_die_deutsche_mail
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch, "--lang", "de")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru3/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+RADAR-ALERT-MAIL-VALIDATOR -- #830
+======================================================================
+
+OK Radar-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+__ test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator] ___
+tests/tdd/test_validatoren_lang_verdrahtung.py:185: in test_f001_main_reicht_to_contains_an_die_auswahl
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta0/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+BRIEFING-MAIL-VALIDATOR (full + compact) — #733
+======================================================================
+
+✅ Briefing-Mail-Checks bestanden.
+____ test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator] ____
+tests/tdd/test_validatoren_lang_verdrahtung.py:185: in test_f001_main_reicht_to_contains_an_die_auswahl
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta1/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+E-MAIL SPEC v4.0 COMPLIANCE VALIDATOR
+======================================================================
+
+✅ ALLE SPEC-ANFORDERUNGEN ERFÜLLT!
+
+Du darfst jetzt 'E2E Test bestanden' sagen.
+_ test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:185: in test_f001_main_reicht_to_contains_an_die_auswahl
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta2/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+OFFICIAL-ALERT-MAIL-VALIDATOR -- #1197
+======================================================================
+
+OK Official-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+_ test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator] _
+tests/tdd/test_validatoren_lang_verdrahtung.py:185: in test_f001_main_reicht_to_contains_an_die_auswahl
+    code = _main_lauf(hooks_kopie, validator, postfach, monkeypatch,
+tests/tdd/test_validatoren_lang_verdrahtung.py:151: in _main_lauf
+    assert log_dir.is_dir() and any(log_dir.iterdir()), "Validator-Log muss in der Kopie landen"
+E   AssertionError: Validator-Log muss in der Kopie landen
+E   assert (False)
+E    +  where False = is_dir()
+E    +    where is_dir = PosixPath('/Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta3/repo/.claude/workflows/_log').is_dir
+----------------------------- Captured stdout call -----------------------------
+======================================================================
+RADAR-ALERT-MAIL-VALIDATOR -- #830
+======================================================================
+
+OK Radar-Alert-Mail-Checks bestanden.
+----------------------------- Captured stderr call -----------------------------
+HINWEIS: Einstellungs-Abgleich nicht geprüft (ohne --konfig zählt der Lauf nicht als Nachweis für das Renderer-Gate, #3628).
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3914-validator-nachweise/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3914-validator-nachweise/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+tests/test_validator_server.py: 3 warnings
+tests/tdd/test_orte_kompakt_validator_3059.py: 2 warnings
+tests/tdd/test_einstellung_gleich_mail_validatoren.py: 75 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3914-validator-nachweise/src/services/scheduler_dispatch_service.py:653: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    entry["letzter_versand"] = _datetime.utcnow().isoformat() + "Z"
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru0/repo/.claude/hooks/briefing_mail_validator.py:1698: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py: 12 warnings
+  /Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-3914-validator-nachweise/.claude/hooks/_validator_log.py:78: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S_%f")
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_en_pru3/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru0/repo/.claude/hooks/briefing_mail_validator.py:1698: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_mit_lang_de_pru3/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta0/repo/.claude/hooks/briefing_mail_validator.py:1698: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta1/repo/.claude/hooks/email_spec_validator.py:106: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "validated_at": datetime.utcnow().isoformat(),
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta2/repo/.claude/hooks/official_alert_mail_validator.py:574: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]
+  /Volumes/Wegwerf/tmp/pytest-of-hem/pytest-285/test_f001_main_reicht_to_conta3/repo/.claude/hooks/radar_alert_mail_validator.py:379: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f"validated_at: '{datetime.utcnow().isoformat()}'",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[briefing_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[email_spec_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[official_alert_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_en_prueft_die_englische_mail[radar_alert_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[briefing_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[email_spec_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[official_alert_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_mit_lang_de_prueft_die_deutsche_mail[radar_alert_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[briefing_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[email_spec_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[official_alert_mail_validator]
+FAILED tests/tdd/test_validatoren_lang_verdrahtung.py::test_f001_main_reicht_to_contains_an_die_auswahl[radar_alert_mail_validator]

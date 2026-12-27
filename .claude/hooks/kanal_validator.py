@@ -597,6 +597,8 @@ def mitschrift_eintraege(pfad: str, kanal: str, user_id: str | None,
 # Log
 # --------------------------------------------------------------------------- #
 def _standard_log_dir() -> Path:
+    if _validator_log.log_dir_override():
+        return _validator_log.log_dir_override()
     try:
         import _e2e_paths
 

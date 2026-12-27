@@ -288,6 +288,21 @@ def _redirect_data_root_session(tmp_path_factory):
 
 
 @pytest.fixture(scope="session", autouse=True)
+def _validator_log_umleiten(tmp_path_factory):
+    """Issue #3914: Validator-Nachweise eines Testlaufs landen in einem
+    Wegwerf-Ordner statt im geteilten ``.claude/workflows/_log``, das
+    ``renderer_mail_gate`` unter der ID des aktiven Workflows liest. Ueber
+    ``os.environ``, damit auch Subprozess-Aufrufe der Validatoren erben."""
+    alt = os.environ.get("GZ_WORKFLOW_LOG_DIR")
+    os.environ["GZ_WORKFLOW_LOG_DIR"] = str(tmp_path_factory.mktemp("gz-validator-log"))
+    yield
+    if alt is None:
+        os.environ.pop("GZ_WORKFLOW_LOG_DIR", None)
+    else:
+        os.environ["GZ_WORKFLOW_LOG_DIR"] = alt
+
+
+@pytest.fixture(scope="session", autouse=True)
 def _importbindung_vorladen():
     """Issue #3209: ``services.position_fix`` bindet ``load_all_trips`` beim
     IMPORT (``from app.loader import load_all_trips``) und wird von

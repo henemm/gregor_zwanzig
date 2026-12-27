@@ -1693,6 +1693,7 @@ def test_html_kopfzeile_mit_zeichenreferenz_wird_gelesen(tmp_path):
 def _hauptlauf(monkeypatch, mod, log_repo: Path, *args: str):
     """Prüfer über ``main()`` im Testprozess; das Log landet unter ``log_repo`` (nie im
     echten Repo). Rückgabe: Exit-Code."""
+    monkeypatch.delenv("GZ_WORKFLOW_LOG_DIR", raising=False)  # #3914: Standardpfad -> log_repo
     monkeypatch.setattr(mod._e2e_paths, "shared_repo_dir", lambda cwd=None: log_repo)
     monkeypatch.setattr(sys, "argv", [str(PRUEFER), *args])
     with pytest.raises(SystemExit) as ende:

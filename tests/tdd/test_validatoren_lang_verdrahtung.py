@@ -136,6 +136,8 @@ def hooks_kopie(tmp_path, monkeypatch):
     # die Golden-Fixtures tragen diesen Absender.
     monkeypatch.setenv("GZ_MAIL_FROM", "gregor_zwanzig@henemm.com")
     monkeypatch.setenv("OPENSPEC_ACTIVE_WORKFLOW", "test-2681-verdrahtung")
+    # #3914: Log in den Ordner der Kopie, den _main_lauf prueft
+    monkeypatch.setenv("GZ_WORKFLOW_LOG_DIR", str(kopie / ".claude" / "workflows" / "_log"))
     return kopie
 
 

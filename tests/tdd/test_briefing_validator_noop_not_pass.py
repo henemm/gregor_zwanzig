@@ -97,11 +97,12 @@ def test_deviation_alert_mail_type_noop_is_not_a_pass(tmp_path):
 # AC-2: _write_validation_log() schreibt passed:false + skipped:true
 # ---------------------------------------------------------------------------
 
-def test_noop_validation_log_marks_not_passed_and_skipped(tmp_path):
+def test_noop_validation_log_marks_not_passed_and_skipped(tmp_path, monkeypatch):
     """AC-2: Das aus dem No-Op-Ergebnis geschriebene YAML muss sowohl
     'passed: false' als auch ein neues 'skipped: true'-Feld enthalten, damit
     das Gate den No-Op nicht als ausreichenden Nachweis akzeptiert und die
     Diagnose (No-Op vs. echter Fehlschlag) im Log nachvollziehbar bleibt."""
+    monkeypatch.delenv("GZ_WORKFLOW_LOG_DIR", raising=False)  # #3914: Betriebs-Pfad der Kopie
     mod = _load_briefing_validator(tmp_path, "briefing_validator_noop_log")
     msg = _make_message("compare")
 

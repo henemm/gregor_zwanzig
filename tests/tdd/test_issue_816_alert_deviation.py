@@ -664,7 +664,7 @@ def test_ac7_header_set_and_validator_reports_not_responsible(tmp_path):
     )
 
 
-def test_ac9_deviation_alert_log_separates_failed_from_skipped(tmp_path):
+def test_ac9_deviation_alert_log_separates_failed_from_skipped(tmp_path, monkeypatch):
     """AC-9: Das geschriebene Prüfprotokoll trägt BEIDE Zustände getrennt —
     'nicht bestanden' UND 'übersprungen'.
 
@@ -680,6 +680,7 @@ def test_ac9_deviation_alert_log_separates_failed_from_skipped(tmp_path):
     change = _change("precip_sum_mm", 2.0, 18.0, 10.0, seg="1")
     msg = _build_alert_mime(changes=[change], segments=[seg_data], trip_name="GR20")
 
+    monkeypatch.delenv("GZ_WORKFLOW_LOG_DIR", raising=False)  # #3914: Betriebs-Pfad der Kopie
     validator = _load_briefing_validator(tmp_path, "briefing_validator_ac9_log")
     ok, errors = validator.validate_message(msg)
     validator._write_validation_log(ok, errors)

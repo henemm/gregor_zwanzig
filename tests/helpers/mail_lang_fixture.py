@@ -171,7 +171,9 @@ def validator_lauf(tmp_path: Path, validator: str, eml_bytes: bytes, *args: str,
         subprocess.run(["git", "init", "-q", str(kopie)], check=True)
     eml = tmp_path / f"{validator}.eml"
     eml.write_bytes(eml_bytes)
-    env = {**os.environ, "OPENSPEC_ACTIVE_WORKFLOW": "test-2663-sprache"}
+    env = {**os.environ, "OPENSPEC_ACTIVE_WORKFLOW": "test-2663-sprache",
+           # #3914: Log genau in den Ordner der Kopie, den der Aufrufer zurueckbekommt
+           "GZ_WORKFLOW_LOG_DIR": str(kopie / ".claude" / "workflows" / "_log")}
     skript = str(kopie / ".claude" / "hooks" / f"{validator}.py")
     if im_server:
         from tests.helpers.validator_server import GEMEINSAM
