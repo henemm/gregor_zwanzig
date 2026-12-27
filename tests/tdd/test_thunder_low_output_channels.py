@@ -154,10 +154,10 @@ def _telegram_footer_segment_with_low():
 
 
 def test_ac11_telegram_fusszeile_zeigt_leicht():
-    from output.renderers.narrow import _tg_day_footer
+    from output.metric_format import tg_tagesfuss
 
     segment = _telegram_footer_segment_with_low()
-    text = _tg_day_footer(
+    text = tg_tagesfuss(
         [segment], {"thunder"}, night_weather=None, tz=TZ, ampel=AMPEL_ALLGEMEIN,
     )
     assert text is not None, "Fusszeile ist leer, obwohl 'thunder' aktiv ist"

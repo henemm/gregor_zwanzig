@@ -1399,6 +1399,13 @@
    "datum": "2026-12-25",
    "beleg": "#3784"
   },
+  "telegram_schmalform_4081/soll.json": {
+   "sha256": "0ab0086776b7ee7ac73431aa29d89981e3c802bb431c9d7dcf8af43fca4b0edc",
+   "art": "technisch",
+   "datum": "2026-12-27",
+   "beleg": "#4081",
+   "notiz": "Gegenprobe vorher/nachher: Soll mit unveraendertem Code vor #4081 erzeugt, keine Ausgabeaenderung; Checkliste (Einheiten, Ortszeit, Hoehen, de/en, keine Platzhalter) geprueft"
+  },
   "text_report/stubaier-skitour-evening.txt": {
    "sha256": "e238c9e36080a3d0043ad06b7abd492d8bd795480ba9a2d5ff0c0ff67f12cf9b",
    "art": "bestand",
