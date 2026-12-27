@@ -82,7 +82,6 @@
       "ID_VERZWEIGUNG": 1
     },
     "src/output/renderers/compact_summary.py": {
-      "SCHWELLE": 1,
       "VERARBEITUNG_AUSSEN": 12
     },
     "src/output/renderers/compare_hourly_metric_ids.py": {
@@ -141,13 +140,11 @@
       "SCHWELLE": 1
     },
     "src/services/risk_engine.py": {
-      "SCHWELLE": 1,
       "VERARBEITUNG_AUSSEN": 13
     },
     "src/services/trip_command_processor.py": {
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 2,
-      "SCHWELLE": 2,
       "VERARBEITUNG_AUSSEN": 2
     },
     "src/services/weather_change_detection.py": {
@@ -166,5 +163,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 227
+  "hoechststand": 223
 }

@@ -1,0 +1,231 @@
+........................................................................ [ 29%]
+FFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFF........FF..............F.FF............ [ 58%]
+........................................................................ [ 87%]
+................................                                         [100%]
+=================================== FAILURES ===================================
+_____________________ test_katalog_traegt_die_drei_grenzen _____________________
+tests/unit/test_schwellen_4044.py:319: in test_katalog_traegt_die_drei_grenzen
+    from app.metric_catalog import (
+E   ImportError: cannot import name 'AUFKLAPPEN_AB' from 'app.metric_catalog' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py)
+__________________ test_leser_vorhersage_unsicher[None-False] __________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+____________________ test_leser_vorhersage_unsicher[0-True] ____________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+___________________ test_leser_vorhersage_unsicher[39-True] ____________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+__________________ test_leser_vorhersage_unsicher[39.9-True] ___________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+___________________ test_leser_vorhersage_unsicher[40-False] ___________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+__________________ test_leser_vorhersage_unsicher[100-False] ___________________
+tests/unit/test_schwellen_4044.py:336: in test_leser_vorhersage_unsicher
+    from output.metric_format import vorhersage_unsicher
+E   ImportError: cannot import name 'vorhersage_unsicher' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_________________ test_leser_aufklappen_lohnt[wind-None-False] _________________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+__________________ test_leser_aufklappen_lohnt[wind-0-False] ___________________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_________________ test_leser_aufklappen_lohnt[wind-39.9-False] _________________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+__________________ test_leser_aufklappen_lohnt[wind-40-True] ___________________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+__________________ test_leser_aufklappen_lohnt[wind-41-True] ___________________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+___________ test_leser_aufklappen_lohnt[rain_probability-None-False] ___________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+____________ test_leser_aufklappen_lohnt[rain_probability-29-False] ____________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+____________ test_leser_aufklappen_lohnt[rain_probability-30-True] _____________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+____________ test_leser_aufklappen_lohnt[precipitation-None-False] _____________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_aufklappen_lohnt[precipitation-0.9-False] _____________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_aufklappen_lohnt[precipitation-1.0-True] ______________
+tests/unit/test_schwellen_4044.py:351: in test_leser_aufklappen_lohnt
+    from output.metric_format import aufklappen_lohnt
+E   ImportError: cannot import name 'aufklappen_lohnt' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_regen_spitze_sticht_heraus[3.0-1.5-True] ______________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+____________ test_leser_regen_spitze_sticht_heraus[2.99-1.5-False] _____________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_regen_spitze_sticht_heraus[3.01-1.5-True] _____________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_regen_spitze_sticht_heraus[1.0-1.0-False] _____________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_regen_spitze_sticht_heraus[0.0-0.0-False] _____________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_leser_regen_spitze_sticht_heraus[5.0-0.0-False] _____________
+tests/unit/test_schwellen_4044.py:363: in test_leser_regen_spitze_sticht_heraus
+    from output.metric_format import regen_spitze_sticht_heraus
+E   ImportError: cannot import name 'regen_spitze_sticht_heraus' from 'output.metric_format' (/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/output/metric_format.py)
+_____________ test_ac4_drei_dateien_ohne_schwelle_im_katalog_scan ______________
+tests/unit/test_schwellen_4044.py:380: in test_ac4_drei_dateien_ohne_schwelle_im_katalog_scan
+    assert not funde, "\n".join(str(f) for f in funde)
+E   AssertionError: src/output/renderers/compact_summary.py:505 [SCHWELLE] if peak_hour is not None and avg_rain > 0 and peak_val >= avg_rain * 2:
+E     src/services/risk_engine.py:189 [SCHWELLE] if agg.confidence_pct_min is None or agg.confidence_pct_min >= 40:
+E     src/services/trip_command_processor.py:2714 [SCHWELLE] if agg["wind_max"] is not None and agg["wind_max"] >= 40:
+E     src/services/trip_command_processor.py:2716 [SCHWELLE] if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:
+E   assert not [Fund(datei='src/output/renderers/compact_summary.py', zeile=505, art='SCHWELLE', auszug='if peak_hour is not None and...ommand_processor.py', zeile=2716, art='SCHWELLE', auszug='if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:')]
+_____ test_ac4_gegenprobe_sicherheitsgrenze_wirkt_in_der_risiko_bewertung ______
+tests/unit/test_schwellen_4044.py:411: in test_ac4_gegenprobe_sicherheitsgrenze_wirkt_in_der_risiko_bewertung
+    _katalogwert_tauschen(monkeypatch, "VORHERSAGE_UNSICHER_UNTER_PCT", 39)
+tests/unit/test_schwellen_4044.py:405: in _katalogwert_tauschen
+    monkeypatch.setattr(katalog, name, wert)
+E   AttributeError: <module 'app.metric_catalog' from '/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py'> has no attribute 'VORHERSAGE_UNSICHER_UNTER_PCT'
+_ test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[wind-wind_max_kmh-40.0] _
+tests/unit/test_schwellen_4044.py:425: in test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste
+    _katalogwert_tauschen(monkeypatch, "AUFKLAPPEN_AB", {**grenzen, kennung: wert + 1})
+tests/unit/test_schwellen_4044.py:405: in _katalogwert_tauschen
+    monkeypatch.setattr(katalog, name, wert)
+E   AttributeError: <module 'app.metric_catalog' from '/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py'> has no attribute 'AUFKLAPPEN_AB'
+_ test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[rain_probability-pop_max_pct-30] _
+tests/unit/test_schwellen_4044.py:425: in test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste
+    _katalogwert_tauschen(monkeypatch, "AUFKLAPPEN_AB", {**grenzen, kennung: wert + 1})
+tests/unit/test_schwellen_4044.py:405: in _katalogwert_tauschen
+    monkeypatch.setattr(katalog, name, wert)
+E   AttributeError: <module 'app.metric_catalog' from '/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py'> has no attribute 'AUFKLAPPEN_AB'
+_ test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[precipitation-precip_sum_mm-1.0] _
+tests/unit/test_schwellen_4044.py:425: in test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste
+    _katalogwert_tauschen(monkeypatch, "AUFKLAPPEN_AB", {**grenzen, kennung: wert + 1})
+tests/unit/test_schwellen_4044.py:405: in _katalogwert_tauschen
+    monkeypatch.setattr(katalog, name, wert)
+E   AttributeError: <module 'app.metric_catalog' from '/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py'> has no attribute 'AUFKLAPPEN_AB'
+__________ test_ac4_gegenprobe_spitzenfaktor_wirkt_in_der_kurzfassung __________
+tests/unit/test_schwellen_4044.py:432: in test_ac4_gegenprobe_spitzenfaktor_wirkt_in_der_kurzfassung
+    _katalogwert_tauschen(monkeypatch, "REGEN_SPITZE_AB_SCHNITT_FAKTOR", 3)
+tests/unit/test_schwellen_4044.py:405: in _katalogwert_tauschen
+    monkeypatch.setattr(katalog, name, wert)
+E   AttributeError: <module 'app.metric_catalog' from '/home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/src/app/metric_catalog.py'> has no attribute 'REGEN_SPITZE_AB_SCHNITT_FAKTOR'
+__________________ test_bestand_entspricht_der_ausnahmeliste ___________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:75: in test_bestand_entspricht_der_ausnahmeliste
+    assert not befunde, "Ratsche Ein Katalog (ADR-0127):\n" + "\n".join(befunde)
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+E     (a) NEU: src/output/renderers/compact_summary.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         src/output/renderers/compact_summary.py:505 [SCHWELLE] if peak_hour is not None and avg_rain > 0 and peak_val >= avg_rain * 2:
+E     (a) NEU: src/services/risk_engine.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         src/services/risk_engine.py:189 [SCHWELLE] if agg.confidence_pct_min is None or agg.confidence_pct_min >= 40:
+E     (a) NEU: src/services/trip_command_processor.py [SCHWELLE] hat 2 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         src/services/trip_command_processor.py:2714 [SCHWELLE] if agg["wind_max"] is not None and agg["wind_max"] >= 40:
+E         src/services/trip_command_processor.py:2716 [SCHWELLE] if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:
+E   assert not ['(a) NEU: src/output/renderers/compact_summary.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Ka...    src/services/trip_command_processor.py:2716 [SCHWELLE] if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:']
+____________ test_neuer_verstoss_im_renderer_macht_die_ratsche_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:149: in test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(a)")
+E   assert (4 == 1)
+E    +  where 4 = len(['(a) NEU: src/output/renderers/compact_summary.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Ka...    src/services/trip_command_processor.py:2716 [SCHWELLE] if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:'])
+________ test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen ________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:159: in test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+    assert len(befunde) == 1
+E   assert 4 == 1
+E    +  where 4 = len(['(a) NEU: src/core/segment_builder.py [SCHWELLE] hat 4 Funde, gelistet 3. Metrik-Wissen gehoert in den Katalog, Verar...    src/services/trip_command_processor.py:2716 [SCHWELLE] if (agg["pop"] or 0) >= 30 or (agg["precip"] or 0) >= 1.0:'])
+___________ test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot ____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:258: in test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(b)")
+E   AssertionError: assert (4 == 1)
+E    +  where 4 = len(['(a) NEU: src/output/renderers/compact_summary.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Ka...rn (python -m tests.helpers.katalog_verarbeitung_scan --schreibe-ausnahmen), damit der Rueckgang festgeschrieben ist.'])
+____________________ test_erhoehter_hoechststand_macht_rot _____________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:278: in test_erhoehter_hoechststand_macht_rot
+    assert befunde == [befunde[0]] and befunde[0].startswith("(d)")
+E   AssertionError: assert (['(a) NEU: sr...nur gesenkt.'] == ['(a) NEU: sr...vg_rain * 2:']
+E     
+E     Left contains 3 more items, first extra item: '(a) NEU: src/services/risk_engine.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarb...en:\n    src/services/risk_engine.py:189 [SCHWELLE] if agg.confidence_pct_min is None or agg.confidence_pct_min >= 40:'
+E     Use -v to get more diff)
+____________ test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:289: in test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+    assert [b[:3] for b in befunde] == ["(d)"]
+E   AssertionError: assert ['(a)', '(a)', '(a)', '(d)'] == ['(d)']
+E     
+E     At index 0 diff: '(a)' != '(d)'
+E     Left contains 3 more items, first extra item: '(a)'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /home/hem/gregor_zwanzig/.claude/worktrees/structured-dancing-stroustrup/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_schwellen_4044.py::test_katalog_traegt_die_drei_grenzen
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[None-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[0-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[39-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[39.9-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[40-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_vorhersage_unsicher[100-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[wind-None-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[wind-0-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[wind-39.9-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[wind-40-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[wind-41-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[rain_probability-None-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[rain_probability-29-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[rain_probability-30-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[precipitation-None-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[precipitation-0.9-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_aufklappen_lohnt[precipitation-1.0-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[3.0-1.5-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[2.99-1.5-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[3.01-1.5-True]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[1.0-1.0-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[0.0-0.0-False]
+FAILED tests/unit/test_schwellen_4044.py::test_leser_regen_spitze_sticht_heraus[5.0-0.0-False]
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_drei_dateien_ohne_schwelle_im_katalog_scan
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_gegenprobe_sicherheitsgrenze_wirkt_in_der_risiko_bewertung
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[wind-wind_max_kmh-40.0]
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[rain_probability-pop_max_pct-30]
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_gegenprobe_aufklappgrenze_wirkt_in_der_zeitleiste[precipitation-precip_sum_mm-1.0]
+FAILED tests/unit/test_schwellen_4044.py::test_ac4_gegenprobe_spitzenfaktor_wirkt_in_der_kurzfassung
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot

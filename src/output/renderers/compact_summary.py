@@ -502,7 +502,8 @@ class CompactSummaryFormatter:
         # All hours are rain → throughout (but check for significant peak)
         if len(rain_hours) >= len(all_hours):
             avg_rain = sum(dp.precip_1h_mm or 0 for dp in hourly) / len(hourly)
-            if peak_hour is not None and avg_rain > 0 and peak_val >= avg_rain * 2:
+            from output.metric_format import regen_spitze_sticht_heraus
+            if peak_hour is not None and regen_spitze_sticht_heraus(peak_val, avg_rain):
                 return {"kind": "peak", "peak_hour": peak_hour}
             return {"kind": "throughout"}
 

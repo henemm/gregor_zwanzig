@@ -182,11 +182,13 @@ class RiskEngine:
     ) -> None:
         """Rule 10: LOW_CONFIDENCE risk (Issue #121).
 
-        Fires only if confidence_pct_min < 40 AND at least one HIGH-level
-        THUNDERSTORM/WIND/RAIN risk is already present. Prevents alarm noise
-        on stable bad-weather forecasts.
+        Fires only if confidence is low (``vorhersage_unsicher``) AND at least
+        one HIGH-level THUNDERSTORM/WIND/RAIN risk is already present. Prevents
+        alarm noise on stable bad-weather forecasts.
         """
-        if agg.confidence_pct_min is None or agg.confidence_pct_min >= 40:
+        from output.metric_format import vorhersage_unsicher
+
+        if not vorhersage_unsicher(agg.confidence_pct_min):
             return
         high_risk_present = any(
             r.type in (RiskType.THUNDERSTORM, RiskType.WIND, RiskType.RAIN)

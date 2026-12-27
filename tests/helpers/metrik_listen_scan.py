@@ -349,6 +349,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # Trend-Hinweises im Katalog.
     ("src/app/metric_catalog.py", "VORTAG_ALTWEG_SPUERBAR_UEBER", "schluessel"),
     ("src/app/metric_catalog.py", "TREND_NOTIZ_UEBER", "schluessel"),
+    # Issue #4044 (S6d3f, #4017): Grenzen der Detail-Knoepfe im Katalog.
+    ("src/app/metric_catalog.py", "AUFKLAPPEN_AB", "schluessel"),
     ("src/app/metric_catalog.py", "FENSTER_METRIC_IDS", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['alpen-trekking']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['wandern']['metrics']", "element"),
