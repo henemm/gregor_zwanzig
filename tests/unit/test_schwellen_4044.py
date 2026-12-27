@@ -32,7 +32,6 @@ from app.models import (
     MetricConfig,
     NormalizedTimeseries,
     Provider,
-    Risk,
     RiskLevel,
     RiskType,
     SegmentWeatherData,
@@ -140,17 +139,20 @@ def test_ac1_hinweis_bei_hohem_risiko_nur_unter_40(fall, sicherheit, hinweis):
 
 
 @pytest.mark.parametrize("sicherheit, hinweis", [(39, True), (40, False), (None, False)])
-def test_ac1_hinweis_bei_hohem_regenrisiko(sicherheit, hinweis):
+def test_ac1_hinweis_bei_hohem_regenrisiko(monkeypatch, sicherheit, hinweis):
     """
-    GIVEN ein bereits erkanntes HOHES Regenrisiko (der Katalog vergibt fuer
-          Regen heute nur "mittel", deshalb direkt an der Regel 10 geprueft)
+    GIVEN ein HOHES Regenrisiko (der Katalog vergibt fuer Regen heute nur
+          "mittel"; seit #4082 ueber ``assess_segment`` geprueft, dafuer wird
+          im Katalog die Grenze "hoch ueber 30 mm" gesetzt)
     WHEN  die Vorhersage-Sicherheit 39, 40 oder unbekannt ist
     THEN  kommt der Unsicherheits-Hinweis nur bei 39 dazu.
     """
-    risiken = [Risk(type=RiskType.RAIN, level=RiskLevel.HIGH)]
-    RiskEngine()._check_confidence(
-        SegmentWeatherSummary(confidence_pct_min=sicherheit), risiken)
-    assert ((RiskType.LOW_CONFIDENCE in [r.type for r in risiken]) is hinweis)
+    from app.metric_catalog import get_metric
+
+    monkeypatch.setitem(get_metric("precipitation").risk_thresholds, "high", 30.0)
+    risiken = _risiken(sicherheit, dict(precip_sum_mm=40.0))
+    assert (RiskType.RAIN, RiskLevel.HIGH) in risiken
+    assert (_HINWEIS in risiken) is hinweis
 
 
 @pytest.mark.parametrize("fall", sorted(_KEIN_HOHES_RISIKO))

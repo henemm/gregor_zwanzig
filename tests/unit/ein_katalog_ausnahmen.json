@@ -124,9 +124,6 @@
       "ID_SAMMLUNG": 3,
       "ID_VERZWEIGUNG": 2
     },
-    "src/services/risk_engine.py": {
-      "VERARBEITUNG_AUSSEN": 13
-    },
     "src/services/trip_command_processor.py": {
       "ID_SAMMLUNG": 1,
       "ID_VERZWEIGUNG": 2
@@ -141,5 +138,5 @@
       "ID_SAMMLUNG": 1
     }
   },
-  "hoechststand": 187
+  "hoechststand": 174
 }
