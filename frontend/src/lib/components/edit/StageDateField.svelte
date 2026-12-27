@@ -100,6 +100,13 @@
 
 	.box.inline {
 		min-width: 0;
+		/* #3220: der „Trip-Start"-Hinweis rutscht bei knapper Breite (390 px) in eine zweite Zeile,
+		   statt das Datumsfeld zusammenzudrücken — sonst liegt der Kalender-Knopf auf der Jahreszahl. */
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+	.box.inline :global([data-slot='datum-feld']) {
+		flex: none;
 	}
 
 	/* #2601: Touch — Trefferhöhe >= 36px (16 px gegen iOS-Auto-Zoom setzt DatumFeld selbst). */
