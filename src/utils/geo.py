@@ -1,20 +1,14 @@
-"""Geographic utilities — single source of truth for haversine and compass.
+"""Geographic utilities — single source of truth for haversine and bearing.
 
-Issue #1027: degrees_to_compass and haversine_km were duplicated across the
-codebase with minor differences. This module provides one canonical
-implementation for each.
+Issue #1027: haversine_km was duplicated across the codebase with minor
+differences; this module provides one canonical implementation. The compass
+conversion lives in ``output.metric_format.himmelsrichtung`` since #4076.
 """
 from __future__ import annotations
 
 import math
 
 _EARTH_KM = 6371.0088  # identical to Go earthRadiusKm
-
-_COMPASS_LABELS = {
-    "en": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
-    "de": ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
-}
-
 
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Great-circle distance between two lat/lon points in kilometres."""
@@ -89,26 +83,3 @@ def point_to_segment_m(
     frac = 0.0 if len2 <= 0.0 else max(0.0, min(1.0, -(ax * dx + ay * dy) / len2))
     fx, fy = ax + frac * dx, ay + frac * dy
     return math.hypot(fx, fy), frac
-
-
-def degrees_to_compass(
-    degrees: int | float | None,
-    *,
-    language: str = "en",
-    none_label: str = "",
-) -> str:
-    """Convert wind direction in degrees (0-360) to an 8-point compass label.
-
-    Args:
-        degrees: Wind direction in degrees (0=N, 90=E, 180=S, 270=W).
-        language: "en" or "de".
-        none_label: Value returned when ``degrees`` is None.
-
-    Returns:
-        Compass direction string or ``none_label`` when the input is None.
-    """
-    if degrees is None:
-        return none_label
-    degrees = int(degrees) % 360
-    directions = _COMPASS_LABELS.get(language, _COMPASS_LABELS["en"])
-    return directions[round(degrees / 45) % 8]

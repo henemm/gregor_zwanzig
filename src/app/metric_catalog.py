@@ -1382,6 +1382,14 @@ WORTSKALA: dict[str, dict[str, str]] = {
     "thunder": {"stunde": "gewitter", "tag": "gewitter"},
 }
 
+# 8-Sektor-Kompass je Sprache, im Uhrzeigersinn ab Nord, je 45 Grad (#4076,
+# vormals ``utils.geo._COMPASS_LABELS``). Ausgewertet nur in
+# ``output.metric_format.himmelsrichtung``.
+KOMPASS_SEKTOREN: dict[str, tuple[str, ...]] = {
+    "en": ("N", "NE", "E", "SE", "S", "SW", "W", "NW"),
+    "de": ("N", "NO", "O", "SO", "S", "SW", "W", "NW"),
+}
+
 
 @dataclass(frozen=True)
 class Wortskala:

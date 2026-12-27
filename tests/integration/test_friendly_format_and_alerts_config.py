@@ -221,35 +221,35 @@ class TestShouldMergeWindDir:
 
 
 class TestDegreesToCompass:
-    """degrees_to_compass() 8-point conversion."""
+    """metric_format.himmelsrichtung() 8-point conversion (#4076)."""
 
     def test_north(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(0) == "N"
         assert degrees_to_compass(360) == "N"
 
     def test_east(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(90) == "E"
 
     def test_south(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(180) == "S"
 
     def test_west(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(270) == "W"
 
     def test_northeast(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(45) == "NE"
 
     def test_southwest(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(225) == "SW"
 
     def test_none_returns_empty(self) -> None:
-        from utils.geo import degrees_to_compass
+        from output.metric_format import himmelsrichtung as degrees_to_compass
         assert degrees_to_compass(None) == ""
 
 

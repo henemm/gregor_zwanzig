@@ -654,10 +654,21 @@ def _symbol(metric_id: str, wert, wertart: str, lang: str) -> str:
     return get_weather_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
 
 
-def _kompass(metric_id: str, wert, wertart: str, lang: str) -> str:
-    from utils.geo import degrees_to_compass
+def himmelsrichtung(grad, *, lang: str = "en", leer: str = "") -> str:
+    """Windrichtung in Grad als 8-Sektor-Kompass-Text (#4076).
 
-    return degrees_to_compass(_als_zahl(wert)) or str(wert)
+    ``None`` liefert ``leer``; sonst ganze Grad mod 360, auf den 45er-Sektor
+    gerundet. Unbekannte Sprache faellt auf EN zurueck."""
+    from app.metric_catalog import KOMPASS_SEKTOREN
+
+    if grad is None:
+        return leer
+    sektoren = KOMPASS_SEKTOREN.get(lang, KOMPASS_SEKTOREN["en"])
+    return sektoren[round((int(grad) % 360) / 45) % 8]
+
+
+def _kompass(metric_id: str, wert, wertart: str, lang: str) -> str:
+    return himmelsrichtung(_als_zahl(wert)) or str(wert)
 
 
 def _zahl_text(metric_id: str, wert, wertart: str = "stunde", lang: str = "de") -> str:

@@ -37,8 +37,7 @@ from output.renderers.email.thunder_branch import (
     thunder_column_index,
 )
 from output.renderers.email.design_tokens import FONT_DATA, tone_css
-from output.metric_format import NO_VALUE, round_text
-from utils.geo import degrees_to_compass
+from output.metric_format import NO_VALUE, himmelsrichtung, round_text
 
 
 # ---------------------------------------------------------------------------
@@ -701,7 +700,7 @@ def _outlook_row(
     # _metric_column_bg) behandeln None bereits.
     _wind_raw = summary.wind_max_kmh
     wind_kmh = int(_wind_raw) if _wind_raw is not None else None
-    wind_dir = degrees_to_compass(getattr(summary, "wind_direction_avg_deg", None))
+    wind_dir = himmelsrichtung(getattr(summary, "wind_direction_avg_deg", None))
     thunder_level = summary.thunder_level_max
     thunder = thunder_level.name if thunder_level is not None else "NONE"
 

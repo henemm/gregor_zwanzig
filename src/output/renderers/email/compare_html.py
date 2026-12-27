@@ -50,13 +50,12 @@ from output.renderers.email.outlook import (
     _outlook_row, _thunder_band, render_outlook_table,
 )
 from output.metric_format import (
-    NO_VALUE, darstellung, format_value, hat_luecke, mit_einheit, precip_type_label, round_text,
-    severity_for,
+    NO_VALUE, darstellung, format_value, hat_luecke, himmelsrichtung, mit_einheit,
+    precip_type_label, round_text, severity_for,
 )
 from output.renderers.email.helpers import mit_windrichtung
 from output.renderers.telegram_blocks import mit_richtung, tabellen_zelle
 from services.windrichtung import zeilen_wert_kmh
-from utils.geo import degrees_to_compass
 from utils.timezone import (
     UTC, first_resolvable_tz, local_dt, local_hour, local_stamp, location_tz, tz_abbrev,
 )
@@ -1335,7 +1334,7 @@ def hour_cell_texts(
         # Issue #1335 Scheibe 1 (AC-3): Windrichtung als Kompass-Text an die
         # Wind-Zelle angehaengt, analog Trip-Muster -- keine eigene Spalte.
         if merge_wind_dir and m["key"] == "wind10m_kmh":
-            compass = degrees_to_compass(getattr(dp, "wind_direction_deg", None))
+            compass = himmelsrichtung(getattr(dp, "wind_direction_deg", None))
             if compass:
                 text = mit_richtung(text, compass)
         pairs.append((m["label"], text))
