@@ -546,7 +546,7 @@ def scan_wallclock_arrival_fixtures(tests_root: Path) -> list[Finding]:
             if quelltext is None:
                 continue
             baum = ast.parse(quelltext)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError, FileNotFoundError):
             continue
         for knoten in ast.walk(baum):
             if not isinstance(knoten, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -1109,7 +1109,7 @@ def scan_indirekte_wanduhr_fixtures(tests_root: Path) -> list[Finding]:
             if quelltext is None:
                 continue
             baum = ast.parse(quelltext)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError, FileNotFoundError):
             continue
 
         module = _importierte_module(baum)
@@ -1356,7 +1356,7 @@ def _waypoint_kandidaten(tests_root: Path) -> list[str]:
             if "Waypoint" not in unicodedata.normalize("NFKC", quelltext):
                 continue
             baum = ast.parse(quelltext)
-        except (SyntaxError, UnicodeDecodeError):
+        except (SyntaxError, UnicodeDecodeError, FileNotFoundError):
             continue
         for knoten in ast.walk(baum):
             if not isinstance(knoten, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -1583,3 +1583,13 @@ def test_echtbaum_pruefungen_nutzen_den_cache(monkeypatch):
     # Die teure Kandidatenzaehlung laeuft schon im Test selbst.
     monkeypatch.setitem(globals(), "_waypoint_kandidaten", lambda wurzel: ["x"] * 20)
     test_echter_testbaum_ohne_fehlalarm_der_zweiten_regel()
+
+
+def test_scanner_ueberspringen_zwischen_listing_und_lesen_verschwundene_datei(tmp_path):
+    """#3921: Eine parallele Pruefung legt Dateien unter tests/ an und loescht
+    sie wieder. Taucht eine Datei im Listing auf, ist aber beim Lesen weg
+    (hier: ins Leere zeigender Symlink), ist das kein Fehler des Scanners."""
+    (tmp_path / "_guard_selftest_weg.py").symlink_to(tmp_path / "gibt_es_nicht.py")
+    assert scan_wallclock_arrival_fixtures(tmp_path) == []
+    assert scan_indirekte_wanduhr_fixtures(tmp_path) == []
+    assert _waypoint_kandidaten(tmp_path) == []
