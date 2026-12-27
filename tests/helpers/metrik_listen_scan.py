@@ -352,6 +352,11 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # Issue #4092: Rang, Klasse, Aggregation und Form der Trip-Mail-Pillen im
     # Katalog (vorher vier Listen in email/helpers.py).
     ("src/app/metric_catalog.py", "_PILLE", "schluessel"),
+    # Issue #4093: Spalten der Mails im Katalog (vorher OUTLOOK_FIXED_METRIC_IDS,
+    # _COL_KEY_TO_METRIC_ID, _HOUR_FMT_OVERRIDES/_HOUR_SEV_OVERRIDES,
+    # FRONTEND_TO_HOURLY_METRIC_ID, HOURLY_DEFAULT_METRIC_IDS).
+    ("src/app/metric_catalog.py", "_MAIL_SPALTE", "schluessel"),
+    ("src/app/metric_catalog.py", "_STUNDEN_ALT_SCHLUESSEL", "wert"),
     # Issue #4043 (S6d3e, #4017): Grenzen der Vortags-Zeile (Altweg) und des
     # Trend-Hinweises im Katalog.
     ("src/app/metric_catalog.py", "VORTAG_ALTWEG_SPUERBAR_UEBER", "schluessel"),
@@ -372,24 +377,22 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # ``compare_hourly_metric_ids.HOURLY_EXCLUDED_METRIC_IDS`` ist ueber
     # ``stellen_sperre`` abgeleitet, ``HOURLY_EXCLUSION_REASON`` entfiel --
     # alle vier ausgetragen.
-    (_R + "compare_hourly_metric_ids.py", "FRONTEND_TO_HOURLY_METRIC_ID", "wert"),
-    # Issue #3096: einzige Quelle der Stundenverlauf-Vorgabe; der Renderer
-    # (compare_html) fuehrt keine eigene mehr und importiert sie nicht.
-    (_R + "compare_hourly_metric_ids.py", "HOURLY_DEFAULT_METRIC_IDS", "element"),
+    # #4093: ``FRONTEND_TO_HOURLY_METRIC_ID`` und ``HOURLY_DEFAULT_METRIC_IDS``
+    # sind aus dem Katalog abgeleitet (``_MAIL_SPALTE``) -- ausgetragen.
     # Issue #2992: ``RENDERER_TO_TRIP_METRIC_ID`` entfiel -- die Trip-ID je
     # Satz-Zeile wird aus dem Vergleichs-Katalog abgeleitet
     # (``renderer_to_trip_metric_id``); ``SUMMARY_SENTENCE_RENDERER_IDS`` traegt
     # Renderer-IDs, keine Register-Kennungen.
     # Issue #2049: `_FRIENDLY_CLOUD_IDS` entfiel mit #3260 S1b (Form aus dem
     # Katalog, ADR-0127).
-    (_R + "email/compare_html.py", "_HOUR_FMT_OVERRIDES", "schluessel"),
-    (_R + "email/compare_html.py", "_HOUR_SEV_OVERRIDES", "schluessel"),
+    # #4093: ``_HOUR_FMT_OVERRIDES``/``_HOUR_SEV_OVERRIDES`` werden aus den
+    # Katalog-Formen gebaut (``stunden_form``/``stunden_stufen_form``) -- ausgetragen.
     # Issue #3156: ``compare_html._FRIENDLY_AMPEL_METRIC_IDS`` und
     # ``helpers._AMPEL_CAPABLE_METRIC_IDS`` sind keine eigenen Listen mehr,
     # sondern Aliase auf ``metric_catalog.AMPEL_METRIC_IDS`` (Laufzeit-Eintrag
     # unten) -- ausgetragen.
-    # #2136: die sechs festen Ausblick-Groessen (Pfad 1, keine Auswahl).
-    (_R + "email/helpers.py", "OUTLOOK_FIXED_METRIC_IDS", "element"),
+    # #2136/#4093: die sechs festen Ausblick-Groessen (Pfad 1) kommen aus
+    # ``ausblick_rang`` im Katalog -- ausgetragen.
     # #4078: ``_AMPEL_KEY_TO_METRIC_ID`` entfiel (``get_metric_by_col_key(key).id``
     # in ``metric_format._z_wind``) -- ausgetragen.
     # #4092: ``_PILL_CATALOG_ORDER`` (aus ``metric_format.pille_reihenfolge``),
@@ -404,7 +407,7 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # Katalog-Eigenschaft ``invers_min_ampel`` (Liste ausgetragen).
     # #4094: ``alert/render._AMPEL_SEITEN_LABEL`` (#2793 S2b) entfiel --
     # Katalog-Eigenschaft ``ampel_seite_label`` (ausgetragen).
-    (_R + "email/html.py", "_COL_KEY_TO_METRIC_ID", "wert"),
+    # #4093: ``_COL_KEY_TO_METRIC_ID`` entfiel (``metric_format.metrik_zu_spalte``).
     # Issue #2799 S7a1: ``_FALLBACK_COL_KEY_TO_METRIC_ID`` entfiel -- die
     # Rueckfall-Toenung leitet aus Katalog-``col_key`` und
     # ``faerbt_an("stundentabelle", …)`` ab (``_stundentabelle_metrik``).

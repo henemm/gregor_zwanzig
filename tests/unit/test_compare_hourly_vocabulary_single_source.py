@@ -39,9 +39,8 @@ from output.renderers.compare_hourly_metric_ids import FRONTEND_TO_HOURLY_METRIC
 
 _REPO = Path(__file__).resolve().parents[2]
 SUCHBAEUME = [_REPO / "src", _REPO / "api"]
-KANONISCHE_QUELLE = (
-    _REPO / "src" / "output" / "renderers" / "compare_hourly_metric_ids.py"
-)
+# #4093: die Tabelle wohnt im Katalog; compare_hourly_metric_ids leitet ab.
+KANONISCHE_QUELLE = _REPO / "src" / "app" / "metric_catalog.py"
 
 # Die historischen Kurzschluessel des Stundenverlaufs — Laufzeit-Ableitung aus
 # der Quelle, die sie fuehren DARF. Keine Abschrift.

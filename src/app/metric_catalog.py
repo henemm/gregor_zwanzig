@@ -170,6 +170,17 @@ class MetricDefinition:
     stufenwert: bool = False
     hagel_aussage: bool = False
     ampel_seite_label: str = ""
+    # Issue #4093: Spalten der Mails. Ausblick-/Stunden-Rang = Stelle in der
+    # festen Ausblick-Grundmenge bzw. Stunden-Grundauswahl (None = nicht dabei);
+    # Alt-Schluessel = historischer Kurzschluessel der Orte-Stundenauswahl;
+    # Sonderform/Stundenform/Stufenform = Darstellungsnamen (nie Kennungen).
+    # Gesetzt ueber _MAIL_SPALTE unten.
+    ausblick_rang: Optional[int] = None
+    stunden_grundrang: Optional[int] = None
+    stunden_alt_schluessel: Optional[str] = None
+    zell_sonderform: Optional[str] = None
+    stunden_form: Optional[str] = None
+    stunden_stufen_form: Optional[str] = None
 
     @property
     def has_friendly_format(self) -> bool:
@@ -1241,6 +1252,55 @@ _PILLE: dict[str, tuple] = {
 _METRICS = [
     replace(m, pille_rang=p[0], pille_klasse=p[1], pille_aggregation=p[2],
             pille_form=p[3]) if (p := _PILLE.get(m.id)) else m
+    for m in _METRICS
+]
+
+#: Issue #4093: Spalten der Mails (vorher OUTLOOK_FIXED_METRIC_IDS in
+#: email/helpers.py, HOURLY_DEFAULT_METRIC_IDS/FRONTEND_TO_HOURLY_METRIC_ID in
+#: compare_hourly_metric_ids.py, _HOUR_FMT_OVERRIDES/_HOUR_SEV_OVERRIDES in
+#: email/compare_html.py und die Gewitter-/Wind-Sonderzweige der Renderer).
+#: metric_id -> (Ausblick-Rang, Stunden-Grundrang, Zell-Sonderform,
+#: Stundenform, Stufenform).
+_MAIL_SPALTE: dict[str, tuple] = {
+    "temperature":      (0, 0, None, "grad", None),
+    "wind_chill":       (None, 1, None, "grad", None),
+    "wind":             (3, 2, "wind_mit_richtung", "kmh", None),
+    "gust":             (4, 3, None, "kmh", None),
+    "precipitation":    (1, 4, None, "regen", "regen_sicher"),
+    "uv_index":         (None, 5, None, "uv", None),
+    "thunder":          (5, 6, "gewitter", "gewitter_enum", "gewitter_enum"),
+    "rain_probability": (2, 7, None, "prozent", None),
+    "visibility":       (None, 8, None, "sicht", None),
+    "precip_type":      (None, None, None, "niederschlagsart_enum", None),
+}
+#: Issue #4093 (vorher compare_hourly_metric_ids.FRONTEND_TO_HOURLY_METRIC_ID,
+#: #1406 B): historischer Kurzschluessel der Orte-Stundenauswahl -> Kennung.
+#: EINZIGE literale Alias-Tabelle (Ratsche test_compare_hourly_vocabulary_single_source);
+#: sie waechst NICHT mehr, neue Groessen werden als Kennung gespeichert.
+_STUNDEN_ALT_SCHLUESSEL: dict[str, str] = {
+    "temp_c": "temperature",
+    "wind_chill_c": "wind_chill",
+    "wind_kmh": "wind",
+    "gust_kmh": "gust",
+    "precip_mm": "precipitation",
+    "uv_index": "uv_index",
+    "thunder_level": "thunder",
+    "pop_pct": "rain_probability",
+    "visibility_m": "visibility",
+    # Issue #1335 Scheibe 1: reines Merge-Signal (Wind-Zelle, Kompass-Text),
+    # keine eigene Stundenspalte.
+    "wind_dir_deg": "wind_direction",
+}
+_ALT_SCHLUESSEL_JE_METRIK = {mid: alt for alt, mid in _STUNDEN_ALT_SCHLUESSEL.items()}
+_METRICS = [
+    replace(m, ausblick_rang=s[0], stunden_grundrang=s[1], zell_sonderform=s[2],
+            stunden_form=s[3], stunden_stufen_form=s[4])
+    if (s := _MAIL_SPALTE.get(m.id)) else m
+    for m in _METRICS
+]
+_METRICS = [
+    replace(m, stunden_alt_schluessel=_ALT_SCHLUESSEL_JE_METRIK[m.id])
+    if m.id in _ALT_SCHLUESSEL_JE_METRIK else m
     for m in _METRICS
 ]
 

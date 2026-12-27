@@ -280,11 +280,13 @@ def thunder_column_index(columns: list[dict]) -> Optional[int]:
     #1848 A3: der konfigurierbare Zweig aller vier Ausblick-Renderer ersetzt
     genau diese eine Zelle durch den ausgabeort-eigenen Zellenbau oben --
     ``stage["cells"]`` traegt dort nur das Stufenwort. Gesucht wird ueber die
-    KENNUNG, nicht ueber ``kind == "ordinal"``: waechst der Katalog um eine
-    zweite ordinale Groesse, bekaeme die sonst faelschlich den
-    Gewitter-Zellenbau.
+    Katalog-Sonderform ``gewitter`` (#4093), nicht ueber ``kind == "ordinal"``:
+    waechst der Katalog um eine zweite ordinale Groesse, bekaeme die sonst
+    faelschlich den Gewitter-Zellenbau.
     """
+    from output.metric_format import zell_sonderform
+
     for i, column in enumerate(columns):
-        if column.get("metric_id") == "thunder":
+        if zell_sonderform(column.get("metric_id")) == "gewitter":
             return i
     return None

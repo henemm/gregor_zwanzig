@@ -36,7 +36,7 @@ from utils.timezone import local_dt, local_fmt, local_hour
 
 from i18n import Lang, fmt_weekday, t
 from output.metric_format import (
-    THUNDER_LABEL_DE, in_fremder_spalte, konfidenz_stufe, nacht_wert,
+    THUNDER_LABEL_DE, ausblick_grundmenge, in_fremder_spalte, konfidenz_stufe, nacht_wert,
 )
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
@@ -557,9 +557,8 @@ def build_units_legend(rows: list[dict], *, lang: Lang = "de") -> str:
 # Vereinheitlichung koennte hier eine ((metric_id, aggregation), ...)-Tupelliste
 # fuehren, aus der outlook.py UND diese Legende ableiten, statt drei
 # unabhaengige Kennungslisten zu pflegen.
-OUTLOOK_FIXED_METRIC_IDS = (
-    "temperature", "precipitation", "rain_probability", "wind", "gust", "thunder",
-)
+# #4093: aus dem Katalog abgeleitet (``ausblick_rang``), keine Handliste mehr.
+OUTLOOK_FIXED_METRIC_IDS = ausblick_grundmenge()
 
 
 def outlook_legend_pairs(

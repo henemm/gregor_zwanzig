@@ -617,6 +617,66 @@ def invers_min_ampel_metrik(symbol: object) -> Optional[str]:
                  if symbol and m.invers_min_ampel and m.sms_code == symbol), None)
 
 
+# --- Issue #4093: Spalten der Mails aus Katalog-Eigenschaften ---
+
+def _nach_rang(feld: str) -> tuple[str, ...]:
+    from app.metric_catalog import _METRICS
+
+    mit_rang = [m for m in _METRICS if getattr(m, feld) is not None]
+    return tuple(m.id for m in sorted(mit_rang, key=lambda m: getattr(m, feld)))
+
+
+def ausblick_grundmenge() -> tuple[str, ...]:
+    """Feste Groessen des 3-Tages-Ausblicks ohne Auswahl, nach ``ausblick_rang``."""
+    return _nach_rang("ausblick_rang")
+
+
+def stunden_grundauswahl() -> tuple[str, ...]:
+    """Stunden-Grundauswahl eines nie eingestellten Vergleichs, nach ``stunden_grundrang``."""
+    return _nach_rang("stunden_grundrang")
+
+
+def stunden_alt_schluessel() -> dict[str, str]:
+    """Historischer Kurzschluessel der Orte-Stundenauswahl -> Kennung (frische
+    Kopie, Folge der bisherigen Tabelle)."""
+    from app.metric_catalog import _STUNDEN_ALT_SCHLUESSEL
+
+    return dict(_STUNDEN_ALT_SCHLUESSEL)
+
+
+def metrik_zu_spalte(col_key: object) -> Optional[str]:
+    """Spaltenschluessel der Trip-Mail -> Kennung; unbekannt: ``None``."""
+    from app.metric_catalog import _METRICS_BY_COL_KEY
+
+    m = _METRICS_BY_COL_KEY.get(col_key) if isinstance(col_key, str) else None
+    return m.id if m is not None else None
+
+
+def zell_sonderform(metric_id: object) -> Optional[str]:
+    """Darstellungsname der Sonderzelle (``gewitter``, ``wind_mit_richtung``) oder ``None``."""
+    m = _katalog_eintrag(metric_id)
+    return (m.zell_sonderform or None) if m is not None else None
+
+
+def zell_sonderform_je_spalte(col_key: object) -> Optional[str]:
+    """Wie ``zell_sonderform``, ueber den Spaltenschluessel."""
+    return zell_sonderform(metrik_zu_spalte(col_key))
+
+
+def stunden_formen() -> dict[str, str]:
+    """Kennung -> Zellform der Orte-Stundenspalte (nur abweichende Spalten)."""
+    from app.metric_catalog import _METRICS
+
+    return {m.id: m.stunden_form for m in _METRICS if m.stunden_form}
+
+
+def stunden_stufen_formen() -> dict[str, str]:
+    """Kennung -> abweichende Ampel-Formel der Orte-Stundenspalte."""
+    from app.metric_catalog import _METRICS
+
+    return {m.id: m.stunden_stufen_form for m in _METRICS if m.stunden_stufen_form}
+
+
 def _wolken_stufe(pct: float) -> tuple:
     """Zeile der Katalog-Skala ``WOLKEN_STUFEN`` (#3260: EINE Skala fuer
     Wolken-Symbol und ASCII-Wortstufe)."""

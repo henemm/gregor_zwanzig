@@ -93,14 +93,14 @@ def test_ac4_spanne_temperatur_und_gefuehlt_mit_praefix():
 
 
 def test_ac5_ratsche_email_helpers_und_hoechststand():
-    """AC-5: email/helpers.py 1 ID_SAMMLUNG, 0 ID_VERZWEIGUNG (nach #4091); Liste und Hoechststand."""
+    """AC-5: email/helpers.py 0 ID_SAMMLUNG (#4093: OUTLOOK_FIXED_METRIC_IDS aus
+    dem Katalog), 0 ID_VERZWEIGUNG (nach #4091); Liste und Hoechststand."""
     d = json.loads((Path(__file__).parent / "ein_katalog_ausnahmen.json")
                    .read_text(encoding="utf-8"))
-    eintrag = d["eintraege"]["src/output/renderers/email/helpers.py"]
-    assert eintrag == {"ID_SAMMLUNG": 1}
+    assert "src/output/renderers/email/helpers.py" not in d["eintraege"]
     from tests.helpers.katalog_verarbeitung_scan import scanne_alles
 
     funde = [f for f in scanne_alles()
              if f.datei == "src/output/renderers/email/helpers.py"]
-    assert sum(f.art == "ID_SAMMLUNG" for f in funde) == 1
+    assert sum(f.art == "ID_SAMMLUNG" for f in funde) == 0
     assert sum(f.art == "ID_VERZWEIGUNG" for f in funde) == 0

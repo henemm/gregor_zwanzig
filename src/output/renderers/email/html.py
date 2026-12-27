@@ -22,7 +22,8 @@ from app.models import (
     WeatherChange,
 )
 from output.metric_format import (
-    fmt_val, gewitter_stufe, konfidenz_stufe, nacht_hinweis_minimum, severity_for, zeilen_stufe,
+    fmt_val, gewitter_stufe, konfidenz_stufe, metrik_zu_spalte, nacht_hinweis_minimum,
+    severity_for, zeilen_stufe, zell_sonderform_je_spalte,
 )
 from output.renderers.email.helpers import _thunder_band
 
@@ -489,14 +490,7 @@ def _render_html_table(
 
     # Data rows with highlighting
     # Issue #888: col_key → Katalog-metric_id für die Ampel-Level-Tönung
-    # (analog build_html_indicator_keys / _AMPEL_KEY_TO_METRIC_ID, inkl. cape).
-    _COL_KEY_TO_METRIC_ID = {
-        "wind": "wind",
-        "gust": "gust",
-        "precip": "precipitation",
-        "pop": "rain_probability",
-        "cape": "cape",
-    }
+    # (#4093: ``metrik_zu_spalte`` aus dem Katalog statt eigener Tabelle).
 
     _dcstyle_base = (
         "font-size:13px;padding:8px 4px;font-family:{FONT_DATA};"
@@ -553,7 +547,7 @@ def _render_html_table(
             _is_ampel_cell = key in (indicator_keys or set())
             if _is_ampel_cell:
                 # Issue #888: Tönung aus dem Ampel-Level (Katalog-Schwellenquelle).
-                metric_id = _COL_KEY_TO_METRIC_ID.get(key)
+                metric_id = metrik_zu_spalte(key)
                 level = ampel_level(metric_id, numeric, ampel=ampel) if metric_id else None
                 cell_bg = _ampel_cell_bg(level)
             # Issue #1377 Scheibe B: Roh-Modus-Fallback (key nicht in
@@ -584,7 +578,8 @@ def _render_html_table(
             # Stand vor #1491) bleibt an dieser EINEN Stelle erhalten.
             # Issue #2792 S1c-4b (AC-5): Stufenwert ueber die zentrale
             # Abbildung `thunder_color` mit der Abo-Ampel.
-            elif key == "thunder":
+            # #4093: Gewitterspalte ueber die Katalog-Sonderform.
+            elif zell_sonderform_je_spalte(key) == "gewitter":
                 if isinstance(raw_val, str):
                     cell_bg = _ampel_cell_bg(_thunder_band(raw_val, ampel=ampel))
                 else:
@@ -596,9 +591,10 @@ def _render_html_table(
             # mehr — füllt die Zelle auch in Clients ohne <style>-Block vollflächig.
             # Issue #902: Inline-Border (Outlook-fest), identisch zur Time-Zelle.
             # Issue #3228 (Merge): Wind-Zelle mit Kompass = hoehere Stufe.
-            if key == "wind" and "_wind_dir_deg" in r and "_wind_unerwuenscht_kmh" in r:
+            if (zell_sonderform_je_spalte(key) == "wind_mit_richtung"
+                    and "_wind_dir_deg" in r and "_wind_unerwuenscht_kmh" in r):
                 cell_bg = _ampel_cell_bg(mit_windrichtung(
-                    severity_for("wind", numeric, ampel=ampel), r, ampel=ampel))
+                    severity_for(metrik_zu_spalte(key), numeric, ampel=ampel), r, ampel=ampel))
             if cell_bg and cell_bg != "transparent":
                 tds += (
                     f'<td style="{_td_grid}background:{cell_bg};padding:6px;" '
