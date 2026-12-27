@@ -64,7 +64,8 @@ behalten ihre Namen, wo andere Module sie importieren (`METRIC_PRIORITY`,
   Name bestehen (Importe in Tests und Hook-Soll), wird aber aus dem Katalog gebildet.
   Metriken ohne Rang bleiben ohne Rang (`.get(…, 0)`).
 - `windzelle_richtung` (Windrichtung = wahr): ersetzt den Vergleich mit
-  `"wind_direction"` in `render_for_channel`.
+  `"wind_direction"` in `render_for_channel`. Seit #4107 entfallen: `in_windzelle`
+  leitet aus `in_spalte_von == "wind"` (#4091) ab, eine Quelle im Katalog.
 - `invers_min_ampel` (Sicht, gefühlte Temperatur = wahr): `INVERS_MIN_AMPEL_METRIK`
   wird zur Abfrage über das SMS-Kürzel der markierten Metrik (VS → visibility,
   TF → wind_chill).

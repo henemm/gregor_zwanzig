@@ -39,7 +39,7 @@ gefühlte Temperatur), „Stufenwert statt Zahl" (nur Gewitter), „trägt
 Hagelaussage" (nur Gewitter) und die Ampel-Seitenbeschriftung sind aus
 vorhandenen Katalogfeldern nicht ableitbar → eigene Felder. Die
 Windzeilen-Verschmelzung hat der Katalog schon: `windzelle_richtung`
-(#4095) mit `metric_format.in_windzelle`.
+(#4095, seit #4107 abgeleitet aus `in_spalte_von`) mit `metric_format.in_windzelle`.
 
 ## Soll
 
