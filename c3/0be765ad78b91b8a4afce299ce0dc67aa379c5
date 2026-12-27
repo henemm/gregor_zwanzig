@@ -1,0 +1,52 @@
+{
+  "verified_commit": "c30be765ad78b91b8a4afce299ce0dc67aa379c5",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Grenzen durch tests/unit/test_schwellen_4044.py belegt (lokal und CI); auf Staging Trip-Briefing DE/EN zugestellt und Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Befehl 'heute' per echtem Mail-Eingang auf Staging beantwortet (staging_befehl_pruefen Exit 0), Telegram-Live 10/10; Knopf-Grenzen durch Kern-Tests",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Trip- und Compare-Mail DE/EN auf Staging ohne Befund; Spitzen-Grenze durch Kern-Tests",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Ratsche mit H\u00f6chststand 223 nach Rebase gezielt gr\u00fcn und CI gr\u00fcn",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T03:04:04.043144+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Mail DE/EN, Telegram-Live und Mail-Befehl auf Staging c30be765 bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Mail DE/EN, Telegram-Live und Mail-Befehl auf Staging c30be765 bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T03:04:04.043144+00:00"
+    }
+  }
+}
