@@ -24,7 +24,7 @@ func TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields(t *tes
 		// dpc: Erfolg, danach ein echter Fehlschlag -> letzter Erfolg != letzter Versuch.
 		`{"service":"dpc","cache_hit":false,"ok":true,"self_throttled":false,"ts":"2026-10-27T08:00:00Z"}` + "\n" +
 		`{"service":"dpc","cache_hit":false,"ok":false,"self_throttled":false,"ts":"2026-10-27T09:00:00Z"}` + "\n" +
-		// meteoalarm_feed (Feed-Weg AT/IT): zwei Laender, ein kanonischer Name.
+		// meteoalarm_feed (Feed-Weg AT/IT): je Land ein eigener Schluessel (#3835).
 		`{"service":"meteoalarm_feed:IT","cache_hit":false,"ok":true,"self_throttled":false,"ts":"2026-10-27T09:30:00Z"}` + "\n" +
 		`{"service":"meteoalarm_feed:AT","cache_hit":false,"ok":true,"self_throttled":false,"ts":"2026-10-27T09:45:00Z"}` + "\n" +
 		// Cache-Treffer zaehlt nie als Versuch.
@@ -51,7 +51,7 @@ func TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields(t *tes
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
-	wantKeys := []string{"dpc", "meteoalarm", "meteoalarm_feed"}
+	wantKeys := []string{"dpc", "meteoalarm", "meteoalarm_feed:AT", "meteoalarm_feed:IT"}
 	if len(keys) != len(wantKeys) {
 		t.Errorf("result keys: want exactly %v, got %v", wantKeys, keys)
 	} else {
@@ -70,7 +70,8 @@ func TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields(t *tes
 		selfThrottled bool
 	}{
 		{"dpc", "2026-10-27T08:00:00Z", "2026-10-27T09:00:00Z", false},
-		{"meteoalarm_feed", "2026-10-27T09:45:00Z", "2026-10-27T09:45:00Z", false},
+		{"meteoalarm_feed:AT", "2026-10-27T09:45:00Z", "2026-10-27T09:45:00Z", false},
+		{"meteoalarm_feed:IT", "2026-10-27T09:30:00Z", "2026-10-27T09:30:00Z", false},
 		{"meteoalarm", nil, "2026-10-26T22:00:00Z", true},
 	}
 	for _, c := range cases {

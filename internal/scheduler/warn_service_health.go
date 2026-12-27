@@ -31,7 +31,17 @@ type warnServiceCallEntry struct {
 // canonicalWarnServiceName returns the prefix before the first ':' in a warn
 // service identifier (e.g. "meteoalarm:AT:p1" -> "meteoalarm"); a service
 // name without ':' is returned unchanged. Issue #1422 S2.
+// Exception (#3835): "meteoalarm_feed:<Land>" keeps the country, so each
+// country's feed health is tracked on its own (e.g. "meteoalarm_feed:AT:x"
+// -> "meteoalarm_feed:AT"); "meteoalarm_feed" without country stays as is.
 func canonicalWarnServiceName(service string) string {
+	const feedPrefix = "meteoalarm_feed:"
+	if rest, ok := strings.CutPrefix(service, feedPrefix); ok {
+		if idx := strings.IndexByte(rest, ':'); idx >= 0 {
+			rest = rest[:idx]
+		}
+		return feedPrefix + rest
+	}
 	if idx := strings.IndexByte(service, ':'); idx >= 0 {
 		return service[:idx]
 	}

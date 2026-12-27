@@ -1,0 +1,46 @@
+=== RUN   TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields
+--- PASS: TestWarnServiceHealthHasNoMeteoAlarmBudgetBlockAndKeepsServiceFields (0.00s)
+=== RUN   TestWarnServiceHealthReportsStaleSuccessAfterRepeatedFailures
+--- PASS: TestWarnServiceHealthReportsStaleSuccessAfterRepeatedFailures (0.00s)
+=== RUN   TestWarnServiceHealthOmitsServiceWithoutAnyCalls
+--- PASS: TestWarnServiceHealthOmitsServiceWithoutAnyCalls (0.00s)
+=== RUN   TestWarnServiceHealthReportsZoneDriftSplitByWarning
+--- PASS: TestWarnServiceHealthReportsZoneDriftSplitByWarning (0.00s)
+=== RUN   TestWarnServiceHealthZoneDriftTimestampsArePerCategory
+--- PASS: TestWarnServiceHealthZoneDriftTimestampsArePerCategory (0.00s)
+=== RUN   TestWarnServiceHealthDropsDriftLineWithoutTimestamp
+--- PASS: TestWarnServiceHealthDropsDriftLineWithoutTimestamp (0.00s)
+=== RUN   TestWarnServiceHealthOmitsZoneDriftWhenOnlyDriftLineLacksTimestamp
+--- PASS: TestWarnServiceHealthOmitsZoneDriftWhenOnlyDriftLineLacksTimestamp (0.00s)
+=== RUN   TestWarnServiceHealthOmitsZoneDriftWithoutAnyDriftLines
+--- PASS: TestWarnServiceHealthOmitsZoneDriftWithoutAnyDriftLines (0.00s)
+=== RUN   TestWarnServiceHealthCallAggregateUnaffectedByDriftLines
+--- PASS: TestWarnServiceHealthCallAggregateUnaffectedByDriftLines (0.00s)
+=== RUN   TestWarnServiceHealthDriftOnlyServiceHasNilTimestamps
+--- PASS: TestWarnServiceHealthDriftOnlyServiceHasNilTimestamps (0.00s)
+=== RUN   TestWarnServiceHealthFlagsUnreadableJournalDistinctFromMissing
+--- PASS: TestWarnServiceHealthFlagsUnreadableJournalDistinctFromMissing (0.00s)
+=== RUN   TestWarnServiceHealth_LetzterErfolgNurInEins
+--- PASS: TestWarnServiceHealth_LetzterErfolgNurInEins (0.00s)
+=== RUN   TestWarnServiceHealth_NurEinsOhneAktuelle
+--- PASS: TestWarnServiceHealth_NurEinsOhneAktuelle (0.00s)
+=== RUN   TestWarnServiceHealth_KeineEins
+--- PASS: TestWarnServiceHealth_KeineEins (0.00s)
+=== RUN   TestWarnServiceHealth_LesefehlerInEins
+--- PASS: TestWarnServiceHealth_LesefehlerInEins (0.00s)
+=== RUN   TestWarnServiceHealth_HardlinkEinsGleichAktuell
+--- PASS: TestWarnServiceHealth_HardlinkEinsGleichAktuell (0.01s)
+=== RUN   TestWarnServiceHealth_EinsNichtOeffenbar
+--- PASS: TestWarnServiceHealth_EinsNichtOeffenbar (0.00s)
+=== RUN   TestWarnServiceHealth_RotationZwischenDenOeffnungen
+--- PASS: TestWarnServiceHealth_RotationZwischenDenOeffnungen (0.00s)
+=== RUN   TestWarnServiceHealth_DriftUeberBeideDateien
+--- PASS: TestWarnServiceHealth_DriftUeberBeideDateien (0.02s)
+=== RUN   TestWarnServiceHealth_MeteoalarmFeedJeLand
+--- PASS: TestWarnServiceHealth_MeteoalarmFeedJeLand (0.00s)
+=== RUN   TestWarnServiceHealth_AndereAnbieterUnveraendert
+--- PASS: TestWarnServiceHealth_AndereAnbieterUnveraendert (0.00s)
+=== RUN   TestWarnServiceHealth_ZoneDriftJeLand
+--- PASS: TestWarnServiceHealth_ZoneDriftJeLand (0.00s)
+PASS
+ok  	github.com/henemm/gregor-api/internal/scheduler	0.200s

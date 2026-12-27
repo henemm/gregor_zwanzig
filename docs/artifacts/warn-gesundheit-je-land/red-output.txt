@@ -1,0 +1,11 @@
+=== RUN   TestWarnServiceHealth_MeteoalarmFeedJeLand
+    warn_service_health_test.go:647: meteoalarm_feed:AT key missing or wrong type: <nil>
+--- FAIL: TestWarnServiceHealth_MeteoalarmFeedJeLand (0.00s)
+=== RUN   TestWarnServiceHealth_AndereAnbieterUnveraendert
+--- PASS: TestWarnServiceHealth_AndereAnbieterUnveraendert (0.00s)
+=== RUN   TestWarnServiceHealth_ZoneDriftJeLand
+    warn_service_health_test.go:697: meteoalarm_feed:AT key missing or wrong type: <nil>
+--- FAIL: TestWarnServiceHealth_ZoneDriftJeLand (0.00s)
+FAIL
+FAIL	github.com/henemm/gregor-api/internal/scheduler	0.220s
+FAIL

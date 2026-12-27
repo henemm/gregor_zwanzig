@@ -625,3 +625,97 @@ func TestWarnServiceHealth_DriftUeberBeideDateien(t *testing.T) {
 		t.Errorf("last_without_warning_at: want newest from .1, got %v", got)
 	}
 }
+
+// TDD RED: Issue #3835 — MeteoAlarm-Gesundheit je Land statt je Anbieter.
+//
+// Spec: docs/specs/fast/warn-gesundheit-je-land-3835.md
+// KEINE Mocks: echte JSONL-Fixture in t.TempDir(), WarnServiceHealth() real.
+
+// AC-1: Dauerausfall in AT wird nicht durch Erfolg in IT verdeckt.
+func TestWarnServiceHealth_MeteoalarmFeedJeLand(t *testing.T) {
+	tmpDir := t.TempDir()
+	sched := newWarnServiceHealthTestScheduler(t, tmpDir)
+
+	now := time.Now().UTC()
+	ts := func(ago time.Duration) string { return now.Add(-ago).Format(time.RFC3339) }
+	contents := callLine("meteoalarm_feed:AT", false, ts(6*time.Hour)) + "\n" +
+		callLine("meteoalarm_feed:AT", false, ts(1*time.Hour)) + "\n" +
+		callLine("meteoalarm_feed:IT", true, ts(5*time.Minute)) + "\n"
+	writeWarnServiceCallsJournal(t, tmpDir, contents)
+
+	health := sched.WarnServiceHealth()
+	at := serviceEntry(t, health, "meteoalarm_feed:AT")
+	if at["last_success_at"] != nil {
+		t.Errorf("AT last_success_at: want nil, got %v", at["last_success_at"])
+	}
+	if at["last_attempt_at"] == nil {
+		t.Errorf("AT last_attempt_at: want fresh stamp, got nil")
+	}
+	it := serviceEntry(t, health, "meteoalarm_feed:IT")
+	if it["last_success_at"] == nil {
+		t.Errorf("IT last_success_at: want fresh stamp, got nil")
+	}
+	if _, exists := health["meteoalarm_feed"]; exists {
+		t.Errorf("Sammelschlüssel meteoalarm_feed darf nicht mehr entstehen")
+	}
+}
+
+// AC-3: andere Anbieter behalten ihren Anbieter-Schlüssel.
+func TestWarnServiceHealth_AndereAnbieterUnveraendert(t *testing.T) {
+	tmpDir := t.TempDir()
+	sched := newWarnServiceHealthTestScheduler(t, tmpDir)
+
+	now := time.Now().UTC().Format(time.RFC3339)
+	contents := callLine("meteoalarm:AT:p1", true, now) + "\n" +
+		callLine("dwd_cap:DE", true, now) + "\n" +
+		callLine("dpc:IT", true, now) + "\n" +
+		callLine("meteoalarm_feed", true, now) + "\n"
+	writeWarnServiceCallsJournal(t, tmpDir, contents)
+
+	health := sched.WarnServiceHealth()
+	for _, name := range []string{"meteoalarm", "dwd_cap", "dpc", "meteoalarm_feed"} {
+		serviceEntry(t, health, name)
+	}
+	for _, name := range []string{"meteoalarm:AT", "dwd_cap:DE", "dpc:IT"} {
+		if _, exists := health[name]; exists {
+			t.Errorf("unerwarteter Länderschlüssel %s", name)
+		}
+	}
+}
+
+// AC-4: Zonen-Drift-Zähler getrennt je Land.
+func TestWarnServiceHealth_ZoneDriftJeLand(t *testing.T) {
+	tmpDir := t.TempDir()
+	sched := newWarnServiceHealthTestScheduler(t, tmpDir)
+
+	contents := driftLine("meteoalarm_feed:AT", "AT001", true, "geometry_only", "2026-07-31T10:00:00+00:00") + "\n" +
+		driftLine("meteoalarm_feed:AT", "AT002", false, "bulletin_only", "2026-07-31T11:00:00+00:00") + "\n" +
+		driftLine("meteoalarm_feed:IT", "IT001", true, "bulletin_only", "2026-07-31T12:00:00+00:00") + "\n"
+	writeWarnServiceCallsJournal(t, tmpDir, contents)
+
+	health := sched.WarnServiceHealth()
+	at := driftBlock(t, health, "meteoalarm_feed:AT")
+	if at["unmapped_with_warning"] != 1 || at["unmapped_without_warning"] != 1 {
+		t.Errorf("AT drift: want 1/1, got %v", at)
+	}
+	it := driftBlock(t, health, "meteoalarm_feed:IT")
+	if it["unmapped_with_warning"] != 1 || it["unmapped_without_warning"] != 0 {
+		t.Errorf("IT drift: want 1/0, got %v", it)
+	}
+}
+
+// F001 (Adversary #3835): Unterdienst hinter dem Land wird abgetrennt.
+func TestWarnServiceHealth_MeteoalarmFeedUnterdienstGehtInLand(t *testing.T) {
+	tmpDir := t.TempDir()
+	sched := newWarnServiceHealthTestScheduler(t, tmpDir)
+
+	now := time.Now().UTC().Format(time.RFC3339)
+	contents := callLine("meteoalarm_feed:AT:p1", true, now) + "\n"
+	writeWarnServiceCallsJournal(t, tmpDir, contents)
+
+	health := sched.WarnServiceHealth()
+	serviceEntry(t, health, "meteoalarm_feed:AT")
+	if _, exists := health["meteoalarm_feed:AT:p1"]; exists {
+		t.Errorf("Unterdienst darf keinen eigenen Schlüssel erzeugen")
+	}
+}
