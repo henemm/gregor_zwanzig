@@ -1,0 +1,38 @@
+{
+  "verified_commit": "fd9c66da682e00a703441c18ccbbd516fa3e3cd6",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/scheduler",
+      "evidence": "Staging auf fd9c66da6; Trip- und Compare-Mail DE und EN zugestellt, Validatoren Exit 0 (mail-pruefen beide de/en)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Formelgrenzen und Vergleiche ohne Messwert aus dem Katalog; Kerntests 34210 passed, Adversary VERIFIED",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T04:13:45.913201+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4046 Formelgrenzen aus Katalog: Trip- und Compare-Mail DE/EN auf Staging bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4046 Formelgrenzen aus Katalog: Trip- und Compare-Mail DE/EN auf Staging bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T04:13:45.913201+00:00"
+    }
+  }
+}
