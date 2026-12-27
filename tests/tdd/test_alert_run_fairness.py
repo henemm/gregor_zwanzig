@@ -69,13 +69,31 @@ from tests.tdd.test_alert_run_deadline import (  # noqa: F401
 
 STATE_FILENAME = "alert_last_checked.json"
 
-# Schlafzeit je Trip und Grenze so gewaehlt, dass die Grenze real
+# Virtuelle Schlafzeit je Trip und Grenze so gewaehlt, dass die Grenze real
 # unterschritten wird: Pruefung vor Trip 1 (t=0), Trip 2 (t~0.2), Trip 3
 # (t~0.4 > 0.3) ⇒ genau k=2 Trips je Lauf, mit ~0.1 s Abstand zur Grenze
 # auf beiden Seiten (Toleranz gegen Laufzeit-Rauschen).
 SLEEP_S = 0.2
 DEADLINE_S = 0.3
 REACHED_PER_RUN = 2
+
+
+class _VirtualClock:
+    """Ersatz fuer ``trip_alert.time``: ``monotonic()`` laeuft nur, wenn der
+    Test ``advance()`` aufruft (je Trip-Aufruf ``SLEEP_S``). Alles andere
+    wird an das echte ``time``-Modul durchgereicht. Kein Wandzeit-Rauschen."""
+
+    def __init__(self) -> None:
+        self._now = 1000.0
+
+    def advance(self, seconds: float) -> None:
+        self._now += seconds
+
+    def monotonic(self) -> float:
+        return self._now
+
+    def __getattr__(self, name: str):
+        return getattr(time, name)
 
 
 def _fresh_user(prefix: str) -> str:
@@ -121,16 +139,19 @@ def _record_calls(
     """Ersetzt ``check_and_send_alerts`` durch eine Aufzeichnung der
     Aufruf-Reihenfolge (+ echte Schlafzeit) und setzt die Laufgrenze."""
     calls: list[str] = []
+    clock = _VirtualClock()
 
     def _recording(self, trip, cached, fresh_weather=None, official_notices=None):
         calls.append(trip.id)
-        time.sleep(sleep_s)
+        clock.advance(sleep_s)
         if trip.id in raise_for:
             raise RuntimeError(f"Giftfall {trip.id}")
         return returns
 
     monkeypatch.setattr(TripAlertService, "check_and_send_alerts", _recording)
     monkeypatch.setattr(trip_alert, "ALERT_RUN_DEADLINE_SECONDS", deadline_s)
+    # #4014: Frist gegen virtuelle Uhr statt Wandzeit (deterministisch).
+    monkeypatch.setattr(trip_alert, "time", clock)
     return calls
 
 
