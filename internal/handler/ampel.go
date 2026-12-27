@@ -34,7 +34,7 @@ func ampelWindrichtungGrund(mid string, e map[string]interface{}, vergleich bool
 	if modus == nil && sektoren == nil {
 		return ""
 	}
-	if mid != "wind_direction" {
+	if mid != metricIDWindDirection {
 		return "nur_windrichtung"
 	}
 	m, _ := modus.(string)
@@ -103,7 +103,7 @@ func ampelMetrikGueltig(mid string, v interface{}, vergleich bool) bool {
 	if !ok {
 		return false
 	}
-	if a, da := e["alarm_ab"].(string); da && mid == "thunder" && !ampelAlarmAbGewitter[a] {
+	if a, da := e["alarm_ab"].(string); da && mid == metricIDThunder && !ampelAlarmAbGewitter[a] {
 		return false
 	}
 	unten, okU := ampelSeite(e["lower"], ampelUnten)

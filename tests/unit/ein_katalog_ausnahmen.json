@@ -37,24 +37,6 @@
     "frontend/src/routes/account/+page.server.ts": {
       "FRONTEND_LISTE": 7
     },
-    "internal/handler/ampel.go": {
-      "GO_VERZWEIGUNG": 2
-    },
-    "internal/handler/vergleich_grundauswahl.go": {
-      "GO_LISTE": 1
-    },
-    "internal/model/trip.go": {
-      "GO_LISTE": 3
-    },
-    "internal/provider/openmeteo/models.go": {
-      "GO_LISTE": 1
-    },
-    "internal/provider/openmeteo/provider.go": {
-      "GO_LISTE": 1
-    },
-    "internal/store/trip.go": {
-      "GO_LISTE": 1
-    },
     "src/output/renderers/alert/hours.py": {
       "ID_VERZWEIGUNG": 3
     },
@@ -89,5 +71,5 @@
       "VERARBEITUNG_AUSSEN": 13
     }
   },
-  "hoechststand": 80
+  "hoechststand": 71
 }

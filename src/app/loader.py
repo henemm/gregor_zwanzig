@@ -854,7 +854,6 @@ def _normalize_legacy_mode(mc_data: Dict[str, Any]) -> tuple[Optional[str], bool
 
 
 # Issue #1981: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name. None = verwerfen.
-# Deckungsgleich mit Go (internal/store/trip.go `legacyAlertLevelKeys`).
 # Seit #4096 steht die Zuordnung im Katalog (``ALARM_ALT_SCHLUESSEL``); der
 # Name bleibt fuer Leser (scripts/migrate_2793_alarm_ab.py, Tests).
 _ALT_ALERT_LEVEL_KEYS: Dict[str, Optional[str]] = alarm_alt_schluessel()

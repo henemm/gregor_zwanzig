@@ -19,7 +19,7 @@ erst alles mappen/validieren, erst danach schreiben.
 Adversary Fix-Loop: F001 kategoriale ideal_ranges-Werte -> SKIP; F001b
 nicht-numerischer threshold -> Abbruch wie AC-6; F002 invertierter Bereich
 (min>max) -> AS-IS + WARNUNG; F003 Level ohne AlertRule -> Corridor aus
-Default-Delta-Threshold (internal/model/trip.go) synthetisiert; F004
+Default-Delta-Threshold (Go `DefaultDeltaThreshold`) synthetisiert; F004
 PermissionError beim Backup -> saubere Fehlermeldung statt Traceback.
 
 Usage:
@@ -42,7 +42,8 @@ _UPPER_METRICS = {"wind_gust", "precipitation_sum", "thunder_level", "temperatur
 _LOWER_METRICS = {"temperature_min", "snow_line"}
 _ROUTE_METRICS = _UPPER_METRICS | _LOWER_METRICS
 
-# F003: spiegelt internal/model/trip.go DefaultDeltaThreshold (Go-Self-Heal
+# F003: spiegelt DefaultDeltaThreshold (internal/model/alert_metric.generated.go,
+# #4021 aus dem Python-Katalog erzeugt; Go-Self-Heal
 # persistiert alert_rules nicht -> internal/store/trip.go:86-89 in-memory).
 _DEFAULT_DELTA_THRESHOLD = {
     "wind_gust": 20.0,

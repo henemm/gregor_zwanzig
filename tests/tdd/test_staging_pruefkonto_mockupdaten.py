@@ -1117,7 +1117,7 @@ def test_fr42_gleichnamige_vergleichsvorlage_bleibt_route_vorlage_wird_angelegt(
 
 
 # Mockup ORTE_METRICS mit der Aggregation der Go-Grundauswahl
-# (internal/handler/vergleich_grundauswahl.go).
+# (internal/handler/metrik_kennungen.generated.go).
 ORTE_SOLL = [{"metric_id": "temperature", "aggregation": "max"},
              # #3154 (AC-2): Mockup zeigt Max und Min („13°C / 4°C“).
              {"metric_id": "temperature", "aggregation": "min"},

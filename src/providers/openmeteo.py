@@ -298,6 +298,34 @@ def availability_cache_path() -> Path:
 
     return Path(get_data_root()) / "cache" / "model_availability.json"
 
+# Stundenwerte der Hauptabfrage. Issue #4021: auch Go fragt nach dieser Liste an
+# (ohne uv_index und snowfall_height); nach einer Aenderung
+# `uv run python -m scripts.generate_go_metrik_wissen` laufen lassen.
+FORECAST_HOURLY_PARAMS = [
+    "temperature_2m",
+    "apparent_temperature",
+    "relative_humidity_2m",
+    "dewpoint_2m",
+    "pressure_msl",
+    "cloud_cover",
+    "cloud_cover_low",
+    "cloud_cover_mid",
+    "cloud_cover_high",
+    "wind_speed_10m",
+    "wind_direction_10m",
+    "wind_gusts_10m",
+    "precipitation",
+    "weather_code",
+    "visibility",
+    "precipitation_probability",
+    "cape",
+    "freezing_level_height",
+    "snowfall_height",
+    "uv_index",
+    "direct_normal_irradiance",
+    "is_day",
+]
+
 PROBE_PARAMS = [
     "temperature_2m", "apparent_temperature", "relative_humidity_2m",
     "dewpoint_2m", "pressure_msl", "cloud_cover", "cloud_cover_low",
@@ -1222,30 +1250,7 @@ class OpenMeteoProvider:
         # Build request parameters (no "model" param needed — endpoint determines model)
         params = _punkt_params(
             location,
-            hourly=",".join([
-                "temperature_2m",
-                "apparent_temperature",
-                "relative_humidity_2m",
-                "dewpoint_2m",
-                "pressure_msl",
-                "cloud_cover",
-                "cloud_cover_low",
-                "cloud_cover_mid",
-                "cloud_cover_high",
-                "wind_speed_10m",
-                "wind_direction_10m",
-                "wind_gusts_10m",
-                "precipitation",
-                "weather_code",
-                "visibility",
-                "precipitation_probability",
-                "cape",
-                "freezing_level_height",
-                "snowfall_height",
-                "uv_index",
-                "direct_normal_irradiance",
-                "is_day",
-            ]),
+            hourly=",".join(FORECAST_HOURLY_PARAMS),
             timezone="UTC",
         )
 

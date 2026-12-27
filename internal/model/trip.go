@@ -35,20 +35,9 @@ const (
 	AlertSeverityCritical AlertSeverity = "critical"
 )
 
-// AlertMetric identifies which weather metric an alert observes.
+// AlertMetric identifies which weather metric an alert observes. Die Namen
+// (Konstanten) stehen erzeugt in alert_metric.generated.go (#4021).
 type AlertMetric string
-
-const (
-	AlertMetricWindGust            AlertMetric = "wind_gust"
-	AlertMetricPrecipitationSum    AlertMetric = "precipitation_sum"
-	AlertMetricTemperatureMin      AlertMetric = "temperature_min"
-	AlertMetricTemperatureMax      AlertMetric = "temperature_max"
-	AlertMetricThunderLevel        AlertMetric = "thunder_level"
-	AlertMetricSnowLine            AlertMetric = "snow_line"
-	AlertMetricTemperatureChange   AlertMetric = "temperature_change"
-	AlertMetricWindChange          AlertMetric = "wind_change"
-	AlertMetricPrecipitationChange AlertMetric = "precipitation_change"
-)
 
 // AlertRule is a single configurable alert rule on a Trip (Issue #205).
 // Issue #297 — PairID + DeltaWindow als optionale Felder (omitempty) ergänzt.
@@ -287,35 +276,6 @@ func mustParseAlertableMetrics(raw []byte) map[AlertMetric]struct{} {
 		result[metric] = struct{}{}
 	}
 	return result
-}
-
-// DefaultDeltaThreshold spiegelt Python metric_catalog.default_change_threshold
-// (Cross-Lang-Wertekontrakt — Präzedenz: #802 naismith, Issue #817).
-// Einheit entspricht der jeweiligen AlertRule.Unit.
-var DefaultDeltaThreshold = map[AlertMetric]struct {
-	Threshold float64
-	Unit      string
-	Severity  AlertSeverity
-}{
-	AlertMetricWindGust:         {20, "km/h", AlertSeverityWarning},
-	AlertMetricPrecipitationSum: {10, "mm", AlertSeverityWarning},
-	AlertMetricTemperatureMin:   {5, "°C", AlertSeverityWarning},
-	AlertMetricTemperatureMax:   {5, "°C", AlertSeverityInfo},
-	AlertMetricThunderLevel:     {1, "", AlertSeverityWarning},
-	AlertMetricSnowLine:         {200, "m", AlertSeverityInfo},
-}
-
-// DefaultAlertThreshold contains default values for new absolute alert rules.
-var DefaultAlertThreshold = map[AlertMetric]struct {
-	Threshold float64
-	Unit      string
-	Severity  AlertSeverity
-}{
-	AlertMetricWindGust:         {50, "km/h", AlertSeverityWarning},
-	AlertMetricPrecipitationSum: {20, "mm", AlertSeverityWarning},
-	AlertMetricTemperatureMin:   {-5, "°C", AlertSeverityWarning},
-	AlertMetricTemperatureMax:   {35, "°C", AlertSeverityInfo},
-	AlertMetricSnowLine:         {1500, "m", AlertSeverityInfo},
 }
 
 // alertMetricMappingJSON embeds the generated forward mapping from

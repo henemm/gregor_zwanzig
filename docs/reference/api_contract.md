@@ -4844,7 +4844,7 @@ Alerts sind personalisierbare Benachrichtigungen bei Wetteränderungen auf einem
 type AlertRule struct {
     ID          string   `json:"id"`
     Kind        string   `json:"kind"`                   // "absolute" | "delta"
-    Metric      string   `json:"metric"`                 // wind_gust, precipitation_sum, … (AlertMetric-Konstanten, internal/model/trip.go:38-48)
+    Metric      string   `json:"metric"`                 // wind_gust, precipitation_sum, … (AlertMetric-Konstanten, seit #4021 erzeugt in `internal/model/alert_metric.generated.go`)
     Threshold   float64  `json:"threshold"`
     Unit        string   `json:"unit,omitempty"`
     Severity    string   `json:"severity"`               // "info", "warning", "critical" (Label nur; nicht mehr für Versand-Entscheidung)
@@ -4889,7 +4889,7 @@ export interface AlertRule {
 |------|-----|------------|
 | id | string | Eindeutige Alert-ID (z.B. `alert-gust-1`) |
 | kind | enum | `"absolute"` (Schwellenwert überschritten) oder `"delta"` (Änderung größer als Schwelle) |
-| metric | enum | Gemessene Metrik (AlertMetric-Werte, klein): wind_gust, precipitation_sum, temperature_min/max, thunder_level, snow_line, temperature/wind/precipitation_change. Hinweis: `freezing_level` ist KEINE AlertMetric-Konstante, sondern eine Katalog-ID, die via `catalogIDToAlertMetrics` auf `snow_line` mappt (ADR-0019). Seit Issue #1435 Etappe E5 ist `catalogIDToAlertMetrics` (`internal/model/trip.go`) kein Go-Literal mehr, sondern wird per `go:embed` aus der generierten Datei `internal/model/alert_metric_mapping.generated.json` geladen, die wiederum aus der Python-Quelle `catalog_id_to_alert_metrics()` erzeugt wird (ADR-0046). **Neu #1468:** zwei Beginn-Metriken `thunder_onset` und `precipitation_heavy_onset` (Schwelle in **Stunden Verschiebung**, nicht in der Einheit der Größe) — sie hängen an denselben Katalog-Größen `thunder`/`precipitation` wie der Stufen-/Summen-Alarm und erben deren Sichtbarkeits-Gate aus dem Wetter-Reiter. |
+| metric | enum | Gemessene Metrik (AlertMetric-Werte, klein): wind_gust, precipitation_sum, temperature_min/max, thunder_level, snow_line, temperature/wind/precipitation_change. Die Go-Konstanten werden seit #4021 aus dem Python-Enum `AlertMetric` erzeugt (`internal/model/alert_metric.generated.go`). Hinweis: `freezing_level` ist keine regelfähige Alarm-Größe (`AlertableMetrics`), sondern eine Katalog-ID, die via `catalogIDToAlertMetrics` auf `snow_line` mappt (ADR-0019). Seit Issue #1435 Etappe E5 ist `catalogIDToAlertMetrics` (`internal/model/trip.go`) kein Go-Literal mehr, sondern wird per `go:embed` aus der generierten Datei `internal/model/alert_metric_mapping.generated.json` geladen, die wiederum aus der Python-Quelle `catalog_id_to_alert_metrics()` erzeugt wird (ADR-0046). **Neu #1468:** zwei Beginn-Metriken `thunder_onset` und `precipitation_heavy_onset` (Schwelle in **Stunden Verschiebung**, nicht in der Einheit der Größe) — sie hängen an denselben Katalog-Größen `thunder`/`precipitation` wie der Stufen-/Summen-Alarm und erben deren Sichtbarkeits-Gate aus dem Wetter-Reiter. |
 | threshold | float | Schwellenwert (z.B. `50.0` für 50 km/h Wind-Böen) |
 | severity | enum | `"info"`, `"warning"`, `"critical"` — nur noch Label am Alert, **nicht mehr** für Versand-Filterung (behebt Severity-Falle: Info-Alerts werden nicht mehr still verschluckt) |
 | enabled | bool | Alert aktiv? (default: true) |
@@ -5243,6 +5243,8 @@ Summary-Vokabular enthalten (`temp_max_c`, `gust_max_kmh`, `cape_max_jkg`, `prec
 `visibility_min_m`, `thunder_level_max`, `wind_max_kmh`, `wind_chill_min_c`, `snow_line`).
 Diese werden beim Laden in Python (`src/app/loader.py`) und Go (`internal/store/trip.go`,
 `internal/store/compare_preset.go`) auf Alarm-Namen übersetzt (`temperature_max`, `wind_gust` …);
+die Go-Schlüsselliste kommt seit #4021 aus der erzeugten Datei `internal/store/legacy_alert_level_keys.generated.go`
+(Quelle `metric_catalog.ALARM_ALT_SCHLUESSEL`);
 `wind_chill_min_c` wird verworfen. Ein existierender Neu-Schlüssel gewinnt bei Doppelbelegung.
 Fremde Schlüssel bleiben unverändert. Der Normalisierer ist idempotent. Die
 normalisierten Stufen sind nur noch gespeichert und wirken auf keinen Alarm (#3960).
