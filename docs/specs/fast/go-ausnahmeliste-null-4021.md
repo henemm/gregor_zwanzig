@@ -94,3 +94,7 @@ Vorbild: `scripts/generate_alert_metric_mapping.py` mit Paritätstest (#2994).
 - **AC-4:** Given ein Wetterabruf bei Open-Meteo, When die Anfrage gebaut und eine Antwort mit fehlenden oder unlesbaren Werten ausgewertet wird, Then sind die angefragte Parametermenge und das Ergebnis identisch zu heute, und die Namen stammen nur noch aus der Python-Liste.
 - **AC-5:** Given Alarm-Regeln, Ampel-Einstellungen und ein neuer Orts-Vergleich aus der Standardvorlage, When sie nach dem Umbau gespeichert werden, Then gelten dieselben Standard-Schwellen, Ablehnungen und Aggregationen wie heute.
 - **AC-6 (nachgelagert):** Given die Staging-Umgebung nach dem Deploy, When ein Test-Trip Wetter abruft und eine Alarm-Einstellung gespeichert wird, Then liefert die Anwendung Wetterwerte und speichert die Einstellung ohne Fehler.
+
+## Klarstellungen
+
+- Soll 1, Alt-Schlüssel: seit #4096 liegt die Quelle in `metric_catalog.ALARM_ALT_SCHLUESSEL` (`loader._ALT_ALERT_LEVEL_KEYS` verweist darauf). Der Erzeuger liest dort; Verhalten und ACs unverändert.
