@@ -167,6 +167,7 @@ import tenacity
 import providers.dwd as dwd_module
 import providers.dwd_eu as dwd_eu_module
 import providers.geosphere as geosphere_module
+import providers.http as http_module
 import providers.meteofrance as mf_module
 import providers.openmeteo as om_module
 from app.config import Location
@@ -718,7 +719,7 @@ def test_retry_konfiguration_ist_je_provider_unabhaengig(monkeypatch):
 
 
 @contextmanager
-def _zaehlender_server(delay: float = 0.0, status: int = 200):
+def _zaehlender_server(delay: float = 0.0, status: int = 200, bei_anfrage=None):
     """Wie `_antwortender_server`, zaehlt aber die tatsaechlich eingegangenen
     Anfragen und kann statt 200 einen retryablen Fehlercode liefern.
 
@@ -733,6 +734,8 @@ def _zaehlender_server(delay: float = 0.0, status: int = 200):
         def do_GET(self):  # noqa: N802 (http.server API)
             with sperre:
                 zaehler[0] += 1
+            if bei_anfrage:
+                bei_anfrage()
             if delay:
                 time.sleep(delay)
             payload = json.dumps(_valid_openmeteo_body()).encode("utf-8")
@@ -1003,6 +1006,30 @@ _DWD_EU = (dwd_eu_module, DwdEuDirectProvider, "THUNDER_FETCH_DEADLINE_SECONDS")
 _BEIDE = [pytest.param(_DWD, id="dwd"), pytest.param(_DWD_EU, id="dwd_eu")]
 
 
+class _VirtuelleUhr:
+    """Ersetzt fuer `providers/http.py` die Wanduhr und fuer EIN
+    `Retrying`-Objekt das Schlafen (#3812): die Zeit rueckt nur durch `vor`
+    und durch protokollierte Wartepausen vor, Rechnerlast aendert nichts."""
+
+    def __init__(self) -> None:
+        self.jetzt = 1000.0
+        self.pausen: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.jetzt
+
+    def vor(self, sekunden: float) -> None:
+        self.jetzt += sekunden
+
+    def schlafe(self, sekunden: float) -> None:
+        self.pausen.append(sekunden)
+        self.vor(sekunden)
+
+    def einbauen(self, monkeypatch, klasse) -> None:
+        monkeypatch.setattr(http_module, "time", self)
+        monkeypatch.setattr(klasse._request.retry, "sleep", self.schlafe)
+
+
 def _dwd_ruesten(monkeypatch, modul, klasse, host, port, *, timeout, fristen, wait=None):
     """BASE_URL auf den lokalen Server, `TIMEOUT` und die Fristkonstanten
     klein, Wartepausen per `wait_none()` neutralisiert (die Pausen selbst sind
@@ -1112,40 +1139,30 @@ def test_dwd_frist_deckelt_auch_die_retry_wartepausen(monkeypatch, fall):
     Grundpfad mehrfach retryt, Then deckelt die Frist die KETTE AUS
     VERSUCHEN UND WARTEPAUSEN gemeinsam.
 
-    TRAGENDE Groessenwahl (Vorbild :348-365, woertlich auf dwd uebertragen):
-    `TIMEOUT` (0.5s) liegt OBERHALB der Frist (0.45s). Nur so ist
-    `min(TIMEOUT, restzeit)` = restzeit, der erste Versuch scheitert also
-    GENAU an der Frist und die Stop-Bedingung greift VOR der ersten
-    Wartepause. Kehrt man die beiden Werte um, laeuft eine volle 1.0s-Pause
-    an und der Test wird falsch-rot.
-
-    Auch die Obergrenze 0.9s ist tragend, nicht grosszuegig geraten: eine
-    korrekte Umsetzung landet bei ~0.46s; faellt `stop_at_deadline` aus der
-    `stop`-Komposition, landet derselbe Aufruf bei ~1.45s (Versuch 1
-    scheitert an der Frist, kein Stop, volle 1.0s-Pause, dann greift erst
-    der Kopf-Check am Beginn von Versuch 2). 0.9s liegt zwischen beiden. Wer
-    die Schwelle hebt ODER senkt, nimmt diesem Test genau die Mutations-
-    Empfindlichkeit, fuer die es ihn gibt. Die Untergrenze 0.2s ist
-    Positivkontrolle (Muster der uebrigen Waechter in dieser Datei).
+    Gemessen wird auf einer virtuellen Uhr (#3812), nicht an der Wandzeit:
+    jeder Versuch verbraucht 0.5s virtuelle Zeit, also mehr als die Frist
+    (0.45s). Mit `stop_at_deadline` endet die Kette nach Versuch 1 OHNE
+    Pause; faellt es aus der `stop`-Komposition, wird eine 1.0s-Pause
+    protokolliert.
     """
     modul, klasse, frist = fall
-    with _HangingServer() as server:
+    uhr = _VirtuelleUhr()
+    with _zaehlender_server(status=503, bei_anfrage=lambda: uhr.vor(0.5)) as (
+        server, anfragen,
+    ):
         provider = _dwd_ruesten(
-            monkeypatch, modul, klasse, server.host, server.port,
-            timeout=0.5, fristen={frist: 0.45}, wait=tenacity.wait_fixed(1.0),
+            monkeypatch, modul, klasse, *server.server_address,
+            timeout=5.0, fristen={frist: 0.45}, wait=tenacity.wait_fixed(1.0),
         )
+        uhr.einbauen(monkeypatch, klasse)
         url = _dwd_url(modul)
-        start = time.monotonic()
         with pytest.raises(_ABBRUCH):
-            provider._request(url, deadline_at=time.monotonic() + 0.45)
-        elapsed = time.monotonic() - start
+            provider._request(url, deadline_at=uhr.monotonic() + 0.45)
 
-    assert 0.2 <= elapsed < 0.9, (
-        f"_request() brauchte {elapsed:.2f}s -- die Frist (0.45s) muss die "
-        "Kette aus Versuchen UND den absichtlich NICHT neutralisierten "
-        "Wartepausen (1.0s je Pause) gemeinsam deckeln. Ein Wert um ~1.45s "
-        "bedeutet: `stop_at_deadline` fehlt in der stop-Komposition, die "
-        "volle 1.0s-Pause nach dem ersten Versuch laeuft ungebremst an."
+    assert anfragen[0] == 1, f"erwartet genau 1 Versuch, es waren {anfragen[0]}"
+    assert uhr.pausen == [], (
+        f"Wartepausen {uhr.pausen} trotz aufgebrauchter Frist -- "
+        "`stop_at_deadline` fehlt in der stop-Komposition."
     )
 
 
@@ -1494,36 +1511,35 @@ def test_retry_konfiguration_ist_je_dwd_provider_unabhaengig(monkeypatch):
 
     VERHALTENSBASIERT, und die Reihenfolge der Patches ist tragend: erst
     ICON-EU auf `wait_none()`, DANACH ICON-D2 auf `wait_fixed(3.0)`. Teilten
-    sich beide ein `Retrying`, ueberschriebe der zweite Patch den ersten;
-    Versuch 1 scheitert dann bei 0,3s (Frist 0,45s noch nicht erreicht, also
-    kein Stop), es folgt die volle 3,0s-Pause und der Aufruf braucht ~3,3s.
+    sich beide ein `Retrying`, ueberschriebe der zweite Patch den ersten und
+    ICON-EUs protokollierte Wartepausen waeren 3.0s statt 0. Gemessen wird an
+    den Wartepausen auf einer virtuellen Uhr (#3812), nicht an der Wandzeit.
     Der `is not`-Vergleich steht ERGAENZEND am Ende -- stuende er vorn,
     brauchte eine Mutation mit geteiltem Objekt den Test strukturell ab, bevor
     die Wirkung gemessen ist.
-
-    RED-Grund heute: ohne Frist laufen fuenf volle Versuche x 0,3s ~ 1,5s.
     """
-    with _HangingServer() as server:
+    uhr = _VirtuelleUhr()
+    with _zaehlender_server(status=503) as (server, anfragen):
         provider = _dwd_ruesten(
-            monkeypatch, dwd_eu_module, DwdEuDirectProvider, server.host, server.port,
-            timeout=0.3, fristen={"THUNDER_FETCH_DEADLINE_SECONDS": 0.45},
+            monkeypatch, dwd_eu_module, DwdEuDirectProvider, *server.server_address,
+            timeout=5.0, fristen={"THUNDER_FETCH_DEADLINE_SECONDS": 0.45},
         )
+        uhr.einbauen(monkeypatch, DwdEuDirectProvider)
         # Reihenfolge tragend: dieser Patch kommt NACH dem ICON-EU-Patch.
         monkeypatch.setattr(
             DwdDirectProvider._request.retry, "wait", tenacity.wait_fixed(3.0)
         )
         url = _dwd_url(dwd_eu_module)
-        start = time.monotonic()
         with pytest.raises(_ABBRUCH):
             provider._request(url)
-        elapsed = time.monotonic() - start
 
-    assert elapsed < 1.0, (
-        f"ICON-EUs _request brauchte {elapsed:.2f}s, obwohl nur die "
-        "Wartepause von ICON-D2 auf 3.0s gesetzt wurde -- die "
-        "Retry-Konfiguration wirkt offenbar providerUEBERGREIFEND. Ein Wert "
-        "um ~1.5s bedeutet dagegen: es gibt noch gar keine Frist."
+    versuche = dwd_eu_module.RETRY_ATTEMPTS
+    assert uhr.pausen == [0] * (versuche - 1), (
+        f"ICON-EU wartete {uhr.pausen}, obwohl nur die Wartepause von ICON-D2 "
+        "auf 3.0s gesetzt wurde -- die Retry-Konfiguration wirkt offenbar "
+        "providerUEBERGREIFEND."
     )
+    assert anfragen[0] == versuche
     assert (
         DwdDirectProvider._request.retry is not DwdEuDirectProvider._request.retry
     ), (
