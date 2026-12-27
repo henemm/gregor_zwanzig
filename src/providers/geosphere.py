@@ -39,6 +39,7 @@ from app.models import (
     PrecipType,
     Provider,
 )
+from output.metric_format import ist_positiv, windchill_gueltig
 from providers.base import ProviderRequestError
 from providers.http import (
     capped_timeout_or_raise,
@@ -224,9 +225,10 @@ def _vector_to_direction(u: float, v: float) -> int:
 def _calculate_wind_chill(temp_c: float, wind_kmh: float) -> float:
     """
     Calculate wind chill temperature using the North American formula.
-    Valid for temperatures <= 10C and wind >= 4.8 km/h.
+    Valid for temperatures <= 10C and wind >= 4.8 km/h (Grenzen im Katalog,
+    ``metric_format.windchill_gueltig``, #4046).
     """
-    if temp_c > 10 or wind_kmh < 4.8:
+    if not windchill_gueltig(temp_c, wind_kmh):
         return temp_c
     wc = (
         13.12
@@ -854,7 +856,7 @@ class GeoSphereProvider:
             # _calculate_wind_chill) -- fachlich etwas anderes als
             # Open-Meteos 'apparent_temperature'.
             wind_chill = None
-            if temp is not None and wind_kmh > 0:
+            if temp is not None and ist_positiv(wind_kmh):
                 wind_chill = _calculate_wind_chill(temp, wind_kmh)
 
             # Pressure conversion Pa -> hPa
@@ -869,8 +871,8 @@ class GeoSphereProvider:
                 wind10m_kmh=wind_kmh,
                 wind_direction_deg=wind_dir,
                 gust_kmh=gust_kmh,
-                precip_1h_mm=round(precip_1h, 1) if precip_1h > 0 else 0,
-                precip_rate_mmph=round(precip_1h, 1) if precip_1h > 0 else 0,
+                precip_1h_mm=round(precip_1h, 1) if ist_positiv(precip_1h) else 0,
+                precip_rate_mmph=round(precip_1h, 1) if ist_positiv(precip_1h) else 0,
                 cloud_total_pct=cloud_pct,
                 humidity_pct=int(rh) if rh is not None else None,
                 pressure_msl_hpa=pressure_hpa,

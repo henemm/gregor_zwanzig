@@ -1227,3 +1227,17 @@ def sicht_km_text(meter: float) -> str:
     if meter >= SICHT_GANZE_KM_AB_M:
         return f"{meter / 1000:.0f}"
     return f"{meter / 1000:.1f}"
+
+
+def windchill_gueltig(temp_c: float, wind_kmh: float) -> bool:
+    """Gueltigkeitsbereich der nordamerikanischen Windchill-Formel: Temperatur
+    bis ``WINDCHILL_GUELTIG_BIS_TEMP_C``, Wind ab ``WINDCHILL_GUELTIG_AB_WIND_KMH``
+    (beide einschliesslich). Issue #4046."""
+    from app.metric_catalog import WINDCHILL_GUELTIG_AB_WIND_KMH, WINDCHILL_GUELTIG_BIS_TEMP_C
+
+    return not (temp_c > WINDCHILL_GUELTIG_BIS_TEMP_C or wind_kmh < WINDCHILL_GUELTIG_AB_WIND_KMH)
+
+
+def ist_positiv(wert: float) -> bool:
+    """Wert echt ueber null (Windstille, leere Niederschlags-Differenz). Issue #4046."""
+    return wert > 0

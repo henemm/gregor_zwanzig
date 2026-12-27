@@ -1,8 +1,5 @@
 {
   "eintraege": {
-    "api/routers/compare.py": {
-      "SCHWELLE": 1
-    },
     "frontend/src/lib/components/molecules/AlertRow.svelte": {
       "FRONTEND_LISTE": 2
     },
@@ -63,9 +60,6 @@
     },
     "src/app/models.py": {
       "ID_SAMMLUNG": 1
-    },
-    "src/core/segment_builder.py": {
-      "SCHWELLE": 3
     },
     "src/output/renderers/alert/hours.py": {
       "ID_VERZWEIGUNG": 3,
@@ -129,15 +123,9 @@
     "src/output/tokens/builder.py": {
       "ID_SAMMLUNG": 1
     },
-    "src/providers/geosphere.py": {
-      "SCHWELLE": 5
-    },
     "src/services/day_comparison.py": {
       "ID_SAMMLUNG": 3,
       "ID_VERZWEIGUNG": 2
-    },
-    "src/services/parallel_fetch.py": {
-      "SCHWELLE": 1
     },
     "src/services/risk_engine.py": {
       "VERARBEITUNG_AUSSEN": 13
@@ -163,5 +151,5 @@
       "VERARBEITUNG_AUSSEN": 1
     }
   },
-  "hoechststand": 223
+  "hoechststand": 213
 }

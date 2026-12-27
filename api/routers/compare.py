@@ -49,7 +49,7 @@ def _pruefe_eingaben(user_id: str, forecast_hours: int, start: int, ende: int,
         raise api_fehler(422, "vergleich_parameter_ungueltig", user_id,
                          parameter="forecast_hours", erlaubt=f"1-{COMPARE_FORECAST_HOURS}")
     for name, wert in (("time_window_start", start), ("time_window_end", ende)):
-        if not 0 <= wert <= 23:
+        if wert not in range(24):
             raise api_fehler(422, "vergleich_parameter_ungueltig", user_id,
                              parameter=name, erlaubt="0-23")
     if not target_date:
