@@ -1,0 +1,305 @@
+..................FFFFFF........FFFFFFFFFFFFFFF                          [100%]
+=================================== FAILURES ===================================
+_______________ test_ac2_briefing_regen_angekuendigt[None-False] _______________
+
+mm = None, erwartet = False
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+________________ test_ac2_briefing_regen_angekuendigt[0-False] _________________
+
+mm = 0, erwartet = False
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+_______________ test_ac2_briefing_regen_angekuendigt[0.49-False] _______________
+
+mm = 0.49, erwartet = False
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+________________ test_ac2_briefing_regen_angekuendigt[0.5-True] ________________
+
+mm = 0.5, erwartet = True
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+_______________ test_ac2_briefing_regen_angekuendigt[0.51-True] ________________
+
+mm = 0.51, erwartet = True
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+_________________ test_ac2_briefing_regen_angekuendigt[3-True] _________________
+
+mm = 3, erwartet = True
+
+    @pytest.mark.parametrize("mm,erwartet", ANGEKUENDIGT)
+    def test_ac2_briefing_regen_angekuendigt(mm, erwartet):
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:107: ImportError
+_____________ test_vortag_richtung_funktion[temperature-1.5-None] ______________
+
+mid = 'temperature', delta = 1.5, erwartet = None
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+_____________ test_vortag_richtung_funktion[temperature-1.51-True] _____________
+
+mid = 'temperature', delta = 1.51, erwartet = True
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+_____________ test_vortag_richtung_funktion[temperature--1.5-None] _____________
+
+mid = 'temperature', delta = -1.5, erwartet = None
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+____________ test_vortag_richtung_funktion[temperature--1.51-False] ____________
+
+mid = 'temperature', delta = -1.51, erwartet = False
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+____________ test_vortag_richtung_funktion[precipitation-1.0-None] _____________
+
+mid = 'precipitation', delta = 1.0, erwartet = None
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+____________ test_vortag_richtung_funktion[precipitation-1.01-True] ____________
+
+mid = 'precipitation', delta = 1.01, erwartet = True
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+____________ test_vortag_richtung_funktion[precipitation--1.0-None] ____________
+
+mid = 'precipitation', delta = -1.0, erwartet = None
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+___________ test_vortag_richtung_funktion[precipitation--1.01-False] ___________
+
+mid = 'precipitation', delta = -1.01, erwartet = False
+
+    @pytest.mark.parametrize("mid,delta,erwartet", [
+        ("temperature", 1.5, None), ("temperature", 1.51, True),
+        ("temperature", -1.5, None), ("temperature", -1.51, False),
+        ("precipitation", 1.0, None), ("precipitation", 1.01, True),
+        ("precipitation", -1.0, None), ("precipitation", -1.01, False),
+    ])
+    def test_vortag_richtung_funktion(mid, delta, erwartet):
+>       from output.metric_format import vortag_richtung
+E       ImportError: cannot import name 'vortag_richtung' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:141: ImportError
+__________ test_trend_notiz_spuerbar_funktion[precipitation-5-False] ___________
+
+mid = 'precipitation', wert = 5, erwartet = False
+
+    @pytest.mark.parametrize("mid,wert,erwartet", [
+        ("precipitation", 5, False), ("precipitation", 5.1, True),
+        ("wind", 40, False), ("wind", 41, True),
+    ])
+    def test_trend_notiz_spuerbar_funktion(mid, wert, erwartet):
+>       from output.metric_format import trend_notiz_spuerbar
+E       ImportError: cannot import name 'trend_notiz_spuerbar' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:151: ImportError
+__________ test_trend_notiz_spuerbar_funktion[precipitation-5.1-True] __________
+
+mid = 'precipitation', wert = 5.1, erwartet = True
+
+    @pytest.mark.parametrize("mid,wert,erwartet", [
+        ("precipitation", 5, False), ("precipitation", 5.1, True),
+        ("wind", 40, False), ("wind", 41, True),
+    ])
+    def test_trend_notiz_spuerbar_funktion(mid, wert, erwartet):
+>       from output.metric_format import trend_notiz_spuerbar
+E       ImportError: cannot import name 'trend_notiz_spuerbar' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:151: ImportError
+______________ test_trend_notiz_spuerbar_funktion[wind-40-False] _______________
+
+mid = 'wind', wert = 40, erwartet = False
+
+    @pytest.mark.parametrize("mid,wert,erwartet", [
+        ("precipitation", 5, False), ("precipitation", 5.1, True),
+        ("wind", 40, False), ("wind", 41, True),
+    ])
+    def test_trend_notiz_spuerbar_funktion(mid, wert, erwartet):
+>       from output.metric_format import trend_notiz_spuerbar
+E       ImportError: cannot import name 'trend_notiz_spuerbar' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:151: ImportError
+_______________ test_trend_notiz_spuerbar_funktion[wind-41-True] _______________
+
+mid = 'wind', wert = 41, erwartet = True
+
+    @pytest.mark.parametrize("mid,wert,erwartet", [
+        ("precipitation", 5, False), ("precipitation", 5.1, True),
+        ("wind", 40, False), ("wind", 41, True),
+    ])
+    def test_trend_notiz_spuerbar_funktion(mid, wert, erwartet):
+>       from output.metric_format import trend_notiz_spuerbar
+E       ImportError: cannot import name 'trend_notiz_spuerbar' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:151: ImportError
+________________________ test_ac4_vortag_folgt_katalog _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aff7230>
+
+    def test_ac4_vortag_folgt_katalog(monkeypatch):
+        import app.metric_catalog as k
+    
+        assert _vortag(_entry(2.0, None)) == WAERMER
+>       monkeypatch.setitem(k.VORTAG_ALTWEG_SPUERBAR_UEBER, "temperature", 3.0)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'app.metric_catalog' has no attribute 'VORTAG_ALTWEG_SPUERBAR_UEBER'
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:162: AttributeError
+____________________ test_ac4_briefing_regen_folgt_katalog _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10aff4a40>
+
+    def test_ac4_briefing_regen_folgt_katalog(monkeypatch):
+        import app.metric_catalog as k
+>       from output.metric_format import briefing_regen_angekuendigt
+E       ImportError: cannot import name 'briefing_regen_angekuendigt' from 'output.metric_format' (src/output/metric_format.py)
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:174: ImportError
+_________________________ test_ac4_trend_folgt_katalog _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b40aa50>
+
+    def test_ac4_trend_folgt_katalog(monkeypatch):
+        import app.metric_catalog as k
+    
+        assert _trend_note("NONE", 4, 30) is None
+>       monkeypatch.setitem(k.TREND_NOTIZ_UEBER, "precipitation", 3)
+                            ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'app.metric_catalog' has no attribute 'TREND_NOTIZ_UEBER'
+
+tests/tdd/test_4043_vergleich_alarm_planer.py:187: AttributeError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[None-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[0-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[0.49-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[0.5-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[0.51-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac2_briefing_regen_angekuendigt[3-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[temperature-1.5-None]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[temperature-1.51-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[temperature--1.5-None]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[temperature--1.51-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[precipitation-1.0-None]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[precipitation-1.01-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[precipitation--1.0-None]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_vortag_richtung_funktion[precipitation--1.01-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_trend_notiz_spuerbar_funktion[precipitation-5-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_trend_notiz_spuerbar_funktion[precipitation-5.1-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_trend_notiz_spuerbar_funktion[wind-40-False]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_trend_notiz_spuerbar_funktion[wind-41-True]
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac4_vortag_folgt_katalog
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac4_briefing_regen_folgt_katalog
+FAILED tests/tdd/test_4043_vergleich_alarm_planer.py::test_ac4_trend_folgt_katalog

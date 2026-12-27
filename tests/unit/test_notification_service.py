@@ -190,6 +190,14 @@ class TestComputeHasGapRealSendPath:
 # "irgendwas aus output".
 _ALLOWED_SHARED_IMPORT = "from output.renderers.email.outlook import build_outlook_row"
 
+# Zweite erlaubte Zeile (#4043, ADR-0127): ``output.metric_format`` ist die
+# geteilte Verarbeitung der Metrik-Werte (von rund zehn Diensten genutzt), kein
+# Renderer und kein Transport. Der Trend-Hinweis liest seine Grenzen dort aus
+# dem Katalog. Auch diese Ausnahme gilt ZEILENGENAU fuer genau diesen Import.
+_ALLOWED_METRIC_FORMAT_IMPORT = "from output.metric_format import trend_notiz_spuerbar"
+
+_ALLOWED_LINES = frozenset({_ALLOWED_SHARED_IMPORT, _ALLOWED_METRIC_FORMAT_IMPORT})
+
 # Alles, was auf einen Renderer- oder Transport-Zugriff im Zeitplaner hindeutet.
 _FORBIDDEN_OUTPUT_TOKENS = (
     "from formatters",
@@ -206,21 +214,24 @@ _FORBIDDEN_OUTPUT_TOKENS = (
 def _forbidden_output_references(text: str) -> list[str]:
     """Liefert alle verbotenen Renderer-/Transport-Bezuege in ``text``.
 
-    Die eine erlaubte Ausnahme (:data:`_ALLOWED_SHARED_IMPORT`) wird
+    Die erlaubten Ausnahmen (:data:`_ALLOWED_LINES`: der geteilte Baustein
+    ``build_outlook_row`` und der ``metric_format``-Import aus #4043) werden
     ZEILENGENAU herausgenommen — die Zeile muss exakt so lauten. Jede andere
     Zeile bleibt sichtbar, auch wenn sie aus demselben Modul importiert oder
-    den erlaubten Import um weitere Namen erweitert.
+    einen erlaubten Import um weitere Namen erweitert.
     """
     remaining = "\n".join(
         line for line in text.splitlines()
-        if line.strip() != _ALLOWED_SHARED_IMPORT
+        if line.strip() not in _ALLOWED_LINES
     )
     return [token for token in _FORBIDDEN_OUTPUT_TOKENS if token in remaining]
 
 
 def test_scheduler_has_no_output_imports():
     """Regression: trip_report_scheduler.py importiert keine Renderer/Transporte —
-    ausser dem bewusst geteilten Baustein ``build_outlook_row`` (Epic #1301 B4)."""
+    ausser dem bewusst geteilten Baustein ``build_outlook_row`` (Epic #1301 B4)
+    und der geteilten Verarbeitung ``metric_format.trend_notiz_spuerbar``
+    (#4043, ADR-0127)."""
     import src.services.trip_report_scheduler as mod
     with open(mod.__file__, encoding="utf-8") as fh:
         text = fh.read()
@@ -228,6 +239,10 @@ def test_scheduler_has_no_output_imports():
     assert _ALLOWED_SHARED_IMPORT in text, (
         "Vorbedingung: Der geteilte Baustein wird nicht mehr importiert — "
         "dann gehoert die Ausnahme geloescht statt gepflegt."
+    )
+    assert _ALLOWED_METRIC_FORMAT_IMPORT in text, (
+        "Vorbedingung: metric_format.trend_notiz_spuerbar wird nicht mehr "
+        "importiert — dann gehoert die Ausnahme (#4043) geloescht statt gepflegt."
     )
     assert _forbidden_output_references(text) == []
 
@@ -260,6 +275,19 @@ class TestSchedulerOutputGuardStaysVigilant:
     def test_module_import_style_is_caught(self):
         text = self._ALLOWED_LINE + "import output.channels.telegram as tg\n"
         assert "import output" in _forbidden_output_references(text)
+
+    def test_widened_metric_format_import_is_caught(self):
+        """#4043: die metric_format-Ausnahme gilt nur fuer genau diese Zeile —
+        weitere Namen, Sternimport oder ein Renderer daneben werden gefangen."""
+        erlaubt = f"    {_ALLOWED_METRIC_FORMAT_IMPORT}\n"
+        assert _forbidden_output_references(self._ALLOWED_LINE + erlaubt) == []
+        for zeile in (
+            "from output.metric_format import trend_notiz_spuerbar, wort\n",
+            "from output.metric_format import *\n",
+            "from output.metric_format import trend_notiz_spuerbar  # x\n",
+            "from output.renderers.trip_report import render\n",
+        ):
+            assert "from output" in _forbidden_output_references(erlaubt + zeile), zeile
 
     def test_legacy_formatters_package_is_caught(self):
         text = self._ALLOWED_LINE + "from formatters.sms import SMSOutput\n"

@@ -435,6 +435,33 @@ def wetter_symbol(
                 if g is None or cloud_total_pct < g)
 
 
+def vortag_richtung(metric_id: str, delta: float) -> Optional[bool]:
+    """Richtung der Vortags-Abweichung im Altweg: ``None`` = nicht spuerbar
+    (Betrag nicht ueber ``VORTAG_ALTWEG_SPUERBAR_UEBER``), sonst ``True`` =
+    hoeher, ``False`` = tiefer. Issue #4043."""
+    from app.metric_catalog import VORTAG_ALTWEG_SPUERBAR_UEBER
+
+    if abs(delta) > VORTAG_ALTWEG_SPUERBAR_UEBER[metric_id]:
+        return delta > 0
+    return None
+
+
+def briefing_regen_angekuendigt(precip_mm: Optional[float]) -> bool:
+    """Regen im Briefing angekuendigt (ab ``BRIEFING_REGEN_ANGEKUENDIGT_AB_MM``
+    einschliesslich); fehlend = nein. Issue #4043."""
+    from app.metric_catalog import BRIEFING_REGEN_ANGEKUENDIGT_AB_MM
+
+    return precip_mm is not None and precip_mm >= BRIEFING_REGEN_ANGEKUENDIGT_AB_MM
+
+
+def trend_notiz_spuerbar(metric_id: str, wert: float) -> bool:
+    """Trend-Hinweis des Report-Planers faellig (Wert ueber
+    ``TREND_NOTIZ_UEBER``). Issue #4043."""
+    from app.metric_catalog import TREND_NOTIZ_UEBER
+
+    return wert > TREND_NOTIZ_UEBER[metric_id]
+
+
 def _wolken_stufe(pct: float) -> tuple:
     """Zeile der Katalog-Skala ``WOLKEN_STUFEN`` (#3260: EINE Skala fuer
     Wolken-Symbol und ASCII-Wortstufe)."""

@@ -1440,6 +1440,23 @@ SYMBOL_SCHNEE_UNTER_C = 0
 SYMBOL_REGEN = "🌧️"
 SYMBOL_SCHNEE = "❄️"
 
+# Issue #4043 (S6d3e, #4017): Grenzen in Tagesvergleich, Trip-Alarm und
+# Report-Planer als Daten; Leser ``metric_format.vortag_richtung`` /
+# ``briefing_regen_angekuendigt`` / ``trend_notiz_spuerbar``.
+# Vortags-Zeile (Altweg ohne Metrik-Auswahl): spuerbar, wenn der Betrag der
+# Abweichung (Temperatur-Mittel Grad C, Regen-Summe mm) die Grenze UEBERsteigt.
+VORTAG_ALTWEG_SPUERBAR_UEBER: dict[str, float] = {
+    "temperature": 1.5,
+    "precipitation": 1.0,
+}
+# Radar-Alarm: Regen gilt im Briefing als angekuendigt AB dieser Menge (mm).
+BRIEFING_REGEN_ANGEKUENDIGT_AB_MM = 0.5
+# Trend-Hinweis des Report-Planers: Regen (mm) bzw. Boeen (km/h) UEBER der Grenze.
+TREND_NOTIZ_UEBER: dict[str, float] = {
+    "precipitation": 5,
+    "wind": 40,
+}
+
 # Orte-Telegram: Einfach traegt bei diesen Groessen die Stunden-Marke ``@h``
 # (Spec feat_3122 Nr. 4, letzter Satz); Leser ab Scheibe C.
 STUNDEN_MARKE: frozenset = frozenset({"wind", "gust", "precipitation", "rain_probability"})
