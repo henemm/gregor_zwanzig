@@ -1,0 +1,61 @@
+{
+  "verified_commit": "78fd8746a295d8d483b383d86fdde7bb4f21fc08",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/trips",
+      "evidence": "Staging 78fd8746, spec-run abnahme-4035 de und en je 3/3 gruen: Seitenleiste dunkel 1280x800, jeder Textknoten >= 4,5:1",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare",
+      "evidence": "wie AC-1",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/archiv",
+      "evidence": "wie AC-1",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T00:58:14.260283+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: frontend-only 4035: Seitenleiste dunkel mindestens 4,5:1 auf trips, compare, archiv; de und en gemessen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: frontend-only 4035: Seitenleiste dunkel mindestens 4,5:1 auf trips, compare, archiv; de und en gemessen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T00:58:14.260283+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
