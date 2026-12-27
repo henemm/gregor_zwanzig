@@ -745,6 +745,30 @@ def _symbol(metric_id: str, wert, wertart: str, lang: str) -> str:
     return wetter_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
 
 
+def tages_summe_grundauswahl() -> list[str]:
+    """Grundauswahl der Tages-Summe als frische Liste (#4096); ein Aufrufer,
+    der sie veraendert, veraendert nie die des naechsten."""
+    from app.metric_catalog import TAGES_SUMME_GRUNDAUSWAHL
+
+    return list(TAGES_SUMME_GRUNDAUSWAHL)
+
+
+def alarm_alt_schluessel() -> dict[str, Optional[str]]:
+    """Alt-Schluessel -> Alarm-Name (``None`` = verwerfen), Reihenfolge des
+    Katalogs (#1981, #4096)."""
+    from app.metric_catalog import ALARM_ALT_SCHLUESSEL
+
+    return ALARM_ALT_SCHLUESSEL
+
+
+def abgeleitete_groessen() -> tuple[tuple[str, str], ...]:
+    """``(abgeleitete Groesse, Elterngroesse)`` in Ableitungs-Reihenfolge
+    (#1484/#1728, #4096)."""
+    from app.metric_catalog import ABGELEITETE_GROESSEN
+
+    return ABGELEITETE_GROESSEN
+
+
 def himmelsrichtung(grad, *, lang: str = "en", leer: str = "") -> str:
     """Windrichtung in Grad als 8-Sektor-Kompass-Text (#4076).
 
