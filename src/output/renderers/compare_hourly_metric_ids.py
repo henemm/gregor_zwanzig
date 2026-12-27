@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 
 from app.metric_catalog import get_all_metrics, get_metric, stellen_sperre
+from output.metric_format import stunden_alt_schluessel, stunden_grundauswahl
 
 logger = logging.getLogger(__name__)
 
@@ -28,22 +29,10 @@ logger = logging.getLogger(__name__)
 # tests/unit/test_compare_hourly_vocabulary_single_source.py).
 # Diese Tabelle waechst NICHT mehr: neue Groessen werden als Katalog-ID
 # gespeichert und brauchen keinen Eintrag.
-FRONTEND_TO_HOURLY_METRIC_ID: dict[str, str] = {
-    "temp_c": "temperature",
-    "wind_chill_c": "wind_chill",
-    "wind_kmh": "wind",
-    "gust_kmh": "gust",
-    "precip_mm": "precipitation",
-    "uv_index": "uv_index",
-    "thunder_level": "thunder",
-    "pop_pct": "rain_probability",
-    "visibility_m": "visibility",
-    # Issue #1335 Scheibe 1: reines Merge-Signal, KEIN Eintrag in HOUR_METRICS
-    # (compare_html.py) -- erzeugt keine eigene Spalte, sondern wird beim
-    # Rendern in die Wind-Zelle gemergt (Kompass-Text), analog Trip-Muster
-    # `should_merge_wind_dir()`.
-    "wind_dir_deg": "wind_direction",
-}
+# #4093: aus dem Katalog abgeleitet (``stunden_alt_schluessel``). Issue #1335
+# Scheibe 1: ``wind_dir_deg`` ist reines Merge-Signal (Wind-Zelle, Kompass-
+# Text, analog Trip-Muster `should_merge_wind_dir()`), keine eigene Spalte.
+FRONTEND_TO_HOURLY_METRIC_ID: dict[str, str] = stunden_alt_schluessel()
 
 # Umkehr-Index (kein zweites Vokabular, reine Ableitung): Katalog-ID -> ihre
 # historischen Kurzschluessel. Die Bedienflaeche erkennt damit eine Alt-Auswahl
@@ -76,10 +65,8 @@ HOURLY_MERGE_ONLY_METRIC_IDS: frozenset[str] = frozenset({"wind_direction"})
 # #3047 H1 (Konzept §5.8): gilt nur noch, wenn auch die Grundauswahl nie
 # eingestellt ist -- sonst nimmt der Stundenverlauf aus der Grundauswahl
 # (``_standard_aus_grundauswahl``). Folge = Editor-Vorgabe (editor_standard.json).
-HOURLY_DEFAULT_METRIC_IDS: tuple[str, ...] = (
-    "temperature", "wind_chill", "wind", "gust", "precipitation",
-    "uv_index", "thunder", "rain_probability", "visibility",
-)
+# #4093: aus dem Katalog abgeleitet (``stunden_grundrang``).
+HOURLY_DEFAULT_METRIC_IDS: tuple[str, ...] = stunden_grundauswahl()
 
 
 def hourly_selectable_metric_ids() -> list[str]:

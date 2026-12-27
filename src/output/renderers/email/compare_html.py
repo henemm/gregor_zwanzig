@@ -51,7 +51,8 @@ from output.renderers.email.outlook import (
 )
 from output.metric_format import (
     NO_VALUE, darstellung, format_value, hat_luecke, himmelsrichtung, mit_einheit,
-    precip_type_label, round_text, severity_for, stunden_einfach,
+    precip_type_label, round_text, severity_for, stunden_einfach, stunden_formen,
+    stunden_stufen_formen, zell_sonderform,
 )
 from output.renderers.email.helpers import mit_windrichtung
 from output.renderers.telegram_blocks import mit_richtung
@@ -420,23 +421,30 @@ CV2_ZEILEN = [
 # (Gewitter/Niederschlagsart lassen sich nicht runden) und die sechs
 # historischen Darstellungen der Bestandsspalten, die zeichengleich bleiben
 # muessen (AC-4).
+# #4093: welche Spalte welche Form traegt, steht im Katalog (``stunden_form``,
+# ``stunden_stufen_form``); hier nur die Zuordnung Formname -> Funktion.
+_HOUR_FORM_FUNKTION = {
+    "grad": _fmt_deg,
+    "kmh": _fmt_kmh,
+    "regen": _fmt_rain,
+    "uv": _fmt_uv,
+    "prozent": _fmt_pop,
+    "sicht": _fmt_visibility,
+    "gewitter_enum": _fmt_thunder,           # Enum -- nicht generisch rundbar
+    "niederschlagsart_enum": _fmt_precip_type,  # Enum -- dito
+}
 _HOUR_FMT_OVERRIDES = {
-    "temperature": _fmt_deg,
-    "wind_chill": _fmt_deg,
-    "wind": _fmt_kmh,
-    "gust": _fmt_kmh,
-    "precipitation": _fmt_rain,
-    "uv_index": _fmt_uv,
-    "rain_probability": _fmt_pop,
-    "visibility": _fmt_visibility,
-    "thunder": _fmt_thunder,       # Enum -- nicht generisch rundbar
-    "precip_type": _fmt_precip_type,  # Enum -- dito
+    metric_id: _HOUR_FORM_FUNKTION[form] for metric_id, form in stunden_formen().items()
 }
 # Abweichende Ampel-Formeln; OB eine Spalte faerbt, entscheidet allein
 # ``faerbt_an("orte_stunden", …)`` (#3260 S3c).
+_HOUR_STUFEN_FUNKTION = {
+    "regen_sicher": _sev_rain_safe,  # None/0 sollen dieselbe Stufe liefern
+    "gewitter_enum": _sev_thunder,   # Enum statt Zahl
+}
 _HOUR_SEV_OVERRIDES: dict[str, object] = {
-    "precipitation": _sev_rain_safe,  # None/0 sollen dieselbe Stufe liefern
-    "thunder": _sev_thunder,          # Enum statt Zahl
+    metric_id: _HOUR_STUFEN_FUNKTION[form]
+    for metric_id, form in stunden_stufen_formen().items()
 }
 
 
@@ -888,9 +896,10 @@ def _uebersicht_einfach_html(
             col_key, value, html=True, format_modes={col_key: "raw"},
             indicator_keys={col_key}, lang=lang, ampel=ampel,
         )
-    if catalog_id == "thunder":
+    if zell_sonderform(catalog_id) == "gewitter":
+        col_key = get_metric(catalog_id).col_key
         return fmt_val(
-            "thunder", value, html=True, format_modes={"thunder": "symbol"},
+            col_key, value, html=True, format_modes={col_key: "symbol"},
             row={"_hail_flag": loc_hail_flag(loc, summary),
                  "_thunder_gap": loc_thunder_gap(loc, summary)}, lang=lang, ampel=ampel,
         )
