@@ -78,6 +78,11 @@ __all__ = [
     "Zelle",
     "darstellung",
     "stunden_marke_erlaubt",
+    # Issue #4079: Formwahl der Orte-Zellen und Ausblick-Texte.
+    "tageswort",
+    "ausblick_zelle",
+    "ausblick_zahl_text",
+    "stunden_einfach",
     # Issue #3260 S3a: EINE Wortskala je Groesse.
     "wortstufe",
     "wort",
@@ -738,6 +743,73 @@ def darstellung(
     else:
         html = _html_escape(text)
     return Zelle(text, html, form, stufe)
+
+
+def tageswort(metric_id: object, zahl: float, lang: str = "de") -> Optional[str]:
+    """Einfach-Form eines TAGESwerts (Ausblick, Orte-Uebersicht) oder ``None``
+    (= die Groesse hat dort keine Einfach-Form, Rueckfall Zahl; #2049, #4079).
+    Textfassung (Klartext/Telegram); Form allein aus ``darstellung``."""
+    if not isinstance(metric_id, str):
+        return None
+    zelle = darstellung(metric_id, zahl, stelle="outlook", ausgabeart="text",
+                        fmt="simplified", ampel=None, wertart="tag", lang=lang)
+    return None if zelle.form == "zahl" else zelle.text
+
+
+def ausblick_zelle(wert, spalte: dict, *, lang: str, ausgabeart: str,
+                   ampel: Optional[dict]) -> Optional[Zelle]:
+    """Einfach-Zelle einer Ausblick-Spalte je Ausgabeart (#3260 S1b, #4079):
+    HTML Ampelpunkt bzw. Symbol, Nur-Text/Telegram Wort/Symbol, Kompakt (ASCII)
+    Wort. ``None`` = Roh bzw. nicht numerisch (eigene Zellformatierung)."""
+    import logging
+
+    metric_id = spalte.get("metric_id")
+    if (wert is None or spalte.get("friendly") is not True
+            or spalte.get("kind") in ("ordinal", "enum") or not isinstance(metric_id, str)):
+        return None
+    try:
+        zahl = float(wert)
+    except (TypeError, ValueError):
+        return None
+    zelle = darstellung(metric_id, zahl, stelle="outlook", ausgabeart=ausgabeart,
+                        fmt="simplified", ampel=ampel, wertart="tag", lang=lang)
+    if zelle.form != "zahl":
+        return zelle
+    logging.getLogger(__name__).warning(
+        "ausblick_zelle: %r ist als Einfach markiert, hat hier aber "  # i18n-log
+        "keine Wortform — Rueckfall auf die Rohzahl. Faehigkeitsliste "
+        "(metric_catalog.OUTLOOK_FRIENDLY_CAPABLE) und Formtabelle "
+        "(metric_catalog.STELLEN_FORMEN) sind auseinandergelaufen (#2049 AC-4).",
+        metric_id,
+    )
+    return None
+
+
+def ausblick_zahl_text(zahl: float, spalte: dict) -> str:
+    """Rohzahl-Zelle einer Ausblick-Spalte (#4079): ``NO_VALUE`` fuer einen
+    Nicht-Wert (#3936), sonst gerundet ohne negative Null (#3707) mit Einheit
+    nach ``mit_einheit`` (#3762)."""
+    if ist_kein_wert(spalte.get("metric_id"), zahl):
+        return _NO_VALUE
+    text = round_text(zahl, int(spalte.get("decimals") or 0))
+    return mit_einheit(text, spalte.get("unit") or "")
+
+
+def stunden_einfach(metric_id: object, wert, formate: Optional[dict], *, ausgabeart: str,
+                    ampel: dict, lang: str = "de") -> Optional[str]:
+    """Einfach-Zelle einer Stundenspalte (#3097, #4079) je Ausgabeart ``html``
+    (Ampelpunkt bzw. Symbol), ``text`` (Wort/Symbol) oder ``telegram``
+    (wie HTML, Ampelpunkt als Emoji, #3869 B3); ``None`` = Roh."""
+    if wert is None or not (formate or {}).get(metric_id):
+        return None
+    zelle = darstellung(metric_id, wert, stelle="hourly",
+                        ausgabeart="text" if ausgabeart == "text" else "html",
+                        fmt="simplified", ampel=ampel, lang=lang)
+    if ausgabeart == "telegram":
+        from output.renderers.telegram_blocks import tabellen_zelle
+
+        return tabellen_zelle(zelle)
+    return zelle.html if ausgabeart == "html" else zelle.text
 
 
 def stunden_marke_erlaubt(metric_id: object) -> bool:

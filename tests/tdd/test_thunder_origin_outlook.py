@@ -680,7 +680,7 @@ def test_ac11b_compare_ausblick_mit_metrikauswahl_nennt_die_herkunft():
     ⚠️ ABGELOEST durch #1848 A3 (PO-Entscheid 2026-08-21): bis dahin umging
     dieser Zweig den Token-Pfad vollstaendig (frueher Return in
     ``render_outlook_table``, ``continue`` in ``render_outlook_plain``; die
-    Zelle entstand in ``format_outlook_value()`` → ``_fmt_thunder()``) und
+    Zelle entstand in ``outlook_zellentext()`` → ``_fmt_thunder()``) und
     zeigte deshalb das TAGES-AGGREGAT ohne ``@``-Uhrzeit: ``leicht · CAPE``
     bzw. ``hoch · CAPE``. Der feste Zweig derselben Mailart zeigte fuer
     dieselbe Fixture zugleich ``leicht @16 · Blitzdichte · nachts hoch @2``

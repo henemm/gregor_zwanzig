@@ -51,11 +51,11 @@ def test_platzhalter_kommt_aus_einer_konstante():
     """Verhalten statt Quelltext: jeder Fehlwert-Pfad der drei Renderer
     (Compare-HTML, Ausblick-Zelle, Telegram/narrow) liefert NO_VALUE."""
     from output.metric_format import NO_VALUE
-    from output.renderers.compare_outlook_metric_ids import format_outlook_value
+    from output.renderers.compare_outlook_metric_ids import outlook_zellentext
     from output.renderers.narrow import _cell, _overview_line
 
     assert NO_VALUE == EN
-    assert format_outlook_value(None, {"kind": "numeric"}) == NO_VALUE
+    assert outlook_zellentext(None, {"kind": "numeric"}) == NO_VALUE
     assert _cell("gibt_es_nicht", {}, set(), ampel=resolve_ampel(None)) == NO_VALUE
     assert _overview_line("temperature", [[]], set(), ampel=resolve_ampel(None)).endswith(f" {NO_VALUE}")
 

@@ -5,14 +5,14 @@ komplett uebersehen wurden (Spec-Korrektur 2026-08-05, Purpose-Abschnitt).
 
 SPEC: docs/specs/modules/feat_1475_hagel_luecken_nachbesserung.md, AC-7(d)/(e),
 Implementation Details Punkt 5b (die beiden zuletzt gefundenen
-Aufrufstellen ``_sms_metric_cell``/``_plain_metric_cell``).
+Aufrufstellen ``_sms_metric_cell``/``_wertzeile``).
 
 RED-Ursache (heute):
   - ``_sms_metric_cell()`` (comparison.py) ruft ``fmt(value)`` (= ``_fmt_thunder``
     fuer die Metrik ``thunder_max``) OHNE den Hagel-Wert des jeweiligen
     ``LocationResult`` auf -- der Hagel-Hinweis fehlt daher IMMER im
     Ortsvergleich-SMS-Kanal (``render_compare_sms``), unabhaengig vom Ort.
-  - ``_plain_metric_cell()`` (comparison.py) hat dieselbe Luecke fuer den
+  - ``_wertzeile()`` (comparison.py) hat dieselbe Luecke fuer den
     Ortsvergleich-Telegram-Kanal (``render_compare_telegram``).
 
 Keine Mocks/patch()/MagicMock — echte ``ComparisonResult``/``LocationResult``/
@@ -100,7 +100,7 @@ def test_ac7d_compare_sms_haelt_zeichenbudget_und_stuerzt_nicht_ab():
 
 # =============================================================================
 # AC-7(e) — eigener Ortsvergleich-Telegram-Kanal
-# (render_compare_telegram/_plain_metric_cell)
+# (render_compare_telegram/_wertzeile)
 # =============================================================================
 
 def test_ac7e_compare_telegram_zeigt_hagel_hinweis_nur_beim_true_ort():
@@ -127,7 +127,7 @@ def test_ac7e_compare_telegram_zeigt_hagel_hinweis_nur_beim_true_ort():
 
 def test_ac7e_compare_telegram_rendert_ohne_absturz():
     """Kein TypeError/Crash durch den zusaetzlichen Hagel-Parameter an
-    ``_plain_metric_cell()`` -- reine Rauch-Pruefung neben dem Inhalts-Test
+    ``_wertzeile()`` -- reine Rauch-Pruefung neben dem Inhalts-Test
     oben."""
     from output.renderers.comparison import render_compare_telegram
 

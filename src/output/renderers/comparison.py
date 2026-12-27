@@ -626,10 +626,10 @@ def _friendly_overview_text(
 
     Wiederverwendung statt Parallel-Logik: Text-Kanaele (Telegram, Klartext
     der Mail) nutzen dieselbe Wort-/Symbol-Kette wie der Ausblick
-    (``_friendly_outlook_text``: Tageswerte, Wind-/Boeen-Wort, Wolkensymbol,
+    (``metric_format.tageswort``: Tageswerte, Wind-/Boeen-Wort, Wolkensymbol,
     Himmelsrichtung). Die SMS kennt keine Einfachform (Issue #3816, #3260 S5:
     Bewoelkung immer als Zahl). Ohne eigene Einfachform bleibt die Zahl."""
-    from output.renderers.compare_outlook_metric_ids import _friendly_outlook_text
+    from output.metric_format import tageswort
 
     catalog_id = _CV2_BY_KEY.get(metric_id, {}).get("metric_id")
     if catalog_id is None or isinstance(value, bool):
@@ -638,7 +638,7 @@ def _friendly_overview_text(
         number = float(value)
     except (TypeError, ValueError):
         return None
-    return _friendly_outlook_text(catalog_id, number, lang)
+    return tageswort(catalog_id, number, lang)
 
 
 def _fmt_overview_cell(
@@ -721,7 +721,7 @@ def _ampel_stunde(loc_result: LocationResult, metric_id: str, value, *, ampel: d
     return f"@{local_dt(ts, location_tz(loc_result.location)).hour:02d}"
 
 
-def _plain_metric_cell(
+def _wertzeile(
     loc_result: LocationResult, metric_id: str, lang: Lang = "de",
     friendly: bool = False, *, ampel: dict | None, summary=None,
 ) -> str | None:
@@ -1065,14 +1065,14 @@ def _telegram_wertzeilen(
     Sichtbar sind die ersten Plaetze und jeder spaetere Wert ab gelb (#3869 B9),
     in der Reihenfolge der Auswahl. Werte sind ortsabhaengig -- Verfuegbarkeit VOR der Platz-Kappung pruefen
     (Adversary-Korrektur #1362); Zelltext aus der EINEN Quelle
-    ``_plain_metric_cell``, Ampelstufe wie die Uebersicht der Mail
+    ``_wertzeile``, Ampelstufe wie die Uebersicht der Mail
     (``build_cv2_metrics``, ab gelb Punkt + Fett)."""
     from output.renderers.email.compare_html import build_cv2_metrics
 
     summary = _daily_summary(loc_result) if loc_result.hourly_data else None
     zellen = {
-        mid: _plain_metric_cell(loc_result, mid, lang, friendly=bool((metric_formats or {}).get(mid)),
-                                ampel=ampel, summary=summary)
+        mid: _wertzeile(loc_result, mid, lang, friendly=bool((metric_formats or {}).get(mid)),
+                        ampel=ampel, summary=summary)
         for mid in dedup_ids
     }
     verfuegbar = [mid for mid in dedup_ids if zellen[mid] is not None]

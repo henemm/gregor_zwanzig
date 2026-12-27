@@ -12,7 +12,7 @@ RED-Ursache (heute):
     Uebersicht/Klartext/Ausblick, unabhaengig vom Ort.
   - `_render_hour_row()`/`_render_hour_table()` reichen `dp.hail_flag` nicht
     an die Gewitter-Zelle durch.
-  - `format_outlook_value()` (Mehrtages-Ausblick, `compare_outlook_metric_
+  - `outlook_zellentext()` (Mehrtages-Ausblick, `compare_outlook_metric_
     ids.py:124,130`) kennt keinen Hagel-Parameter.
 
 Keine Mocks/patch()/MagicMock — echte `ComparisonResult`/`LocationResult`/
@@ -110,18 +110,18 @@ def test_ac7b_klartext_vergleich_zeigt_hagel_hinweis_nur_beim_true_ort():
 # =============================================================================
 
 def test_ac7c_compare_ausblick_zeigt_hagel_hinweis_beim_true_ort():
-    from output.renderers.compare_outlook_metric_ids import format_outlook_value
+    from output.renderers.compare_outlook_metric_ids import outlook_zellentext
 
     column = {"kind": "ordinal", "field": "thunder_level_max"}
-    text_true = format_outlook_value(ThunderLevel.HIGH, {**column, "hail": True})
-    text_unbekannt = format_outlook_value(ThunderLevel.HIGH, {**column, "hail": None})
+    text_true = outlook_zellentext(ThunderLevel.HIGH, {**column, "hail": True})
+    text_unbekannt = outlook_zellentext(ThunderLevel.HIGH, {**column, "hail": None})
 
     assert _HAGEL_HINWEIS in text_true, (
-        f"format_outlook_value() muss bei hail=True den Hinweis "
+        f"outlook_zellentext() muss bei hail=True den Hinweis "
         f"'{_HAGEL_HINWEIS}' anhaengen, bekam: {text_true!r}"
     )
     assert _HAGEL_HINWEIS not in text_unbekannt, (
-        f"format_outlook_value() darf bei hail=None keinen Zusatz anhaengen, "
+        f"outlook_zellentext() darf bei hail=None keinen Zusatz anhaengen, "
         f"bekam: {text_unbekannt!r}"
     )
 

@@ -336,7 +336,7 @@ def _erwartete_symbolzeilen(loc_result, roh: dict, *, lang: str = "de") -> list[
     with freeze_time(JETZT_UTC):
         summary = cmp._daily_summary(loc_result) if loc_result.hourly_data else None
         for key in ids:
-            zelle = cmp._plain_metric_cell(loc_result, key, lang, friendly=bool(formen.get(key)),
+            zelle = cmp._wertzeile(loc_result, key, lang, friendly=bool(formen.get(key)),
                                            ampel=ampel, summary=summary)
             if zelle is not None:
                 symbol = get_metric(cmp._CV2_BY_KEY[key]["metric_id"]).symbol

@@ -6,7 +6,7 @@ Kein Mock()/patch(): alle Texte kommen aus dem ECHTEN Versand-Einstieg
 ``compare_briefing_aufbau.compare_kanaltexte_rendern`` (ueber
 ``tests/tdd/_telegram_orte_fixtures.rendere``). Die erwarteten Werte je Ort kommen
 aus der EINEN geteilten Zellen-Quelle der Orte-Renderer
-(``comparison._plain_metric_cell``, #1362) -- dieselbe Quelle, aus der auch das
+(``comparison._wertzeile``, #1362) -- dieselbe Quelle, aus der auch das
 bisherige Einzelnachricht-Format seine Zellen baut ("Menge der Werte alt == neu").
 """
 from __future__ import annotations
@@ -149,7 +149,7 @@ def erwartete_zellen(loc_result, roh: dict, *, lang: str = "de") -> list[str]:
     with freeze_time(JETZT_UTC):
         summary = cmp._daily_summary(loc_result) if loc_result.hourly_data else None
         zellen = [
-            cmp._plain_metric_cell(loc_result, mid, lang, friendly=bool(formen.get(mid)),
+            cmp._wertzeile(loc_result, mid, lang, friendly=bool(formen.get(mid)),
                                    ampel=ampel, summary=summary)
             for mid in ids
         ]

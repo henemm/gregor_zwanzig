@@ -219,7 +219,7 @@ def outlook_columns(metrics: object, formats: object = None) -> list[dict]:
 
     ``formats`` (#2049): Roh/Einfach-Zuordnung ``{kennung: bool}``. Jede Spalte
     einer auf Einfach gestellten UND ausblick-faehigen Groesse traegt
-    ``"friendly": True``; ``format_outlook_value()`` verzweigt daran. Der
+    ``"friendly": True``; ``outlook_zellentext()`` verzweigt daran. Der
     Default ist hart Roh -- ohne ``formats`` (oder ohne Eintrag) entsteht das
     Feld gar nicht erst, die Spalten bleiben damit zeichengleich zum bisherigen
     Stand (AC-2/AC-12). Eine nicht-faehige Kennung bekommt das Feld NIE, auch
@@ -350,25 +350,6 @@ def _merge_min_max_pairs(columns: list[dict]) -> list[dict]:
     return merged
 
 
-def _friendly_outlook_text(
-    metric_id: object, number: float, lang: Lang = "de",
-) -> str | None:
-    """Einfach-Form eines TAGESwerts (Ausblick, Orte-Uebersicht) oder ``None``
-    (= die Groesse hat dort keine Einfach-Form, Issue #2049).
-
-    Seit #3260 S1b (ADR-0127 Nr. 2) kommen Form und Wort allein aus
-    ``metric_format.darstellung`` (Katalog ``form``/``WORTSKALA``, Wertart
-    ``tag``: Niederschlag nach der Tagessummen-Skala); die if-Kette je Kennung
-    ist entfallen. Textfassung (Klartext/Telegram)."""
-    from output.metric_format import darstellung
-
-    if not isinstance(metric_id, str):
-        return None
-    zelle = darstellung(metric_id, number, stelle="outlook", ausgabeart="text",
-                        fmt="simplified", ampel=None, wertart="tag", lang=lang)
-    return None if zelle.form == "zahl" else zelle.text
-
-
 def outlook_zellen(
     value: object, column: dict, *, lang: Lang = "de", ampel: dict,
 ) -> dict[str, str]:
@@ -381,10 +362,12 @@ def outlook_zellen(
 
     from output.renderers.telegram_blocks import tabellen_zelle
 
-    text = format_outlook_value(value, column, lang=lang)
+    from output.metric_format import ausblick_zelle
+
+    text = outlook_zellentext(value, column, lang=lang)
     aus = {"text": text, "html": _html.escape(text), "ascii": text, "telegram": text}
     for art in ("html", "ascii"):
-        zelle = _einfach_zelle(value, column, lang=lang, ausgabeart=art, ampel=ampel)
+        zelle = ausblick_zelle(value, column, lang=lang, ausgabeart=art, ampel=ampel)
         if zelle is not None:
             aus[art] = zelle.html if art == "html" else zelle.text
             if art == "html":
@@ -392,7 +375,7 @@ def outlook_zellen(
     return aus
 
 
-def format_outlook_value(
+def outlook_zellentext(
     value: object, column: dict, *, lang: Lang = "de",
 ) -> str:
     """Zellentext (Nur-Text/Telegram) einer Ausblick-Spalte; die HTML- und
@@ -414,38 +397,10 @@ def format_outlook_value(
     ``lang`` (Issue #2750): Wortskalen, Gewitter- und Niederschlagsart-Wort
     in Nutzersprache; ohne ``lang`` deutsch (byte-gleich zum Bestand).
     """
-    zelle = _einfach_zelle(value, column, lang=lang, ausgabeart="text", ampel=None)
+    from output.metric_format import ausblick_zelle
+
+    zelle = ausblick_zelle(value, column, lang=lang, ausgabeart="text", ampel=None)
     return zelle.text if zelle is not None else _outlook_text(value, column, lang=lang)
-
-
-def _einfach_zelle(value: object, column: dict, *, lang: Lang, ausgabeart: str,
-                   ampel: dict | None):
-    """#3260 S1b (loest #2049 AC-6 ab): Einfach waehlt die Form je Ausgabeart
-    allein ``darstellung`` -- HTML Ampelpunkt bzw. Symbol, Nur-Text und
-    Telegram Wort/Symbol, Kompakt (ASCII) Wort statt Emoji-Kurzname.
-    ``None`` = Roh bzw. nicht numerisch (eigene Zellformatierung)."""
-    from output.metric_format import darstellung
-
-    metric_id = column.get("metric_id")
-    if (value is None or column.get("friendly") is not True
-            or column.get("kind") in ("ordinal", "enum") or not isinstance(metric_id, str)):
-        return None
-    try:
-        number = float(value)
-    except (TypeError, ValueError):
-        return None
-    zelle = darstellung(metric_id, number, stelle="outlook", ausgabeart=ausgabeart,
-                        fmt="simplified", ampel=ampel, wertart="tag", lang=lang)
-    if zelle.form != "zahl":
-        return zelle
-    logger.warning(
-        "format_outlook_value: %r ist als Einfach markiert, hat hier aber "  # i18n-log
-        "keine Wortform — Rueckfall auf die Rohzahl. Faehigkeitsliste "
-        "(metric_catalog.OUTLOOK_FRIENDLY_CAPABLE) und Formtabelle "
-        "(metric_catalog.STELLEN_FORMEN) sind auseinandergelaufen (#2049 AC-4).",
-        metric_id,
-    )
-    return None
 
 
 def _outlook_text(value: object, column: dict, *, lang: Lang) -> str:
@@ -463,15 +418,9 @@ def _outlook_text(value: object, column: dict, *, lang: Lang) -> str:
         number = float(value)
     except (TypeError, ValueError):
         return str(value)
-    from output.metric_format import ist_kein_wert, mit_einheit, round_text
+    from output.metric_format import ausblick_zahl_text
 
-    if ist_kein_wert(column.get("metric_id"), number):  # #3936
-        return NO_VALUE
-    decimals = column.get("decimals") or 0
-    # #3707: ohne negative Null ("-0.3" -> "0"), wie alle uebrigen Kanaele.
-    text = round_text(number, int(decimals))
-    # #3762: °, °C, % ohne Leerzeichen, wie Uebersicht (eine Regel).
-    return mit_einheit(text, column.get("unit") or "")
+    return ausblick_zahl_text(number, column)
 
 
 def format_outlook_range_cell(raw_min: object, raw_max: object, column: dict) -> str:
@@ -523,6 +472,6 @@ __all__ = [
     "outlook_grundauswahl_ids",
     "resolve_outlook_metrics",
     "outlook_columns",
-    "format_outlook_value",
+    "outlook_zellentext",
     "format_outlook_range_cell",
 ]

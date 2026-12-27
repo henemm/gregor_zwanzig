@@ -18,7 +18,7 @@ import pytest
 
 from output.metric_format import NO_VALUE
 from output.renderers.comparison import (
-    _plain_metric_cell, render_compare_email, render_compare_telegram,
+    _wertzeile, render_compare_email, render_compare_telegram,
 )
 from output.renderers.email.compact_compare import render_compare_compact
 from tests.helpers.ampel_allgemein import PRESET_ALLGEMEIN
@@ -187,7 +187,7 @@ def test_telegram_vergleich_gleiches_format(lang):
 
     loc = _result().locations[0]
     for key, (_wert, soll) in WERTE.items():
-        zelle = _plain_metric_cell(loc, key, lang, ampel=None)
+        zelle = _wertzeile(loc, key, lang, ampel=None)
         assert zelle == f"{t(f'vergleich.zeile.{key}', lang)} {soll}", (key, zelle)
 
     from tests.helpers.orte_telegram_text import orte_telegram_text

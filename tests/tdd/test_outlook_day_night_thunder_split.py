@@ -749,7 +749,7 @@ class TestComparePlainMetricsBranch:
 class TestComparePathUnaffected:
     def test_compare_metrics_cells_unaffected_by_day_night_split(self):
         """Der Compare-Zweig (metrics is not None) liest 'cells' ueber
-        format_outlook_value(), nicht ueber format_trend_tokens() --
+        outlook_zellentext(), nicht ueber format_trend_tokens() --
         die Tag/Nacht-Trennung darf diesen Pfad nicht veraendern."""
         from datetime import datetime, timezone
         from app.models import ForecastDataPoint, SegmentWeatherSummary, ThunderLevel

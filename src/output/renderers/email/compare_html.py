@@ -51,10 +51,10 @@ from output.renderers.email.outlook import (
 )
 from output.metric_format import (
     NO_VALUE, darstellung, format_value, hat_luecke, himmelsrichtung, mit_einheit,
-    precip_type_label, round_text, severity_for,
+    precip_type_label, round_text, severity_for, stunden_einfach,
 )
 from output.renderers.email.helpers import mit_windrichtung
-from output.renderers.telegram_blocks import mit_richtung, tabellen_zelle
+from output.renderers.telegram_blocks import mit_richtung
 from services.windrichtung import zeilen_wert_kmh
 from utils.timezone import (
     UTC, first_resolvable_tz, local_dt, local_hour, local_stamp, location_tz, tz_abbrev,
@@ -870,15 +870,14 @@ def _fmt_metric(value, decimals, unit: str) -> str:
 _FRIENDLY_AMPEL_METRIC_IDS = AMPEL_METRIC_IDS
 
 
-def _friendly_overview_html(
+def _uebersicht_einfach_html(
     m: dict, value, loc: LocationResult, summary, lang: Lang, *, ampel: dict,
 ) -> str | None:
     """Einfach-Zelle einer Uebersichtszeile der HTML-Mail (Issue #3039) oder
     ``None`` (= Roh). Wiederverwendung wie im Trip: Ampelpunkt fuer Wind/Boeen/
     Niederschlag/Regenwahrscheinlichkeit und Gewitter ueber ``fmt_val``; Wort/Symbol der uebrigen
-    Groessen ueber dieselbe Kette wie der Ausblick (``_friendly_outlook_text``)."""
-    from output.renderers.compare_outlook_metric_ids import _friendly_outlook_text
-    from output.metric_format import fmt_val
+    Groessen ueber dieselbe Kette wie der Ausblick (``metric_format.tageswort``)."""
+    from output.metric_format import fmt_val, tageswort
 
     catalog_id = m.get("metric_id")
     if catalog_id is None:
@@ -899,7 +898,7 @@ def _friendly_overview_html(
         number = float(value)
     except (TypeError, ValueError):
         return None
-    return _friendly_outlook_text(catalog_id, number, lang)
+    return tageswort(catalog_id, number, lang)
 
 
 def _render_overview_row(
@@ -1118,7 +1117,7 @@ def _render_overview_table(
             m, locations, summaries, lang,
             # Issue #3039: Einfach-Zelle an DIESE Ampel gebunden (Muster `_mit_ampel`).
             einfach_fn=(
-                partial(_friendly_overview_html, ampel=ampel)
+                partial(_uebersicht_einfach_html, ampel=ampel)
                 if (metric_formats or {}).get(m["key"])
                 # #3515: der Katalog verlangt auch bei Roh einen Ampelpunkt.
                 or katalog_form(m.get("metric_id"), "email", "html", "raw") == "ampelpunkt"
@@ -1275,27 +1274,6 @@ def _should_merge_wind_dir(hourly_metrics: list[str]) -> bool:
     return "wind10m_kmh" in hourly_metrics and "wind_direction_deg" in hourly_metrics
 
 
-def _hour_einfach_text(
-    m: dict, value, formats: dict | None, lang: Lang = "de",
-    *, html: bool, ampel: dict, telegram: bool = False,
-) -> str | None:
-    """Einfach-Zelle einer Stundenverlauf-Spalte (Issue #3097) oder ``None``
-    (= Roh). ``formats`` ist ``{kennung: bool}`` (wahr = Einfach). Die Form
-    (HTML Ampelpunkt in der Farbe der Abo-Ampel bzw. Symbol, Klartext Wort/
-    Symbol, Niederschlag Stunden-Skala) waehlt seit #3260 S1b allein
-    ``metric_format.darstellung`` aus dem Katalog -- keine Kennungsliste hier.
-    ``telegram`` (#3869 B3): dieselbe Zelle wie HTML, Ampelpunkt als Emoji."""
-    metric_id = m.get("metric_id")
-    if value is None or not (formats or {}).get(metric_id):
-        return None
-    zelle = darstellung(metric_id, value, stelle="hourly",
-                        ausgabeart="html" if html or telegram else "text",
-                        fmt="simplified", ampel=ampel, lang=lang)
-    if telegram:
-        return tabellen_zelle(zelle)
-    return zelle.html if html else zelle.text
-
-
 def hour_cell_texts(
     dp, visible: list[dict], merge_wind_dir: bool = False,
     *, lang: Lang = "de", hourly_metric_formats: dict | None = None,
@@ -1312,8 +1290,9 @@ def hour_cell_texts(
         luecke = hat_luecke(m["key"], dp)
         if luecke and value == ThunderLevel.NONE:
             value = None  # #3903: kein gruener Punkt, sondern `?`
-        einfach = _hour_einfach_text(
-            m, value, hourly_metric_formats, lang, html=html, ampel=ampel, telegram=telegram)
+        einfach = stunden_einfach(
+            m.get("metric_id"), value, hourly_metric_formats, ampel=ampel, lang=lang,
+            ausgabeart="telegram" if telegram else ("html" if html else "text"))
         # Issue #1475 Nachbesserung (AC-8): die Compare-Stundentabelle zeigt
         # Gewitter als TEXT -- der Hagel-Zusatz haengt als Text an, NICHT als
         # Doppelring (das ist ausschliesslich die Trip-Stundentabelle).

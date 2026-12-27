@@ -37,7 +37,7 @@ def test_ac2_ohne_outlook_metric_formats_bleibt_die_ausgabe_roh():
     Stunden) -- NICHT die Katalog-Default-Form (symbol/scale), obwohl genau
     das der ``default_format_mode`` dieser drei Groessen waere."""
     from output.renderers.compare_outlook_metric_ids import (
-        format_outlook_value, outlook_columns,
+        outlook_zellentext, outlook_columns,
     )
 
     try:
@@ -65,7 +65,7 @@ def test_ac2_ohne_outlook_metric_formats_bleibt_die_ausgabe_roh():
             "Roh/Einfach-Zuordnung uebergeben wurde (AC-2, kein stiller "
             f"Default). Spalte: {column!r}"
         )
-        text = format_outlook_value(raw, column)
+        text = outlook_zellentext(raw, column)
         assert text == erwartet_roh, (
             f"{metric_id}: Zelle lautet {text!r} statt der Rohform "
             f"{erwartet_roh!r} (AC-2) -- default_format_mode dieser Groesse "
@@ -396,15 +396,15 @@ def test_ac6_einfach_zeigt_nur_wort_kein_ampelpunkt_im_text():
     import html as _html
 
     from output.renderers.email.outlook import _metric_column_bg
-    from output.renderers.compare_outlook_metric_ids import format_outlook_value
+    from output.renderers.compare_outlook_metric_ids import outlook_zellentext
     from output.metric_format import wort  # #4077: vormals weather_metrics
 
     column = {"metric_id": "gust", "kind": "range", "unit": "km/h",
               "decimals": 0, "friendly": True}
-    text = format_outlook_value(44, column)
+    text = outlook_zellentext(44, column)
     erwartet = wort('wind_strength', 44)
     assert text == erwartet, (
-        f"format_outlook_value(44, friendly=True) == {text!r} statt der "
+        f"outlook_zellentext(44, friendly=True) == {text!r} statt der "
         f"Wortstufe {erwartet!r} aus wort('wind_strength', ...) (AC-6/AC-10)."
     )
 
@@ -449,7 +449,7 @@ def test_ac10_vier_groessen_nutzen_die_bestehenden_helfer_nicht_neue_logik():
     ``himmelsrichtung``/``cloud_emoji``/``wort(wind_strength, ...)`` -- die
     Erwartung wird HIER aus dem echten Helfer berechnet, nicht als Literal
     hingeschrieben, damit eine spaeter abdriftende Parallel-Logik rot wird."""
-    from output.renderers.compare_outlook_metric_ids import format_outlook_value
+    from output.renderers.compare_outlook_metric_ids import outlook_zellentext
     from output.metric_format import cloud_emoji, himmelsrichtung, wort  # #4077
 
     faelle = [
@@ -461,9 +461,9 @@ def test_ac10_vier_groessen_nutzen_die_bestehenden_helfer_nicht_neue_logik():
     for metric_id, raw, erwartet in faelle:
         column = {"metric_id": metric_id, "kind": "range", "unit": "",
                   "decimals": 0, "friendly": True}
-        text = format_outlook_value(raw, column)
+        text = outlook_zellentext(raw, column)
         assert text == erwartet, (
-            f"{metric_id}: format_outlook_value({raw}, friendly=True) == "
+            f"{metric_id}: outlook_zellentext({raw}, friendly=True) == "
             f"{text!r} statt {erwartet!r} (aus dem echten Helfer berechnet, "
             "AC-10) -- entweder fehlt der Einfach-Zweig, oder er ruft nicht "
             "den bestehenden Helfer."

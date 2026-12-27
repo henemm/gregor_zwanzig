@@ -2105,7 +2105,7 @@ def test_ac_s2_2_soll_menge_wird_gerechnet_und_ist_plausibel():
     kinds = Counter(s["kind"] for s in _S2_SOLL)
     assert kinds["ordinal"] >= 1 and kinds["enum"] >= 1 and kinds["range"] >= 1, (
         f"AC-S2-2: die Soll-Menge belegt nicht mehr alle drei Formzweige von "
-        f"``format_outlook_value()`` (gemessen 2026-08-11: 1 ordinal, 1 enum, "
+        f"``outlook_zellentext()`` (gemessen 2026-08-11: 1 ordinal, 1 enum, "
         f"23 range) -- gezaehlt: {dict(kinds)}"
     )
 
