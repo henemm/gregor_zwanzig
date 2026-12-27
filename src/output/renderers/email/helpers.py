@@ -1271,27 +1271,12 @@ def pill_html(label: str, tone: str) -> str:
 
 
 # Issue #664/#795 — Metriken-Überblick Helper
-# Katalog-Reihenfolge für die Pill-Ausgabe
-_PILL_CATALOG_ORDER = [
-    "temperature", "wind_chill", "wind", "gust", "precipitation",
-    "rain_probability", "thunder", "cloud_total", "cloud_low",
-    "visibility", "uv_index", "freezing_level", "snowfall_limit", "humidity",
-    "dewpoint", "sunshine",
-    # Issue #2799 S7a3b: Nacht-Tiefsttemperatur (nur Abendbriefing).
-    "temperature_night",
-]
+# Katalog-Reihenfolge für die Pill-Ausgabe. Issue #4092: Rang, Klasse
+# (vorher _PILL_CLASS1/_PILL_CLASS2), Aggregation und Form der Pille sind
+# Katalogeigenschaften (metric_format.pille_rang/-klasse/-aggregation/-form).
+from output.metric_format import pille_aggregation, pille_form, pille_reihenfolge  # noqa: E402
 
-# Issue #795/RC0: Klasse 1 = Ereignis-Metriken (mit Uhrzeit), Klasse 2 =
-# Bereichs-/Kontext-Metriken (ohne Uhrzeit, neutral gefaerbt).
-_PILL_CLASS1 = {
-    "wind", "gust", "precipitation", "rain_probability",
-    "thunder", "visibility", "humidity",
-}
-_PILL_CLASS2 = {
-    "temperature", "wind_chill", "cloud_total", "cloud_low",
-    "freezing_level", "snowfall_limit", "dewpoint", "uv_index", "sunshine",
-    "temperature_night",
-}
+_PILL_CATALOG_ORDER = pille_reihenfolge()
 
 
 # Issue #4078: zog nach metric_format (mit fmt_val); Re-Export haelt die
@@ -1388,13 +1373,8 @@ def _range_pill(label: str, unit: str, min_v: int, max_v: int) -> str:
 
 
 # Issue #1357: Groessen, deren Kachel aus einer waehlbaren Tagesauswertung
-# entsteht — metric_id -> (ForecastDataPoint-Feld, Label-Praefix, Nachkomma-
-# stellen). Temperatur und gefuehlte Temperatur laufen durch DIESELBE
-# Fallunterscheidung; sie unterscheiden sich nur in diesen drei Angaben.
-_AGGREGATION_PILL_METRICS: dict[str, tuple[str, str, int]] = {
-    "temperature": ("t2m_c", "", 0),
-    "wind_chill": ("wind_chill_c", "gef. ", 1),
-}
+# entsteht — (ForecastDataPoint-Feld, gefuehlt-Praefix, Nachkommastellen).
+# Issue #4092: steht als ``pille_aggregation`` im Katalog.
 
 
 # Issue #1728 Scheibe 1 (DEC-5): die Kachel ist KEIN Bedienelement mehr --
@@ -1582,10 +1562,11 @@ def _pill_for_metric(
     # Tages-Sichtbarkeit steuern seit dieser Scheibe die eigenen Groessen
     # temperature_day_low/_high bzw. wind_chill_day_low/_high in der SMS; die
     # Vollmail-Kachel ist kein Bedienelement mehr (PO 2026-08-11).
-    if metric_id in _AGGREGATION_PILL_METRICS:
-        dp_field, prefix, decimals = _AGGREGATION_PILL_METRICS[metric_id]
-        if prefix:
-            prefix = t("mail.pille.gefuehlt", lang)
+    form = pille_form(metric_id)
+    aggregation = pille_aggregation(metric_id)
+    if aggregation is not None:
+        dp_field, gefuehlt, decimals = aggregation
+        prefix = t("mail.pille.gefuehlt", lang) if gefuehlt else ""
         aggregations = ["min", "max"]
         vals_ts = [(getattr(dp, dp_field, None), dp.ts) for dp in all_dps]
         vals_ts = [(v, ts) for v, ts in vals_ts if v is not None]
@@ -1598,14 +1579,14 @@ def _pill_for_metric(
             return None
         # Issue #1377 Scheibe B (AC-5, PO-Befund 2026-07-28): Temperatur und
         # gefuehlte Temperatur sind hier die einzigen zwei Metriken (s.
-        # _AGGREGATION_PILL_METRICS) — sie verlieren als Klasse 1 ihre bisherige
+        # Katalog ``pille_aggregation``) — sie verlieren als Klasse 1 ihre bisherige
         # Neutralitaet und bekommen wie Wind/Boeen eine Ampel-Toenung aus dem
         # jeweils massgeblichen Extremwert (Hitze: Hoechstwert, Kaelte:
         # Tiefstwert — schaerfere der beiden Stufen gewinnt).
         tone = _extreme_ampel_tone(metric_id, vals_ts, ampel=ampel)
         return (text, tone)
 
-    if metric_id == "cloud_total":
+    if form == "bewoelkung_max":
         # AC-7: "60–95% bewölkt · Max 12:00" — kein Label-Präfix
         vals_ts = [(dp.cloud_total_pct, dp.ts) for dp in all_dps
                    if dp.cloud_total_pct is not None]
@@ -1619,7 +1600,7 @@ def _pill_for_metric(
         text = t("mail.pille.bewoelkt", lang, wert=wert, zeit=f"{max_hh:02d}:00")
         return (text, _pille_ampelton("cloud_total", [v for v, _ in vals_ts], ampel=ampel))
 
-    if metric_id == "cloud_low":
+    if form == "bereich_prozent":
         vals = [dp.cloud_low_pct for dp in all_dps if dp.cloud_low_pct is not None]
         if not vals:
             return None
@@ -1631,7 +1612,7 @@ def _pill_for_metric(
         return _pille_bezug(metric_id, messwerte(metric_id, all_dps),
                             tz=tz, lang=lang, ampel=ampel)
 
-    if metric_id == "dewpoint":
+    if form == "min_mit_zeit":
         # AC-12: "Taupunkt min 5.8°C (08:00)"
         vals_ts = [(dp.dewpoint_c, dp.ts) for dp in all_dps
                    if dp.dewpoint_c is not None]
@@ -1643,7 +1624,7 @@ def _pill_for_metric(
                   zeit=f"{min_hh:02d}:00"),
                 _pille_ampelton("dewpoint", [v for v, _ in vals_ts], ampel=ampel))
 
-    if metric_id == "uv_index":
+    if form == "max_mit_zeit_ampel":
         # AC-11: "UV max 2.4 (14:00)"
         vals_ts = [(dp.uv_index, dp.ts) for dp in all_dps
                    if dp.uv_index is not None]
@@ -1662,7 +1643,7 @@ def _pill_for_metric(
         tone = f"ampel_{_level}" if _level else _PILL_NEUTRAL_TONE
         return (f"UV max {max_val:.1f} ({max_hh:02d}:00)", tone)
 
-    if metric_id == "sunshine":
+    if form == "stundensumme":
         from services.weather_metrics import WeatherMetricsService
         from output.metric_format import format_value
         total = WeatherMetricsService.calculate_sunny_hours(all_dps)
@@ -1673,10 +1654,10 @@ def _pill_for_metric(
                 _pille_ampelton("sunshine", [total], ampel=ampel))
 
     # ---- Klasse 1 — Ereignis-Metriken (mit Uhrzeit, Ampel-gefaerbt) ----
-    if metric_id in ("wind", "gust"):
+    if form == "wind_ereignis":
         # AC-3: ohne Schwelle: "Wind max X km/h (HH:00)"
         # AC-4: mit Schwelle:  "Wind >thr km/h ab HH:00 · max X (HH:00)"
-        field = "wind10m_kmh" if metric_id == "wind" else "gust_kmh"
+        field = get_metric(metric_id).dp_field
         label = get_metric(metric_id).label(lang)
         vals = [(getattr(dp, field, None), dp.ts) for dp in all_dps]
         vals = [(v, ts) for v, ts in vals if v is not None]
@@ -1704,7 +1685,7 @@ def _pill_for_metric(
         peak_hh = local_hour(peak_ts, tz)
         return (f"{label} max {int(peak_val)} km/h ({peak_hh:02d}:00)", tone)
 
-    if metric_id == "precipitation":
+    if form == "regen_ereignis":
         # AC-5: "Regen ab HH:00 · X mm" (kein 'gesamt, Spitze')
         vals = [(dp.precip_1h_mm or 0.0, dp.ts) for dp in all_dps]
         if not vals:
@@ -1727,7 +1708,7 @@ def _pill_for_metric(
             return (t("mail.pille.regen_gesamt", lang, summe=total_str), tone)
         return (t("mail.pille.kein_regen", lang), tone)
 
-    if metric_id == "rain_probability":
+    if form == "regenw_ereignis":
         # AC-6: Label "Regen-W.", Format ">thr% ab HH:00 · max X% (HH:00)"
         vals = [(float(dp.pop_pct), dp.ts) for dp in all_dps
                 if dp.pop_pct is not None]
@@ -1752,7 +1733,7 @@ def _pill_for_metric(
         return (t("mail.pille.regenw_max", lang, spitze=int(peak_val),
                   um=f"{max_hh:02d}:00"), tone)
 
-    if metric_id == "thunder":
+    if form == "gewitter_stufe":
         max_lvl = ThunderLevel.NONE
         first_thunder_ts = None
         peak_ts = None
@@ -1844,7 +1825,7 @@ def _pill_for_metric(
                     "ampel_yellow" if has_gap else "neutral")
         return (t("mail.pille.kein_gewitter", lang) + _hail_suffix, "ampel_green")
 
-    if metric_id == "visibility":
+    if form == "sicht_ereignis":
         # AC-8: gut → "Sicht min X km (HH:00)" statt "gute Sicht"
         # Schlecht: "Sicht <thr km ab HH:00 · min X km (HH:00)"
         vals = [(float(dp.visibility_m), dp.ts) for dp in all_dps
@@ -1870,7 +1851,7 @@ def _pill_for_metric(
         return (t("mail.pille.sicht_min", lang, wert=f"{min_km:.1f}",
                   um=f"{min_hh:02d}:00"), "ampel_green")
 
-    if metric_id == "humidity":
+    if form == "feuchte_ereignis":
         # AC-10: unter Schwelle → "Feuchte X–Y% · Max HH:00" statt "Luft trocken"
         # über Schwelle: "Feuchte >thr% ab HH:00 · max X% (HH:00)"
         vals = [(float(dp.humidity_pct), dp.ts) for dp in all_dps

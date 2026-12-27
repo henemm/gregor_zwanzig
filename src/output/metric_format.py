@@ -520,6 +520,38 @@ def vortag_feld(metric_id: object) -> Optional[str]:
     return m.vortag_feld if m is not None else None
 
 
+def pille_rang(metric_id: object) -> Optional[int]:
+    """Issue #4092: Rang der Trip-Mail-Pille; ``None`` = keine Pille."""
+    m = _katalog_eintrag(metric_id)
+    return m.pille_rang if m is not None else None
+
+
+def pille_klasse(metric_id: object) -> Optional[int]:
+    """Issue #4092: 1 = Ereignis (mit Uhrzeit), 2 = Bereich/Kontext."""
+    m = _katalog_eintrag(metric_id)
+    return m.pille_klasse if m is not None else None
+
+
+def pille_aggregation(metric_id: object) -> Optional[tuple]:
+    """Issue #4092: (Feld, gefuehlt-Praefix, Nachkommastellen) der Spannen-Pille."""
+    m = _katalog_eintrag(metric_id)
+    return m.pille_aggregation if m is not None else None
+
+
+def pille_form(metric_id: object) -> Optional[str]:
+    """Issue #4092: Darstellungsname des Pillenbaus (nie eine Kennung)."""
+    m = _katalog_eintrag(metric_id)
+    return m.pille_form if m is not None else None
+
+
+def pille_reihenfolge() -> list[str]:
+    """Issue #4092: Kennungen mit Pille, nach Rang."""
+    from app.metric_catalog import _METRICS
+
+    return [m.id for m in sorted((m for m in _METRICS if m.pille_rang is not None),
+                                 key=lambda m: m.pille_rang)]
+
+
 def vortag_verdraengte(metric_ids: Iterable[str]) -> frozenset:
     """Kennungen, die eine der vorhandenen Metriken im Vortagssatz verdraengt
     (gefuehlte Temperatur verdraengt Temperatur)."""

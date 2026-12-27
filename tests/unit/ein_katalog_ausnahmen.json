@@ -54,8 +54,7 @@
       "ID_VERZWEIGUNG": 1
     },
     "src/output/renderers/email/helpers.py": {
-      "ID_SAMMLUNG": 6,
-      "ID_VERZWEIGUNG": 11
+      "ID_SAMMLUNG": 1
     },
     "src/output/renderers/email/html.py": {
       "ID_SAMMLUNG": 1,
@@ -72,5 +71,5 @@
       "VERARBEITUNG_AUSSEN": 13
     }
   },
-  "hoechststand": 87
+  "hoechststand": 71
 }
