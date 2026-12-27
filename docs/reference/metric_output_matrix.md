@@ -123,6 +123,11 @@ Die Verarbeitung liegt allein in `output/metric_format.py::hat_luecke(groesse, p
 ein Katalog, eine Verarbeitung). Das Merkmal ist nicht persistiert und nicht Teil der Forecast-API
 (`NICHT_PERSISTIERTE_FELDER`, `weather_snapshot.py`). Spec: `docs/specs/modules/feat_3903_gewitter_ausfall_sichtbar.md`. Seit #3909 setzt ein Teilausfall einzelner Stunden dasselbe Merkmal je Stunde; die Regel bleibt `hat_luecke` (Spec `docs/specs/modules/feat_3909_gewitter_teilausfall_kennzeichnen.md`).
 
+**Registerfelder der Trip-Zeilenbildung (seit #4091, 2026-12-27):** Die Trip-Mail (Zeilenbildung, Nachtblock, Windrichtungs-Spalte) fragt diese drei Felder statt fester Kennungen. Verarbeitung in `output/metric_format.py`, Spec `docs/specs/fast/zeilenbildung-katalog-4091.md`.
+- `nacht_aggregation` (Standard `""`): Aggregat des Nachtblocks je 2-Stunden-Block. `""` = Regelfall aus `default_aggregations` (mit `min` bevorzugt), `"stufe_max"` = höchste Gewitterstufe, `"letzter"` = letzter Wert des Blocks. Auswertung: `metric_format.nacht_wert`.
+- `nacht_hinweis_minimum` (Standard `False`): `True`, wenn der Nachtblock das Minimum zeigt und das unter der Tabelle als Hinweis „Minimum im 2h-Block“ nennt. Auswertung: `metric_format.nacht_hinweis_minimum`.
+- `in_spalte_von` (Standard `""`): Kennung der Groesse, in deren Spalte diese Größe im Format `scale` erscheint (heute: Windrichtung in der Spalte „wind“). Auswertung: `metric_format.in_fremder_spalte`, die Gast-Kennungen aktiver Gastgeber mit wirksamem Format `scale`. Die Ausgabe bleibt unverändert.
+
 Gemessen am oben genannten Commit:
 
 - **28 Einträge in `_METRICS`** (`metric_catalog.py:92`), davon **26 selectable**
