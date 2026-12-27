@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Collection, List, Optional
 
 from app.loader import get_snapshots_dir
 from services.file_lock import atomic_write_json
+from output.metric_format import aufzaehlungs_felder
 from app.models import (
     ForecastDataPoint,
     ForecastMeta,
@@ -53,11 +54,9 @@ _DATETIME_FIELDS: frozenset[str] = frozenset({
     "precip_heavy_onset_utc",
 })
 
-# Fields that hold Enum values in ForecastDataPoint
-_HOURLY_ENUM_FIELDS: dict[str, type] = {
-    "thunder_level": ThunderLevel,
-    "precip_type": PrecipType,
-}
+# Fields that hold Enum values in ForecastDataPoint -- #4095: aus dem Katalog
+# (``MetricDefinition.aufzaehlung``: Gewitterstufe, Niederschlagsart).
+_HOURLY_ENUM_FIELDS: dict[str, type] = aufzaehlungs_felder()
 
 # Issue #3106 (ADR-0122): Stundenfelder, die NIE in einen Schnappschuss
 # gehen. `cloud_total_model_pct` ist reine Transparenz im Speicher; ein

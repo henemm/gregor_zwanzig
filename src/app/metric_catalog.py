@@ -122,6 +122,27 @@ class MetricDefinition:
     ausblick_einheit: Optional[str] = None
     # Issue #3903: Feld (Stundenpunkt und Tagesaggregat) mit dem Merkmal "Daten fehlen".
     luecken_feld: Optional[str] = None
+    # Issue #4095 (#4019): Metrik-Wissen der Dienste und Kanal-Bausteine, das
+    # vorher als Kennungs-Liste neben dem Katalog stand. Leser: Ableitungen in
+    # ``output.metric_format`` bzw. die Dienste direkt am Eintrag.
+    # Vortagsvergleich: Feld des DayComparisonEntry (= hat Richtungswort),
+    # eigene Spuerbarkeits-Schwelle, von dieser Metrik verdraengte Kennungen.
+    vortag_feld: Optional[str] = None
+    vortag_salienz: Optional[float] = None
+    vortag_verdraengt: tuple[str, ...] = ()
+    # Telegram-Drilldown: Bestands-Button-Token und zweites Abruffeld.
+    drilldown_token: Optional[str] = None
+    drilldown_zusatzfeld: Optional[str] = None
+    # Stundenfeld ist eine Aufzaehlung: Name der Enum-Klasse in ``app.models``
+    # und i18n-Praefix der Klartexte (Befehls-Antwort).
+    aufzaehlung: Optional[str] = None
+    aufzaehlung_i18n: Optional[str] = None
+    # Rang der Auto-Verteilung (channel_layout.METRIC_PRIORITY), hoeher = wichtiger.
+    kanal_prioritaet: Optional[int] = None
+    # Zusammengefuehrte Richtung steht in der Windzelle (keine eigene Spalte).
+    windzelle_richtung: bool = False
+    # Invers-Min-Kuerzel (SMS) liest die Ampel dieser Metrik.
+    invers_min_ampel: bool = False
 
     @property
     def has_friendly_format(self) -> bool:
@@ -158,6 +179,7 @@ _METRICS: list[MetricDefinition] = [
     # === TEMPERATURE ===
     MetricDefinition(
         id="temperature", label_de="Temperatur", unit="°C",
+        vortag_feld="temp_max", kanal_prioritaet=95,  # #4095
         kuerzel_bedeutung_en={"T": "temp"}, kuerzel_bedeutung_de={"T": "Temperatur"},
         dp_field="t2m_c", category="temperature",
         default_aggregations=("min", "max", "avg"),
@@ -279,6 +301,8 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="wind_chill", label_de="Gefühlte Temperatur", unit="°C",
+        vortag_feld="wind_chill_min", vortag_salienz=3.0,  # #4095
+        vortag_verdraengt=("temperature",), kanal_prioritaet=70, invers_min_ampel=True,
         kuerzel_bedeutung_en={"TF": "feels like"}, kuerzel_bedeutung_de={"TF": "gefühlt"},
         dp_field="wind_chill_c", category="temperature",
         default_aggregations=("min", "max"),
@@ -364,6 +388,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="humidity", label_de="Luftfeuchte", unit="%",
+        vortag_feld="humidity_avg", vortag_salienz=12.0, kanal_prioritaet=25,  # #4095
         kuerzel_bedeutung_en={"HU": "humidity"}, kuerzel_bedeutung_de={"HU": "Luftfeuchte"},
         dp_field="humidity_pct", category="temperature",
         default_aggregations=("avg",),
@@ -378,6 +403,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="dewpoint", label_de="Taupunkt", unit="°C",
+        vortag_feld="dewpoint_avg", vortag_salienz=3.0, kanal_prioritaet=20,  # #4095
         kuerzel_bedeutung_en={"DP": "dew point"}, kuerzel_bedeutung_de={"DP": "Taupunkt"},
         dp_field="dewpoint_c", category="temperature",
         default_aggregations=("avg",),
@@ -396,6 +422,7 @@ _METRICS: list[MetricDefinition] = [
     # === WIND ===
     MetricDefinition(
         id="wind", label_de="Wind", unit="km/h",
+        vortag_feld="wind_max", drilldown_token="wind", kanal_prioritaet=90,  # #4095
         kuerzel_bedeutung_en={"W": "wind km/h"}, kuerzel_bedeutung_de={"W": "Wind km/h"},
         dp_field="wind10m_kmh", category="wind",
         default_aggregations=("max",),
@@ -416,6 +443,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="gust", label_de="Böen", unit="km/h",
+        vortag_feld="gust_max", kanal_prioritaet=88,  # #4095
         kuerzel_bedeutung_en={"G": "gusts"}, kuerzel_bedeutung_de={"G": "Böen"},
         dp_field="gust_kmh", category="wind",
         default_aggregations=("max",),
@@ -437,6 +465,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="wind_direction", label_de="Windrichtung", unit="°",
+        kanal_prioritaet=40, windzelle_richtung=True,  # #4095
         kuerzel_bedeutung_en={"WD": "wind dir"}, kuerzel_bedeutung_de={"WD": "Windrichtung"},
         dp_field="wind_direction_deg", category="wind",
         default_aggregations=("avg",),
@@ -454,6 +483,7 @@ _METRICS: list[MetricDefinition] = [
     # === PRECIPITATION ===
     MetricDefinition(
         id="precipitation", label_de="Niederschlag", unit="mm",
+        vortag_feld="precip_sum", drilldown_token="precip", kanal_prioritaet=78,  # #4095
         kuerzel_bedeutung_en={"R": "rain mm"}, kuerzel_bedeutung_de={"R": "Regen mm"},
         dp_field="precip_1h_mm", category="precipitation",
         default_aggregations=("sum",),
@@ -474,6 +504,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="rain_probability", label_de="Regenwahrscheinlichkeit", unit="%",
+        vortag_feld="pop_max", vortag_salienz=12.0, kanal_prioritaet=85,  # #4095
         kuerzel_bedeutung_en={"PR": "rain %"},
         kuerzel_bedeutung_de={"PR": "Regenwahrscheinlichkeit %"},
         dp_field="pop_pct", category="precipitation",
@@ -503,6 +534,7 @@ _METRICS: list[MetricDefinition] = [
     # sonst erklaert die Kuerzel-Hilfe (codes_text) ein „C", das in keiner SMS steht.
     MetricDefinition(
         id="confidence", label_de="Sicherheit", unit="%",
+        kanal_prioritaet=8,  # #4095
         dp_field="confidence_pct", category="atmosphere",
         default_aggregations=("min",),
         compact_label="Conf", col_key="confidence", col_label="Conf",
@@ -513,6 +545,9 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="thunder", label_de="Gewitter", unit="",
+        # #4095: Vortag nur bei Stufenwechsel (Salienz 0,5); Drilldown holt Hagel mit.
+        vortag_feld="thunder", vortag_salienz=0.5, drilldown_token="thunder",
+        drilldown_zusatzfeld="hail_flag", aufzaehlung="ThunderLevel", kanal_prioritaet=60,
         kuerzel_bedeutung_en={"TH": "thunder", "TH+": "next stage"},
         kuerzel_bedeutung_de={"TH": "Gewitter", "TH+": "Gewitter Folge-Etappe"},
         dp_field="thunder_level", category="precipitation",
@@ -538,6 +573,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="cape", label_de="Gewitterenergie (CAPE)", unit="J/kg",
+        kanal_prioritaet=15,  # #4095
         kuerzel_bedeutung_en={"CP": "storm energy"},
         kuerzel_bedeutung_de={"CP": "Gewitterenergie"},
         dp_field="cape_jkg", category="precipitation",
@@ -569,6 +605,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="snowfall_limit", label_de="Schneefallgrenze", unit="m",
+        kanal_prioritaet=35,  # #4095
         kuerzel_bedeutung_en={"SL": "snow line m"},
         kuerzel_bedeutung_de={"SL": "Schneefallgrenze m"},
         dp_field="snowfall_limit_m", category="precipitation",
@@ -584,6 +621,8 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="precip_type", label_de="Niederschlagsart", unit="",
+        aufzaehlung="PrecipType", aufzaehlung_i18n="inbound.niederschlagsart",  # #4095
+        kanal_prioritaet=35,
         kuerzel_bedeutung_en={"PT": "precip type"},
         kuerzel_bedeutung_de={"PT": "Niederschlagsart"},
         dp_field="precip_type", category="precipitation",
@@ -599,6 +638,7 @@ _METRICS: list[MetricDefinition] = [
     # === ATMOSPHERE ===
     MetricDefinition(
         id="cloud_total", label_de="Bewölkung", unit="%",
+        vortag_feld="cloud_avg", vortag_salienz=18.0, kanal_prioritaet=65,  # #4095
         kuerzel_bedeutung_en={"CT": "clouds total"},
         kuerzel_bedeutung_de={"CT": "Bewölkung gesamt"},
         dp_field="cloud_total_pct", category="atmosphere",
@@ -619,6 +659,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="cloud_low", label_de="Tiefe Wolken", unit="%",
+        kanal_prioritaet=30,  # #4095
         kuerzel_bedeutung_en={"CL": "clouds low"}, kuerzel_bedeutung_de={"CL": "Bewölkung tief"},
         dp_field="cloud_low_pct", category="atmosphere",
         default_aggregations=("avg",),
@@ -635,6 +676,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="cloud_mid", label_de="Mittelhohe Wolken", unit="%",
+        kanal_prioritaet=12,  # #4095
         kuerzel_bedeutung_en={"CM": "clouds mid"}, kuerzel_bedeutung_de={"CM": "Bewölkung mittel"},
         dp_field="cloud_mid_pct", category="atmosphere",
         default_aggregations=("avg",),
@@ -651,6 +693,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="cloud_high", label_de="Hohe Wolken", unit="%",
+        kanal_prioritaet=10,  # #4095
         kuerzel_bedeutung_en={"CH": "clouds high"}, kuerzel_bedeutung_de={"CH": "Bewölkung hoch"},
         dp_field="cloud_high_pct", category="atmosphere",
         default_aggregations=("avg",),
@@ -667,6 +710,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="visibility", label_de="Sichtweite", unit="m",
+        vortag_feld="visibility_min", kanal_prioritaet=55, invers_min_ampel=True,  # #4095
         kuerzel_bedeutung_en={"VS": "visibility"}, kuerzel_bedeutung_de={"VS": "Sicht"},
         dp_field="visibility_m", category="atmosphere",
         default_aggregations=("min",),
@@ -693,6 +737,7 @@ _METRICS: list[MetricDefinition] = [
     MetricDefinition(
         # #1401 A1: "Sonnenstunden" benennt die Einheit (h) korrekt (PO-Freigabe).
         id="sunshine", label_de="Sonnenstunden", unit="h",
+        vortag_feld="sunshine_sum", kanal_prioritaet=25,  # #4095
         kuerzel_bedeutung_en={"SU": "sun h"}, kuerzel_bedeutung_de={"SU": "Sonnenstunden"},
         dp_field="dni_wm2", category="atmosphere",
         default_aggregations=("sum",),
@@ -713,6 +758,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="uv_index", label_de="UV-Index", unit="",
+        vortag_feld="uv_index_max", kanal_prioritaet=45,  # #4095
         kuerzel_bedeutung_en={"UV": "index"}, kuerzel_bedeutung_de={"UV": "UV-Index"},
         dp_field="uv_index", category="atmosphere",
         default_aggregations=("max",),
@@ -729,6 +775,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="pressure", label_de="Luftdruck", unit="hPa",
+        vortag_feld="pressure_avg", vortag_salienz=6.0, kanal_prioritaet=18,  # #4095
         kuerzel_bedeutung_en={"HP": "pressure"}, kuerzel_bedeutung_de={"HP": "Luftdruck"},
         dp_field="pressure_msl_hpa", category="atmosphere",
         default_aggregations=("avg",),
@@ -748,6 +795,7 @@ _METRICS: list[MetricDefinition] = [
     # === WINTER ===
     MetricDefinition(
         id="freezing_level", label_de="Nullgradgrenze", unit="m",
+        vortag_feld="freezing_level", kanal_prioritaet=50,  # #4095
         kuerzel_bedeutung_en={"FZ": "0C level m"}, kuerzel_bedeutung_de={"FZ": "Nullgradgrenze m"},
         dp_field="freezing_level_m", category="winter",
         default_aggregations=("min", "max"),
@@ -764,6 +812,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="snow_depth", label_de="Schneehöhe", unit="cm",
+        kanal_prioritaet=35,  # #4095
         kuerzel_bedeutung_en={"SD": "snow depth"}, kuerzel_bedeutung_de={"SD": "Schneehöhe"},
         dp_field="snow_depth_cm", category="winter",
         default_aggregations=("max",),
@@ -776,6 +825,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="fresh_snow", label_de="Neuschnee", unit="cm",
+        kanal_prioritaet=55,  # #4095
         kuerzel_bedeutung_en={"NS24+": "new snow 24h"},
         kuerzel_bedeutung_de={"NS24+": "Neuschnee 24h"},
         dp_field="snow_new_24h_cm", category="winter",
@@ -1135,6 +1185,32 @@ _METRICS_BY_COL_KEY: dict[str, MetricDefinition] = {m.col_key: m for m in _METRI
 # Issue #3903: Groesse (id, Spalte oder Stundenfeld) -> Feld mit dem Lueckenmerkmal
 LUECKEN_FELD: dict[str, str] = {
     k: m.luecken_feld for m in _METRICS if m.luecken_feld for k in (m.id, m.col_key, m.dp_field)}
+
+# Issue #4095 (vorher Literal in weather_change_detection, #914/#961/#1468):
+# Alarm-Wert (``AlertMetric``) -> Katalog-Kennungen. Das ERSTE Element bestimmt
+# die Vergleichsrichtung (``cmp``), alle zusammen die Weather-Tab-Aktivierung
+# (ODER). Reihenfolge der Eintraege und je Tupel ist Vertrag (alert_preset).
+# Kaeltealarm: ``temperature_cold`` (cmp="unter") vor der sichtbaren Groesse;
+# Schneegrenze: ODER ueber Schneefall- und Nullgradgrenze (#961).
+ALARM_KATALOG_IDS: dict[str, tuple[str, ...]] = {
+    "wind_gust": ("gust",),
+    "precipitation_sum": ("precipitation",),
+    "temperature_min": ("temperature_cold", "temperature"),
+    "temperature_max": ("temperature",),
+    "thunder_level": ("thunder",),
+    "snow_line": ("snowfall_limit", "freezing_level"),
+    "freezing_level": ("freezing_level",),
+    "fresh_snow": ("fresh_snow",),
+    "cape": ("cape",),
+    # Delta-Change-Alarme und Sichtweite: nur Aktivierungs-Check (#961).
+    "temperature_change": ("temperature",),
+    "wind_change": ("wind",),
+    "precipitation_change": ("precipitation",),
+    "visibility": ("visibility",),
+    # Beginn-Alarme haengen an denselben Groessen wie Stufe/Summe (#1468).
+    "thunder_onset": ("thunder",),
+    "precipitation_heavy_onset": ("precipitation",),
+}
 
 
 # Issue #1357: feste Reihenfolge der Tagesauswertungen und ihre deutschen

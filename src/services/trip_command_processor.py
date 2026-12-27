@@ -43,6 +43,7 @@ from app.trip import Stage, Trip
 from output.metric_format import (
     PRECIP_TYPE_LABEL_DE,
     THUNDER_LABEL_DE,
+    drilldown_metrik,
     format_value,
     himmelsrichtung,
     round_text,
@@ -730,11 +731,8 @@ def _hours_between(start: datetime, end: datetime) -> float:
 # sie sind aber kein zweites Vokabular mehr: Feld, Einheit und Formatierer
 # kommen ab hier aus dem Katalog. Nur das Emoji bleibt hier, es ist eine reine
 # Darstellungszugabe der Button-Antwort ohne Entsprechung im Katalog.
-_DRILLDOWN_TOKEN_METRIC: dict[str, str] = {
-    "thunder": "thunder",
-    "wind":    "wind",
-    "precip":  "precipitation",
-}
+# Issue #4095: Token -> Kennung ueber ``MetricDefinition.drilldown_token``
+# (``metric_format.drilldown_metrik``).
 _DRILLDOWN_TOKEN_EMOJI: dict[str, str] = {
     "thunder": "⛈️", "wind": "💨", "precip": "🌧",
 }
@@ -760,7 +758,8 @@ def _metric_formatter(metric, lang: Lang = "de", *, ampel: dict):
                 return keine
             return himmelsrichtung(value)
         return _compass
-    if metric.dp_field == "precip_type":
+    if metric.aufzaehlung_i18n:
+        # #4095: Aufzaehlungs-Text aus dem Katalog-Praefix (Niederschlagsart).
         def _precip_type(value, *, with_emoji: bool = True) -> str:
             if value is None:
                 return keine
@@ -768,7 +767,7 @@ def _metric_formatter(metric, lang: Lang = "de", *, ampel: dict):
             name = name.rsplit(".", 1)[-1]
             if name not in PRECIP_TYPE_LABEL_DE:
                 return keine
-            return t(f"inbound.niederschlagsart.{name.lower()}", lang)
+            return t(f"{metric.aufzaehlung_i18n}.{name.lower()}", lang)
         return _precip_type
     if metric.dp_field == "dni_wm2":
         # Issue #2167: der Katalog fuehrt `sunshine` mit unit="h", das Rohfeld
@@ -1947,7 +1946,7 @@ class TripCommandProcessor:
         from services.weather_extractor import WeatherExtractor
         # Issue #2134: Feld/Formatierer/Beschriftung aus dem Katalog statt aus
         # einer dritten Kurzliste. Das Emoji bleibt Button-Zugabe.
-        definition = get_metric(_DRILLDOWN_TOKEN_METRIC[metric])
+        definition = get_metric(drilldown_metrik(metric))
         field = definition.dp_field
         header = f"{_DRILLDOWN_TOKEN_EMOJI[metric]} {definition.label(self._sprache)}"
         # Issue #2792 S1c-4b: Gewitter-Emoji nach der Ampel des Trips.
@@ -1965,9 +1964,9 @@ class TripCommandProcessor:
         # Zeitstempel, weil beide Abrufe denselben Trip und dasselbe Zeitfenster
         # betreffen. Die Gewitterstufe selbst wird davon nie veraendert (AC-10).
         hail_by_ts: dict = {}
-        if field == "thunder_level":
+        if definition.drilldown_zusatzfeld:  # #4095: Gewitter -> hail_flag (Katalog)
             hail_res = extractor.drilldown(
-                trip.id, "hail_flag", from_time=from_time, hours=hours,
+                trip.id, definition.drilldown_zusatzfeld, from_time=from_time, hours=hours,
             )
             if hail_res.available:
                 hail_by_ts = {pt.ts: pt.value for pt in hail_res.points}

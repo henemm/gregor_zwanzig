@@ -67,7 +67,9 @@ SCAN_WURZELN = (REPO_ROOT / "src", REPO_ROOT / "api")
 # 0/10. Ein Waechter, der SIE meldet, wird abgeschaltet.
 HAZARD_DATEI = REPO_ROOT / "src" / "output" / "tokens" / "hazard_symbols.py"
 # Gegenstueck: hier MUSS der Scan anschlagen, sonst misst die Gegenprobe nichts.
-POSITIV_DATEI = REPO_ROOT / "src" / "output" / "renderers" / "channel_layout.py"
+# #4095: ``channel_layout.METRIC_PRIORITY`` ist kein Literal mehr (aus dem
+# Katalog gebildet); der Katalog selbst haelt die registrierten Literal-Tabellen.
+POSITIV_DATEI = REPO_ROOT / "src" / "app" / "metric_catalog.py"
 
 MP_SCHLUESSEL = "channel_layout.METRIC_PRIORITY"
 # #3819: der fruehere Schleifen-Nachtrag ``HOURLY_EXCLUSION_REASON`` ist
@@ -307,7 +309,7 @@ def test_gleicher_modulname_erbt_keine_registrierung(tmp_path, monkeypatch):
 
 def test_hazard_symbols_bleiben_unauffaellig():
     """Falsch-Positive sind schlimmer als eine Restluecke: ``HAZARD_SMS_SYMBOLS``
-    (Quote 0/10) darf nicht anschlagen. Die Gegenprobe an ``channel_layout.py``
+    (Quote 0/10) darf nicht anschlagen. Die Gegenprobe an ``metric_catalog.py``
     zeigt im selben Test, dass der Scan ueberhaupt etwas sieht — sonst waere
     'findet nichts' der Beweis fuer 'es gibt nichts'."""
     assert HAZARD_DATEI.exists() and POSITIV_DATEI.exists()
@@ -320,7 +322,7 @@ def test_hazard_symbols_bleiben_unauffaellig():
 
     positiv = scanne_register_listen([POSITIV_DATEI])
     assert positiv, (
-        "Der Scan findet nicht einmal METRIC_PRIORITY (25 Kennungen) — die "
+        "Der Scan findet nicht einmal die Literal-Tabellen des Katalogs — die "
         "Gegenprobe oben ist damit wertlos."
     )
 

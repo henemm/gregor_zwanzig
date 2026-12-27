@@ -394,8 +394,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # entfallen. Issue #2799 S7a1: ``AMPEL_METRIK_JE_KUERZEL`` ist kein
     # Literal mehr, sondern ``ampel_metrik_je_kuerzel()`` (Umkehrung von
     # ``SMS_SYMBOL_BY_METRIC`` ueber ``faerbt_an("sms", …)``) -- ausgetragen.
-    # Nachtrag VS: Invers-Min-Kuerzel (VS/TF) -> Ampel-Metrik.
-    ("src/output/tokens/builder.py", "INVERS_MIN_AMPEL_METRIK", "wert"),
+    # Nachtrag VS: Invers-Min-Kuerzel (VS/TF) -> Ampel-Metrik -- seit #4095
+    # Katalog-Eigenschaft ``invers_min_ampel`` (Liste ausgetragen).
     # Issue #2793 S2b: Ampel-Seite (Tageshoch/Tagestief) je Temperatur-Kennung
     # -> Katalog-Label des Farbpaar-Satzes im Alarmtext.
     (_R + "alert/render.py", "_AMPEL_SEITEN_LABEL", "schluessel"),
@@ -417,20 +417,14 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # ``escalate_pair_watch`` dort konsumiert, steht in diesen zwei Tupeln.
     ("src/output/metric_format.py", "_ZEILEN_METRIKEN", "element"),
     ("src/output/metric_format.py", "_PAAR_PARTNER", "element"),
-    ("src/services/day_comparison.py", "_METRIC_ID_TO_ENTRY_ATTR", "schluessel"),
-    # #2666: Richtungswoerter liegen im Katalog, die Kennungsmenge bleibt hier.
-    ("src/services/day_comparison.py", "_DIRECTION_METRICS", "element"),
-    ("src/services/day_comparison.py", "_DISPLAY_SALIENCE_OVERRIDES", "schluessel"),
-    # Issue #2134: die drei Bestands-Callback-Token der Telegram-Buttons
-    # (`dd_thunder_today` …) auf Katalog-Kennungen. Die Schluessel sind fremdes
-    # Button-Vokabular, die WERTE sind echte Kennungen — bei einer Umbenennung
-    # im Katalog muss diese Uebersetzung mitgezogen werden, sonst loesen die
-    # Bestands-Buttons still ins Leere auf.
-    ("src/services/trip_command_processor.py", "_DRILLDOWN_TOKEN_METRIC", "wert"),
-    ("src/services/weather_change_detection.py",
-     "_ALERT_METRIC_TO_CATALOG_ID[AlertMetric.TEMPERATURE_MIN]", "element"),
-    ("src/services/weather_change_detection.py",
-     "_ALERT_METRIC_TO_CATALOG_ID[AlertMetric.SNOW_LINE]", "element"),
+    # Issue #4095: ``day_comparison._METRIC_ID_TO_ENTRY_ATTR``/``_DIRECTION_METRICS``/
+    # ``_DISPLAY_SALIENCE_OVERRIDES`` und ``trip_command_processor.
+    # _DRILLDOWN_TOKEN_METRIC`` sind Katalog-Eigenschaften (``vortag_feld``,
+    # ``vortag_salienz``, ``drilldown_token``) -- ausgetragen. Die zwei
+    # Mehrfach-Tupel von ``_ALERT_METRIC_TO_CATALOG_ID`` stehen jetzt in der
+    # Katalog-Tabelle ``ALARM_KATALOG_IDS`` (Kennungs-Pruefung dort).
+    ("src/app/metric_catalog.py", "ALARM_KATALOG_IDS['temperature_min']", "element"),
+    ("src/app/metric_catalog.py", "ALARM_KATALOG_IDS['snow_line']", "element"),
 )
 
 def _registriere(pfad_rel: str, name: str, seite: str) -> RegisteredList:
