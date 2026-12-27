@@ -1,0 +1,1133 @@
+{
+  "_hinweis": "Echte GET /api/metrics-Antwort (api.routers.config.get_metrics), erzeugt mit `uv run python -m tests.helpers.api_metrics_fixture_4020`; nicht von Hand ändern (#4020 B2).",
+  "metrics": {
+    "temperature": [
+      {
+        "id": "temperature",
+        "label": "Temperatur",
+        "label_de": "Temperatur",
+        "label_en": "Temperature",
+        "alert_label": "Temp",
+        "alert_label_en": "Temp",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 1,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Temp",
+        "sms_code": "T",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": "temperature_change",
+        "aggregations": [
+          {
+            "id": "min",
+            "label": "Minimum",
+            "label_en": "Minimum",
+            "alert_metric": "temperature_min"
+          },
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": "temperature_max"
+          },
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "temperature",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 0
+      },
+      {
+        "id": "temperature_night",
+        "label": "Tiefsttemperatur Nacht",
+        "label_de": "Tiefsttemperatur Nacht",
+        "label_en": "Night low",
+        "alert_label": "Nacht",
+        "alert_label_en": "Night",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Night",
+        "sms_code": "",
+        "decimals": 0,
+        "cmp": "unter",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 1
+      },
+      {
+        "id": "temperature_day_low",
+        "label": "Tages-Tiefsttemperatur",
+        "label_de": "Tages-Tiefsttemperatur",
+        "label_en": "Daytime low",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 8,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "DayMin",
+        "sms_code": "L",
+        "decimals": 0,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 2
+      },
+      {
+        "id": "temperature_day_high",
+        "label": "Tages-Höchsttemperatur",
+        "label_de": "Tages-Höchsttemperatur",
+        "label_en": "Daytime high",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 9,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "DayMax",
+        "sms_code": "",
+        "decimals": 0,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 3
+      },
+      {
+        "id": "wind_chill",
+        "label": "Gefühlte Temperatur",
+        "label_de": "Gefühlte Temperatur",
+        "label_en": "Feels-like temperature",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Feels",
+        "sms_code": "TF",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "min",
+            "label": "Minimum",
+            "label_en": "Minimum",
+            "alert_metric": null
+          },
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 4
+      },
+      {
+        "id": "wind_chill_night",
+        "label": "Gefühlte Tiefsttemperatur Nacht",
+        "label_de": "Gefühlte Tiefsttemperatur Nacht",
+        "label_en": "Feels-like night low",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "NightF",
+        "sms_code": "FN",
+        "decimals": 0,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 5
+      },
+      {
+        "id": "wind_chill_day_low",
+        "label": "Gefühlte Tages-Tiefsttemperatur",
+        "label_de": "Gefühlte Tages-Tiefsttemperatur",
+        "label_en": "Feels-like daytime low",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "DayMinF",
+        "sms_code": "FL",
+        "decimals": 0,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 6
+      },
+      {
+        "id": "wind_chill_day_high",
+        "label": "Gefühlte Tages-Höchsttemperatur",
+        "label_de": "Gefühlte Tages-Höchsttemperatur",
+        "label_en": "Feels-like daytime high",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "DayMaxF",
+        "sms_code": "FD",
+        "decimals": 0,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 7
+      },
+      {
+        "id": "humidity",
+        "label": "Luftfeuchte",
+        "label_de": "Luftfeuchte",
+        "label_en": "Humidity",
+        "alert_label": "Feuchte",
+        "alert_label_en": "Humidity",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Humid",
+        "sms_code": "HU",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 8
+      },
+      {
+        "id": "dewpoint",
+        "label": "Taupunkt",
+        "label_de": "Taupunkt",
+        "label_en": "Dew point",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°C",
+        "threshold_unit": "°C",
+        "threshold_relative": false,
+        "category": "temperature",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Dew",
+        "sms_code": "DP",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "temperature",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 9
+      }
+    ],
+    "wind": [
+      {
+        "id": "wind",
+        "label": "Wind",
+        "label_de": "Wind",
+        "label_en": "Wind",
+        "alert_label": "Wind",
+        "alert_label_en": "Wind",
+        "unit": "km/h",
+        "threshold_unit": "km/h",
+        "threshold_relative": false,
+        "category": "wind",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 2,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw",
+          "simplified"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Wind",
+        "sms_code": "W",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": "wind_change",
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "wind",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 10
+      },
+      {
+        "id": "gust",
+        "label": "Böen",
+        "label_de": "Böen",
+        "label_en": "Wind gusts",
+        "alert_label": "Böen",
+        "alert_label_en": "Gusts",
+        "unit": "km/h",
+        "threshold_unit": "km/h",
+        "threshold_relative": false,
+        "category": "wind",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 3,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw",
+          "simplified"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Gust",
+        "sms_code": "G",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": "wind_gust"
+          }
+        ],
+        "group": "wind",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 11
+      },
+      {
+        "id": "wind_direction",
+        "label": "Windrichtung",
+        "label_de": "Windrichtung",
+        "label_en": "Wind direction",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "°",
+        "threshold_unit": "°",
+        "threshold_relative": false,
+        "category": "wind",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "scale"
+        ],
+        "default_format_mode": "scale",
+        "col_label": "WDir",
+        "sms_code": "WD",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "wind",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 12
+      }
+    ],
+    "precipitation": [
+      {
+        "id": "precipitation",
+        "label": "Niederschlag",
+        "label_de": "Niederschlag",
+        "label_en": "Precipitation",
+        "alert_label": "Niedersch",
+        "alert_label_en": "Precip",
+        "unit": "mm",
+        "threshold_unit": "mm",
+        "threshold_relative": false,
+        "category": "precipitation",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 4,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw",
+          "simplified"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Rain",
+        "sms_code": "R",
+        "decimals": 1,
+        "cmp": "über",
+        "change_alert_metric": "precipitation_change",
+        "aggregations": [
+          {
+            "id": "sum",
+            "label": "Summe",
+            "label_en": "Total",
+            "alert_metric": "precipitation_sum"
+          }
+        ],
+        "group": "precip_thunder",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 13
+      },
+      {
+        "id": "rain_probability",
+        "label": "Regenwahrscheinlichkeit",
+        "label_de": "Regenwahrscheinlichkeit",
+        "label_en": "Rain probability",
+        "alert_label": "Regen%",
+        "alert_label_en": "Rain%",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "precipitation",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw",
+          "simplified"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Rain%",
+        "sms_code": "PR",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "precip_thunder",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 15
+      },
+      {
+        "id": "thunder",
+        "label": "Gewitter",
+        "label_de": "Gewitter",
+        "label_en": "Thunderstorm",
+        "alert_label": "Gewitter",
+        "alert_label_en": "Thunder",
+        "unit": "",
+        "threshold_unit": "",
+        "threshold_relative": false,
+        "category": "precipitation",
+        "default_enabled": true,
+        "trip_default_enabled": true,
+        "trip_default_rank": 5,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "Thdr",
+        "sms_code": "TH",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": "thunder_level"
+          }
+        ],
+        "group": "precip_thunder",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "level",
+        "display_only": false,
+        "rang": 14
+      },
+      {
+        "id": "snowfall_limit",
+        "label": "Schneefallgrenze",
+        "label_de": "Schneefallgrenze",
+        "label_en": "Snow line",
+        "alert_label": "Schneefallgrenze",
+        "alert_label_en": "Snow line",
+        "unit": "m",
+        "threshold_unit": "m",
+        "threshold_relative": true,
+        "category": "precipitation",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "SnowL",
+        "sms_code": "SL",
+        "decimals": 0,
+        "cmp": "unter",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "min",
+            "label": "Minimum",
+            "label_en": "Minimum",
+            "alert_metric": null
+          }
+        ],
+        "group": "snow_height",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 26
+      },
+      {
+        "id": "precip_type",
+        "label": "Niederschlagsart",
+        "label_de": "Niederschlagsart",
+        "label_en": "Precipitation type",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "",
+        "threshold_unit": "",
+        "threshold_relative": false,
+        "category": "precipitation",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "PType",
+        "sms_code": "PT",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "precip_thunder",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 16
+      }
+    ],
+    "atmosphere": [
+      {
+        "id": "cloud_total",
+        "label": "Bewölkung",
+        "label_de": "Bewölkung",
+        "label_en": "Cloud cover",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "Cloud",
+        "sms_code": "CT",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 18
+      },
+      {
+        "id": "cloud_low",
+        "label": "Tiefe Wolken",
+        "label_de": "Tiefe Wolken",
+        "label_en": "Low clouds",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "CldLow",
+        "sms_code": "CL",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 19
+      },
+      {
+        "id": "cloud_mid",
+        "label": "Mittelhohe Wolken",
+        "label_de": "Mittelhohe Wolken",
+        "label_en": "Mid-level clouds",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "CldMid",
+        "sms_code": "CM",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 20
+      },
+      {
+        "id": "cloud_high",
+        "label": "Hohe Wolken",
+        "label_de": "Hohe Wolken",
+        "label_en": "High clouds",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "%",
+        "threshold_unit": "%",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "CldHi",
+        "sms_code": "CH",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 21
+      },
+      {
+        "id": "visibility",
+        "label": "Sichtweite",
+        "label_de": "Sichtweite",
+        "label_en": "Visibility",
+        "alert_label": "Sicht",
+        "alert_label_en": "Visib",
+        "unit": "km",
+        "threshold_unit": "m",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": true,
+        "trip_default_rank": 7,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Visib",
+        "sms_code": "VS",
+        "decimals": 1,
+        "cmp": "unter",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "min",
+            "label": "Minimum",
+            "label_en": "Minimum",
+            "alert_metric": "visibility"
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "lower",
+        "display_only": false,
+        "rang": 17
+      },
+      {
+        "id": "sunshine",
+        "label": "Sonnenstunden",
+        "label_de": "Sonnenstunden",
+        "label_en": "Sunshine hours",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "h",
+        "threshold_unit": "h",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": true,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": true,
+        "format_modes": [
+          "raw",
+          "symbol"
+        ],
+        "default_format_mode": "symbol",
+        "col_label": "Sun",
+        "sms_code": "SU",
+        "decimals": 1,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "sum",
+            "label": "Summe",
+            "label_en": "Total",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": false,
+        "allowed_sides": "lower",
+        "display_only": false,
+        "rang": 23
+      },
+      {
+        "id": "uv_index",
+        "label": "UV-Index",
+        "label_de": "UV-Index",
+        "label_en": "UV index",
+        "alert_label": "UV-Index",
+        "alert_label_en": "UV index",
+        "unit": "",
+        "threshold_unit": "",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "UV",
+        "sms_code": "UV",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 22
+      },
+      {
+        "id": "pressure",
+        "label": "Luftdruck",
+        "label_de": "Luftdruck",
+        "label_en": "Air pressure",
+        "alert_label": "",
+        "alert_label_en": "",
+        "unit": "hPa",
+        "threshold_unit": "hPa",
+        "threshold_relative": false,
+        "category": "atmosphere",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "Press",
+        "sms_code": "HP",
+        "decimals": null,
+        "cmp": "",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "avg",
+            "label": "Mittel",
+            "label_en": "Average",
+            "alert_metric": null
+          }
+        ],
+        "group": "sky_visibility",
+        "alertable": false,
+        "is_precursor": true,
+        "allowed_sides": null,
+        "display_only": true,
+        "rang": 24
+      }
+    ],
+    "winter": [
+      {
+        "id": "freezing_level",
+        "label": "Nullgradgrenze",
+        "label_de": "Nullgradgrenze",
+        "label_en": "Freezing level",
+        "alert_label": "Nullgradgrenze",
+        "alert_label_en": "Freezing lvl",
+        "unit": "m",
+        "threshold_unit": "m",
+        "threshold_relative": true,
+        "category": "winter",
+        "default_enabled": false,
+        "trip_default_enabled": true,
+        "trip_default_rank": 6,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "0°Line",
+        "sms_code": "FZ",
+        "decimals": 0,
+        "cmp": "unter",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "min",
+            "label": "Minimum",
+            "label_en": "Minimum",
+            "alert_metric": "freezing_level"
+          }
+        ],
+        "group": "snow_height",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 25
+      },
+      {
+        "id": "snow_depth",
+        "label": "Schneehöhe",
+        "label_de": "Schneehöhe",
+        "label_en": "Snow depth",
+        "alert_label": "Schneehöhe",
+        "alert_label_en": "Snow depth",
+        "unit": "cm",
+        "threshold_unit": "cm",
+        "threshold_relative": false,
+        "category": "winter",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "SnowH",
+        "sms_code": "SD",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "max",
+            "label": "Maximum",
+            "label_en": "Maximum",
+            "alert_metric": null
+          }
+        ],
+        "group": "snow_height",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "both",
+        "display_only": false,
+        "rang": 28
+      },
+      {
+        "id": "fresh_snow",
+        "label": "Neuschnee",
+        "label_de": "Neuschnee",
+        "label_en": "Fresh snow",
+        "alert_label": "Neuschnee",
+        "alert_label_en": "Fresh snow",
+        "unit": "cm",
+        "threshold_unit": "cm",
+        "threshold_relative": false,
+        "category": "winter",
+        "default_enabled": false,
+        "trip_default_enabled": false,
+        "trip_default_rank": null,
+        "has_friendly_format": false,
+        "format_modes": [
+          "raw"
+        ],
+        "default_format_mode": "raw",
+        "col_label": "NewSn",
+        "sms_code": "NS",
+        "decimals": 0,
+        "cmp": "über",
+        "change_alert_metric": null,
+        "aggregations": [
+          {
+            "id": "sum",
+            "label": "Summe",
+            "label_en": "Total",
+            "alert_metric": "fresh_snow"
+          }
+        ],
+        "group": "snow_height",
+        "alertable": true,
+        "is_precursor": false,
+        "allowed_sides": "upper",
+        "display_only": false,
+        "rang": 27
+      }
+    ]
+  }
+}

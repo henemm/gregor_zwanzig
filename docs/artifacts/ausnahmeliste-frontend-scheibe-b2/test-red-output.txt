@@ -1,0 +1,418 @@
+=== Python (pytest) 2026-12-27 22:35:51 CET commit faeef77c7 ===
+$ uv run pytest tests/unit/test_metrics_ableitung_felder_4020.py tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py -q --no-header -rfE --tb=short
+.FFFFFF.........FF...............F.FF.......                             [100%]
+=================================== FAILURES ===================================
+____________ test_jedes_kind_traegt_elter_und_rang_aus_der_tabelle _____________
+tests/unit/test_metrics_ableitung_felder_4020.py:53: in test_jedes_kind_traegt_elter_und_rang_aus_der_tabelle
+    assert ist == KINDER
+E   AssertionError: assert {'temperature...fehlt>'), ...} == {'temperature...ure', 3), ...}
+E     
+E     Differing items:
+E     {'temperature_day_high': ('<fehlt>', '<fehlt>')} != {'temperature_day_high': ('temperature', 3)}
+E     {'wind_chill_night': ('<fehlt>', '<fehlt>')} != {'wind_chill_night': ('wind_chill', 1)}
+E     {'temperature_day_low': ('<fehlt>', '<fehlt>')} != {'temperature_day_low': ('temperature', 2)}
+E     {'wind_chill_day_high': ('<fehlt>', '<fehlt>')} != {'wind_chill_day_high': ('wind_chill', 5)}
+E     {'temperature_night': ('<fehlt>', '<fehlt>')} != {'temperature_night': ('temperature', 0)}
+E     {'wind_chill_day_low': ('<fehlt>', '<fehlt>')} != {'wind_chill_day_low': ('wind_chill', 4)}
+E     Use -v to get more diff
+___________ test_alle_uebrigen_metriken_tragen_beide_felder_als_null ___________
+tests/unit/test_metrics_ableitung_felder_4020.py:66: in test_alle_uebrigen_metriken_tragen_beide_felder_als_null
+    assert not falsch, f"Nicht-Kinder mit Ableitungsfeldern: {falsch}"
+E   AssertionError: Nicht-Kinder mit Ableitungsfeldern: {'temperature': 'Feld fehlt', 'wind_chill': 'Feld fehlt', 'humidity': 'Feld fehlt', 'dewpoint': 'Feld fehlt', 'wind': 'Feld fehlt', 'gust': 'Feld fehlt', 'wind_direction': 'Feld fehlt', 'precipitation': 'Feld fehlt', 'rain_probability': 'Feld fehlt', 'thunder': 'Feld fehlt', 'snowfall_limit': 'Feld fehlt', 'precip_type': 'Feld fehlt', 'cloud_total': 'Feld fehlt', 'cloud_low': 'Feld fehlt', 'cloud_mid': 'Feld fehlt', 'cloud_high': 'Feld fehlt', 'visibility': 'Feld fehlt', 'sunshine': 'Feld fehlt', 'uv_index': 'Feld fehlt', 'pressure': 'Feld fehlt', 'freezing_level': 'Feld fehlt', 'snow_depth': 'Feld fehlt', 'fresh_snow': 'Feld fehlt'}
+E   assert not {'temperature': 'Feld fehlt', 'wind_chill': 'Feld fehlt', 'humidity': 'Feld fehlt', 'dewpoint': 'Feld fehlt', ...}
+__________ test_rang_ergibt_die_tabellenfolge_nicht_die_katalogfolge ___________
+tests/unit/test_metrics_ableitung_felder_4020.py:75: in test_rang_ergibt_die_tabellenfolge_nicht_die_katalogfolge
+    assert all(isinstance(e.get("ableitung_rang"), int) for e in kinder), "ableitung_rang fehlt oder ist keine Zahl"
+E   AssertionError: ableitung_rang fehlt oder ist keine Zahl
+E   assert False
+E    +  where False = all(<generator object test_rang_ergibt_die_tabellenfolge_nicht_die_katalogfolge.<locals>.<genexpr> at 0x108e634c0>)
+_____________________ test_vertrag_beschreibt_beide_felder _____________________
+tests/unit/test_metrics_ableitung_felder_4020.py:87: in test_vertrag_beschreibt_beide_felder
+    assert f"metrics[].{feld}" in abschnitt, f"api_contract.md, Abschnitt GET /api/metrics: {feld} fehlt"
+E   AssertionError: api_contract.md, Abschnitt GET /api/metrics: abgeleitet_von fehlt
+E   assert 'metrics[].abgeleitet_von' in '### GET /api/metrics\n\nReturns catalog of all available weather metrics with format mode options and defaults.\n\n**...außen mitgesendete `user_id` wird seit #2163 aus der Query entfernt, bevor an den Python-Core weitergeleitet wird)\n\n'
+___________ test_frontend_kennt_die_alten_ableitungsnamen_nicht_mehr ___________
+tests/unit/test_metrics_ableitung_felder_4020.py:108: in test_frontend_kennt_die_alten_ableitungsnamen_nicht_mehr
+    assert not treffer, "Alte Ableitungsnamen im Frontend:\n" + "\n".join(treffer)
+E   AssertionError: Alte Ableitungsnamen im Frontend:
+E     frontend/e2e/vorlage-reihenfolge-3368.staging.spec.ts:22
+E     frontend/e2e/vorlage-reihenfolge-3368.staging.spec.ts:43
+E     frontend/e2e/vorlage-reihenfolge-3368.staging.spec.ts:44
+E     frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:6
+E     frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:59
+E     frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:62
+E     frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:73
+E     frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:190
+E     frontend/e2e/s3a2794-teil3.helpers.ts:14
+E     frontend/e2e/s3a2794-teil3.helpers.ts:124
+E     frontend/e2e/s3a2794-teil3.helpers.ts:127
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:7
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:41
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:44
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:46
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:65
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:74
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:82
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:104
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:107
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:109
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:114
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:133
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:138
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:164
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:169
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:174
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:198
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:203
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:206
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:240
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:247
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:256
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:258
+E     frontend/src/lib/components/trip-detail/kindmetriken_ableitung_und_mitnahme.test.ts:268
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:169
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:173
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:189
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:195
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:214
+E     frontend/src/lib/components/trip-detail/metricsEditor.ts:219
+E     frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:14
+E     frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:366
+E     frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:382
+E     frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:385
+E     frontend/src/lib/components/shared/wetter-tab/wetterZustand.ts:14
+E     frontend/src/lib/components/shared/wetter-tab/wetterZustand.ts:223
+E     frontend/src/lib/components/shared/wetter-tab/ampelSchreiben.ts:13
+E     frontend/src/lib/components/shared/wetter-tab/ampelSchreiben.ts:134
+E     frontend/src/lib/components/shared/wetter-tab/__tests__/f007_trip_leere_auswahl.test.ts:26
+E     frontend/src/lib/components/shared/wetter-tab/__tests__/f007_trip_leere_auswahl.test.ts:62
+E     frontend/src/lib/components/shared/wetter-tab/__tests__/ac26_einstellung_gleich_ausgabe.test.ts:41
+E     frontend/src/lib/components/shared/wetter-tab/__tests__/ac26_einstellung_gleich_ausgabe.test.ts:283
+E     frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:3
+E     frontend/src/lib/components/shared/weather-metrics-tab/__tests__/vergleich_ladepfad_erfindet_keine_kindmetriken.test.ts:13
+E     frontend/src/lib/components/shared/weather-metrics-tab/__tests__/vergleich_ladepfad_erfindet_keine_kindmetriken.test.ts:14
+E     frontend/src/lib/components/shared/weather-metrics-tab/__tests__/vergleich_ladepfad_erfindet_keine_kindmetriken.test.ts:22
+E   assert not ['frontend/e2e/vorlage-reihenfolge-3368.staging.spec.ts:22', 'frontend/e2e/vorlage-reihenfolge-3368.staging.spec.ts:43...ehlte-temperatur-kind-mitnahme.spec.ts:59', 'frontend/e2e/kurzform-gefuehlte-temperatur-kind-mitnahme.spec.ts:62', ...]
+__________________ test_bestand_entspricht_der_ausnahmeliste ___________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:84: in test_bestand_entspricht_der_ausnahmeliste
+    assert not befunde, "Ratsche Ein Katalog (ADR-0127):\n" + "\n".join(befunde)
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+E     (c) Summe der Ausnahmeliste 17 > hoechststand 11: die Liste darf nicht wachsen.
+E   assert not ['(c) Summe der Ausnahmeliste 17 > hoechststand 11: die Liste darf nicht wachsen.']
+____________ test_neuer_verstoss_im_renderer_macht_die_ratsche_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:161: in test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(a)")
+E   AssertionError: assert (2 == 1)
+E    +  where 2 = len(['(a) NEU: src/output/renderers/neu_renderer.py [SCHWELLE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katal...:2 [SCHWELLE] return wind_kmh > 40', '(c) Summe der Ausnahmeliste 17 > hoechststand 11: die Liste darf nicht wachsen.'])
+________ test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen ________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:171: in test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+    assert len(befunde) == 1
+E   assert 2 == 1
+E    +  where 2 = len(['(a) NEU: frontend/src/lib/components/molecules/AlertRow.svelte [FRONTEND_LISTE] hat 3 Funde, gelistet 2. Metrik-Wiss...] const ZWEITE = ["wind", "gust"];', '(c) Summe der Ausnahmeliste 17 > hoechststand 11: die Liste darf nicht wachsen.'])
+___________ test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot ____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:278: in test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(b)")
+E   AssertionError: assert (2 == 1)
+E    +  where 2 = len(['(b) RUECKGANG: frontend/src/lib/components/molecules/AlertRow.svelte [FRONTEND_LISTE] hat 1 Funde, gelistet 2. Ausna...der Rueckgang festgeschrieben ist.', '(c) Summe der Ausnahmeliste 17 > hoechststand 11: die Liste darf nicht wachsen.'])
+____________________ test_erhoehter_hoechststand_macht_rot _____________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:298: in test_erhoehter_hoechststand_macht_rot
+    assert befunde == [befunde[0]] and befunde[0].startswith("(d)")
+E   AssertionError: assert (['(c) Summe d...nur gesenkt.'] == ['(c) Summe d...cht wachsen.']
+E     
+E     Left contains one more item: '(d) hoechststand 12 > festgeschriebener Hoechststand 11: beide werden nur gesenkt.'
+E     Use -v to get more diff)
+____________ test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:309: in test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+    assert [b[:3] for b in befunde] == ["(d)"]
+E   AssertionError: assert ['(c)', '(d)'] == ['(d)']
+E     
+E     At index 0 diff: '(c)' != '(d)'
+E     Left contains one more item: '(d)'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_metrics_ableitung_felder_4020.py::test_jedes_kind_traegt_elter_und_rang_aus_der_tabelle
+FAILED tests/unit/test_metrics_ableitung_felder_4020.py::test_alle_uebrigen_metriken_tragen_beide_felder_als_null
+FAILED tests/unit/test_metrics_ableitung_felder_4020.py::test_rang_ergibt_die_tabellenfolge_nicht_die_katalogfolge
+FAILED tests/unit/test_metrics_ableitung_felder_4020.py::test_vertrag_beschreibt_beide_felder
+FAILED tests/unit/test_metrics_ableitung_felder_4020.py::test_frontend_kennt_die_alten_ableitungsnamen_nicht_mehr
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+exit: 1
+
+=== Frontend (node:test, npm test) 2026-12-27 22:36:44 CET commit faeef77c7 ===
+$ cd frontend && npm test -- src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts
+
+(node:89384) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #4020 B2 AC-2: Ableitungsregeln aus /api/metrics
+  ✔ Vorbedingung: die Katalog-Tabelle trägt sechs Paare (0.299709ms)
+  ✔ Fixture entspricht der echten Antwort (IDs, Folge, Ableitungsfelder) — sonst neu erzeugen (269.623417ms)
+  ✖ Fixture der echten Antwort: genau die sechs Kind→Elter-Paare in Tabellenfolge (0.640667ms)
+  ✖ Live-Antwort von get_metrics(): genau die sechs Paare in Tabellenfolge (0.314167ms)
+  ✖ Folge kommt aus ableitung_rang, nicht aus der Einfügefolge des Katalogs (0.079834ms)
+  ✖ ohne Katalog ergibt sich eine leere Regelliste (0.043417ms)
+✖ #4020 B2 AC-2: Ableitungsregeln aus /api/metrics (271.553833ms)
+▶ #4020 B2 AC-3: Ableitung mit Regeln als Parameter
+  ✖ ohne Regeln wird nichts abgeleitet (gespeicherte Einträge) (0.398708ms)
+  ✖ ohne Regeln wird nichts abgeleitet (Auswahl, Vorlage, „+“) (0.122ms)
+  ✖ mit den Regeln der Antwort: Kinder in Tabellenfolge, Werte vom ersten Elter (wie bisher) (0.075375ms)
+  ✖ mit den Regeln der Antwort: Kind direkt hinter seinem Elter (#3047 p5c) (0.063375ms)
+✖ #4020 B2 AC-3: Ableitung mit Regeln als Parameter (0.75125ms)
+ℹ tests 10
+ℹ suites 2
+ℹ pass 2
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 558.635959
+
+✖ failing tests:
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:57:2
+✖ Fixture der echten Antwort: genau die sechs Kind→Elter-Paare in Tabellenfolge (0.640667ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:58:20)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:61:2
+✖ Live-Antwort von get_metrics(): genau die sechs Paare in Tabellenfolge (0.314167ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:62:20)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:65:2
+✖ Folge kommt aus ableitung_rang, nicht aus der Einfügefolge des Katalogs (0.079834ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:68:20)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:71:2
+✖ ohne Katalog ergibt sich eine leere Regelliste (0.043417ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:72:20)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:82:2
+✖ ohne Regeln wird nichts abgeleitet (gespeicherte Einträge) (0.398708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        bucket: 'b',
+        enabled: true,
+        metric_id: 'temperature',
+        order: 1
+      },
+  +   {
+  +     bucket: 'b',
+  +     enabled: true,
+  +     metric_id: 'temperature_night',
+  +     order: 1
+  +   },
+  +   {
+  +     bucket: 'b',
+  +     enabled: true,
+  +     metric_id: 'temperature_day_low',
+  +     order: 1
+  +   },
+  +   {
+  +     bucket: 'b',
+  +     enabled: true,
+  +     metric_id: 'temperature_day_high',
+  +     order: 1
+  +   }
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:84:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { metric_id: 'temperature', enabled: true, bucket: 'b', order: 1 }, { metric_id: 'temperature_night', enabled: true, bucket: 'b', order: 1 }, { metric_id: 'temperature_day_low', enabled: true, bucket: 'b', order: 1 }, { metric_id: 'temperature_day_high', enabled: true, bucket: 'b', order: 1 } ],
+    expected: [ { metric_id: 'temperature', enabled: true, bucket: 'b', order: 1 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:87:2
+✖ ohne Regeln wird nichts abgeleitet (Auswahl, Vorlage, „+“) (0.122ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'temperature',
+  +   'temperature_night',
+  +   'temperature_day_low',
+  +   'temperature_day_high',
+      'wind_chill',
+  +   'wind_chill_night',
+  +   'wind_chill_day_low',
+  +   'wind_chill_day_high'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:88:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'temperature_night', 'temperature_day_low', 'temperature_day_high', 'wind_chill', 'wind_chill_night', 'wind_chill_day_low', 'wind_chill_day_high' ],
+    expected: [ 'temperature', 'wind_chill' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:92:2
+✖ mit den Regeln der Antwort: Kinder in Tabellenfolge, Werte vom ersten Elter (wie bisher) (0.075375ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:93:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:102:2
+✖ mit den Regeln der Antwort: Kind direkt hinter seinem Elter (#3047 p5c) (0.063375ms)
+  AssertionError [ERR_ASSERTION]: ampelModell.ableitungsRegeln fehlt
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at ableitungsRegeln (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:39:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-b2/frontend/src/lib/components/shared/wetter-tab/__tests__/ableitungsregeln_aus_api_4020.test.ts:103:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit: 1
