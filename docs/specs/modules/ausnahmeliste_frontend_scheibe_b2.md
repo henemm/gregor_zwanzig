@@ -3,7 +3,7 @@ entity_id: ausnahmeliste_frontend_scheibe_b2
 type: refactor
 created: 2026-12-27
 updated: 2026-12-27
-status: draft
+status: implemented
 workflow: ausnahmeliste-frontend-scheibe-b2
 supersedes: []
 version: "1.0"
