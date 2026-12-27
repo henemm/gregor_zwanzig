@@ -88,6 +88,12 @@ __all__ = [
     # Issue #4078: die Zellformatierung der Trip-Mail, des Alarms und der
     # Telegram-Schmalform (zog aus email/helpers.py).
     "fmt_val",
+
+    # Issue #4080: die Wort-Saetze der Kurzfassung.
+    "wolken_satz",
+    "niederschlag_satz",
+    "wind_satz",
+    "gewitter_satz",
 ]
 
 # Issue #1670: EIN "kein Wert"-Platzhalter fuer Trip- UND Compare-Mail.
@@ -1556,3 +1562,302 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
     return handler(key, val, _ZellKontext(
         mode=mode, html=html, row=row, lang=lang, ampel=ampel, html_art=html_art,
         use_friendly=use_friendly, use_ampel=use_ampel, luecke=luecke))
+
+# Issue #4080: die Wort-Saetze der Kurzfassung (Wolken, Niederschlag, Wind,
+# Gewitter) -- unveraendert aus ``CompactSummaryFormatter`` hierher gezogen.
+# Zeitzone, Sprache und Datenluecke kommen als ausdrueckliche Parameter statt
+# als Formatter-Zustand. Aufrufer: ``compact_summary.format_weather_summary``
+# (E-Mail und Telegram-Kurzfassung; SMS/Premium-SMS lesen den Satz nicht).
+# ---------------------------------------------------------------------------
+
+_RAIN_DETECT = 0.1  # mm — threshold for "rain" vs "dry"
+
+
+def wolken_satz(summary, friendly: bool, lang: str = "de",
+                hourly: Optional[list] = None) -> Optional[str]:
+    """Wolkenteil der Kurzfassung: Emoji (``friendly``) oder ``Wolken N%``."""
+    from i18n import t
+
+    # Issue #3091: der Mittelwert folgt dem Tagesfenster (``hourly`` ist die
+    # Fenster-Punktliste), nicht der Gehzeit des Etappenaggregats; ohne
+    # Fensterpunkte (leer/None) bleibt es beim Aggregat (fail-soft).
+    window_clouds = [dp.cloud_total_pct for dp in (hourly or ())
+                     if dp.cloud_total_pct is not None]
+    if window_clouds:
+        pct = round(sum(window_clouds) / len(window_clouds))
+    elif summary is None or summary.cloud_avg_pct is None:
+        return None
+    else:
+        pct = summary.cloud_avg_pct
+    if friendly:
+        # Issue #1214 Scheibe 6: kanonische Skala (PO-Entscheidung
+        # 2026-07-12, statt der bisherigen lokalen <20/40/60/80-Stufen).
+        return cloud_emoji(pct)
+    return t("mail.zusammenfassung.wolken", lang, wert=pct)
+
+
+def niederschlag_satz(summary, hourly: list, *, tz, lang: str = "de",
+                      has_gap: bool = False) -> Optional[str]:
+    """Niederschlagsteil der Kurzfassung mit Zeitangabe (Dauer, Spitze, ab,
+    bis, Fenster) in der Ortszeit ``tz``."""
+    from i18n import t
+
+    if summary is None:
+        return None
+    if not hourly:
+        return None
+    precip = sum(dp.precip_1h_mm or 0.0 for dp in hourly)
+    if precip < _RAIN_DETECT:
+        # Issue #1331: kein gefundener Regen UND Ziel-Datenluecke ->
+        # Unsicherheitsmarker statt Fehl-Entwarnung "trocken".
+        trocken = t("mail.zusammenfassung.trocken", lang)
+        return f"{trocken}?" if has_gap else trocken
+
+    # #3260 S3a (E1/T2): Wort der stärksten Stunde aus der EINEN Skala
+    # der Tabelle (``precip_intensity``), nicht aus der Summe.
+    spitze = max(dp.precip_1h_mm or 0.0 for dp in hourly)
+    stufe = wortstufe('precip_intensity', spitze)
+    adj = t(f"mail.zusammenfassung.{_niederschlag_wort(hourly)}.{stufe}", lang)
+    pattern = _regen_muster(hourly, tz)
+
+    if not pattern:
+        return adj
+
+    kind = pattern.get("kind")
+    if kind == "throughout":
+        return adj
+    if kind == "peak":
+        return f"{adj} max {pattern['peak_hour']}:00"
+    if kind == "starts_later":
+        return t("mail.zusammenfassung.regen_ab", lang, art=adj,
+                 ab=pattern["start_hour"])
+    if kind == "ends_early":
+        end_h = pattern["end_hour"]
+        dry_h = pattern.get("dry_from_hour", end_h + 1)
+        return t("mail.zusammenfassung.regen_bis", lang, art=adj,
+                 bis=end_h, ab=dry_h)
+    if kind == "window":
+        return f"{adj} {pattern['start_hour']}:00–{pattern['end_hour']}:00"
+
+    return adj
+
+
+def _niederschlag_wort(hourly: list) -> str:
+    """Katalog-Gruppe des Wortes (Issue #3877, AC-8): ``schnee``,
+    ``niederschlag`` (gemischt) oder ``regen`` (auch bei unbekannter Art).
+
+    Es zaehlen nur die nassen Stunden des Satzes, dieselbe Grenze wie in
+    ``_regen_muster``; erreicht keine sie, alle Stunden mit Menge."""
+    nass = ([dp for dp in hourly if (dp.precip_1h_mm or 0.0) >= _RAIN_DETECT]
+            or [dp for dp in hourly if dp.precip_1h_mm])
+    arten = {dp.precip_type for dp in nass} - {None}
+    if arten == {PrecipType.SNOW}:
+        return "schnee"
+    if arten & {PrecipType.SNOW, PrecipType.MIXED}:
+        return "niederschlag"
+    return "regen"
+
+
+def _regen_muster(hourly: list, tz) -> Optional[dict]:
+    """Zeitmuster des Regens im Fenster (Ortsstunden in ``tz``)."""
+    from utils.timezone import local_hour
+
+    if not hourly:
+        return None
+
+    rain_hours: list[int] = []
+    dry_hours: list[int] = []
+    peak_hour = None
+    peak_val = 0.0
+
+    for dp in hourly:
+        p = dp.precip_1h_mm if dp.precip_1h_mm is not None else 0.0
+        h = local_hour(dp.ts, tz)
+        if p >= _RAIN_DETECT:
+            rain_hours.append(h)
+            if p > peak_val:
+                peak_val = p
+                peak_hour = h
+        else:
+            dry_hours.append(h)
+
+    if not rain_hours:
+        return None
+
+    all_hours = sorted(set(local_hour(dp.ts, tz) for dp in hourly))
+    first_rain = min(rain_hours)
+    last_rain = max(rain_hours)
+    first_hour = min(all_hours)
+    last_hour = max(all_hours)
+
+    # All hours are rain → throughout (but check for significant peak)
+    if len(rain_hours) >= len(all_hours):
+        avg_rain = sum(dp.precip_1h_mm or 0 for dp in hourly) / len(hourly)
+        if peak_hour is not None and regen_spitze_sticht_heraus(peak_val, avg_rain):
+            return {"kind": "peak", "peak_hour": peak_hour}
+        return {"kind": "throughout"}
+
+    # Dry-hour context around the rain block.
+    dry_before_rain = [h for h in dry_hours if h < first_rain]
+    dry_after_rain = [h for h in dry_hours if h > last_rain]
+    isolated_before = len(dry_before_rain) >= 2 and first_rain > first_hour + 1
+    isolated_after = len(dry_after_rain) >= 2 and last_rain < last_hour - 1
+
+    # Isolated multi-hour shower (dry before AND after) → explicit window,
+    # never "starts_later" alone (would hide that it stops again) nor
+    # "ends_early" alone (would hide that it wasn't raining from the start).
+    if isolated_before and isolated_after and first_rain != last_rain:
+        return {"kind": "window", "start_hour": first_rain, "end_hour": last_rain + 1}
+
+    # Dry start, rain continues to (near) window end → starts_later
+    if isolated_before and not isolated_after:
+        return {"kind": "starts_later", "start_hour": first_rain}
+
+    # Rain present from (near) window start, stops early → ends_early
+    if isolated_after and not isolated_before:
+        return {
+            "kind": "ends_early",
+            "end_hour": last_rain,
+            "dry_from_hour": last_rain + 1,
+        }
+
+    # Has a clear peak
+    if peak_hour is not None and peak_val > 0:
+        return {"kind": "peak", "peak_hour": peak_hour}
+
+    return {"kind": "throughout"}
+
+
+def wind_satz(summary, hourly: list, *, tz, lang: str = "de",
+              wind_dir_enabled: bool = True) -> Optional[str]:
+    """Windteil der Kurzfassung: Stufenwort, Kompass, Tempo, Boeen-Spitze
+    (Ortsstunde in ``tz``)."""
+    from i18n import t
+
+    if summary is None:
+        return None
+    if not hourly:
+        return None
+    wind_max = max((dp.wind10m_kmh or 0.0 for dp in hourly), default=None)
+    gust_max = max((dp.gust_kmh or 0.0 for dp in hourly), default=None)
+
+    if wind_max is None and gust_max is None:
+        return None
+
+    speed = wind_max if wind_max is not None else gust_max
+
+    # #3260 S3a (E1/T2): Stufe aus der EINEN Skala der Tabelle
+    # (``wind_strength``); kein Sonderwort „Sturm“.
+    adj = t(f"mail.zusammenfassung.wind.{wortstufe('wind_strength', speed)}", lang)
+
+    # Direction
+    compass = ""
+    # #3260 S1c (AC-1.6/AC-5): Kompass haengt nur an der Auswahl, nicht am
+    # Wind-Umschalter; Form aus der EINEN Darstellung (ADR-0127).
+    if wind_dir_enabled and summary.wind_direction_avg_deg is not None:
+        compass = " " + darstellung(
+            "wind_direction", summary.wind_direction_avg_deg, stelle="email",
+            ausgabeart="text", fmt="simplified", ampel=None,
+        ).text
+
+    # Speed
+    speed_str = f" {int(round(speed))} km/h" if speed is not None else ""
+
+    # Gust peak time
+    gust_peak = _boeen_spitze(hourly, tz)
+    gust_part = ""
+    if gust_peak and gust_max and speed and gust_max > speed * 1.3:
+        gust_part = t("mail.zusammenfassung.boeen", lang,
+                      wert=int(round(gust_max)), ab=gust_peak["hour"])
+
+    return f"{adj}{compass}{speed_str}{gust_part}"
+
+
+def _boeen_spitze(hourly: list, tz) -> Optional[dict]:
+    """Ortsstunde (``tz``) und Wert der staerksten Boee im Fenster."""
+    from utils.timezone import local_hour
+
+    if not hourly:
+        return None
+    peak_hour = None
+    peak_val = 0.0
+    for dp in hourly:
+        g = dp.gust_kmh if dp.gust_kmh is not None else 0.0
+        if g > peak_val:
+            peak_val = g
+            peak_hour = local_hour(dp.ts, tz)
+    if peak_hour is not None and peak_val > 0:
+        return {"hour": peak_hour, "gust_kmh": peak_val}
+    return None
+
+
+def gewitter_satz(hourly: list, *, tz, lang: str = "de") -> Optional[str]:
+    """Gewitterteil der Kurzfassung: Stufe bzw. LOW-Luftmassen-Aussage,
+    Zeitfenster (Ortsstunden in ``tz``), Herkunft, Hagel."""
+    from i18n import t
+    from utils.timezone import local_hour
+
+    # ADR-0025 Entscheidung 1: kein ungefenstertes Aggregat als Tor für
+    # nutzersichtbare Kanal-Aussagen. Die gefensterten Stundenwerte selbst
+    # entscheiden, ob Gewitter gemeldet wird (Issue #1275).
+    thunder_hours = []
+    # Issue #1475 Nachbesserung (Punkt 3/AC-4): das Hagel-Kennzeichen
+    # DERSELBEN gefensterten Gewitterstunden — echter Aufruf der geteilten
+    # Helfer (#1481), kein Parallel-Aggregat. Die Gewitterstufe selbst
+    # bleibt davon unberuehrt (AC-10).
+    hail_values = []
+    # Issue #1680 S2: die Herkunfts-Paare stammen aus DERSELBEN Schleife
+    # ueber DIESELBE gefensterte Stundenliste wie Zeitfenster und Hagel --
+    # kein zweiter Datenzugriff, damit Fenster und Herkunft nicht aus zwei
+    # Rechnungen stammen koennen (Spec D6, AC-6).
+    thunder_paare = []
+    for dp in hourly:
+        if dp.thunder_level and dp.thunder_level != ThunderLevel.NONE:
+            thunder_hours.append(local_hour(dp.ts, tz))
+            hail_values.append(getattr(dp, "hail_flag", None))
+            thunder_paare.append(
+                (dp.thunder_level, getattr(dp, "thunder_level_signals", None))
+            )
+
+    if not thunder_hours:
+        return None
+
+    start_h = min(thunder_hours)
+    end_h = max(thunder_hours) + 1
+
+    # Issue #2176: die HOECHSTE Stufe im Fenster entscheidet, ob hier eine
+    # Gewitteransage oder die ereignisfreie Luftmassen-Aussage steht --
+    # aus DERSELBEN `thunder_paare`-Liste, die unten die Herkunft speist
+    # (kein zweiter Datenzugriff). MED/HIGH bleiben unveraendert (AC-6).
+    max_lvl = max((lvl for lvl, _ in thunder_paare), key=thunder_ordinal)
+    if max_lvl == ThunderLevel.LOW:
+        traeger_low = union_of_max_carriers(thunder_paare)
+        text = (
+            f"{thunder_low_statement_sentence('kurz', traeger_low, lang=lang)} "
+            f"{start_h}:00–{end_h}:00"
+        )
+    else:
+        # #3260 S1c (AC-1.5/AC-4): Stufenwort aus der EINEN Darstellung,
+        # unabhaengig vom E-Mail-Umschalter.
+        stufe = darstellung("thunder", max_lvl.value, stelle="email", ausgabeart="text",
+                            fmt=None, ampel=None, lang=lang).text
+        text = (f"{t('mail.zusammenfassung.gewitter_stufe', lang, stufe=stufe)} "
+                f"{start_h}:00–{end_h}:00")
+    # Der Satz traegt die Herkunft: der Default aus
+    # `build_default_display_config()` ist `use_friendly_format=True`, ein
+    # Suffix nur am unfreundlichen Zweig bliebe fuer den Normalnutzer
+    # unsichtbar. Reihenfolge (Spec D5): Zeitfenster · Herkunft · Hagel.
+    # Die Herkunft nennt die Zutat(en) der HOECHSTEN Stufe im Fenster
+    # (Variante A) -- dieselbe Regel wie an jedem anderen Ausgabeort.
+    # KANAL: dieser Satz gehoert zur E-Mail (`email_plain`/HTML) und zur
+    # Telegram-Kurzfassung. SMS und Premium-SMS bleiben ausdruecklich OHNE
+    # Herkunft (PO-Entscheidung): sie rendern ihre Gewitterangabe in
+    # `sms_trip.py` als eigenes `TH:`-Token aus `dp.thunder_level` und
+    # lesen diesen Text nicht -- aktiv abgewaehlt, nicht stillschweigend
+    # ausgelassen (bewacht durch Spec AC-8).
+    traeger = union_of_max_carriers(thunder_paare)
+    herkunft = ", ".join(thunder_signal_label(n, lang=lang) for n in traeger or [])
+    if herkunft:
+        text = f"{text} · {herkunft}"
+    note = format_hail_note(hail_priority(hail_values), lang=lang)
+    return f"{text} · {note}" if note else text
