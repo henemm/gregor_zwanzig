@@ -1,0 +1,31 @@
+{
+  "verified_commit": "4ea5a820b076f3f9dbc43a9c056cde1dc8d0e8a2",
+  "findings": [
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "staging mail-pruefen beide de/en",
+      "evidence": "Trip-Briefing (briefing_mail_validator) und Orte-Mail (email_spec_validator) je DE und EN gegen echt zugestellte Staging-Mails: vier PASS, Exit 0 (Marker GZM 271928-9b5fe3c9 / 8ba84ed5)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T19:28:54.615949+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-6: Trip- und Orte-Mail-Validator DE und EN auf Staging Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-6: Trip- und Orte-Mail-Validator DE und EN auf Staging Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T19:28:54.615949+00:00"
+    }
+  }
+}
