@@ -159,6 +159,27 @@ async function pruefeMasse(page: Page, masse: { breite: number; hoehe: number },
 	return masse;
 }
 
+/**
+ * #4034: Ganzseiten-Foto, das einen Übergangsfehler von Chromium übersteht. Unmittelbar nach einem Viewport-Wechsel
+ * oder Stiländerung lieferte `Page.captureScreenshot` in der CI am 2026-12-26 in zwei verschiedenen Läufen je einen Fall
+ * (AX-5 und AC-8 dieser Datei, beide direkt nach `setViewportSize`) „Unable to capture screenshot“, obwohl die Seite in 150/150 lokalen
+ * Läufen und unter Volllast fehlerfrei fotografierbar war. Deshalb: erst zwei gezeichnete Bilder abwarten, dann
+ * fotografieren; scheitert es trotzdem genau mit dieser Meldung, einmal nach erneutem Abwarten wiederholen und das
+ * laut protokollieren. Jede andere Meldung und jeder zweite Fehlschlag wirft unverändert, an den Zusicherungen ändert sich nichts.
+ */
+export async function fotografiere(page: Page, optionen: { path?: string } = {}): Promise<Buffer> {
+	const frames = (): Promise<void> => page.evaluate(() => new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok()))));
+	await frames();
+	try {
+		return await page.screenshot({ ...optionen, fullPage: true });
+	} catch (fehler) {
+		if (!String(fehler).includes('Unable to capture screenshot')) throw fehler;
+		console.warn(`#4034: Page.captureScreenshot schlug einmal fehl (${String(fehler).split('\n')[0]}) — wiederhole nach zwei Bildern`);
+		await frames();
+		return await page.screenshot({ ...optionen, fullPage: true });
+	}
+}
+
 /** Ganzseitenaufnahme trotz `.h-screen`/`main.overflow-auto`: nur zur Aufnahmezeit aufheben, danach exakt zurück. */
 export async function ganzseite(page: Page, datei: string): Promise<{ breite: number; hoehe: number }> {
 	try {
@@ -190,7 +211,7 @@ export async function ganzseite(page: Page, datei: string): Promise<{ breite: nu
 		}, FORMULARFELDER);
 		const name = path.basename(datei);
 		await vollstaendigMachen(page, name);
-		const bild = await page.screenshot({ path: datei, fullPage: true });
+		const bild = await fotografiere(page, { path: datei });
 		const masse = await pruefeMasse(page, pngMasse(bild), name);
 		// F005: Inhalt, der während des Fotos in ein verborgenes Element nachlud, ändert die Dokumenthöhe nicht.
 		await pruefeUeberlauf(page, name, 'nach dem Foto');

@@ -33,7 +33,7 @@
 
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { ganzseite } from './ganzseitenaufnahme';
+import { fotografiere, ganzseite } from './ganzseitenaufnahme';
 
 const VIEWPORT = { width: 390, height: 844 };
 
@@ -74,7 +74,7 @@ test('Gegenprobe Aufbau: nur overflow:visible (alter Helfer) lässt <main> über
 			el.style.setProperty('overflow', 'visible', 'important');
 		}
 	});
-	const bild = await page.screenshot({ fullPage: true });
+	const bild = await fotografiere(page);
 	expect(pngBreite(bild), 'der Aufbau bildet den Fehler nach (sonst beweist der Selbsttest nichts)').toBeGreaterThan(VIEWPORT.width);
 });
 
@@ -199,7 +199,7 @@ async function fotoOhneAusblenden(page: Page): Promise<Buffer> {
 		}
 	});
 	try {
-		return await page.screenshot({ fullPage: true });
+		return await fotografiere(page);
 	} finally {
 		await page.evaluate(() => {
 			for (const el of Array.from(document.querySelectorAll<HTMLElement>('[data-gz-alt]'))) {
@@ -674,4 +674,45 @@ test('#3516 F005: Inhalt lädt während des Fotos in ein verborgenes Element ⇒
 	expect(fehler, 'Helfer darf das verfälschte Bild nicht zurückgeben').not.toBeNull();
 	expect(fehler?.message, 'Meldung nennt den Überlauf').toMatch(/Überlauf/);
 	expect(await stileOhneWachs(page), 'style-Attribute nach Fehlschlag exakt wie vorher').toEqual(vorher);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+// Issue #4034 — `fotografiere`: genau der Chromium-Übergangsfehler wird einmal wiederholt, sonst nichts.
+// ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Seite, deren erster `screenshot`-Aufruf mit `meldung` scheitert (echte Seite, nur der erste Aufruf wird abgefangen). */
+function ersterFotoScheitert(page: Page, meldung: string, immer = false): { seite: Page; aufrufe: () => number } {
+	let n = 0;
+	const seite = new Proxy(page, {
+		get(ziel, name) {
+			if (name !== 'screenshot') {
+				const wert = Reflect.get(ziel, name);
+				return typeof wert === 'function' ? wert.bind(ziel) : wert;
+			}
+			return async (...args: Parameters<Page['screenshot']>) => {
+				n++;
+				if (immer || n === 1) throw new Error(meldung);
+				return ziel.screenshot(...args);
+			};
+		},
+	});
+	return { seite, aufrufe: () => n };
+}
+
+test('#4034 F-1: „Unable to capture screenshot“ beim ersten Foto ⇒ genau ein zweiter Versuch liefert das Bild', async ({ page }) => {
+	await rahmen(page, WISCHLEISTE);
+	const { seite, aufrufe } = ersterFotoScheitert(page, 'page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot');
+	const bild = await fotografiere(seite);
+	expect(aufrufe(), 'erster Versuch gescheitert, zweiter erfolgreich').toBe(2);
+	expect(pngBreite(bild), 'echtes Bild in Viewport-Breite').toBe(390);
+});
+
+test('#4034 F-2: scheitert auch der zweite Versuch, oder ist es ein anderer Fehler, wirft der Helfer unverändert', async ({ page }) => {
+	await rahmen(page, WISCHLEISTE);
+	const dauerhaft = ersterFotoScheitert(page, 'Unable to capture screenshot', true);
+	await expect(fotografiere(dauerhaft.seite)).rejects.toThrow('Unable to capture screenshot');
+	expect(dauerhaft.aufrufe(), 'nur ein einziger Wiederholungsversuch').toBe(2);
+	const fremd = ersterFotoScheitert(page, 'Target page, context or browser has been closed');
+	await expect(fotografiere(fremd.seite)).rejects.toThrow('Target page, context or browser has been closed');
+	expect(fremd.aufrufe(), 'fremde Fehler werden nicht wiederholt').toBe(1);
 });
