@@ -151,13 +151,13 @@ def test_ac14_wdir_liefert_himmelsrichtungen_statt_gradzahl():
     `WDir`) WHEN ein Nutzer `WDir` sendet THEN erscheinen die Stundenwerte als
     Himmelsrichtung (315 deg -> NW), nicht als Gradzahl.
 
-    Der Erwartungswert wird ueber `degrees_to_compass()` GEBILDET, nicht als
+    Der Erwartungswert wird ueber `himmelsrichtung()` GEBILDET, nicht als
     Buchstabe eingetippt — sonst pruefte der Test seine eigene Annahme.
     """
-    from utils.geo import degrees_to_compass
+    from output.metric_format import himmelsrichtung
 
     grad = 315
-    erwartet = degrees_to_compass(grad)
+    erwartet = himmelsrichtung(grad)
     fix = lege_trip_an(
         "ac14", lambda i: {**standard_felder(i), "wind_direction_deg": grad},
     )

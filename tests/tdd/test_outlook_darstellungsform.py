@@ -467,16 +467,15 @@ def test_ac6_einfach_zeigt_nur_wort_kein_ampelpunkt_im_text():
 def test_ac10_vier_groessen_nutzen_die_bestehenden_helfer_nicht_neue_logik():
     """AC-10: Given Windrichtung, Bewoelkung, Wind und Boeen auf 'Einfach' /
     When der Ausblick-Zellentext gebaut wird / Then stammt er aus
-    ``degrees_to_compass``/``cloud_emoji``/``format_wind_strength`` -- die
+    ``himmelsrichtung``/``cloud_emoji``/``format_wind_strength`` -- die
     Erwartung wird HIER aus dem echten Helfer berechnet, nicht als Literal
     hingeschrieben, damit eine spaeter abdriftende Parallel-Logik rot wird."""
     from output.renderers.compare_outlook_metric_ids import format_outlook_value
-    from output.metric_format import cloud_emoji
+    from output.metric_format import cloud_emoji, himmelsrichtung
     from services.weather_metrics import format_wind_strength
-    from utils.geo import degrees_to_compass
 
     faelle = [
-        ("wind_direction", 225, degrees_to_compass(225)),
+        ("wind_direction", 225, himmelsrichtung(225)),
         ("cloud_total", 50, cloud_emoji(50)),
         ("wind", 45, format_wind_strength(45)),
         ("gust", 44, format_wind_strength(44)),

@@ -199,18 +199,6 @@ class WeatherMetricsService:
         """
         self._debug = debug if debug is not None else DebugBuffer()
 
-    @staticmethod
-    def degrees_to_compass(degrees: int | None) -> str:
-        """
-        Convert wind direction in degrees (0-360) to compass direction.
-
-        Legacy static method for backward compatibility with compare.py.
-        Delegates to utils.geo.degrees_to_compass (single source of truth).
-        """
-        from utils.geo import degrees_to_compass as _degrees_to_compass
-
-        return _degrees_to_compass(degrees, none_label="-")
-
     # ============================================================================
     # Legacy Static Methods for compare.py Compatibility
     # ============================================================================

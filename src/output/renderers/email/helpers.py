@@ -32,11 +32,12 @@ from app.models import (
     UnifiedWeatherDisplayConfig,
 )
 from app.thunder_scale import mit_luecke
-from utils.geo import degrees_to_compass
 from utils.timezone import local_dt, local_fmt, local_hour
 
 from i18n import Lang, fmt_weekday, t
-from output.metric_format import THUNDER_LABEL_DE, konfidenz_stufe, sicht_km_text
+from output.metric_format import (
+    THUNDER_LABEL_DE, himmelsrichtung, konfidenz_stufe, sicht_km_text,
+)
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
 )
@@ -865,7 +866,7 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
         # #435 / #3047 F004: die verschmolzene Windrichtung gehoert auch an
         # den Ampelpunkt -- dieselbe Aussage wie der Klartext ("20 W").
         if key == "wind" and row and "_wind_dir_deg" in row:
-            compass = degrees_to_compass(row["_wind_dir_deg"])
+            compass = himmelsrichtung(row["_wind_dir_deg"])
             if compass:
                 s = f"{s} {compass}"
         return s
@@ -936,7 +937,7 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
                 return f"{int(val)}°"
             except (TypeError, ValueError):
                 return str(val)
-        return degrees_to_compass(val) or str(val)
+        return himmelsrichtung(val) or str(val)
     return str(val)
 
 

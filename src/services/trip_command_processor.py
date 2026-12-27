@@ -44,6 +44,7 @@ from output.metric_format import (
     PRECIP_TYPE_LABEL_DE,
     THUNDER_LABEL_DE,
     format_value,
+    himmelsrichtung,
     round_text,
     thunder_label_value,
 )
@@ -51,7 +52,6 @@ from output.tokens.metrics import LEVELS as _STUFENBUCHSTABEN
 from services.trip_day import anchor_tz, display_tz, trip_local_now, trip_local_today
 from services.trip_selection import _gsm7_sicher
 from utils.ascii_fold import fold_ascii
-from utils.geo import degrees_to_compass
 from utils.timezone import UTC, local_dt, local_fmt, local_hour
 
 if TYPE_CHECKING:  # nur fuer die Typangabe — zur Laufzeit bleibt der
@@ -758,7 +758,7 @@ def _metric_formatter(metric, lang: Lang = "de", *, ampel: dict):
         def _compass(value, *, with_emoji: bool = True) -> str:
             if value is None:
                 return keine
-            return degrees_to_compass(value)
+            return himmelsrichtung(value)
         return _compass
     if metric.dp_field == "precip_type":
         def _precip_type(value, *, with_emoji: bool = True) -> str:
@@ -950,7 +950,7 @@ def _kurzform_wert(metric, value) -> str:
       Die Fallunterscheidung geht wie in ``_metric_formatter`` ueber
       ``is_level``, nicht ueber ``metric.id``.
     * **Windrichtung** das Himmelsrichtungs-Kuerzel (``W``, ``NW`` …) aus
-      ``degrees_to_compass()`` — genau der Helfer, den die Langform ueber
+      ``himmelsrichtung()`` — genau der Helfer, den die Langform ueber
       ``_metric_formatter`` benutzt, damit es keine zweite Umrechnung gibt.
 
     Ohne diese beiden Zweige stuenden in der Kurzform ``270`` bzw. ``HIGH``:
@@ -963,7 +963,7 @@ def _kurzform_wert(metric, value) -> str:
     if metric.is_level:
         return _STUFENBUCHSTABEN.get(thunder_label_value(value), "-")
     if metric.dp_field == "wind_direction_deg":
-        return degrees_to_compass(value)
+        return himmelsrichtung(value)
     try:
         return format_value(metric.id, value, style="bare")
     except (TypeError, ValueError):
