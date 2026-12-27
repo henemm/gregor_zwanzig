@@ -848,8 +848,8 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
         # #3260 S1b: auch die Wortstufe traegt die verschmolzene Windrichtung
         # (Tabelle: Windrichtung Einfach = Kompass in E-Mail und Telegram).
         if mode == "simplified" and not html:
-            from services.weather_metrics import format_wind_strength
-            s = format_wind_strength(val, lang=lang)
+            from output.metric_format import wort
+            s = wort("wind_strength", val, lang)
         # Issue #814: HTML-Ampel wird durch indicator_keys gesteuert (use_friendly_format),
         # nicht durch mode (build_format_modes liefert immer 'raw' für diese Metriken).
         elif html and _use_ampel and key == "wind" and row and "_wind_dir_deg" in row \
@@ -872,8 +872,8 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
         return s
     if key == "precip":
         if mode == "simplified" and not html:
-            from services.weather_metrics import format_precip_intensity
-            return format_precip_intensity(val, lang=lang)
+            from output.metric_format import wort
+            return wort("precip_intensity", val, lang)
         # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
         if html and _use_ampel:
             return _ampel_dot_severity("precipitation", val, ampel=ampel)
@@ -897,8 +897,8 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
             if hours is None:
                 return "–"
             return f"{hours:.1f} h"
-        from services.weather_metrics import get_weather_emoji
-        return get_weather_emoji(
+        from output.metric_format import wetter_emoji
+        return wetter_emoji(
             is_day=row.get("_is_day") if row else None,
             dni_wm2=row.get("_dni_wm2") if row else val,
             wmo_code=row.get("_wmo_code") if row else None,
@@ -912,8 +912,8 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
         # Issue #3156: Einfach im Text -> Wortstufe (Skala 25/50/75, wie
         # Orte-Vergleich und Ausblick).
         if mode == "simplified" and not html:
-            from services.weather_metrics import format_rain_probability_scale
-            return format_rain_probability_scale(val, lang=lang)
+            from output.metric_format import wort
+            return wort("rain_probability", val, lang)
         # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
         if html and _use_ampel:
             return _ampel_dot_severity("rain_probability", val, ampel=ampel)

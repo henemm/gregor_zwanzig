@@ -18,25 +18,11 @@ import math
 from app.debug import DebugBuffer
 from app.model_registry import effective_cape_model_id, normalize_model_id
 from app.models import NormalizedTimeseries, PrecipType, SegmentWeatherSummary, ThunderLevel
-from i18n import Lang, t
 
 
 # =============================================================================
-# DNI-based Weather Emoji (SPEC: weather_emoji_dni.md v1.0)
+# WMO-Aggregation (Emoji-Kette seit #4077 in output.metric_format.wetter_emoji)
 # =============================================================================
-
-# WMO precipitation/fog/thunder codes → emoji (priority 1)
-_WMO_PRECIP_EMOJI: dict[int, str] = {
-    45: "🌫️", 48: "🌫️",                       # Fog
-    51: "🌦️", 53: "🌦️", 55: "🌧️",           # Drizzle
-    56: "🌧️", 57: "🌧️",                       # Freezing drizzle
-    61: "🌧️", 63: "🌧️", 65: "🌧️",           # Rain
-    66: "🌨️", 67: "🌨️",                       # Freezing rain
-    71: "❄️", 73: "❄️", 75: "❄️", 77: "❄️",   # Snow
-    80: "🌦️", 81: "🌧️", 82: "🌧️",           # Rain showers
-    85: "🌨️", 86: "🌨️",                       # Snow showers
-    95: "⛈️", 96: "⛈️", 99: "⛈️",             # Thunderstorm
-}
 
 # WMO severity ranking for aggregation (highest value wins)
 _WMO_SEVERITY: dict[int, int] = {
@@ -48,109 +34,6 @@ _WMO_SEVERITY: dict[int, int] = {
     80: 40, 81: 41, 82: 42, 85: 43, 86: 44,
     95: 50, 96: 51, 99: 52,
 }
-
-
-def get_weather_emoji(
-    *,
-    is_day: Optional[int] = None,
-    dni_wm2: Optional[float] = None,
-    wmo_code: Optional[int] = None,
-    cloud_pct: Optional[int] = None,
-) -> str:
-    """
-    Central weather emoji function. Single Source of Truth.
-
-    Priority:
-    1. WMO precipitation/fog/thunder codes — always take precedence
-    2. Night (is_day=0) → moon emojis based on cloud%
-    3. Day with DNI → DNI-based sun emoji
-    4. Fallback: cloud%-based emoji
-    """
-    # 1. WMO precipitation/fog/thunder always wins
-    if wmo_code is not None and wmo_code in _WMO_PRECIP_EMOJI:
-        return _WMO_PRECIP_EMOJI[wmo_code]
-    # 2. Night
-    if is_day is not None and is_day == 0:
-        return _night_emoji(cloud_pct)
-    # 3. Day with DNI
-    if is_day == 1 and dni_wm2 is not None:
-        return _dni_emoji(dni_wm2)
-    # 4. Fallback (is_day unknown or DNI missing)
-    return _cloud_pct_emoji(cloud_pct)
-
-
-def _night_emoji(cloud_pct: Optional[int]) -> str:
-    """Night emoji based on cloud cover (Skala im Katalog, #4042)."""
-    from output.metric_format import nacht_emoji
-    return nacht_emoji(cloud_pct)
-
-
-def _dni_emoji(dni_wm2: float) -> str:
-    """Day emoji based on Direct Normal Irradiance (Skala im Katalog, #4042)."""
-    from output.metric_format import dni_emoji
-    return dni_emoji(dni_wm2)
-
-
-def _cloud_pct_emoji(cloud_pct: Optional[int]) -> str:
-    """Fallback emoji from cloud% (kanonische Skala, Issue #1214 Scheibe 6)."""
-    if cloud_pct is None:
-        return "?"
-    from output.metric_format import cloud_emoji
-    return cloud_emoji(cloud_pct)
-
-
-# =============================================================================
-# Issue #435: Simplified-Mode Helpers
-# =============================================================================
-# Used by E-Mail-Renderer (helpers.fmt_val) for format_mode="simplified".
-# #3260 S3a: Grenzen und Woerter stehen als Daten in
-# ``metric_catalog.WORTSKALEN``; ausgewertet in ``output.metric_format.wort``.
-
-def format_wind_strength(kmh: Optional[float], *, lang: Lang = "de") -> str:
-    """Wind-Wortstufe (Skala ``wind_strength``); None -> "–"."""
-    from output.metric_format import wort
-    return wort("wind_strength", kmh, lang)
-
-
-def format_precip_intensity(mm: Optional[float], *, lang: Lang = "de") -> str:
-    """Niederschlags-Wortstufe je Stunde (Skala ``precip_intensity``);
-    None oder 0 -> "trocken"."""
-    from output.metric_format import wort
-    return wort("precip_intensity", mm, lang)
-
-
-def format_precip_daily_sum(mm: Optional[float], *, lang: Lang = "de") -> str:
-    """Niederschlags-Wortstufe einer TAGESSUMME (Issue #2049, Skala
-    ``precip_daily_sum``); None oder 0 -> "trocken"."""
-    from output.metric_format import wort
-    return wort("precip_daily_sum", mm, lang)
-
-
-def format_rain_probability_scale(pct: Optional[float], *, lang: Lang = "de") -> str:
-    """Regenwahrscheinlichkeits-Wortskala (Issue #2049, ADR-0007, Skala
-    ``rain_probability``); None -> "–"."""
-    from output.metric_format import wort
-    return wort("rain_probability", pct, lang)
-
-
-def format_sunshine_scale(hours: Optional[float], *, lang: Lang = "de") -> str:
-    """Sonnenstunden-Wortskala einer TAGESSUMME (Issue #2049, AC-8).
-
-      <2 h  -> "trübe"
-      <5 h  -> "wechselhaft"
-      <8 h  -> "freundlich"
-      >=8 h -> "sonnig"
-    None -> "–" (wie ``format_wind_strength``).
-    """
-    if hours is None:
-        return "–"
-    if hours < 2:
-        return t("api.skala.sonne.truebe", lang)
-    if hours < 5:
-        return t("api.skala.sonne.wechselhaft", lang)
-    if hours < 8:
-        return t("api.skala.sonne.freundlich", lang)
-    return t("api.skala.sonne.sonnig", lang)
 
 
 def compute_dominant_wmo(data) -> Optional[int]:
@@ -290,32 +173,6 @@ class WeatherMetricsService:
                     total_hours += (100 - dp.cloud_total_pct) / 100
 
         return round(total_hours, 1)
-
-    @staticmethod
-    def get_weather_symbol(
-        cloud_total_pct: Optional[int],
-        precip_mm: Optional[float],
-        temp_c: Optional[float],
-    ) -> str:
-        """
-        Determine weather symbol based on conditions.
-
-        ``cloud_total_pct`` is the normalised effective cloud cover (ADR-0122).
-
-        Legacy static method for compare.py compatibility.
-
-        SPEC: docs/specs/modules/weather_metrics.md
-
-        Args:
-            cloud_total_pct: Total cloud cover (0-100%)
-            precip_mm: Precipitation amount in mm
-            temp_c: Temperature in Celsius
-
-        Returns:
-            Weather symbol emoji
-        """
-        from output.metric_format import wetter_symbol
-        return wetter_symbol(cloud_total_pct, precip_mm, temp_c)
 
     def compute_basis_metrics(
         self,

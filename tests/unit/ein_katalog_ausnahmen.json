@@ -92,7 +92,7 @@
     "src/output/renderers/email/helpers.py": {
       "ID_SAMMLUNG": 8,
       "ID_VERZWEIGUNG": 26,
-      "VERARBEITUNG_AUSSEN": 5
+      "VERARBEITUNG_AUSSEN": 1
     },
     "src/output/renderers/email/html.py": {
       "ID_SAMMLUNG": 2,
@@ -132,11 +132,11 @@
       "ID_SAMMLUNG": 2
     },
     "src/services/weather_metrics.py": {
-      "VERARBEITUNG_AUSSEN": 13
+      "VERARBEITUNG_AUSSEN": 0
     },
     "src/services/weather_snapshot.py": {
       "ID_SAMMLUNG": 1
     }
   },
-  "hoechststand": 192
+  "hoechststand": 175
 }
