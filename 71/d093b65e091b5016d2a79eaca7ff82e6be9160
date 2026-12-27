@@ -1,0 +1,31 @@
+{
+  "verified_commit": "71d093b65e091b5016d2a79eaca7ff82e6be9160",
+  "findings": [
+    {
+      "ac": "AC-1..AC-n (#4081 Gewitter-Stufe/Tagesfu\u00df Telegram-Kurzform \u00fcber metric_format)",
+      "status": "VERIFIED",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "telegram-live auf Staging 71d093b65e09: passed=10 failures=0 errors=0, BESTANDEN",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T11:24:23.891181+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Telegram-Renderer Refactor #4081 auf Staging 71d093b65 verifiziert, telegram-live 10/10 bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Telegram-Renderer Refactor #4081 auf Staging 71d093b65 verifiziert, telegram-live 10/10 bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T11:24:23.891181+00:00"
+    }
+  }
+}
