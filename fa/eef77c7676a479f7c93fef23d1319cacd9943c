@@ -1,0 +1,82 @@
+{
+  "verified_commit": "faeef77c7676a479f7c93fef23d1319cacd9943c",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com (Trip-Hub)",
+      "evidence": "Elementlisten-Abgleich Staging auf faeef77c7 DE (gefunden 1996, Exit 0, 703 s) und EN mit ELEMENTLISTE_SPRACHE=en (gefunden 2070, Exit 0, 718 s), je 1 passed ohne Pr\u00fcf-Reste; Spaltenfolge zus\u00e4tzlich durch Kern-Tests der Scheibe in CI gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com (Reiter Wetter Trip und Orte)",
+      "evidence": "fix2955-metrik-inhalte.staging.spec.ts DE 5 passed, EN 5 passed (Reihenfolge und Namen der Gruppen je Hub-Art)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com (Reiter Wetter)",
+      "evidence": "fix2955-metrik-inhalte DE/EN gr\u00fcn (Untertitel/Hinweise), Elementlisten-Abgleich DE/EN Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "staging mail-pruefen trip de/en",
+      "evidence": "Trip-Briefing gegen echt zugestellte Staging-Mails: DE PASS, EN PASS (Marker GZM 272034-440764ce, Validator Exit 0); Speicherpfad ohne leere daily_summary_metrics durch Kern-Tests in CI gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "CI PR #4124",
+      "evidence": "Ratsche-Test gr\u00fcn, alle 6 CI-Checks gr\u00fcn auf faeef77c7; H\u00f6chststand im Ratsche-Protokoll nachgef\u00fchrt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "https://staging.gregor20.henemm.com",
+      "evidence": "Nutzersicht DE und EN: Reiter Wetter (fix2955 10/10), Trip-Hub und Seiten (Elementlisten-Abgleich DE+EN Exit 0), Mail-Tages-Summe (mail-pruefen trip de+en PASS)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T21:20:19.335192+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Scheibe B1 #4020 auf Staging faeef77c7: fix2955 DE/EN 10 passed, mail-pruefen trip de/en PASS, Elementlisten-Abgleich DE und EN Exit 0 ohne Pr\u00fcf-Reste",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Scheibe B1 #4020 auf Staging faeef77c7: fix2955 DE/EN 10 passed, mail-pruefen trip de/en PASS, Elementlisten-Abgleich DE und EN Exit 0 ohne Pr\u00fcf-Reste",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T21:20:19.335192+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
