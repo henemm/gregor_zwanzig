@@ -21,7 +21,7 @@ from app.models import (
     Corridor, SegmentWeatherData, ThunderLevel, UnifiedWeatherDisplayConfig,
     WeatherChange,
 )
-from output.metric_format import gewitter_stufe, severity_for, zeilen_stufe
+from output.metric_format import gewitter_stufe, konfidenz_stufe, severity_for, zeilen_stufe
 from output.renderers.email.helpers import _thunder_band
 
 if TYPE_CHECKING:
@@ -1140,11 +1140,11 @@ def render_html_mit_ampel(
             val = float(pct)
         except (TypeError, ValueError):
             return None
-        if val >= 80:
-            return "#15803d"
-        if val >= 60:
-            return "#c2410c"
-        return "#b91c1c"
+        return {
+            "hoch": "#15803d",
+            "mittel": "#c2410c",
+            "niedrig": "#b91c1c",
+        }[konfidenz_stufe(val)]
 
     trend_html = ""
     if multi_day_trend and _outlook_metrics != []:

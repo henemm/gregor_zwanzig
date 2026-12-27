@@ -1,0 +1,43 @@
+......FFFFFF......FF                                                     [100%]
+=================================== FAILURES ===================================
+_____________________ test_ac1_konfidenz_stufe[0-niedrig] ______________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+____________________ test_ac1_konfidenz_stufe[59.9-niedrig] ____________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+_____________________ test_ac1_konfidenz_stufe[60-mittel] ______________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+____________________ test_ac1_konfidenz_stufe[79.9-mittel] _____________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+______________________ test_ac1_konfidenz_stufe[80-hoch] _______________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+______________________ test_ac1_konfidenz_stufe[100-hoch] ______________________
+tests/tdd/test_4045_mail_bausteine.py:48: in test_ac1_konfidenz_stufe
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+_______________________ test_ac3_konfidenz_folgt_katalog _______________________
+tests/tdd/test_4045_mail_bausteine.py:62: in test_ac3_konfidenz_folgt_katalog
+    from output.metric_format import konfidenz_stufe
+E   ImportError: cannot import name 'konfidenz_stufe' from 'output.metric_format' (/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/output/metric_format.py)
+_________________________ test_ac3_sicht_folgt_katalog _________________________
+tests/tdd/test_4045_mail_bausteine.py:75: in test_ac3_sicht_folgt_katalog
+    monkeypatch.setattr(k, "SICHT_GANZE_KM_AB_M", 15000)
+E   AttributeError: <module 'app.metric_catalog' from '/Users/hem/Developer/gregor_zwanzig/.claude/worktrees/fix-4045-schwelle-katalog/src/app/metric_catalog.py'> has no attribute 'SICHT_GANZE_KM_AB_M'
+=========================== short test summary info ============================
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[0-niedrig]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[59.9-niedrig]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[60-mittel]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[79.9-mittel]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[80-hoch]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac1_konfidenz_stufe[100-hoch]
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac3_konfidenz_folgt_katalog
+FAILED tests/tdd/test_4045_mail_bausteine.py::test_ac3_sicht_folgt_katalog - ...

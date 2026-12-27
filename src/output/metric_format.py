@@ -1180,3 +1180,24 @@ def ausblick_wert(metric_id: str, zelle: str, spalten_einheit: str) -> str:
             return wert
         wert = wert.removesuffix(anzeige).rstrip()
     return wert
+
+
+def konfidenz_stufe(pct: float) -> str:
+    """Stufe der Konfidenz: ``hoch`` / ``mittel`` ab den Grenzen aus
+    ``KONFIDENZ_STUFE_AB`` (einschliesslich), sonst ``niedrig``. Issue #4045."""
+    from app.metric_catalog import KONFIDENZ_STUFE_AB
+
+    for stufe, ab in KONFIDENZ_STUFE_AB.items():
+        if pct >= ab:
+            return stufe
+    return "niedrig"
+
+
+def sicht_km_text(meter: float) -> str:
+    """Sichtweite als km-Text: ab ``SICHT_GANZE_KM_AB_M`` ganze km, darunter
+    eine Nachkommastelle. Issue #4045."""
+    from app.metric_catalog import SICHT_GANZE_KM_AB_M
+
+    if meter >= SICHT_GANZE_KM_AB_M:
+        return f"{meter / 1000:.0f}"
+    return f"{meter / 1000:.1f}"

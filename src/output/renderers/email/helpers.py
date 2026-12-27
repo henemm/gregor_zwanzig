@@ -36,7 +36,7 @@ from utils.geo import degrees_to_compass
 from utils.timezone import local_dt, local_fmt, local_hour
 
 from i18n import Lang, fmt_weekday, t
-from output.metric_format import THUNDER_LABEL_DE
+from output.metric_format import THUNDER_LABEL_DE, konfidenz_stufe, sicht_km_text
 from output.renderers.day_window import (
     DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR, display_end_time,
 )
@@ -384,7 +384,7 @@ def build_confidence_hint(
             dp_ts = local_dt(dp.ts, tz)
             if dp_ts > cutoff:
                 continue
-            if dp.confidence_pct >= 60:
+            if konfidenz_stufe(dp.confidence_pct) != "niedrig":
                 continue
             day = dp_ts.date()
             cur = uncertain.get(day)
@@ -925,9 +925,7 @@ def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
     if key == "visibility":
         # Issue #814 AC-5: Sicht zeigt immer km-Zahl — kein englisches Wort,
         # keine Markierung (Ampel wäre dauergrün, AC-5 Spec-Begründung).
-        if val >= 10000:
-            return f"{val / 1000:.0f}"
-        return f"{val / 1000:.1f}"
+        return sicht_km_text(val)
     if key == "freeze_lvl":
         return format_value("freezing_level", val, style="bare")
     if key == "wind_dir":
