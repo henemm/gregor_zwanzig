@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from services.day_comparison import DayComparison
 from app.profile import ActivityProfile
 from i18n import Lang, t
+from output.metric_format import nacht_hinweis_minimum
 # Issue #2134: EINE Quelle fuer den Befehlssatz. Import-Richtung ist etabliert
 # und zirkelfrei (`renderers/narrow.py:52` holt sich ACTIONS_BUBBLE_BUTTONS aus
 # demselben Modul); die Gegenrichtung existiert nicht.
@@ -360,7 +361,7 @@ def render_plain_mit_ampel(
         lines.append(t("mail.nacht.ankunft", lang,
                        zeit=local_fmt(display_end_time(last_seg), tz)))
         lines.append(_nacht)
-        if any(mc.enabled and mc.metric_id in ("temperature", "freezing_level") for mc in dc.metrics):
+        if nacht_hinweis_minimum(dc):  # #4091: Katalogfeld
             lines.append(f"  {t('mail.nacht.hinweis_minimum', lang)}")
         lines.append("")
 
