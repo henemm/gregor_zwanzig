@@ -180,16 +180,16 @@ class TestAC7NightAndDniUntouched:
         """AC-7-Anker: GIVEN das eigenständige Nacht-Konzept / WHEN
         _night_emoji läuft / THEN gilt weiter <40 Mond, <80 Mond+Wolke,
         sonst Wolke — von der Tages-Skala unberührt."""
-        from services.weather_metrics import _night_emoji
-        assert _night_emoji(0) == "🌙"
-        assert _night_emoji(39) == "🌙"
-        assert _night_emoji(40) == "🌙☁️"
-        assert _night_emoji(79) == "🌙☁️"
-        assert _night_emoji(80) == "☁️"
+        from output.metric_format import wetter_emoji  # #4077: vormals weather_metrics._night_emoji
+        assert wetter_emoji(is_day=0, cloud_pct=0) == "🌙"
+        assert wetter_emoji(is_day=0, cloud_pct=39) == "🌙"
+        assert wetter_emoji(is_day=0, cloud_pct=40) == "🌙☁️"
+        assert wetter_emoji(is_day=0, cloud_pct=79) == "🌙☁️"
+        assert wetter_emoji(is_day=0, cloud_pct=80) == "☁️"
 
     def test_dni_emoji_unchanged(self):
         """AC-7-Anker: GIVEN das DNI-Konzept (Sonnenstrahlung) / WHEN
         _dni_emoji an den Bandgrenzen läuft / THEN unverändert."""
-        from services.weather_metrics import _dni_emoji
-        assert _dni_emoji(0) == "☁️"
-        assert _dni_emoji(1) == "🌥️"
+        from output.metric_format import wetter_emoji  # #4077: vormals weather_metrics._dni_emoji
+        assert wetter_emoji(is_day=1, dni_wm2=0) == "☁️"
+        assert wetter_emoji(is_day=1, dni_wm2=1) == "🌥️"

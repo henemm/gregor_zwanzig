@@ -164,7 +164,7 @@ def test_ac4_gefrierender_regen_bleibt_bei_jeder_temperatur(abruf, temperatur):
 
 @pytest.mark.parametrize("code", [95, 96, 99])
 def test_ac5_gewitter_bei_frost_ist_schnee_mit_gewittersymbol(abruf, code):
-    from services.weather_metrics import get_weather_emoji
+    from output.metric_format import wetter_emoji  # #4077: vormals weather_metrics
 
     mild, frost = abruf([(code, 2.0, 3.0), (code, 2.0, -8.0)]).data
     assert mild.precip_type == RAIN, "Vorbedingung: im Uebergangsbereich gilt die Quelle"
@@ -172,7 +172,7 @@ def test_ac5_gewitter_bei_frost_ist_schnee_mit_gewittersymbol(abruf, code):
     assert frost.thunder_level == mild.thunder_level
     assert frost.thunder_level not in (None, ThunderLevel.NONE)
     assert frost.hail_flag is (True if code in (96, 99) else None)
-    assert get_weather_emoji(is_day=1, wmo_code=frost.wmo_code) == "⛈️"
+    assert wetter_emoji(is_day=1, wmo_code=frost.wmo_code) == "⛈️"
 
 
 # --- AC-6: nichts erfinden ----------------------------------------------------

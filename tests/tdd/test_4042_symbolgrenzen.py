@@ -19,11 +19,10 @@ from __future__ import annotations
 
 import pytest
 
-from services.weather_metrics import (
-    WeatherMetricsService,
-    _dni_emoji,
-    _night_emoji,
-)
+# #4077: die Altwege in weather_metrics (Nacht-, DNI-Emoji, Wettersymbol des
+# Dienstes) sind entfallen; die ``_bestand``-Faelle laufen jetzt ueber die
+# Emoji-Kette ``metric_format.wetter_emoji`` bzw. ``wetter_symbol``.
+from output.metric_format import wetter_emoji, wetter_symbol
 
 NAN = float("nan")
 
@@ -61,17 +60,17 @@ SYMBOL = [
 
 @pytest.mark.parametrize("wert,erwartet", NACHT)
 def test_nacht_emoji_bestand(wert, erwartet):
-    assert _night_emoji(wert) == erwartet
+    assert wetter_emoji(is_day=0, cloud_pct=wert) == erwartet
 
 
 @pytest.mark.parametrize("wert,erwartet", DNI)
 def test_dni_emoji_bestand(wert, erwartet):
-    assert _dni_emoji(wert) == erwartet
+    assert wetter_emoji(is_day=1, dni_wm2=wert) == erwartet
 
 
 @pytest.mark.parametrize("wolken,precip,temp,erwartet", SYMBOL)
 def test_wetter_symbol_bestand(wolken, precip, temp, erwartet):
-    assert WeatherMetricsService.get_weather_symbol(wolken, precip, temp) == erwartet
+    assert wetter_symbol(wolken, precip, temp) == erwartet
 
 
 @pytest.mark.parametrize("wert,erwartet", NACHT)
@@ -110,24 +109,24 @@ def test_ac4_katalog_grenze_wirkt_im_dienst(monkeypatch):
     """AC-4: aendert sich die Katalog-Grenze, folgt das Ergebnis des Dienstes."""
     from app import metric_catalog as k
 
-    assert _night_emoji(50) == "🌙☁️"
+    assert wetter_emoji(is_day=0, cloud_pct=50) == "🌙☁️"
     monkeypatch.setattr(k, "NACHT_EMOJI_STUFEN", ((60, "🌙"), (80, "🌙☁️"), (None, "☁️")))
-    assert _night_emoji(50) == "🌙"
+    assert wetter_emoji(is_day=0, cloud_pct=50) == "🌙"
 
-    assert _dni_emoji(200) == "⛅"
+    assert wetter_emoji(is_day=1, dni_wm2=200) == "⛅"
     monkeypatch.setattr(k, "DNI_EMOJI_STUFEN", (
         (600, False, "☀️"), (300, False, "🌤️"), (250, False, "⛅"),
         (0, True, "🌥️"), (None, False, "☁️")))
-    assert _dni_emoji(200) == "🌥️"
+    assert wetter_emoji(is_day=1, dni_wm2=200) == "🌥️"
 
-    assert WeatherMetricsService.get_weather_symbol(30, 0, 5) == "⛅"
+    assert wetter_symbol(30, 0, 5) == "⛅"
     monkeypatch.setattr(k, "SYMBOL_WOLKEN_STUFEN",
                         ((40, "☀️"), (50, "⛅"), (80, "🌥️"), (None, "☁️")))
-    assert WeatherMetricsService.get_weather_symbol(30, 0, 5) == "☀️"
+    assert wetter_symbol(30, 0, 5) == "☀️"
 
-    assert WeatherMetricsService.get_weather_symbol(30, 1.0, 5) == "🌧️"
+    assert wetter_symbol(30, 1.0, 5) == "🌧️"
     monkeypatch.setattr(k, "SYMBOL_NIEDERSCHLAG_UEBER_MM", 2.0)
-    assert WeatherMetricsService.get_weather_symbol(30, 1.0, 5) == "☀️"
+    assert wetter_symbol(30, 1.0, 5) == "☀️"
     monkeypatch.setattr(k, "SYMBOL_NIEDERSCHLAG_UEBER_MM", 0.5)
     monkeypatch.setattr(k, "SYMBOL_SCHNEE_UNTER_C", 3)
-    assert WeatherMetricsService.get_weather_symbol(30, 1.0, 2) == "❄️"
+    assert wetter_symbol(30, 1.0, 2) == "❄️"

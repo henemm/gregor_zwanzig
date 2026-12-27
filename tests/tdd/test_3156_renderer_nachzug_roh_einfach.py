@@ -43,9 +43,9 @@ PUNKT = "border-radius:50%"
 
 
 def _wortstufe(pct: float) -> str:
-    from services.weather_metrics import format_rain_probability_scale
+    from output.metric_format import wort  # #4077: vormals weather_metrics
 
-    return format_rain_probability_scale(pct, lang="de")
+    return wort("rain_probability", pct, "de")
 
 
 #: Alle vier Wortstufen der Regenwahrscheinlichkeit (DE).

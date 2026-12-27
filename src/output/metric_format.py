@@ -381,7 +381,7 @@ def cloud_emoji(pct: Optional[float]) -> str:
     produktweiten Wahrheit fuer alle Konsumenten (Mail, Kompakt-Zusammenfassung,
     Sonnen-Emoji-Fallback). ``None`` -> ``_NO_VALUE`` ("–"), konsistent mit
     ``format_value``. Aufrufer mit abweichender Alt-Semantik fuer ``None``
-    (z.B. ``weather_metrics._cloud_pct_emoji`` -> "?") behalten ihren eigenen
+    (z.B. der Wolken-Rueckfall in ``wetter_emoji`` -> "?") behalten ihren eigenen
     Guard VOR dem Aufruf dieser Funktion.
     """
     if pct is None:
@@ -408,6 +408,27 @@ def dni_emoji(dni_wm2: float) -> str:
         e for g, strikt, e in DNI_EMOJI_STUFEN
         if g is None or (dni_wm2 > g if strikt else dni_wm2 >= g)
     )
+
+
+def wetter_emoji(
+    *,
+    is_day: Optional[int] = None,
+    dni_wm2: Optional[float] = None,
+    wmo_code: Optional[int] = None,
+    cloud_pct: Optional[float] = None,
+) -> str:
+    """Zentrales Wetter-Emoji (vormals ``weather_metrics.get_weather_emoji``,
+    #4077). Kette: WMO-Code (Katalog ``WMO_EMOJI``) vor Nacht (``is_day=0``)
+    vor Tag mit DNI vor Wolken %; ohne Wolkenwert im Rueckfall ``"?"``."""
+    from app.metric_catalog import WMO_EMOJI
+
+    if wmo_code is not None and wmo_code in WMO_EMOJI:
+        return WMO_EMOJI[wmo_code]
+    if is_day is not None and is_day == 0:
+        return nacht_emoji(cloud_pct)
+    if is_day == 1 and dni_wm2 is not None:
+        return dni_emoji(dni_wm2)
+    return "?" if cloud_pct is None else cloud_emoji(cloud_pct)
 
 
 def wetter_symbol(
@@ -621,14 +642,12 @@ def wort(skala: str, wert, lang: str = "de") -> str:
 def _wortskalen() -> dict:
     """Name aus ``metric_catalog.WORTSKALA`` -> Wortfunktion ``(wert, lang)``."""
     from i18n import t
-    from services import weather_metrics as wm
 
     from app.metric_catalog import WORTSKALEN
     from app.thunder_scale import thunder_label
 
     return {
         **{name: (lambda v, lang, _n=name: wort(_n, v, lang)) for name in WORTSKALEN},
-        "sunshine": lambda v, lang: wm.format_sunshine_scale(_als_zahl(v), lang=lang),
         "wolken": lambda v, lang: t(_wolken_stufe(_als_zahl(v))[2], lang),
         "gewitter": lambda v, lang: thunder_label(v, lang=lang),
     }
@@ -649,9 +668,7 @@ def _symbol(metric_id: str, wert, wertart: str, lang: str) -> str:
 
     if WORTSKALA.get(metric_id, {}).get(wertart) == "wolken":
         return cloud_emoji(_als_zahl(wert))
-    from services.weather_metrics import get_weather_emoji
-
-    return get_weather_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
+    return wetter_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
 
 
 def himmelsrichtung(grad, *, lang: str = "en", leer: str = "") -> str:
