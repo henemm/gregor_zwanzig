@@ -44,7 +44,7 @@ class TestHtmlAmpelCellIsCssDot:
 
     def test_fmt_val_html_ampel_cell_is_css_dot(self):
         """fmt_val(..., html=True) fuer Ampel-Metriken → CSS-Dot statt Emoji."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         for key, val in [("wind", 75), ("gust", 85), ("precip", 12), ("pop", 85)]:
             out = fmt_val(key, val, html=True, ampel=resolve_ampel(None))
@@ -158,7 +158,7 @@ class TestNoCircleEmojiAnywhere:
         (cloud_emoji) bleibt ein Wetter-Symbol im klassischen Sinn und dient
         hier als Ersatzbeispiel fuer dieselbe Zusicherung.
         """
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         out = fmt_val("cloud", 95, html=True, friendly_keys={"cloud"}, ampel=resolve_ampel(None))
         assert "☁️" in out, f"Wetter-Symbol faelschlich entfernt: {out!r}"

@@ -46,7 +46,8 @@ from app.models import (  # noqa: E402
     SegmentWeatherData, ThunderLevel, TripSegment,
 )
 from output.metric_format import thunder_ampel_band  # noqa: E402
-from output.renderers.email.helpers import _ampel_dot_css, fmt_val  # noqa: E402
+from output.renderers.email.helpers import _ampel_dot_css  # noqa: E402
+from output.metric_format import fmt_val  # noqa: E402
 from output.renderers.trip_report import TripReportFormatter  # noqa: E402
 from providers.thunder_enrichment import _fuse_thunder_levels  # noqa: E402
 from providers.thunder_routing import thunder_region_for  # noqa: E402

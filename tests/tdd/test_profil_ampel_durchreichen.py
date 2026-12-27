@@ -316,7 +316,7 @@ _INTERN = [
     ("output.renderers.alert.project", "to_multi_point_alert_message"),
     ("output.renderers.alert.project", "to_multi_location_onset_alert_message"),
     ("output.renderers.alert.project", "_hour_fields"),
-    ("output.renderers.email.helpers", "fmt_val"),
+    ("output.metric_format", "fmt_val"),
     ("output.renderers.alert.hours", "format_cell"),
     ("output.renderers.alert.hours", "row_parts"),
     ("output.renderers.alert.render", "_hour_lines"),

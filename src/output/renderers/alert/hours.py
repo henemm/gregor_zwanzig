@@ -169,7 +169,7 @@ def format_cell(
     """Zelle genau wie das Briefing (`fmt_val`): ROH = Wort/Zahl, sonst (HTML)
     CSS-Punkt aus derselben Quelle."""
     from output.metric_format import _THUNDER_JE_ORDINAL
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
 
     col = get_metric(metric_id).col_key
     key = _CELL_KEY_ALIAS.get(col, col)

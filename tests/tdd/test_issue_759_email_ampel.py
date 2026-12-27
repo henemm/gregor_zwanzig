@@ -101,7 +101,7 @@ class TestWindAmpelDotFourLevels:
 
     def test_issue759_wind_ampel_dot_four_levels(self):
         """AC-1: Wind-Werte 20/40/60/75 km/h → CSS-Dot in Band-Farbe green/yellow/orange/red."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         # html=True muss CSS-Dot in der richtigen Band-Farbe liefern (#1222).
         _assert_css_dot_band(fmt_val("wind", 20, html=True, ampel=resolve_ampel(None)), "green")
@@ -131,7 +131,7 @@ class TestGustAmpelRedBoundary80:
 
     def test_issue759_gust_ampel_red_boundary_80(self):
         """AC-2: fmt_val('gust', 59, html=True) → orange-Dot; (60, html=True) → red-Dot."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         result_59 = fmt_val("gust", 59, html=True, ampel=resolve_ampel(None))
         result_60 = fmt_val("gust", 60, html=True, ampel=resolve_ampel(None))
@@ -155,7 +155,7 @@ class TestPrecipAmpelDotFourLevels:
 
     def test_issue759_precip_ampel_dot_four_levels(self):
         """AC-3: Regen-Werte 0/2/6/12 mm → CSS-Dot in Band-Farbe green/yellow/orange/red."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         _assert_css_dot_band(fmt_val("precip", 0.5, html=True, ampel=resolve_ampel(None)), "green")
         _assert_css_dot_band(fmt_val("precip", 2, html=True, ampel=resolve_ampel(None)), "yellow")
@@ -178,7 +178,7 @@ class TestPopAmpelDotFourLevels:
 
     def test_issue759_pop_ampel_dot_four_levels(self):
         """AC-4: pop-Werte 10/40/65/85 % → CSS-Dot in Band-Farbe green/yellow/orange/red."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         _assert_css_dot_band(fmt_val("pop", 10, html=True, ampel=resolve_ampel(None)), "green")
         _assert_css_dot_band(fmt_val("pop", 40, html=True, ampel=resolve_ampel(None)), "yellow")
@@ -201,7 +201,7 @@ class TestPlainTextStaysNumericAscii:
 
     def test_issue759_plain_text_stays_numeric_ascii(self):
         """AC-5: fmt_val(..., html=False) fuer die 4 Keys liefert numerisch, kein Ampel-Emoji."""
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
 
         # Wind: numerisch
         result_wind = fmt_val("wind", 40, html=False, ampel=resolve_ampel(None))

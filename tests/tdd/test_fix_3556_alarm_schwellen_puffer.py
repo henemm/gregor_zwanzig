@@ -789,7 +789,7 @@ def test_ac13_briefing_zelle_behaelt_den_dezimalpunkt(lang):
     Golden-Suiten ``tests/golden/email/`` und ``test_vergleichs_mail_golden.py``,
     die im RED-/GREEN-Lauf mitlaufen. (Regression, heute gruen.)"""
     from app.ampel import resolve_ampel
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
 
     a = resolve_ampel(None)
     assert fmt_val("precip", 1.6, format_modes={"precip": "raw"}, lang=lang, ampel=a) == "1.6"

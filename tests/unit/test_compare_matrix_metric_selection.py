@@ -144,7 +144,7 @@ def _assert_thunder_row_shows_med_dot(html: str) -> None:
     """#3515: die Gewitter-Zeile der HTML-Mail zeigt auch bei Roh den
     Ampelpunkt; erwartet ist der Punkt der Stufe MED (Abo-Ampel)."""
     from app.ampel import resolve_ampel
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
 
     start = html.index('data-gz="uebersicht"')
     tail = html[html.index(">Gewitter<", start):]

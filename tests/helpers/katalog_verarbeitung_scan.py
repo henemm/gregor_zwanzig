@@ -82,7 +82,10 @@ ERLAUBT_PRAEFIXE = ("src/output/metric_format/", "src/analysis/")
 #: Verarbeitungsfunktionen ausserhalb des Moduls (Ausgangsbestand P2, #3260).
 VERARBEITUNGS_FUNKTIONEN = frozenset({
     # Zellformatierung und Einfach-Formen (Renderer)
-    "fmt_val", "_friendly_outlook_text", "_friendly_hour_text",
+    # #4078: ``fmt_val`` zog nach metric_format (erlaubter Ort) und ist
+    # ausgetragen; eine erneute Definition ausserhalb faengt
+    # tests/tdd/test_4078_fmt_val_metric_format.py.
+    "_friendly_outlook_text", "_friendly_hour_text",
     "format_outlook_value", "_hour_einfach_text", "_friendly_overview_html",
     "_plain_metric_cell",
     # src/services/weather_metrics.py: Wert -> Wort/Symbol/Kompass

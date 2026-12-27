@@ -150,7 +150,7 @@ def test_befehlsantwort_kurzform_zeigt_en_kuerzel(grad, kuerzel):
 @pytest.mark.parametrize("grad,kuerzel", _EN_FAELLE)
 def test_mailzelle_windrichtung_zeigt_en_kuerzel(grad, kuerzel):
     """email.helpers.fmt_val, Spalte wind_dir im Einfach-Modus."""
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
     assert fmt_val("wind_dir", grad, ampel=_AMPEL, lang="de",
                    format_modes={"wind_dir": "simplified"}) == kuerzel
 
@@ -160,7 +160,7 @@ def test_mailzelle_windrichtung_zeigt_en_kuerzel(grad, kuerzel):
 def test_mailzelle_wind_haengt_richtung_an(html, grad, kuerzel):
     """email.helpers.fmt_val, Wind-Zelle mit verschmolzener Richtung
     (Klartext und Ampelpunkt); None haengt nichts an."""
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
     row = {"_wind_dir_deg": grad, "_wind_unerwuenscht_kmh": None}
     text = fmt_val("wind", 20, ampel=_AMPEL, lang="de", html=html, row=row,
                    indicator_keys={"wind"} if html else None)

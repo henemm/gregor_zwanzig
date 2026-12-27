@@ -30,7 +30,8 @@ import re
 
 from app.metric_catalog import build_default_display_config
 from app.models import ForecastDataPoint, PrecipType, ThunderLevel
-from output.renderers.email.helpers import dp_to_row, fmt_val
+from output.renderers.email.helpers import dp_to_row
+from output.metric_format import fmt_val
 
 from tests.helpers.adhoc_metrik_fixtures import (
     TRIP_TZ,
