@@ -1,0 +1,52 @@
+{
+  "verified_commit": "1ec8278fb08e3447672b16ee841ce6c20d31a396",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail trip de",
+      "evidence": "Betreff-Marker 'GZM 270238-bccfa00f', Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail compare de",
+      "evidence": "Betreff-Marker 'GZM 270238-bccfa00f Vergleich', Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail trip en",
+      "evidence": "Betreff-Marker 'GZM 270238-4aaa1eaa', Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "staging mail compare en",
+      "evidence": "Betreff-Marker 'GZM 270238-4aaa1eaa Vergleich', Validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-27T02:38:33.830701+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 1ec8278: Trip- und Orte-Mail DE+EN, Validatoren Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 1ec8278: Trip- und Orte-Mail DE+EN, Validatoren Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-27T02:38:33.830701+00:00"
+    }
+  }
+}
