@@ -71,6 +71,13 @@ schreibt `internal/model/alertable_metrics.generated.json`, Go bindet es per `go
 ein, `tests/tdd/test_alert_metric_mapping_parity.py` prüft es mit. Die Entscheidung oben
 bleibt unverändert; es gibt dafür kein neues ADR.
 
+**Anwendung (Status-Hinweis, 2026-12-27, #4021):** Auch das übrige Metrik-Wissen des
+Go-Servers (Alarm-Namen und Standard-Schwellen, Alt-Schlüssel, Vergleichs-Aggregation,
+Ampel-Kennungen, Open-Meteo-Parameter) wird erzeugt: `scripts/generate_go_metrik_wissen.py`
+schreibt vier `*.generated.go`-Dateien (Go-Quelltext statt `go:embed`, ein Fehler fällt
+damit schon beim Kompilieren auf), `tests/unit/test_go_metrik_wissen_paritaet_4021.py`
+prüft sie gegen die Python-Quellen.
+
 **Zwei physische generierte Dateien statt einer.** Go-Embed-Teilbaum-Regel und
 Vite-`server.fs.allow`-Sicherheitsgrenze verhindern einen einzelnen Dateiort für
 beide Toolchains. Mechanisch so dicht wie eine einzelne Datei (beide werden aus

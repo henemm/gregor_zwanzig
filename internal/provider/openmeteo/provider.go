@@ -182,26 +182,26 @@ func parseResponse(raw []byte, m RegionalModel, uvData map[string]*float64) ([]m
 		return result
 	}
 
-	temp := getFloats("temperature_2m")
-	windSpeed := getFloats("wind_speed_10m")
-	windDir := getFloats("wind_direction_10m")
-	gusts := getFloats("wind_gusts_10m")
-	precip := getFloats("precipitation")
-	cloudTotal := getInts("cloud_cover")
-	cloudLow := getInts("cloud_cover_low")
-	cloudMid := getInts("cloud_cover_mid")
-	cloudHigh := getInts("cloud_cover_high")
-	wmoCode := getInts("weather_code")
-	visibility := getFloats("visibility")
-	freezing := getFloats("freezing_level_height")
-	windChill := getFloats("apparent_temperature")
-	pressure := getFloats("pressure_msl")
-	humidity := getInts("relative_humidity_2m")
-	dewpoint := getFloats("dewpoint_2m")
-	pop := getInts("precipitation_probability")
-	cape := getFloats("cape")
-	isDay := getInts("is_day")
-	dni := getFloats("direct_normal_irradiance")
+	temp := getFloats(paramTemperature2m)
+	windSpeed := getFloats(paramWindSpeed10m)
+	windDir := getFloats(paramWindDirection10m)
+	gusts := getFloats(paramWindGusts10m)
+	precip := getFloats(paramPrecipitation)
+	cloudTotal := getInts(paramCloudCover)
+	cloudLow := getInts(paramCloudCoverLow)
+	cloudMid := getInts(paramCloudCoverMid)
+	cloudHigh := getInts(paramCloudCoverHigh)
+	wmoCode := getInts(paramWeatherCode)
+	visibility := getFloats(paramVisibility)
+	freezing := getFloats(paramFreezingLevelHeight)
+	windChill := getFloats(paramApparentTemperature)
+	pressure := getFloats(paramPressureMsl)
+	humidity := getInts(paramRelativeHumidity2m)
+	dewpoint := getFloats(paramDewpoint2m)
+	pop := getInts(paramPrecipitationProbability)
+	cape := getFloats(paramCape)
+	isDay := getInts(paramIsDay)
+	dni := getFloats(paramDirectNormalIrradiance)
 
 	points := make([]model.ForecastDataPoint, len(times))
 	for i, ts := range times {
@@ -299,7 +299,7 @@ func (p *OpenMeteoProvider) fetchUVData(ctx context.Context, lat, lon float64, s
 	params := url.Values{}
 	params.Set("latitude", fmt.Sprintf("%.4f", lat))
 	params.Set("longitude", fmt.Sprintf("%.4f", lon))
-	params.Set("hourly", "uv_index")
+	params.Set("hourly", paramUvIndex)
 	params.Set("timezone", "UTC")
 	params.Set("start_date", start.Format("2006-01-02"))
 	params.Set("end_date", end.Format("2006-01-02"))
@@ -322,7 +322,7 @@ func (p *OpenMeteoProvider) fetchUVData(ctx context.Context, lat, lon float64, s
 	json.Unmarshal(resp.Hourly["time"], &times)
 
 	var uvVals []interface{}
-	json.Unmarshal(resp.Hourly["uv_index"], &uvVals)
+	json.Unmarshal(resp.Hourly[paramUvIndex], &uvVals)
 
 	result := make(map[string]*float64, len(times))
 	for i, ts := range times {
@@ -404,13 +404,13 @@ func (p *OpenMeteoProvider) tryFallback(
 	sample := points[0]
 	missing := []string{}
 	if sample.T2mC == nil {
-		missing = append(missing, "temperature_2m")
+		missing = append(missing, paramTemperature2m)
 	}
 	if sample.Wind10mKmh == nil {
-		missing = append(missing, "wind_speed_10m")
+		missing = append(missing, paramWindSpeed10m)
 	}
 	if sample.PressureMslHpa == nil {
-		missing = append(missing, "pressure_msl")
+		missing = append(missing, paramPressureMsl)
 	}
 
 	if len(missing) == 0 {

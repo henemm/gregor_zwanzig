@@ -2,7 +2,7 @@ package model
 
 import "testing"
 
-// Tests für SyncAlertRules und DefaultAlertThreshold.
+// Tests für SyncAlertRules.
 // Issue #817: auf Δ-Semantik umgestellt. Superseded-Tests wurden an die neue
 // Δ-Invariante angepasst (nicht gelöscht) und sind mit "SUPERSEDED #817" markiert.
 
@@ -148,33 +148,6 @@ func TestActiveAlertableMetricIDsDeduplicated(t *testing.T) {
 	}
 	if found[AlertMetricWindGust] != 1 {
 		t.Errorf("want exactly 1 wind_gust rule, got %d", found[AlertMetricWindGust])
-	}
-}
-
-// AC-3: Default-Thresholds korrekt definiert
-func TestDefaultAlertThresholds_Coverage(t *testing.T) {
-	cases := []struct {
-		metric    AlertMetric
-		threshold float64
-	}{
-		{AlertMetricWindGust, 50},
-		{AlertMetricPrecipitationSum, 20},
-		{AlertMetricTemperatureMin, -5},
-		{AlertMetricTemperatureMax, 35},
-		{AlertMetricSnowLine, 1500},
-	}
-	for _, tc := range cases {
-		d, ok := DefaultAlertThreshold[tc.metric]
-		if !ok {
-			t.Errorf("no default threshold for %s", tc.metric)
-			continue
-		}
-		if d.Threshold != tc.threshold {
-			t.Errorf("%s: want threshold %f, got %f", tc.metric, tc.threshold, d.Threshold)
-		}
-		if d.Unit == "" {
-			t.Errorf("%s: want non-empty unit", tc.metric)
-		}
 	}
 }
 

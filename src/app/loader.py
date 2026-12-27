@@ -850,7 +850,8 @@ def _normalize_legacy_mode(mc_data: Dict[str, Any]) -> tuple[Optional[str], bool
 
 
 # Issue #1981: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name. None = verwerfen.
-# Deckungsgleich mit Go (internal/store/trip.go `legacyAlertLevelKeys`).
+# Go liest dieselbe Tabelle als `legacyAlertLevelKeys`, erzeugt von
+# scripts/generate_go_metrik_wissen.py (#4021); nach Aenderung laufen lassen.
 _ALT_ALERT_LEVEL_KEYS: Dict[str, Optional[str]] = {
     "temp_max_c": "temperature_max",
     "temp_min_c": "temperature_min",
