@@ -9,7 +9,7 @@ weiter), echte Katalogdaten aus ``app.metric_catalog``, echte Alarm-Fabriken aus
 
 RED heute:
   * wind_chill, cloud_total, dewpoint, pressure tragen ``is_precursor=False`` (AC-1).
-  * ``/api/metrics`` liefert kein Feld ``rang`` (AC-3, AC-7).
+  * (erledigt, #2955) ``/api/metrics`` lieferte kein Feld ``rang`` (AC-3, AC-7); heute traegt jeder Eintrag ``rang``.
   * ``label_de`` lautet noch „Nacht-Tiefsttemperatur“, „Gefühlte Nacht-Tiefsttemperatur“,
     „Luftfeuchtigkeit“ (AC-4).
 Regressionsschutz (heute grün, muss grün bleiben): Alarm-Erzeugung (AC-1b), Mail-/SMS-Spalten-

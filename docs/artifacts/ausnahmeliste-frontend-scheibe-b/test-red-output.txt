@@ -1,0 +1,367 @@
+=== Python (Ratsche + Python-Nachweis AC-4), Stand nach Nachziehen auf origin/main 60469efd4 ===
+F.........FF...............F.FF..........                                [100%]
+=================================== FAILURES ===================================
+__________________ test_bestand_entspricht_der_ausnahmeliste ___________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:82: in test_bestand_entspricht_der_ausnahmeliste
+    assert not befunde, "Ratsche Ein Katalog (ADR-0127):\n" + "\n".join(befunde)
+E   AssertionError: Ratsche Ein Katalog (ADR-0127):
+E     (a) NEU: frontend/src/lib/components/shared/mailInhaltKonstanten.ts [FRONTEND_LISTE] hat 1 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         frontend/src/lib/components/shared/mailInhaltKonstanten.ts:7 [FRONTEND_LISTE] export const DEFAULT_DAILY_SUMMARY_METRICS: readonly string[] = [
+E     (a) NEU: frontend/src/lib/components/shared/wetter-tab/ampelModell.ts [FRONTEND_LISTE] hat 2 Funde, gelistet 0. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:58 [FRONTEND_LISTE] const GRUPPEN_FOLGE = ['temperature', 'wind', 'precip_thunder', 'sky_visibility', 'snow_height'];
+E         frontend/src/lib/components/shared/wetter-tab/ampelModell.ts:208 [FRONTEND_LISTE] export const HINWEIS_IDS: readonly string[] = [
+E     (a) NEU: frontend/src/lib/components/trip-detail/metricsEditor.ts [FRONTEND_LISTE] hat 7 Funde, gelistet 6. Metrik-Wissen gehoert in den Katalog, Verarbeitung in metric_format (ADR-0127). Fundstellen:
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:14 [FRONTEND_LISTE] export const CATEGORY_ORDER: readonly string[] = [
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:188 [FRONTEND_LISTE] { child: 'temperature_night',    parent: 'temperature' },
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:189 [FRONTEND_LISTE] { child: 'wind_chill_night',     parent: 'wind_chill' },
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:190 [FRONTEND_LISTE] { child: 'temperature_day_low',  parent: 'temperature' },
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:191 [FRONTEND_LISTE] { child: 'temperature_day_high', parent: 'temperature' },
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:192 [FRONTEND_LISTE] { child: 'wind_chill_day_low',   parent: 'wind_chill' },
+E         frontend/src/lib/components/trip-detail/metricsEditor.ts:193 [FRONTEND_LISTE] { child: 'wind_chill_day_high',  parent: 'wind_chill' },
+E   assert not ['(a) NEU: frontend/src/lib/components/shared/mailInhaltKonstanten.ts [FRONTEND_LISTE] hat 1 Funde, gelistet 0. Metrik...components/trip-detail/metricsEditor.ts:193 [FRONTEND_LISTE] { child: 'wind_chill_day_high',  parent: 'wind_chill' },"]
+____________ test_neuer_verstoss_im_renderer_macht_die_ratsche_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:158: in test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(a)")
+E   AssertionError: assert (4 == 1)
+E    +  where 4 = len(['(a) NEU: frontend/src/lib/components/shared/mailInhaltKonstanten.ts [FRONTEND_LISTE] hat 1 Funde, gelistet 0. Metrik...in metric_format (ADR-0127). Fundstellen:\n    src/output/renderers/neu_renderer.py:2 [SCHWELLE] return wind_kmh > 40'])
+________ test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen ________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:168: in test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+    assert len(befunde) == 1
+E   assert 4 == 1
+E    +  where 4 = len(['(a) NEU: frontend/src/lib/components/shared/mailInhaltKonstanten.ts [FRONTEND_LISTE] hat 1 Funde, gelistet 0. Metrik...le[str, ...] = (\n    src/output/renderers/compare_hourly_metric_ids.py:99999 [ID_SAMMLUNG] ZWEITE = ("wind", "gust")'])
+___________ test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot ____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:275: in test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+    assert len(befunde) == 1 and befunde[0].startswith("(b)")
+E   AssertionError: assert (4 == 1)
+E    +  where 4 = len(['(a) NEU: frontend/src/lib/components/shared/mailInhaltKonstanten.ts [FRONTEND_LISTE] hat 1 Funde, gelistet 0. Metrik...rn (python -m tests.helpers.katalog_verarbeitung_scan --schreibe-ausnahmen), damit der Rueckgang festgeschrieben ist.'])
+____________________ test_erhoehter_hoechststand_macht_rot _____________________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:295: in test_erhoehter_hoechststand_macht_rot
+    assert befunde == [befunde[0]] and befunde[0].startswith("(d)")
+E   AssertionError: assert (['(a) NEU: fr...nur gesenkt.'] == ['(a) NEU: fr...string[] = [']
+E     
+E     Left contains 3 more items, first extra item: '(a) NEU: frontend/src/lib/components/shared/wetter-tab/ampelModell.ts [FRONTEND_LISTE] hat 2 Funde, gelistet 0. Metri...c/lib/components/shared/wetter-tab/ampelModell.ts:208 [FRONTEND_LISTE] export const HINWEIS_IDS: readonly string[] = ['
+E     Use -v to get more diff)
+____________ test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot _____________
+tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py:306: in test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+    assert [b[:3] for b in befunde] == ["(d)"]
+E   AssertionError: assert ['(a)', '(a)', '(a)', '(d)'] == ['(d)']
+E     
+E     At index 0 diff: '(a)' != '(d)'
+E     Left contains 3 more items, first extra item: '(a)'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_bestand_entspricht_der_ausnahmeliste
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neuer_verstoss_im_renderer_macht_die_ratsche_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_erhoehter_hoechststand_macht_rot
+FAILED tests/unit/test_ein_katalog_eine_verarbeitung_ratsche.py::test_neue_datei_mit_erhoehtem_hoechststand_bleibt_rot
+=== Frontend (node --test) ===
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts
+
+(node:20599) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #4020 B1 AC-2: Gruppenfolge folgt `rang` aus /api/metrics
+  ✔ echte /api/metrics-Antwort: Gruppenfolge über alle Metriken = WETTER_GRUPPEN (257.982958ms)
+  ✖ Gruppen ordnen sich nach dem kleinsten `rang` ihrer Metriken, nicht nach einer festen Liste (0.868375ms)
+  ✖ Rückfall ohne `rang`: Gruppen in der Reihenfolge ihres ersten Auftretens (0.285625ms)
+  ✔ Gruppen ohne jeden `rang` stehen hinter den Gruppen mit Rang, in Reihenfolge des Erstauftretens (0.172667ms)
+✖ #4020 B1 AC-2: Gruppenfolge folgt `rang` aus /api/metrics (259.81275ms)
+▶ #4020 B1 AC-3: Hinweis-Menge = Textschlüssel `wetter.hinweis.<id>`
+  ✖ ampelModell führt keine eigene Hinweis-Liste mehr (HINWEIS_IDS entfällt) (0.183708ms)
+  ✔ echte Antwort: genau 12 Metriken bekommen ihren eigenen Hinweis, jeweils mit existierendem Textschlüssel (0.62075ms)
+  ✔ Metrik ohne Textschlüssel bekommt keinen Hinweis, nur ihre Einheit (0.161084ms)
+  ✔ Untertitel aller Metriken in de und en, Trip und Orte, gleich wie vor der Änderung (0.754416ms)
+✖ #4020 B1 AC-3: Hinweis-Menge = Textschlüssel `wetter.hinweis.<id>` (1.820917ms)
+(node:20600) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #4020 B1 AC-1: Trip-Hub-Spalten in der Kategorienfolge der API
+  ✖ metricsEditor führt keine eigene Kategorienliste mehr (CATEGORY_ORDER entfällt) (1.02325ms)
+  ✖ Antwort in anderer Schlüsselfolge: Spalten folgen der Antwort, nicht einer festen Liste (0.96975ms)
+  ✖ innerhalb einer Kategorie bleibt die Folge der Antwort, nur aktivierte Metriken (0.109875ms)
+  ✔ echte /api/metrics-Antwort: Spaltenfolge = Kategorien- und Eintragsfolge der Antwort (193.763875ms)
+✖ #4020 B1 AC-1: Trip-Hub-Spalten in der Kategorienfolge der API (196.466209ms)
+(node:20601) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ #4020 B1 AC-4: Tages-Summe-Vorbelegung kommt aus Python
+  ✖ mailInhaltKonstanten führt keine eigene Grundauswahl mehr (DEFAULT_DAILY_SUMMARY_METRICS entfällt) (0.765875ms)
+  ✖ Feld fehlt im Entwurf: Speicherung schreibt daily_summary_metrics nicht (0.263042ms)
+  ✔ übrige Standardwerte werden weiter geschrieben (Mail-Bausteine, Versand) (0.078542ms)
+  ✔ gesetztes Feld bleibt unverändert, auch eine leere Liste (0.254625ms)
+  ✖ so gespeicherter Trip ergibt beim Laden in Python die Grundauswahl Regen, Wind, Sicht, Gewitter (157.938041ms)
+  ✔ gesetzte Auswahl überlebt das Laden in Python unverändert (138.635541ms)
+✖ #4020 B1 AC-4: Tages-Summe-Vorbelegung kommt aus Python (298.533916ms)
+ℹ tests 18
+ℹ suites 4
+ℹ pass 9
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 518.323708
+
+✖ failing tests:
+
+test at src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:46:2
+✖ Gruppen ordnen sich nach dem kleinsten `rang` ihrer Metriken, nicht nach einer festen Liste (0.868375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'temperature',
+      'wind',
+      'precip_thunder',
+      'sky_visibility',
+  -   'temperature'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:56:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'wind', 'precip_thunder', 'sky_visibility' ],
+    expected: [ 'wind', 'precip_thunder', 'sky_visibility', 'temperature' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:64:2
+✖ Rückfall ohne `rang`: Gruppen in der Reihenfolge ihres ersten Auftretens (0.285625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'temperature',
+  +   'wind',
+      'sky_visibility',
+  -   'wind',
+  -   'temperature'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:71:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'wind', 'sky_visibility' ],
+    expected: [ 'sky_visibility', 'wind', 'temperature' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:87:2
+✖ ampelModell führt keine eigene Hinweis-Liste mehr (HINWEIS_IDS entfällt) (0.183708ms)
+  AssertionError [ERR_ASSERTION]: HINWEIS_IDS ist noch exportiert, die Hinweis-Menge kommt nicht aus dem Textkatalog
+  + actual - expected
+  
+  + [
+  +   'temperature',
+  +   'temperature_night',
+  +   'wind',
+  +   'gust',
+  +   'precipitation',
+  +   'thunder',
+  +   'visibility',
+  +   'cloud_low',
+  +   'uv_index',
+  +   'freezing_level',
+  +   'snowfall_limit',
+  +   'sunshine'
+  + ]
+  - undefined
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/shared/wetter-tab/__tests__/gruppenfolge_und_hinweise_aus_quelle_4020.test.ts:89:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'temperature_night', 'wind', 'gust', 'precipitation', 'thunder', 'visibility', 'cloud_low', 'uv_index', 'freezing_level', 'snowfall_limit', 'sunshine' ],
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:38:2
+✖ metricsEditor führt keine eigene Kategorienliste mehr (CATEGORY_ORDER entfällt) (1.02325ms)
+  AssertionError [ERR_ASSERTION]: CATEGORY_ORDER ist noch exportiert
+  + actual - expected
+  
+  + [
+  +   'temperature',
+  +   'wind',
+  +   'precipitation',
+  +   'atmosphere',
+  +   'winter'
+  + ]
+  - undefined
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:39:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'wind', 'precipitation', 'atmosphere', 'winter' ],
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:42:2
+✖ Antwort in anderer Schlüsselfolge: Spalten folgen der Antwort, nicht einer festen Liste (0.96975ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'temperature',
+  -   'winter',
+  -   'atmosphere',
+      'wind',
+  -   'temperature',
+      'precipitation',
+  +   'atmosphere',
+  +   'winter'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:46:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature', 'wind', 'precipitation', 'atmosphere', 'winter' ],
+    expected: [ 'winter', 'atmosphere', 'wind', 'temperature', 'precipitation' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:49:2
+✖ innerhalb einer Kategorie bleibt die Folge der Antwort, nur aktivierte Metriken (0.109875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'temperature_b',
+      'wind_a',
+      'wind_b',
+  -   'temperature_b'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-detail/spaltenfolge_aus_api_4020.test.ts:52:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'temperature_b', 'wind_a', 'wind_b' ],
+    expected: [ 'wind_a', 'wind_b', 'temperature_b' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:38:2
+✖ mailInhaltKonstanten führt keine eigene Grundauswahl mehr (DEFAULT_DAILY_SUMMARY_METRICS entfällt) (0.765875ms)
+  AssertionError [ERR_ASSERTION]: DEFAULT_DAILY_SUMMARY_METRICS ist noch exportiert
+  + actual - expected
+  
+  + [
+  +   'precipitation',
+  +   'wind',
+  +   'visibility',
+  +   'thunder'
+  + ]
+  - undefined
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:39:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'precipitation', 'wind', 'visibility', 'thunder' ],
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:42:2
+✖ Feld fehlt im Entwurf: Speicherung schreibt daily_summary_metrics nicht (0.263042ms)
+  AssertionError [ERR_ASSERTION]: daily_summary_metrics geschrieben: ["precipitation","wind","visibility","thunder"]
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:45:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:63:2
+✖ so gespeicherter Trip ergibt beim Laden in Python die Grundauswahl Regen, Wind, Sicht, Gewitter (157.938041ms)
+  AssertionError [ERR_ASSERTION]: Frontend schreibt die Grundauswahl selbst
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4020-ausnahmeliste-scheibe-b/frontend/src/lib/components/trip-new/__tests__/standardwerte_tages_summe_aus_python_4020.test.ts:68:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
