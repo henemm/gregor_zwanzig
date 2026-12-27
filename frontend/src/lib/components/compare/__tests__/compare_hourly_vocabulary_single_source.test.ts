@@ -23,7 +23,7 @@
 //     geprueft (Scharfschaltungs-Tests); die Zahl geparster Dateien wird
 //     ausgesprochen behauptet und muss > 0 sein.
 //   * Keine handgepflegte Groessen-Liste: die Alias-Tabelle wird aus der
-//     KANONISCHEN Quelle (compare_hourly_metric_ids.py) gelesen, nicht
+//     KANONISCHEN Quelle (metric_catalog.py) gelesen, nicht
 //     abgeschrieben; die Extraktion behauptet ihre eigene Trefferzahl.
 //
 // Adversary-Befund F002 (2026-08-01): Die erste Fassung wertete PRO
@@ -53,7 +53,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const REPO = join(here, '..', '..', '..', '..', '..', '..');
 const FRONTEND_SRC = join(REPO, 'frontend', 'src');
 const KANONISCHE_QUELLE = join(
-	REPO, 'src', 'output', 'renderers', 'compare_hourly_metric_ids.py'
+	REPO, 'src', 'app', 'metric_catalog.py'
 );
 
 const ABGESCHAFFTE_BEZEICHNER = [
@@ -68,8 +68,9 @@ const ABGESCHAFFTE_BEZEICHNER = [
  *  eigene Trefferzahl — findet sie nichts, faellt der Test durch. */
 function aliasTabelleAusKanonischerQuelle(): [string, string][] {
 	const src = readFileSync(KANONISCHE_QUELLE, 'utf-8');
-	const start = src.indexOf('FRONTEND_TO_HOURLY_METRIC_ID');
-	assert.ok(start >= 0, `FRONTEND_TO_HOURLY_METRIC_ID nicht in ${KANONISCHE_QUELLE}`);
+	// #4093: die Tabelle wohnt im Katalog (compare_hourly_metric_ids leitet ab).
+	const start = src.indexOf('_STUNDEN_ALT_SCHLUESSEL: dict');
+	assert.ok(start >= 0, `_STUNDEN_ALT_SCHLUESSEL nicht in ${KANONISCHE_QUELLE}`);
 	const open = src.indexOf('{', start);
 	const close = src.indexOf('\n}', open);
 	assert.ok(open >= 0 && close > open, 'Alias-Tabellen-Literal nicht abgrenzbar.');
@@ -350,7 +351,7 @@ describe('AC-10 (Frontend): keine zweite Zuordnung Stundenverlauf-Schluessel -> 
 			[],
 			`${dateien.length} Frontend-Dateien geprueft, ${unangemeldet.length} nicht ` +
 				'angemeldete Zuordnungs-Fundstellen gefunden — erwartet 0 (die einzige ' +
-				'erlaubte Quelle ist src/output/renderers/compare_hourly_metric_ids.py).\n' +
+				'erlaubte Quelle ist src/app/metric_catalog.py).\n' +
 				'JEDES Paar zaehlt, auch allein stehend: das Vokabular auf viele kleine ' +
 				'Literale zu verteilen ist kein Ausweg (Adversary-Befund F002). Ist eine ' +
 				'Fundstelle wirklich ein fremdes Vokabular, gehoert sie mit Begruendung ' +
