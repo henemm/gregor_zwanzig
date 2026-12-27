@@ -26,7 +26,7 @@ from html import escape as _html_escape
 from typing import Iterable, Optional
 
 from app.metric_catalog import LUECKEN_FELD, get_metric
-from app.models import PrecipType, ThunderLevel
+from app.models import PrecipType, RiskLevel, ThunderLevel
 
 # Beide ThunderLevel-Skalen wohnen seit der #1196-Nacharbeit in der
 # Domaenenschicht (app/thunder_scale.py) -- der Zeitplaner braucht sie, darf
@@ -824,6 +824,63 @@ def regen_spitze_sticht_heraus(spitze: float, schnitt: float) -> bool:
     from app.metric_catalog import REGEN_SPITZE_AB_SCHNITT_FAKTOR
 
     return schnitt > 0 and spitze >= schnitt * REGEN_SPITZE_AB_SCHNITT_FAKTOR
+
+
+# Issue #4082: Risikostufe der Risiko-Bewertung je kanonischem Gewitter-
+# Ordinal (``thunder_ordinal``: NONE/unbekannt=0, LOW=1, MED=2, HIGH=3) --
+# Daten statt Zweige, ohne eigene Kopie der Stufenskala (Waechter #1480).
+_GEWITTER_RISIKO_JE_ORDINAL: tuple = (
+    None, RiskLevel.LOW, RiskLevel.MODERATE, RiskLevel.HIGH,
+)
+
+
+def gewitter_risiko_stufe(level: object) -> Optional[RiskLevel]:
+    """Risikostufe zu einer Gewitterstufe; ``None``/``NONE``/unbekannt ->
+    ``None`` (kein Risiko). Issue #4082."""
+    return _GEWITTER_RISIKO_JE_ORDINAL[thunder_ordinal(level)]
+
+
+def _schwellen(metric_id: str, feld: str) -> dict:
+    """``risk_thresholds``/``exposition_risk_thresholds`` einer Metrik, beim
+    Aufruf aus dem Katalog gelesen; unbekannte Kennung -> ``{}``."""
+    try:
+        return getattr(get_metric(metric_id), feld) or {}
+    except (KeyError, AttributeError):
+        return {}
+
+
+def risiko_stufe(metric_id: str, wert: Optional[float]) -> Optional[RiskLevel]:
+    """Risikostufe eines Werts gegen die ``risk_thresholds`` des Katalogs:
+    zuerst ``high_lt`` (hoch unterhalb, ``<``), dann ``high`` (``>``), dann
+    ``medium`` (``>=``). ``None``, unbekannte Kennung oder leere Schwellen ->
+    ``None``. Issue #4082."""
+    if wert is None:
+        return None
+    rt = _schwellen(metric_id, "risk_thresholds")
+    if "high_lt" in rt and wert < rt["high_lt"]:
+        return RiskLevel.HIGH
+    if "high" in rt and wert > rt["high"]:
+        return RiskLevel.HIGH
+    if "medium" in rt and wert >= rt["medium"]:
+        return RiskLevel.MODERATE
+    return None
+
+
+def exposition_risiko_stufe(
+    wind_kmh: Optional[float], boe_kmh: Optional[float],
+) -> Optional[RiskLevel]:
+    """Risikostufe auf exponierten Abschnitten: Wind und Boee je gegen die
+    ``exposition_risk_thresholds`` des Katalogs (``>=``). Irgendeine
+    Hochgrenze -> HIGH, sonst irgendeine Mittelgrenze -> MODERATE, sonst
+    ``None``; ``None``-Werte und fehlende Schwellen zaehlen nicht. Issue #4082."""
+    paare = [(_schwellen(mid, "exposition_risk_thresholds"), wert)
+             for mid, wert in (("wind", wind_kmh), ("gust", boe_kmh))
+             if wert is not None]
+    if any("high" in et and wert >= et["high"] for et, wert in paare):
+        return RiskLevel.HIGH
+    if any("medium" in et and wert >= et["medium"] for et, wert in paare):
+        return RiskLevel.MODERATE
+    return None
 
 
 
