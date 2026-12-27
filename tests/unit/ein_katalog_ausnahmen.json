@@ -93,8 +93,7 @@
     },
     "src/output/renderers/narrow.py": {
       "ID_SAMMLUNG": 1,
-      "ID_VERZWEIGUNG": 7,
-      "VERARBEITUNG_AUSSEN": 10
+      "ID_VERZWEIGUNG": 7
     },
     "src/output/renderers/trip_report.py": {
       "ID_VERZWEIGUNG": 5
@@ -103,5 +102,5 @@
       "VERARBEITUNG_AUSSEN": 13
     }
   },
-  "hoechststand": 128
+  "hoechststand": 118
 }

@@ -285,11 +285,11 @@ def _telegram_footer_segment_with_low(
 
 
 def test_tg_day_footer_no_asterisk_directly_before_stufenwort_for_low():
-    from output.renderers.narrow import _tg_day_footer
+    from output.metric_format import tg_tagesfuss
 
     segment = _telegram_footer_segment_with_low()
-    text = _tg_day_footer([segment], {"thunder"}, night_weather=None, tz=TZ,
-                         ampel=AMPEL_ALLGEMEIN)
+    text = tg_tagesfuss([segment], {"thunder"}, night_weather=None, tz=TZ,
+                        ampel=AMPEL_ALLGEMEIN)
 
     assert text is not None, "Fusszeile ist leer, obwohl 'thunder' aktiv ist"
     assert "⚡ leicht" not in text, (
@@ -509,12 +509,12 @@ def test_ac6_tg_day_footer_keeps_event_symbol_for_med_and_high():
     Telegram-Stelle benannt). Es faellt bei LOW weg -- und muss bei MED/HIGH
     bleiben, sonst verschwaende dort die Ereignisanzeige.
     """
-    from output.renderers.narrow import _tg_day_footer
+    from output.metric_format import tg_tagesfuss
 
     for level, stufenwort in ((ThunderLevel.MED, "mittel"), (ThunderLevel.HIGH, "hoch")):
         segment = _telegram_footer_segment_with_low(level)
-        text = _tg_day_footer([segment], {"thunder"}, night_weather=None, tz=TZ,
-                              ampel=AMPEL_ALLGEMEIN)
+        text = tg_tagesfuss([segment], {"thunder"}, night_weather=None, tz=TZ,
+                            ampel=AMPEL_ALLGEMEIN)
 
         assert text is not None, f"Fusszeile ist leer fuer {level!r}"
         assert f"⚡ {stufenwort}" in text, (

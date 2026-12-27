@@ -601,7 +601,8 @@ Grund nicht geht, kommt eine der drei Duldungsstufen infrage:
 bzw. im Frontend `// gz-thunder-scale: <Begründung>`. „Sinnvolle Zeichen" sind Buchstaben und
 Ziffern (Umlaute zählen mit), Leerzeichen/Satzzeichen/Unterstriche nicht. Eine zu kurze oder aus
 Wiederholungen bestehende Begründung (`...............` oder `aaaaaaaaaaaaaaa`) bleibt rot. Der
-einzige heutige Produktivcode-Fall: `src/output/renderers/narrow.py::_SEV_TO_THUNDER_LEVEL`.
+frühere Fall `src/output/renderers/narrow.py::_SEV_TO_THUNDER_LEVEL` ist mit #4081 entfallen
+(Stufe über `metric_format.tagesfenster_gewitter`).
 
 **Regel D (Paritäts-Behauptung):** In Testdateien greift der Wächter nur, wenn eine Fixture per
 Kommentar behauptet, mit der echten Quelle übereinzustimmen („1:1 aus …", „identische Reihenfolge"
