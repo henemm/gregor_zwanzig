@@ -14,28 +14,16 @@
       "FRONTEND_VERZWEIGUNG": 1
     },
     "frontend/src/lib/components/trip-detail/metricsEditor.ts": {
-      "FRONTEND_LISTE": 10
+      "FRONTEND_LISTE": 7
     },
     "frontend/src/lib/components/ui/wicon/WIcon.svelte": {
       "FRONTEND_VERZWEIGUNG": 2
-    },
-    "frontend/src/lib/types.ts": {
-      "FRONTEND_LISTE": 1
-    },
-    "frontend/src/lib/utils/weatherUtils.ts": {
-      "FRONTEND_SCHWELLE": 2
     },
     "frontend/src/routes/_design-system/+page.svelte": {
       "FRONTEND_LISTE": 1
     },
     "frontend/src/routes/_design-system/einstelltabelle/beispieldaten.ts": {
       "FRONTEND_LISTE": 2
-    },
-    "frontend/src/routes/_home/cockpitHelpers.ts": {
-      "FRONTEND_SCHWELLE": 1
-    },
-    "frontend/src/routes/account/+page.server.ts": {
-      "FRONTEND_LISTE": 7
     },
     "src/output/renderers/alert/hours.py": {
       "ID_VERZWEIGUNG": 3
@@ -68,5 +56,5 @@
       "ID_VERZWEIGUNG": 7
     }
   },
-  "hoechststand": 58
+  "hoechststand": 44
 }

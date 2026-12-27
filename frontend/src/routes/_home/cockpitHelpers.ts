@@ -8,7 +8,6 @@ import type {
 	Trip,
 	Stage,
 	ReportConfig,
-	StageWeatherResult,
 	AlertLogEntry,
 	BriefingLogEntry,
 	ComparePreset
@@ -90,19 +89,6 @@ export function stageStripState(todayIdx: number, i: number): StageStripState {
 	if (i < todayIdx) return 'done';
 	if (i === todayIdx) return 'active';
 	return 'future';
-}
-
-/** Kompakter Wetter-Summary-Text aus weather_summary; leer wenn nichts da. */
-export function weatherSummary(weather: StageWeatherResult | null | undefined): string {
-	const ws = weather?.weather_summary;
-	if (!ws) return '';
-	const parts: string[] = [];
-	if (ws.temp_min_c != null && ws.temp_max_c != null) {
-		parts.push(`${Math.round(ws.temp_min_c)}–${Math.round(ws.temp_max_c)} °C`);
-	}
-	if (ws.wind_max_kmh != null) parts.push(`Wind ${Math.round(ws.wind_max_kmh)} km/h`);
-	if (ws.precip_mm != null && ws.precip_mm > 0) parts.push(`${ws.precip_mm.toFixed(1)} mm`);
-	return parts.join(' · ');
 }
 
 export interface BriefingReport {
