@@ -4,17 +4,6 @@ import { apiBase as API } from '$lib/server/apiBase.js';
 import { deriveLinkCodeExists, deriveLinkCodeLegacy } from '$lib/utils/premiumSmsLinkCodeHelpers';
 
 
-/** Fallback templates when /api/templates is not available (yet). */
-const FALLBACK_TEMPLATES = [
-	{ id: 'alpen-trekking', label: 'Alpen-Trekking', metrics: ['temperature','wind_chill','wind','gust','precipitation','thunder','cape','rain_probability','snowfall_limit','freezing_level','cloud_total','cloud_low','visibility','uv_index'] },
-	{ id: 'wandern', label: 'Wandern', metrics: ['temperature','humidity','wind','gust','precipitation','rain_probability','cloud_total','sunshine','uv_index'] },
-	{ id: 'skitouren', label: 'Skitouren', metrics: ['temperature','wind_chill','wind','gust','precipitation','fresh_snow','snow_depth','snowfall_limit','freezing_level','cloud_total','cloud_low','visibility'] },
-	{ id: 'wintersport', label: 'Wintersport', metrics: ['temperature','wind_chill','wind','gust','precipitation','fresh_snow','snow_depth','cloud_total','sunshine','visibility'] },
-	{ id: 'radtour', label: 'Radtour', metrics: ['temperature','wind','wind_direction','gust','precipitation','rain_probability','thunder','cape','cloud_total','sunshine','uv_index'] },
-	{ id: 'wassersport', label: 'Wassersport', metrics: ['temperature','wind','gust','wind_direction','precipitation','rain_probability','thunder','cape','cloud_total','visibility'] },
-	{ id: 'allgemein', label: 'Allgemein', metrics: ['temperature','wind','gust','precipitation','rain_probability','cloud_total','sunshine'] },
-];
-
 export const load: PageServerLoad = async ({ cookies }) => {
 	const session = cookies.get('gz_session');
 	const h = { headers: { Cookie: `gz_session=${session}` } };
@@ -46,7 +35,8 @@ export const load: PageServerLoad = async ({ cookies }) => {
 			fetch(`${API()}/api/auth/sms-daily-usage`, h).then(r => r.ok ? r.json() : null).catch(() => null),
 		]);
 
-	const templates = Array.isArray(apiTemplates) ? apiTemplates : FALLBACK_TEMPLATES;
+	// Issue #4020: keine eingebauten Vorlagen (ADR-0127); ohne API-Antwort leere Liste.
+	const templates = Array.isArray(apiTemplates) ? apiTemplates : [];
 	const metricPresets = Array.isArray(presets) ? presets : [];
 	const premiumSmsLinkCodeExists = deriveLinkCodeExists(linkCodeResult);
 	const premiumSmsLinkCodeLegacy = deriveLinkCodeLegacy(linkCodeResult);

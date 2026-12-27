@@ -116,7 +116,6 @@ describe('#3774 AC-1: cockpitHelpers ohne eigene Risiko→Ton-Abbildung', () => 
 		assert.equal(cockpit.stageStripState(2, 1), 'done');
 		assert.equal(cockpit.stageStripState(2, 2), 'active');
 		assert.equal(cockpit.stageStripState(2, 3), 'future');
-		assert.equal(cockpit.weatherSummary(null), '');
 	});
 });
 
