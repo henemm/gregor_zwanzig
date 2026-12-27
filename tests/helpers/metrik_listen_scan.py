@@ -303,19 +303,23 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # gespeicherten Grenzen (Katalog-Kennungen aus _METRICS).
     ("src/app/ampel.py", "AMPEL_RELATIV", "element"),
     ("src/app/ampel.py", "AMPEL_OHNE_STUNDE", "element"),  # Issue #3945
-    ("src/app/loader.py", "report_config.daily_summary_metrics", "element"),
+    # Issue #4096: Grundauswahl der Tages-Summe und abgeleitete Groessen
+    # stehen im Katalog (vormals Literal in loader.py ``report_config.
+    # daily_summary_metrics`` / models.py ``default_factory`` und
+    # ``loader._DERIVED_METRIC_RULES``); Loader und Modell lesen sie nur noch.
+    ("src/app/metric_catalog.py", "TAGES_SUMME_GRUNDAUSWAHL", "element"),
     # #1728 S1/S3: je Regel-Zeile eine Fundstelle. Bis S3 trugen die vier
     # Tagesrichtungs-Zeilen ([2]..[5]) neben den Kennungen ein Auswertungswort
     # ("min"/"max") und blieben damit beiden Stufen verborgen (Quote-Grenze,
     # s. Modul-Docstring). Mit S3 DEC-1 ist ``MetricConfig.aggregations``
     # abgeschafft, alle sechs Zeilen fuehren nur noch Kennungen — alle sechs
     # sind deshalb registriert.
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[0]", "element"),
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[1]", "element"),
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[2]", "element"),
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[3]", "element"),
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[4]", "element"),
-    ("src/app/loader.py", "_DERIVED_METRIC_RULES[5]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[0]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[1]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[2]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[3]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[4]", "element"),
+    ("src/app/metric_catalog.py", "ABGELEITETE_GROESSEN[5]", "element"),
     ("src/app/metric_catalog.py", "SMS_NULLFORM_METRIC_IDS", "element"),
     ("src/app/metric_catalog.py", "_SMS_SYMBOL_METRIC_IDS", "element"),
     ("src/app/metric_catalog.py", "SMS_SYMBOL_GRAMMAR", "schluessel"),
@@ -359,7 +363,6 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['radtour']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['wassersport']['metrics']", "element"),
     ("src/app/metric_catalog.py", "WEATHER_TEMPLATES['allgemein']['metrics']", "element"),
-    ("src/app/models.py", "daily_summary_metrics.default_factory", "element"),
     # Issue #3819 (#3260 S6c, ADR-0127): ``channel_layout.VISIBILITY_GATE_IDS``
     # und ``email.helpers.NO_HOURLY_COLUMN_METRIC_IDS`` sind Aliase auf
     # ``metric_catalog.FENSTER_METRIC_IDS`` (oben registriert),

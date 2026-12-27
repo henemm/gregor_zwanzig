@@ -23,7 +23,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import app.loader as loader
 import app.metric_catalog as metric_catalog
 import app.models as models
 import providers.openmeteo as openmeteo
@@ -84,11 +83,11 @@ def _alarm_datei() -> str:
 
 def _alt_schluessel_datei() -> str:
     zeilen = [(f"{_go(alt)}:", f"{_go(neu or '')},")
-              for alt, neu in loader._ALT_ALERT_LEVEL_KEYS.items()]
+              for alt, neu in metric_catalog.ALARM_ALT_SCHLUESSEL.items()]
     return (
         _KOPF + "package store\n\n"
         "// legacyAlertLevelKeys: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name,\n"
-        "// \"\" = verwerfen. Aus app.loader._ALT_ALERT_LEVEL_KEYS (Issue #1981).\n"
+        "// \"\" = verwerfen. Aus metric_catalog.ALARM_ALT_SCHLUESSEL (Issue #1981).\n"
         "var legacyAlertLevelKeys = map[string]string{\n" + _spalten(zeilen) + "}\n")
 
 

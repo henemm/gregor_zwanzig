@@ -3,7 +3,7 @@
 package store
 
 // legacyAlertLevelKeys: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name,
-// "" = verwerfen. Aus app.loader._ALT_ALERT_LEVEL_KEYS (Issue #1981).
+// "" = verwerfen. Aus metric_catalog.ALARM_ALT_SCHLUESSEL (Issue #1981).
 var legacyAlertLevelKeys = map[string]string{
 	"temp_max_c":        "temperature_max",
 	"temp_min_c":        "temperature_min",

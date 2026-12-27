@@ -46,6 +46,11 @@ from app.user import (
     User,
     UserPreferences,
 )
+from output.metric_format import (
+    abgeleitete_groessen,
+    alarm_alt_schluessel,
+    tages_summe_grundauswahl,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -704,8 +709,7 @@ def _parse_trip(data: Dict[str, Any]) -> Trip:
             show_stability=rc_data.get("show_stability", True),
             show_highlights=rc_data.get("show_highlights", True),
             daily_summary_metrics=rc_data.get(
-                "daily_summary_metrics",
-                ["precipitation", "wind", "visibility", "thunder"],
+                "daily_summary_metrics", tages_summe_grundauswahl(),
             ),
             show_metrics_summary=rc_data.get("show_metrics_summary", False),
             email_format=rc_data.get("email_format", "full"),
@@ -850,20 +854,9 @@ def _normalize_legacy_mode(mc_data: Dict[str, Any]) -> tuple[Optional[str], bool
 
 
 # Issue #1981: Alt-Schluessel (Summary-Vokabular) -> Alarm-Name. None = verwerfen.
-# Go liest dieselbe Tabelle als `legacyAlertLevelKeys`, erzeugt von
-# scripts/generate_go_metrik_wissen.py (#4021); nach Aenderung laufen lassen.
-_ALT_ALERT_LEVEL_KEYS: Dict[str, Optional[str]] = {
-    "temp_max_c": "temperature_max",
-    "temp_min_c": "temperature_min",
-    "gust_max_kmh": "wind_gust",
-    "precip_sum_mm": "precipitation_sum",
-    "visibility_min_m": "visibility",
-    "cape_max_jkg": "cape",
-    "thunder_level_max": "thunder_level",
-    "wind_max_kmh": "wind_change",
-    "snow_line": "freezing_level",  # Issue #959
-    "wind_chill_min_c": None,
-}
+# Seit #4096 steht die Zuordnung im Katalog (``ALARM_ALT_SCHLUESSEL``); der
+# Name bleibt fuer Leser (scripts/migrate_2793_alarm_ab.py, Tests).
+_ALT_ALERT_LEVEL_KEYS: Dict[str, Optional[str]] = alarm_alt_schluessel()
 
 
 def _migrate_metric_alert_levels(levels: Any) -> Any:
@@ -999,14 +992,11 @@ def _gueltige_metrik_eintraege(eintraege: List[Any], owner_id: str = "") -> List
 # Seit #1728 S3 (DEC-1) ist ``MetricConfig.aggregations`` abgeschafft; die
 # Ableitung haengt fuer ALLE Kennungen ausschliesslich am ``enabled`` der
 # Elterngroesse. ``required_agg`` bleibt als Feld erhalten, wird aber nirgends
-# mehr belegt.
-_DERIVED_METRIC_RULES: tuple[tuple[str, str, Optional[str]], ...] = (
-    ("temperature_night", "temperature", None),
-    ("wind_chill_night", "wind_chill", None),
-    ("temperature_day_low", "temperature", None),
-    ("temperature_day_high", "temperature", None),
-    ("wind_chill_day_low", "wind_chill", None),
-    ("wind_chill_day_high", "wind_chill", None),
+# mehr belegt. Seit #4096 stehen Kennung und Elterngroesse im Katalog
+# (``ABGELEITETE_GROESSEN``); der Name bleibt fuer Leser (Mail-Validator-Soll,
+# Tests).
+_DERIVED_METRIC_RULES: tuple[tuple[str, str, Optional[str]], ...] = tuple(
+    (kind, elter, None) for kind, elter in abgeleitete_groessen()
 )
 
 

@@ -1003,6 +1003,16 @@ class TripReport:
 
 # --- Trip Report Config DTO (Feature 3.5) ---
 
+def _tages_summe_grundauswahl() -> list[str]:
+    """Grundauswahl der Tages-Summe aus dem Katalog als frische Liste (#4096).
+
+    Lokaler Import wie in ``_is_selectable``: ``output.metric_format`` importiert
+    dieses Modul, deshalb liest das Modell direkt aus ``app.metric_catalog``."""
+    from app.metric_catalog import TAGES_SUMME_GRUNDAUSWAHL
+
+    return list(TAGES_SUMME_GRUNDAUSWAHL)
+
+
 @dataclass
 class TripReportConfig:
     """
@@ -1066,7 +1076,7 @@ class TripReportConfig:
     show_stability: bool = True                 # Großwetterlage-Label
     show_highlights: bool = True                # Zusammenfassung (Highlights)
     daily_summary_metrics: list[str] = field(
-        default_factory=lambda: ["precipitation", "wind", "visibility", "thunder"]
+        default_factory=_tages_summe_grundauswahl
     )                                           # Tages-Summe-Auswahl
     show_metrics_summary: bool = False          # Metriken-Überblick (Issue #664)
     email_format: str = "full"                  # Issue #722: "full" | "compact"

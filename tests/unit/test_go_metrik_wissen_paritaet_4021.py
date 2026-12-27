@@ -27,7 +27,7 @@ Erzeugte Dateien und ihre Quellen:
    (``{Alarm-Name: (Einheit, Schweregrad)}``, neben ``_ALERTABLE_METRIC_VALUES``
    in ``services.weather_change_detection``).
 2. ``internal/store/legacy_alert_level_keys.generated.go``:
-   ``app.loader._ALT_ALERT_LEVEL_KEYS`` (``None`` -> ``""``).
+   ``app.metric_catalog.ALARM_ALT_SCHLUESSEL`` (``None`` -> ``""``).
 3. ``internal/handler/metrik_kennungen.generated.go``: erster Eintrag je Groesse
    aus ``get_compare_metric_catalog()``; dazu die zwei Kennungen der Ampel-Pruefung.
 4. ``internal/provider/openmeteo/hourly_params.generated.go``:
@@ -140,8 +140,8 @@ def _alarm_name(mp):
 
 
 def _alt_schluessel(mp):
-    import app.loader as loader
-    mp.setitem(loader._ALT_ALERT_LEVEL_KEYS, "wind_chill_min_c", "wind_chill")
+    import app.metric_catalog as mc
+    mp.setitem(mc.ALARM_ALT_SCHLUESSEL, "wind_chill_min_c", "wind_chill")
 
 
 def _aggregation(mp):

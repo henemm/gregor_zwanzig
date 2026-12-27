@@ -69,8 +69,8 @@ _WITHIN = {
 def _service_mit_zeitverbrauchenden_quellen(
     monkeypatch: pytest.MonkeyPatch, *, sleep_s: float,
 ):
-    """Echte Instanz; jeder Quellenschritt schlaeft ``sleep_s`` real, zaehlt
-    seine Aufrufe (Reihenfolge in ``calls``) und liefert keine Frames."""
+    """Echte Instanz; jeder Quellenschritt schlaeft ``sleep_s`` (real, oder auf
+    der gestellten Fristuhr des Dienstes, #3821), zaehlt seine Aufrufe (Reihenfolge in ``calls``) und liefert keine Frames."""
     cache = RadarNowcastCacheService()
     svc = RadarNowcastService(cache=cache)
     calls: list[str] = []
@@ -78,7 +78,7 @@ def _service_mit_zeitverbrauchenden_quellen(
     def _make(name: str):
         def _step(lat, lon, elevation_m=None):
             calls.append(name)
-            time.sleep(sleep_s)
+            radar_service_mod.time.sleep(sleep_s)
             return []
         return _step
 

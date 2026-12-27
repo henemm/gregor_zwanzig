@@ -2,7 +2,7 @@
 
 SPEC: docs/specs/modules/fix_954_metric_gating_footer_preview.md (AC-1, AC-2, AC-4).
 
-`_tg_day_footer()` (via `render_telegram_bubbles()`) baut die Kurzübersicht-Fußzeile
+`tg_tagesfuss()` (via `render_telegram_bubbles()`) baut die Kurzübersicht-Fußzeile
 `⚡ … · Sicht … · 0°C-Grenze N m` bedingungslos — der ⚡-Teil erscheint immer, Sicht/
 0°C-Grenze sobald Daten vorhanden sind, UNABHÄNGIG davon, ob die Metriken `thunder`,
 `visibility` bzw. `freezing_level` im Trip aktiviert sind. Da `format_email()` diese
@@ -100,13 +100,14 @@ def _overview_bubble_und_fusszeile(
 ) -> tuple[str, str | None]:
     """Kurzübersicht-Bubble UND die ECHTE Tagesfußzeile aus derselben Eingabe.
 
-    F004: Die Fußzeile kommt hier aus `_tg_day_footer()` mit exakt den
+    F004: Die Fußzeile kommt hier aus `tg_tagesfuss()` mit exakt den
     Argumenten, die `render_telegram_bubbles()` intern verwendet. Nur so kann
     sich eine Reihenfolge-Zusicherung an der ECHTEN Fußzeile verankern — das
     Zeichen „⚡" allein taugt nicht als Anker, weil es zusätzlich in der
     Pro-Metrik-Übersichtszeile OBERHALB der Fußzeile steht.
     """
-    from output.renderers.narrow import _tg_day_footer, render_telegram_bubbles
+    from output.metric_format import tg_tagesfuss
+    from output.renderers.narrow import render_telegram_bubbles
 
     seg = _make_segment(**fallback_kwargs)
     rows = [dict(_ROW), {**_ROW, "time": "09", "temp": 14}]
@@ -121,7 +122,7 @@ def _overview_bubble_und_fusszeile(
     # #3712: Block "Auf einen Blick" + Datenhinweise der ersten Nachricht.
     matches = [b for b in [kurzuebersicht_text(bubbles)] if "Kurzübersicht" in b]
     assert matches, "Kurzübersicht-Bubble nicht gefunden"
-    footer = _tg_day_footer([seg], dc.get_enabled_metric_ids(), tz=_TZ, ampel=AMPEL_ALLGEMEIN)
+    footer = tg_tagesfuss([seg], dc.get_enabled_metric_ids(), tz=_TZ, ampel=AMPEL_ALLGEMEIN)
     return matches[0], footer
 
 

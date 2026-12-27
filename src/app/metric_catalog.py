@@ -1466,6 +1466,41 @@ KOMPASS_SEKTOREN: dict[str, tuple[str, ...]] = {
     "de": ("N", "NO", "O", "SO", "S", "SW", "W", "NW"),
 }
 
+# Grundauswahl der Tages-Summe (``TripReportConfig.daily_summary_metrics``),
+# Reihenfolge = Anzeige-Reihenfolge (#4096, vormals Literal in Loader und
+# Modell). Gelesen ueber ``output.metric_format.tages_summe_grundauswahl``.
+TAGES_SUMME_GRUNDAUSWAHL: tuple[str, ...] = ("precipitation", "wind", "visibility", "thunder")
+
+# Issue #1981: Alt-Schluessel (Summary-Vokabular) in ``metric_alert_levels``
+# -> Alarm-Name, ``None`` = verwerfen (#959 ``snow_line``; #4096, vormals
+# ``app.loader._ALT_ALERT_LEVEL_KEYS``).
+# Go liest dieselbe Tabelle als `legacyAlertLevelKeys`, erzeugt von
+# scripts/generate_go_metrik_wissen.py (#4021); nach Aenderung laufen lassen.
+ALARM_ALT_SCHLUESSEL: dict[str, Optional[str]] = {
+    "temp_max_c": "temperature_max",
+    "temp_min_c": "temperature_min",
+    "gust_max_kmh": "wind_gust",
+    "precip_sum_mm": "precipitation_sum",
+    "visibility_min_m": "visibility",
+    "cape_max_jkg": "cape",
+    "thunder_level_max": "thunder_level",
+    "wind_max_kmh": "wind_change",
+    "snow_line": "freezing_level",  # Issue #959
+    "wind_chill_min_c": None,
+}
+
+# Issue #1484/#1660 A/#1728 S1/S3: abgeleitete Groesse -> Elterngroesse, in
+# Ableitungs-Reihenfolge (#4096, vormals ``app.loader._DERIVED_METRIC_RULES``).
+# Die Ableitung haengt allein am ``enabled`` der Elterngroesse.
+ABGELEITETE_GROESSEN: tuple[tuple[str, str], ...] = (
+    ("temperature_night", "temperature"),
+    ("wind_chill_night", "wind_chill"),
+    ("temperature_day_low", "temperature"),
+    ("temperature_day_high", "temperature"),
+    ("wind_chill_day_low", "wind_chill"),
+    ("wind_chill_day_high", "wind_chill"),
+)
+
 
 @dataclass(frozen=True)
 class Wortskala:
@@ -1685,11 +1720,9 @@ def eltern_ohne_trip_kuerzel(metric_id: str) -> bool:
     Zeile haette keine Wirkung (#3373). ``wind_chill`` (``TF``) bleibt. Nur
     fuer die Darstellung der Karte -- die Versand-Aufloesung (``stellen_sperre``)
     kennt diese Sperre nicht, ``temperature`` bleibt dort in der SMS-Liste."""
-    from app.loader import _DERIVED_METRIC_RULES
-
     if SMS_SYMBOL_BY_METRIC.get(metric_id) or SMS_MULTI_SYMBOLS_BY_METRIC.get(metric_id):
         return False
-    return any(elter == metric_id for _kind, elter, _agg in _DERIVED_METRIC_RULES)
+    return any(elter == metric_id for _kind, elter in ABGELEITETE_GROESSEN)
 
 
 def aggregation_label_de(aggregation: object) -> str:

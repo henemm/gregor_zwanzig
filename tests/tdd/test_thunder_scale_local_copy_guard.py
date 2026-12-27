@@ -75,7 +75,7 @@ DREISTUFIG -- die Stufen sagen jeweils etwas anderes aus:
    die Kopie sei gerechtfertigt -- er sagt "bekannter Defekt, nachverfolgt".
    Gegen Verrotten schuetzt der Nicht-Leerlauf-Test weiter unten.
 3. ``# gz-thunder-scale: <Begruendung>`` -- die echte, begruendete Duldung an
-   der Fundstelle (heute genau eine: ``narrow.py::_SEV_TO_THUNDER_LEVEL``).
+   der Fundstelle (``narrow.py::_SEV_TO_THUNDER_LEVEL`` ist mit #4081 entfallen).
 
 Arbeitsteilung: ``scan_source`` kennt NUR die Marker-Duldung (Stufe 3) --
 sonst koennte der Nicht-Leerlauf-Test die Altlasten gar nicht mehr sehen.
@@ -1101,7 +1101,7 @@ def test_ac12_echter_backend_baum_hat_ausser_den_drei_duldungsstufen_keinen_fund
     """AC-12: voller Scan gegen ``src/`` + ``api/`` ist gruen, weil jeder Fund
     entweder auf der Whitelist kanonischer Quellen steht, in der benannten
     Altlasten-Basislinie gefuehrt wird oder einen Marker-Kommentar traegt
-    (``narrow.py::_SEV_TO_THUNDER_LEVEL``). Dass jede dieser drei Stufen
+    (frueher ``narrow.py::_SEV_TO_THUNDER_LEVEL``, #4081 entfallen). Dass jede dieser drei Stufen
     WIRKSAM ist und keine still ins Leere laeuft, pruefen die Tests darunter --
     dieser hier allein waere sonst auch von einem Waechter erfuellt, der
     ueberhaupt nichts mehr meldet."""
@@ -1281,7 +1281,10 @@ def test_ac12_positivkontrolle_der_baumlauf_erreicht_den_echten_bestand_wirklich
     WELCHE Datei fehlt. Die Soll-Menge wird zur Laufzeit aus dem Baum
     abgeleitet (``rglob``), NIE als Zahl festgeschrieben: eine feste Zahl
     briche bei jeder neuen ``.py``-Datei im Repo und waere ein Fehlalarm."""
-    spec = _thunder_spec(marker="gz-marker-den-es-nicht-gibt")
+    # #4081: die letzte per Marker geduldete Produktivstelle
+    # (narrow.py::_SEV_TO_THUNDER_LEVEL) ist entfallen -- ohne Whitelist
+    # melden sich die kanonischen Quellen selbst, der Walk bleibt belegt.
+    spec = _thunder_spec(marker="gz-marker-den-es-nicht-gibt", canonical_symbols=())
     besucht: set = set()
     findings = scan_tree(  # noqa: F821
         [SRC_ROOT, API_ROOT], spec, rules=("A", "B", "C"), besucht=besucht
@@ -1306,14 +1309,23 @@ def test_ac12_positivkontrolle_der_baumlauf_erreicht_den_echten_bestand_wirklich
 def test_ac12_marker_entfernt_in_einer_kopie_macht_genau_diese_stelle_rot(tmp_path):
     """AC-12 Gegenprobe: ein temporaer entfernter Marker (nur in einer Kopie
     im tmp-Verzeichnis, NIE am Repo-Stand) macht denselben Lauf an genau der
-    Stelle rot, die vorher geduldet war."""
+    Stelle rot, die vorher geduldet war.
+
+    #4081: die geduldete Rueck-Tabelle ``_SEV_TO_THUNDER_LEVEL`` ist aus
+    ``narrow.py`` entfallen. Die Kopie im tmp-Verzeichnis bekommt sie samt
+    Marker angehaengt (der fruehere Wortlaut), damit die Marker-Duldung weiter
+    am echten Dateiinhalt belegt ist: mit Marker kein Fund, ohne genau einer."""
     spec = _thunder_spec()
-    quelle = (SRC_ROOT / "output/renderers/narrow.py").read_text("utf-8")
+    quelle = (SRC_ROOT / "output/renderers/narrow.py").read_text("utf-8") + (
+        "\n\n# gz-thunder-scale: geduldete Inverse der kanonischen Ordinalskala, reine\n"
+        "# Rueck-Lookup-Stelle ohne eigene Stufen-Wahrheit (#1480 Duldungsliste)\n"
+        "_SEV_TO_THUNDER_LEVEL: tuple[ThunderLevel, ...] = (\n"
+        "    ThunderLevel.NONE, ThunderLevel.LOW, ThunderLevel.MED, ThunderLevel.HIGH,\n"
+        ")\n")
+    assert scan_source(quelle, str(tmp_path / "mit_marker.py"), spec,  # noqa: F821
+                       rules=("A", "B", "C")) == []
     ohne_marker = re.sub(r"(?m)^.*#\s*gz-thunder-scale:.*\n", "", quelle)
-    assert ohne_marker != quelle, (
-        "narrow.py traegt (noch) keinen gz-thunder-scale-Marker -- GREEN muss "
-        "ihn an _SEV_TO_THUNDER_LEVEL setzen (Spec Affected Files)."
-    )
+    assert ohne_marker != quelle
     kopie = tmp_path / "narrow.py"
     kopie.write_text(ohne_marker, encoding="utf-8")
     findings = scan_source(ohne_marker, str(kopie), spec, rules=("A", "B", "C"))  # noqa: F821

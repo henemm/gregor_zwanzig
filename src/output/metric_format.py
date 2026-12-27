@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from html import escape as _html_escape
 from typing import Iterable, Optional
 
+from app.day_window import DAY_WINDOW_END_HOUR, DAY_WINDOW_START_HOUR
 from app.metric_catalog import LUECKEN_FELD, NULL_KEIN_WERT, get_metric, get_metric_by_col_key
 from app.models import PrecipType, ThunderLevel
 
@@ -74,6 +75,9 @@ __all__ = [
     "PRECIP_TYPE_LABEL_DE",
     "thunder_ampel_band",
     "max_thunder",
+    # Issue #4081: Gewitterstufe und Tagesfuss der Telegram-Kurzform.
+    "tagesfenster_gewitter",
+    "tg_tagesfuss",
     # Issue #3260 S1b: die EINE Darstellung je Zelle.
     "Zelle",
     "darstellung",
@@ -739,6 +743,30 @@ def _symbol(metric_id: str, wert, wertart: str, lang: str) -> str:
     if WORTSKALA.get(metric_id, {}).get(wertart) == "wolken":
         return cloud_emoji(_als_zahl(wert))
     return wetter_emoji(is_day=None, dni_wm2=_als_zahl(wert), wmo_code=None, cloud_pct=None)
+
+
+def tages_summe_grundauswahl() -> list[str]:
+    """Grundauswahl der Tages-Summe als frische Liste (#4096); ein Aufrufer,
+    der sie veraendert, veraendert nie die des naechsten."""
+    from app.metric_catalog import TAGES_SUMME_GRUNDAUSWAHL
+
+    return list(TAGES_SUMME_GRUNDAUSWAHL)
+
+
+def alarm_alt_schluessel() -> dict[str, Optional[str]]:
+    """Alt-Schluessel -> Alarm-Name (``None`` = verwerfen), Reihenfolge des
+    Katalogs (#1981, #4096)."""
+    from app.metric_catalog import ALARM_ALT_SCHLUESSEL
+
+    return ALARM_ALT_SCHLUESSEL
+
+
+def abgeleitete_groessen() -> tuple[tuple[str, str], ...]:
+    """``(abgeleitete Groesse, Elterngroesse)`` in Ableitungs-Reihenfolge
+    (#1484/#1728, #4096)."""
+    from app.metric_catalog import ABGELEITETE_GROESSEN
+
+    return ABGELEITETE_GROESSEN
 
 
 def himmelsrichtung(grad, *, lang: str = "en", leer: str = "") -> str:
@@ -1989,3 +2017,132 @@ def gewitter_satz(hourly: list, *, tz, lang: str = "de") -> Optional[str]:
         text = f"{text} · {herkunft}"
     note = format_hail_note(hail_priority(hail_values), lang=lang)
     return f"{text} · {note}" if note else text
+
+
+# ---------------------------------------------------------------------------
+# Issue #4081: Gewitterstufe und Tagesfuss der Telegram-Kurzform. EINE Quelle
+# fuer Fusszeile und Kurzuebersicht derselben Bubble (#1498, #2205, #3903):
+# beide lesen dieselbe Tagesfenster-Punktmenge (``build_day_window_points``).
+# ---------------------------------------------------------------------------
+
+def tagesfenster_gewitter(punkte: Iterable) -> ThunderLevel:
+    """Schlimmste Gewitterstufe der Tagesfenster-Punkte in kanonischer Ordnung
+    (``max_thunder``); ohne Punkt mit Stufe ``ThunderLevel.NONE``. Unbekannte
+    Werte zaehlen wie ``thunder_ordinal`` als keine Stufe."""
+    stufen = [p.thunder_level for p in punkte if getattr(p, "thunder_level", None) is not None]
+    if not stufen:
+        return ThunderLevel.NONE
+    return _THUNDER_JE_ORDINAL[thunder_ordinal(max_thunder(stufen))]
+
+
+def tagesfenster_hagel(punkte: Iterable) -> Optional[str]:
+    """Hagelaussage ueber DIESELBE Punktmenge wie ``tagesfenster_gewitter``
+    (Issue #2205); ``None`` = kein Hinweis."""
+    return format_hail_note(hail_priority([getattr(p, "hail_flag", None) for p in punkte]))
+
+
+def tagesfenster_luecke(punkte: Iterable) -> bool:
+    """Issue #3903: fehlen Gewitterdaten in derselben Tagesfenster-Punktmenge?"""
+    return any(getattr(p, "thunder_gap", False) for p in punkte)
+
+
+def _tg_fuss_gewitter(punkte: list, *, has_gap: bool, lang: str) -> list[str]:
+    """Gewitter-Teil des Tagesfusses: ``⚡ {Wort}`` bzw. die Luftmassen-
+    Beschriftung bei „leicht“ (#2176), daneben der Hagelhinweis (#1475 S5a).
+    Ohne Stufe und mit Datenluecke ``?`` statt Fehl-Entwarnung (#1331)."""
+    from app.thunder_scale import thunder_label
+    from i18n import t
+
+    stufe = tagesfenster_gewitter(punkte)
+    luecke = tagesfenster_luecke(punkte)
+    if stufe == ThunderLevel.NONE:
+        stufenwort = "?" if has_gap or luecke else thunder_label(ThunderLevel.NONE, lang=lang)
+    else:
+        stufenwort = mit_luecke(thunder_label(stufe, lang=lang), luecke)
+    teile = [t("telegram.fuss.luftmasse", lang, wort=stufenwort) if stufe == ThunderLevel.LOW
+             else f"⚡ {stufenwort}"]
+    hagel = tagesfenster_hagel(punkte)
+    if hagel:
+        teile.append(hagel)
+    return teile
+
+
+def _tg_fuss_sicht(segments: list, lang: str) -> list[str]:
+    """Sicht-Teil: Wort der Katalog-Skala ``sicht`` (#3260 S3a) zur kleinsten
+    Tagessicht der Abschnitte."""
+    from i18n import t
+
+    werte = [sd.aggregated.visibility_min_m for sd in segments
+             if sd.aggregated.visibility_min_m is not None]
+    if not werte:
+        return []
+    return [t("telegram.fuss.sicht", lang, wort=wort("sicht", min(werte), lang))]
+
+
+def _tg_grenze_m(metric_id: str, segments: list, punkte: list, *, ampel: dict) -> Optional[int]:
+    """Issue #3924: Nullgrad- bzw. Schneefallgrenze des Tages in ganzen Metern
+    ueber Meer (Regel: ``tagesgrenze_m``, dieselbe Zahl wie das SMS-Token);
+    ``None`` = kein Fuss-Teil."""
+    feld = get_metric(metric_id).summary_fields["min"]
+    grenze = tagesgrenze_m(metric_id, [getattr(sd.aggregated, feld) for sd in segments],
+                           [w for w, _ in messwerte(metric_id, punkte)], ampel=ampel)
+    return None if grenze is None else grenze[0]
+
+
+def _tg_fuss_grenzen(segments: list, alle: list, punkte: list, enabled: set,
+                     *, lang: str, ampel: dict) -> list[str]:
+    """0°C- und Schneefallgrenze: ohne Ampel-Leser die Nullgradgrenze des
+    ersten Abschnitts mit Wert, mit Leser (#3924) dieselbe Zahl wie die SMS;
+    ``alle`` = Abschnitte samt ausgefallener (#3934)."""
+    from app.ampel import faerbt_an
+    from i18n import t
+
+    teile: list[str] = []
+    if "freezing_level" in enabled:
+        hoehe = (_tg_grenze_m("freezing_level", alle, punkte, ampel=ampel)
+                 if faerbt_an("telegram_stunde", "freezing_level")
+                 else next((sd.aggregated.freezing_level_m for sd in segments
+                            if sd.aggregated.freezing_level_m is not None), None))
+        if hoehe is not None:
+            teile.append(t("telegram.fuss.nullgradgrenze", lang, hoehe=hoehe))
+    if "snowfall_limit" in enabled and faerbt_an("telegram_stunde", "snowfall_limit"):
+        hoehe = _tg_grenze_m("snowfall_limit", alle, punkte, ampel=ampel)
+        if hoehe is not None:
+            teile.append(t("telegram.fuss.schneefallgrenze", lang, hoehe=hoehe))
+    return teile
+
+
+def tg_tagesfuss(
+    segments: list,
+    enabled_metric_ids: Iterable[str],
+    *,
+    night_weather=None,
+    tz,
+    has_gap: bool = False,
+    day_window_start_hour: int = DAY_WINDOW_START_HOUR,
+    day_window_end_hour: int = DAY_WINDOW_END_HOUR,
+    lang: str = "de",
+    ampel: dict,
+    grenz_segmente: Optional[list] = None,
+) -> Optional[str]:
+    """Tagesfuss der Telegram-Kurzform (AC-6 #1001): ``⚡ kein|leicht|mittel|hoch
+    · Sicht gut|… · 0°C-Grenze N m``; jeder Teil nur bei aktiver Metrik (#954).
+
+    Gewitter und Hagel aus dem geteilten Tagesfenster (#1317, ADR-0025),
+    ``has_gap`` ist die vom Aufrufer ermittelte Ziel-Datenluecke (#1331/#1334).
+    ``grenz_segmente`` (#3934): alle Abschnitte samt ausgefallener fuer die
+    Grenzen; ``None`` = ``segments``. ``None`` = kein Teil."""
+    from output.renderers.day_window import build_day_window_points
+
+    enabled = set(enabled_metric_ids)
+    fenster = {"start_hour": day_window_start_hour, "end_hour": day_window_end_hour}
+    teile: list[str] = []
+    if "thunder" in enabled:
+        teile += _tg_fuss_gewitter(build_day_window_points(segments, night_weather, tz, **fenster),
+                                   has_gap=has_gap, lang=lang)
+    if "visibility" in enabled:
+        teile += _tg_fuss_sicht(segments, lang)
+    alle = segments if grenz_segmente is None else grenz_segmente
+    punkte = build_day_window_points(alle, night_weather, tz, **fenster)
+    teile += _tg_fuss_grenzen(segments, alle, punkte, enabled, lang=lang, ampel=ampel)
+    return " · ".join(teile) if teile else None
