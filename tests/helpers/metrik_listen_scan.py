@@ -384,7 +384,8 @@ _BESTAND: tuple[tuple[str, str, str], ...] = (
     # unten) -- ausgetragen.
     # #2136: die sechs festen Ausblick-Groessen (Pfad 1, keine Auswahl).
     (_R + "email/helpers.py", "OUTLOOK_FIXED_METRIC_IDS", "element"),
-    (_R + "email/helpers.py", "_AMPEL_KEY_TO_METRIC_ID", "wert"),
+    # #4078: ``_AMPEL_KEY_TO_METRIC_ID`` entfiel (``get_metric_by_col_key(key).id``
+    # in ``metric_format._z_wind``) -- ausgetragen.
     (_R + "email/helpers.py", "_PILL_CATALOG_ORDER", "element"),
     (_R + "email/helpers.py", "_PILL_CLASS1", "element"),
     (_R + "email/helpers.py", "_PILL_CLASS2", "element"),

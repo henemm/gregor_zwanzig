@@ -120,7 +120,7 @@ class TestCloudEmojiFormatting:
 
     @pytest.fixture()
     def fmt(self):
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
         return partial(fmt_val, ampel=resolve_ampel(None))
 
     # --- Plain text: emoji only ---
@@ -359,7 +359,7 @@ class TestFmtValFriendlyToggle:
 
     @pytest.fixture()
     def fmt(self):
-        from src.output.renderers.email.helpers import fmt_val
+        from src.output.metric_format import fmt_val
         return partial(fmt_val, ampel=resolve_ampel(None))
 
     # --- Cloud: friendly ON → emoji (unchanged from v1.0) ---

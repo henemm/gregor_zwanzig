@@ -186,7 +186,8 @@ def test_ac3_trip_briefing_hour_row_and_legend_unchanged():
     from zoneinfo import ZoneInfo
 
     from app.models import MetricConfig, UnifiedWeatherDisplayConfig
-    from output.renderers.email.helpers import build_units_legend, dp_to_row, fmt_val
+    from output.renderers.email.helpers import build_units_legend, dp_to_row
+    from output.metric_format import fmt_val
 
     dc = UnifiedWeatherDisplayConfig(
         trip_id="tdd-1237",

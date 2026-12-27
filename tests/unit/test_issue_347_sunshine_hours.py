@@ -22,7 +22,7 @@ from app.models import ForecastDataPoint
 from app.config import Settings
 from app.metric_catalog import get_metric
 
-import output.renderers.email.helpers as email_helpers
+import output.metric_format as metric_format
 
 
 def _dp(ts_hour, **kwargs):
@@ -258,7 +258,7 @@ class TestAC8EmailRendererRendersHours:
 
     def test_email_renderer_renders_hours_with_suffix(self):
         row, dps = self._build_row()
-        out = email_helpers.fmt_val(
+        out = metric_format.fmt_val(
             "sunshine", row.get("sunshine"), friendly_keys=set(), row=row, ampel=resolve_ampel(None)
         )
         assert out == "4.0 h", (
@@ -267,7 +267,7 @@ class TestAC8EmailRendererRendersHours:
 
     def test_email_renderer_not_raw_dni_sum(self):
         row, dps = self._build_row()
-        out = email_helpers.fmt_val(
+        out = metric_format.fmt_val(
             "sunshine", row.get("sunshine"), friendly_keys=set(), row=row, ampel=resolve_ampel(None)
         )
         # Vorher: f"{val:.0f}" mit val=960 (rohe DNI-Summe in W/m²)
@@ -295,7 +295,7 @@ class TestAC9RenderConsistency:
         col_val = sum(d.dni_wm2 for d in dps)
 
         email_row = {"time": "08", "sunshine": col_val, "_sunny_hours": direct}
-        email_out = email_helpers.fmt_val(
+        email_out = metric_format.fmt_val(
             "sunshine", email_row["sunshine"], friendly_keys=set(), row=email_row, ampel=resolve_ampel(None)
         )
 

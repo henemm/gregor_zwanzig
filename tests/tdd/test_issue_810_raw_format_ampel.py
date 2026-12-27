@@ -15,7 +15,7 @@ IMPORTANT: NO mocks, NO patch, NO MagicMock. Real fmt_val calls only.
 from __future__ import annotations
 from app.ampel import resolve_ampel
 
-from src.output.renderers.email.helpers import fmt_val
+from src.output.metric_format import fmt_val
 
 # Issue #1222: Ampelpunkte sind jetzt gestylte CSS-Dots (kein Kreis-Emoji mehr).
 _CIRCLE_EMOJIS = ("🟢", "🟡", "🟠", "🔴")

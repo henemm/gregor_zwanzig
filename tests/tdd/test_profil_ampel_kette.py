@@ -399,7 +399,7 @@ def test_risiko_stufe_je_metrik_folgt_der_ampel(name, row, ampel, erwartet, allg
     ("pop", 55.0, RAD, "orange", "yellow"),
 ])
 def test_ampel_punkt_folgt_der_ampel(key, wert, ampel, erwartet, allgemein):
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
     for a, e in ((ampel, erwartet), (ALLG, allgemein)):
         zelle = fmt_val(key, wert, html=True, indicator_keys={key}, ampel=a)
         assert _stundenzellen(zelle) == [_dot_fill(e)], (key, e)

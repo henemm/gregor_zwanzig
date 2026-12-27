@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from html import escape as _html_escape
 from typing import Iterable, Optional
 
-from app.metric_catalog import LUECKEN_FELD, get_metric
+from app.metric_catalog import LUECKEN_FELD, NULL_KEIN_WERT, get_metric, get_metric_by_col_key
 from app.models import PrecipType, ThunderLevel
 
 # Beide ThunderLevel-Skalen wohnen seit der #1196-Nacharbeit in der
@@ -85,6 +85,9 @@ __all__ = [
     "zeilen_stufe",
     "gewitter_stufe",
     "mit_windrichtung",
+    # Issue #4078: die Zellformatierung der Trip-Mail, des Alarms und der
+    # Telegram-Schmalform (zog aus email/helpers.py).
+    "fmt_val",
 ]
 
 # Issue #1670: EIN "kein Wert"-Platzhalter fuer Trip- UND Compare-Mail.
@@ -1241,3 +1244,293 @@ def windchill_gueltig(temp_c: float, wind_kmh: float) -> bool:
 def ist_positiv(wert: float) -> bool:
     """Wert echt ueber null (Windstille, leere Niederschlags-Differenz). Issue #4046."""
     return wert > 0
+
+
+# ---------------------------------------------------------------------------
+# Issue #4078: Zellformatierung ``fmt_val`` (zog samt Rumpf aus
+# ``output/renderers/email/helpers.py``; ADR-0127 Nr. 2). Ausgabe Zeichen fuer
+# Zeichen wie zuvor; der Rahmen ``fmt_val`` bestimmt Modus und Ampel-Entscheid,
+# je Zellart formatiert eine Teilfunktion ``_z_*`` (Tabelle ``_ZELL_HANDLER``).
+# ---------------------------------------------------------------------------
+
+def _thunder_band(raw, *, ampel: dict) -> Optional[str]:
+    """Issue #2792 S1c-4b (AC-5): Gewitterstufe (Enum oder Name) -> Ampelfarbe
+    ueber die zentrale Abbildung ``thunder_color`` mit der Abo-Ampel; keine
+    erkennbare Stufe -> ``None`` (keine Aussage, keine Farbe)."""
+    from app.ampel import thunder_color
+    # Fix-Loop 2 Nachtrag: nur ein unbekanntes Stufenwort ergibt ``None``;
+    # eine leere Ampel scheitert in ``thunder_color`` laut (AC-27) und wird
+    # hier nicht mehr verschluckt.
+    try:
+        stufe = None if raw is None else ThunderLevel(raw)
+    except ValueError:
+        stufe = None
+    return thunder_color(stufe, ampel)
+
+
+def _ampel_dot_severity(metric_id: str, value, *, ampel: dict) -> str:
+    """Issue #1214 Scheibe 3: Ampel-CSS-Dot mit ``severity_for`` als Levelquelle.
+
+    Fuer die Ampel-Metriken (wind/gust/precip/pop) in ``fmt_val``. Das
+    CSS-Dot-Markup (``_ampel_dot_css``) bleibt unveraendert; die Level-
+    BERECHNUNG kommt aus ``severity_for`` (green/yellow/orange/red aus der
+    Katalog-Schwellen-Quelle).
+
+    Defensiv: liefert ``severity_for`` ``None`` (kein Wert oder keine Standard-
+    Schwellen), wird ``"–"`` zurueckgegeben — analog ``ampel_dot`` (kein Crash).
+    """
+    level = severity_for(metric_id, value, ampel=ampel)
+    if level is None:
+        return "–"
+    return _ampel_dot_css(level)
+
+
+@dataclass(frozen=True)
+class _ZellKontext:
+    """Vom Rahmen ``fmt_val`` berechnete Werte fuer die Teilfunktionen."""
+
+    mode: Optional[str]
+    html: bool
+    row: Optional[dict]
+    lang: str
+    ampel: dict
+    html_art: str
+    use_friendly: bool
+    use_ampel: bool
+    luecke: bool
+
+
+def _z_precip_type(key: str, val, k: _ZellKontext) -> str:
+    # Issue #3139: Wort statt Programmname (``PrecipType.RAIN``), in jedem
+    # Modus und ohne Ampel; eine Wortquelle mit dem Orts-Vergleich.
+    return precip_type_label(val, lang=k.lang)
+
+
+def _z_thunder(key: str, val, k: _ZellKontext) -> str:
+    """Issue #1491: Gewitter ist eine regulaere Ampel-Spalte. Die Form
+    (Ampelpunkt oder Wort) kommt allein aus dem Metrik-Katalog (ADR-0127,
+    #3515): in der HTML-Mail Ampelpunkt in Roh UND Einfach, in jedem Text das
+    Wort aus THUNDER_LABEL_DE (kein Blitzsymbol, kein 'mögl.', #1419). Der
+    Kreis kommt aus derselben Quelle (thunder_ampel_band) wie die Zell-Toenung
+    in html.py (#888). Issue #1475: das Hagel-Kennzeichen der Stunde
+    (row["_hail_flag"]) erscheint als Doppelring am Punkt, als Textzusatz beim
+    Wort. Die Gewitterstufe selbst bleibt davon UNBERUEHRT (Spec AC-10)."""
+    from app.metric_catalog import form as katalog_form
+    row = k.row
+    hail = (row.get("_hail_flag") is True) if row else False
+    # Einfach heisst bei Gewitter im Altbestand ``symbol`` -- jeder Modus
+    # ausser Roh ist Einfach (wie bisher ``mode == "raw"``).
+    fmt = "raw" if k.mode == "raw" else "simplified"
+    if katalog_form(key, "email", k.html_art if k.html else "text", fmt) != "ampelpunkt":
+        return _z_thunder_text(val, k)
+    # Issue #2792 S1c-4b (AC-5): Kreis aus der zentralen Abbildung.
+    band = _thunder_band(val, ampel=k.ampel)
+    if band is None:
+        return mit_luecke("–", k.luecke)
+    return mit_luecke(_ampel_dot_css(band, hail=hail), k.luecke)
+
+
+def _z_thunder_text(val, k: _ZellKontext) -> str:
+    """Gewitter als Wort, mit Herkunfts-Signalen und Hagel-Zusatz."""
+    from app.thunder_scale import thunder_label
+    row = k.row
+    label = thunder_label(val, lang=k.lang)
+    teile = [label]
+    signals = row.get("_thunder_signals") if row else None
+    if signals:
+        teile.append(", ".join(thunder_signal_label(s, lang=k.lang) for s in signals))
+    note = format_hail_note(row.get("_hail_flag") if row else None, lang=k.lang)
+    if note:
+        teile.append(note)
+    return mit_luecke(" · ".join(teile), k.luecke)
+
+
+def _z_nachkomma(key: str, val, k: _ZellKontext) -> str:
+    # temp/felt/dewpoint/pressure: eine Nachkommastelle (val ist hier nie None).
+    return f"{val:.1f}"
+
+
+def _z_wind(key: str, val, k: _ZellKontext) -> str:
+    """wind/gust. Issue #435: simplified -> adjective only, kein km/h-Wert in
+    Zelle. #3260 S1b: auch die Wortstufe traegt die verschmolzene
+    Windrichtung (Tabelle: Windrichtung Einfach = Kompass in E-Mail und
+    Telegram)."""
+    row = k.row
+    if k.mode == "simplified" and not k.html:
+        from services.weather_metrics import format_wind_strength
+        s = format_wind_strength(val, lang=k.lang)
+    # Issue #814: HTML-Ampel wird durch indicator_keys gesteuert (use_friendly_format),
+    # nicht durch mode (build_format_modes liefert immer 'raw' für diese Metriken).
+    elif k.html and k.use_ampel and key == "wind" and row and "_wind_dir_deg" in row \
+            and "_wind_unerwuenscht_kmh" in row:
+        # Issue #3228 (Merge): Punkt = hoehere Stufe aus Wind und Richtung.
+        level = mit_windrichtung(severity_for("wind", val, ampel=k.ampel), row, ampel=k.ampel)
+        s = _ampel_dot_css(level) if level else "–"
+    elif k.html and k.use_ampel:
+        s = _ampel_dot_severity(get_metric_by_col_key(key).id, val, ampel=k.ampel)
+    else:
+        s = format_value(key, val, style="bare")
+    # #435 / #3047 F004: die verschmolzene Windrichtung gehoert auch an
+    # den Ampelpunkt -- dieselbe Aussage wie der Klartext ("20 W").
+    if key == "wind" and row and "_wind_dir_deg" in row:
+        from utils.geo import degrees_to_compass
+        compass = degrees_to_compass(row["_wind_dir_deg"])
+        if compass:
+            s = f"{s} {compass}"
+    return s
+
+
+def _z_precip(key: str, val, k: _ZellKontext) -> str:
+    if k.mode == "simplified" and not k.html:
+        from services.weather_metrics import format_precip_intensity
+        return format_precip_intensity(val, lang=k.lang)
+    # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
+    if k.html and k.use_ampel:
+        return _ampel_dot_severity("precipitation", val, ampel=k.ampel)
+    return format_value("precipitation", val, style="bare")
+
+
+def _z_schnee(key: str, val, k: _ZellKontext) -> str:
+    metric_id = get_metric_by_col_key(key).id
+    if metric_id in NULL_KEIN_WERT:  # #3936: ganze Meter, gerundet <= 0 = "–"
+        return format_value(metric_id, val, style="bare")
+    return f"{val}" if val else "–"
+
+
+def _z_wolken(key: str, val, k: _ZellKontext) -> str:
+    if not k.use_friendly:
+        return f"{val:.0f}"
+    # Issue #1214 Scheibe 6: kanonische Skala statt lokaler if/elif-Kette;
+    # val ist hier nie None (frueher Return bei val is None, s.o.).
+    return cloud_emoji(val)
+
+
+def _z_sonne(key: str, val, k: _ZellKontext) -> str:
+    # Issue #347: numerisch Sonnenstunden (h) statt roher DNI-Summe (W/m²);
+    # DNI bleibt interne Hilfsgröße für den Emoji-Pfad.
+    row = k.row
+    if not k.use_friendly:
+        hours = row.get("_sunny_hours") if row else None
+        if hours is None:
+            return "–"
+        return f"{hours:.1f} h"
+    return _z_sonne_emoji(val, row)
+
+
+def _z_sonne_emoji(val, row: Optional[dict]) -> str:
+    from services.weather_metrics import get_weather_emoji
+    return get_weather_emoji(
+        is_day=row.get("_is_day") if row else None,
+        dni_wm2=row.get("_dni_wm2") if row else val,
+        wmo_code=row.get("_wmo_code") if row else None,
+        cloud_pct=round(row.get("cloud")) if row and row.get("cloud") is not None else None,
+    )
+
+
+def _z_feuchte(key: str, val, k: _ZellKontext) -> str:
+    return f"{val}" if val is not None else "–"
+
+
+def _z_pop(key: str, val, k: _ZellKontext) -> str:
+    # Issue #3156: Einfach im Text -> Wortstufe (Skala 25/50/75, wie
+    # Orte-Vergleich und Ausblick).
+    if k.mode == "simplified" and not k.html:
+        from services.weather_metrics import format_rain_probability_scale
+        return format_rain_probability_scale(val, lang=k.lang)
+    # Issue #814: HTML-Ampel durch indicator_keys (use_friendly_format).
+    if k.html and k.use_ampel:
+        return _ampel_dot_severity("rain_probability", val, ampel=k.ampel)
+    return format_value("rain_probability", val, style="bare")
+
+
+def _z_cape(key: str, val, k: _ZellKontext) -> str:
+    # Issue #2792 S1c-4b (AC-6, P1): CAPE traegt keine eigene Farbe mehr —
+    # in jedem Modus die nackte Zahl, kein Ampel-Punkt.
+    return format_value("cape", val, style="bare")
+
+
+def _z_sicht(key: str, val, k: _ZellKontext) -> str:
+    # Issue #814 AC-5: Sicht zeigt immer km-Zahl — kein englisches Wort,
+    # keine Markierung (Ampel wäre dauergrün, AC-5 Spec-Begründung).
+    return sicht_km_text(val)
+
+
+def _z_nullgrenze(key: str, val, k: _ZellKontext) -> str:
+    return format_value("freezing_level", val, style="bare")
+
+
+def _z_windrichtung(key: str, val, k: _ZellKontext) -> str:
+    # Issue #435: raw mode -> degree value; scale mode -> compass label
+    # (default friendly behaviour for pre-#435 data).
+    from utils.geo import degrees_to_compass
+    if k.mode == "raw":
+        try:
+            return f"{int(val)}°"
+        except (TypeError, ValueError):
+            return str(val)
+    return degrees_to_compass(val) or str(val)
+
+
+#: Spalten-Schluessel -> Teilfunktion; nicht gelistete Schluessel -> ``str(val)``.
+_ZELL_HANDLER = {
+    "precip_type": _z_precip_type,
+    "thunder": _z_thunder,
+    "temp": _z_nachkomma, "felt": _z_nachkomma, "dewpoint": _z_nachkomma,
+    "pressure": _z_nachkomma,
+    "wind": _z_wind, "gust": _z_wind,
+    "precip": _z_precip,
+    "snow_limit": _z_schnee, "snow_depth": _z_schnee,
+    "cloud": _z_wolken, "cloud_low": _z_wolken, "cloud_mid": _z_wolken,
+    "cloud_high": _z_wolken,
+    "sunshine": _z_sonne,
+    "humidity": _z_feuchte,
+    "pop": _z_pop,
+    "cape": _z_cape,
+    "visibility": _z_sicht,
+    "freeze_lvl": _z_nullgrenze,
+    "wind_dir": _z_windrichtung,
+}
+
+
+def fmt_val(key: str, val, *, friendly_keys: set[str] | None = None,
+            html: bool = False, row: dict | None = None,
+            format_modes: dict[str, str] | None = None,
+            indicator_keys: set[str] | None = None, lang: str = "de",
+            ampel: dict, html_art: str = "html") -> str:
+    """Format single cell value. Respects per-metric format_mode toggle.
+
+    ``html_art`` (#3515): Katalog-Ausgabeart der HTML-Zelle (Briefing
+    ``html``, Alarm-Mail ``alarm_html``). ``ampel`` (#2792 S1c-1):
+    aufgeloestes Ampel-Objekt, Pflicht ohne Default. Issue #435:
+    ``format_modes`` gewinnt gegen ``friendly_keys``. Issue #814:
+    ``indicator_keys`` steuert die HTML-Ampel unabhaengig von format_modes.
+    """
+    luecke = bool(row and row.get(f"_{LUECKEN_FELD.get(key)}"))
+    if luecke and val in (None, ThunderLevel.NONE):
+        # Issue #3903: Daten dieser Stunde fehlen. Ohne Fund nur `?` (auch kein
+        # gruener Punkt), sonst die uebliche Zelle mit `?` dahinter.
+        note = format_hail_note(row.get("_hail_flag"), lang=lang)
+        return mit_luecke("–", True, f" · {note}" if note else "")
+    if val is None:
+        return "–"
+    # Resolve effective mode per column (Issue #435).
+    if format_modes is not None:
+        mode = format_modes.get(key, "raw")
+    else:
+        mode = None
+    # Legacy fallback when no per-column modes are supplied.
+    if friendly_keys is None:
+        friendly_keys = set()
+    use_friendly = (mode is not None and mode != "raw") or (mode is None and key in friendly_keys)
+    # Issue #814: Legacy (indicator_keys None): Ampel nur bei html und mode != "raw"
+    # (#810); sonst nur bei key in indicator_keys. Fail-closed.
+    use_ampel = (
+        (indicator_keys is None and html and mode != "raw")
+        or (indicator_keys is not None and key in indicator_keys)
+    )
+    handler = _ZELL_HANDLER.get(key)
+    if handler is None:
+        return str(val)
+    return handler(key, val, _ZellKontext(
+        mode=mode, html=html, row=row, lang=lang, ampel=ampel, html_art=html_art,
+        use_friendly=use_friendly, use_ampel=use_ampel, luecke=luecke))

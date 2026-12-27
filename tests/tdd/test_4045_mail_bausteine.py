@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 import pytest
 
 from app.models import ForecastDataPoint
-from output.renderers.email.helpers import build_confidence_hint, fmt_val
+from output.renderers.email.helpers import build_confidence_hint
+from output.metric_format import fmt_val
 from tests.helpers.briefing_html_sprache_fixture import TZ, _segment
 
 JETZT = datetime(2026, 10, 29, 4, 0, tzinfo=timezone.utc)

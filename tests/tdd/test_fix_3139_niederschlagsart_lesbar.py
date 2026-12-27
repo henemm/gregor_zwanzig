@@ -215,7 +215,7 @@ def test_ac5_trip_mail_alle_werte_beide_modi(key, lang, raw):
 # ---------------------------------------------------------------------------
 
 def _fmt(val, *, lang="de", html=False, format_modes=None):
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
     return fmt_val("precip_type", val, html=html, lang=lang,
                    format_modes=format_modes, ampel={})
 

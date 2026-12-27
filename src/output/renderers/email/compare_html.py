@@ -879,7 +879,7 @@ def _friendly_overview_html(
     Niederschlag/Regenwahrscheinlichkeit und Gewitter ueber ``fmt_val``; Wort/Symbol der uebrigen
     Groessen ueber dieselbe Kette wie der Ausblick (``_friendly_outlook_text``)."""
     from output.renderers.compare_outlook_metric_ids import _friendly_outlook_text
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
 
     catalog_id = m.get("metric_id")
     if catalog_id is None:

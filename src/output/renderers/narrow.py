@@ -56,11 +56,11 @@ from output.renderers.day_window import (
 )
 from app.thunder_scale import mit_luecke, thunder_label
 from output.metric_format import (
-    NO_VALUE, ausblick_wert, gewitter_stufenwort, messwerte, mit_einheit,
+    NO_VALUE, ausblick_wert, fmt_val, gewitter_stufenwort, messwerte, mit_einheit,
     tagesgrenze_m,
 )
 from output.renderers.compare_outlook_metric_ids import outlook_columns
-from output.renderers.email.helpers import fmt_val, format_trend_tokens
+from output.renderers.email.helpers import format_trend_tokens
 from output.renderers.email.thunder_branch import (
     thunder_cell_telegram, thunder_column_index,
 )

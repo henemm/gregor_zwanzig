@@ -21,7 +21,7 @@ from app.models import (
     Corridor, SegmentWeatherData, ThunderLevel, UnifiedWeatherDisplayConfig,
     WeatherChange,
 )
-from output.metric_format import gewitter_stufe, konfidenz_stufe, severity_for, zeilen_stufe
+from output.metric_format import fmt_val, gewitter_stufe, konfidenz_stufe, severity_for, zeilen_stufe
 from output.renderers.email.helpers import _thunder_band
 
 if TYPE_CHECKING:
@@ -49,7 +49,7 @@ from output.renderers.email.helpers import (
     build_confidence_hint, build_metrics_summary_pills, build_origin_footer,
     build_column_legend,
     build_segment_label, build_units_legend,
-    derive_horizon, fmt_val, format_change_line, format_km_range,
+    derive_horizon, format_change_line, format_km_range,
     format_trend_tokens, pill_html,
     render_origin_footer_html, trip_email_col_order,
     shorten_stage_name, visible_cols,

@@ -41,10 +41,11 @@ from output.renderers.email.helpers import (
     build_confidence_hint, build_metrics_summary_pills, build_origin_footer,
     build_segment_label,
     build_column_legend,
-    build_units_legend, fmt_val, format_change_line, format_km_range,
+    build_units_legend, format_change_line, format_km_range,
     render_origin_footer_text, tone_symbol, trip_email_col_order,
     visible_cols,
 )
+from output.metric_format import fmt_val
 from output.renderers.email.profile_signature import profile_signature
 from output.renderers.alert.official_alerts import (
     collect_trip_alert_entries, render_official_alerts_plain,

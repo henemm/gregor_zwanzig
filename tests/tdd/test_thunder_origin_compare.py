@@ -285,7 +285,7 @@ def test_ac11_trip_stundenzelle_bleibt_ohne_herkunft():
     (dortige Spec, Abschnitt "Nicht in dieser Scheibe") -- deshalb bleibt
     diese Haelfte stehen.
     """
-    from output.renderers.email.helpers import fmt_val
+    from output.metric_format import fmt_val
 
     _, text = _mail(*_alpen_und_korsika())
     assert _text_zellen(text)[0] == "hoch · CAPE", (
