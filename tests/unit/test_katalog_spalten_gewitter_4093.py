@@ -18,7 +18,6 @@ Verhaltens-Gleichlauf AC-2..AC-4 decken die Bestandstests ab (siehe Report).
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 # --------------------------------------------------------------- Handtabellen
 
