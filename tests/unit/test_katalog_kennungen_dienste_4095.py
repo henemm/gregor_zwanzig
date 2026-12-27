@@ -24,7 +24,6 @@ Erwartete neue Stellen (die Implementierung uebernimmt diese Namen):
     aufzaehlung          Optional[str]       Name der Enum-Klasse in app.models
     aufzaehlung_i18n     Optional[str]       i18n-Praefix der Aufzaehlungs-Texte
     kanal_prioritaet     Optional[int]       Rang der Auto-Verteilung
-    windzelle_richtung   bool                Richtung steht in der Windzelle
     invers_min_ampel     bool                Invers-Min-Kuerzel liest die Ampel
 ``app.metric_catalog.ALARM_KATALOG_IDS: dict[str, tuple[str, ...]]``
     Schluessel = AlertMetric-Wert als Text, Reihenfolge wie bisher.
@@ -163,7 +162,7 @@ _FELDER = [
     ("aufzaehlung", SOLL_AUFZAEHLUNG, _leer),
     ("aufzaehlung_i18n", SOLL_AUFZAEHLUNG_I18N, _leer),
     ("kanal_prioritaet", SOLL_KANAL_PRIORITAET, _leer),
-    ("windzelle_richtung", {i: True for i in SOLL_WINDZELLE_RICHTUNG}, _leer),
+    ("in_spalte_von", {i: "wind" for i in SOLL_WINDZELLE_RICHTUNG}, _leer),  # #4107
     ("invers_min_ampel", {v: True for v in SOLL_INVERS_MIN.values()}, _leer),
 ]
 

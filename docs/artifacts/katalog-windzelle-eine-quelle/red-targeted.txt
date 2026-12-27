@@ -1,0 +1,50 @@
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building gregor-zwanzig @ file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-4107
+      Built gregor-zwanzig @ file://~/Developer/gregor_zwanzig/.claude/worktrees/issue-4107
+Installed 59 packages in 131ms
+F.F                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_ac1_kein_zweites_feld_windzelle_richtung _________________
+
+    def test_ac1_kein_zweites_feld_windzelle_richtung():
+        felder = {f.name for f in dataclasses.fields(MetricDefinition)}
+>       assert "windzelle_richtung" not in felder
+E       AssertionError: assert 'windzelle_richtung' not in {'alert_label', 'alert_label_en', 'alert_metrics', 'ampel_seite_label', 'aufzaehlung', 'aufzaehlung_i18n', ...}
+
+tests/unit/test_katalog_windzelle_eine_quelle_4107.py:20: AssertionError
+__________________ test_ac3_in_windzelle_folgt_in_spalte_von ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10c3164e0>
+
+    def test_ac3_in_windzelle_folgt_in_spalte_von(monkeypatch):
+        """Ein echter Katalogeintrag, der ``in_spalte_von="wind"`` bekommt, zaehlt
+        automatisch mit; verliert ``wind_direction`` die Angabe, faellt es heraus."""
+        tabelle = dict(_METRICS_BY_ID)
+        tabelle["gust"] = dataclasses.replace(tabelle["gust"], in_spalte_von="wind")
+        tabelle["wind_direction"] = dataclasses.replace(
+            tabelle["wind_direction"], in_spalte_von="")
+        monkeypatch.setattr(metric_catalog, "_METRICS_BY_ID", tabelle)
+    
+>       assert in_windzelle("gust") is True
+E       AssertionError: assert False is True
+E        +  where False = in_windzelle('gust')
+
+tests/unit/test_katalog_windzelle_eine_quelle_4107.py:39: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  .venv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/conftest.py:130
+  tests/conftest.py:130: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_katalog_windzelle_eine_quelle_4107.py::test_ac1_kein_zweites_feld_windzelle_richtung
+FAILED tests/unit/test_katalog_windzelle_eine_quelle_4107.py::test_ac3_in_windzelle_folgt_in_spalte_von
+EXIT=1 (2 failed: AC-1, AC-3 vor der Aenderung)

@@ -580,9 +580,11 @@ def aufzaehlungs_felder() -> dict:
 
 
 def in_windzelle(metric_id: object) -> bool:
-    """Richtung steht bei Zusammenfuehrung in der Windzelle (keine eigene Spalte)."""
+    """Richtung steht bei Zusammenfuehrung in der Windzelle (keine eigene Spalte).
+
+    Issue #4107: abgeleitet aus ``in_spalte_von == "wind"`` (eine Quelle)."""
     m = _katalog_eintrag(metric_id)
-    return bool(m is not None and m.windzelle_richtung)
+    return bool(m is not None and m.in_spalte_von == "wind")
 
 
 def tiefst_quelle(metric_id: object) -> str:

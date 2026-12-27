@@ -139,8 +139,6 @@ class MetricDefinition:
     aufzaehlung_i18n: Optional[str] = None
     # Rang der Auto-Verteilung (channel_layout.METRIC_PRIORITY), hoeher = wichtiger.
     kanal_prioritaet: Optional[int] = None
-    # Zusammengefuehrte Richtung steht in der Windzelle (keine eigene Spalte).
-    windzelle_richtung: bool = False
     # Invers-Min-Kuerzel (SMS) liest die Ampel dieser Metrik.
     invers_min_ampel: bool = False
     # Issue #4091: Zeilenbildung der Trip-Mail (metric_format.nacht_wert,
@@ -509,7 +507,7 @@ _METRICS: list[MetricDefinition] = [
     ),
     MetricDefinition(
         id="wind_direction", label_de="Windrichtung", unit="°",
-        kanal_prioritaet=40, windzelle_richtung=True,  # #4095
+        kanal_prioritaet=40,
         kuerzel_bedeutung_en={"WD": "wind dir"}, kuerzel_bedeutung_de={"WD": "Windrichtung"},
         dp_field="wind_direction_deg", category="wind",
         default_aggregations=("avg",),
