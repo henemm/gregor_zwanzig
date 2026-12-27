@@ -394,7 +394,8 @@ def _trend_note(
 ) -> str | None:
     """Returns a hint text when conditions are notable, else None (in ``lang``)."""
     from app.thunder_scale import thunder_low_statement_sentence
-    from output.metric_format import trend_notiz_spuerbar  # Grenzen im Katalog (#4043)
+    # Grenzen im Katalog (#4043, geteilte Verarbeitung ADR-0127)
+    from output.metric_format import trend_notiz_spuerbar
 
     notes = []
     if thunder == "LOW":
