@@ -1,0 +1,39 @@
+{
+  "verified_commit": "4e211c208f640b5f20a7c846d75e55493e75540e",
+  "findings": [],
+  "verified_at": "2026-12-28T04:04:59.489967+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Design-System-Seiten (Alert-Galerie mit Blitz-Symbol, Einstelltabellen demo-trip/demo-orte) laden auf Staging DE und EN ohne Seitenfehler (Scheibe C1, Abnahme PR 4143)",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Design-System-Seiten (Alert-Galerie mit Blitz-Symbol, Einstelltabellen demo-trip/demo-orte) laden auf Staging DE und EN ohne Seitenfehler (Scheibe C1, Abnahme PR 4143)",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T04:04:59.489967+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
