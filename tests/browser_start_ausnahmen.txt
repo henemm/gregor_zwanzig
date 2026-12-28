@@ -10,4 +10,3 @@ tests/tdd/test_orte_mail_uebersicht_breite.py
 tests/test_funktionen_renderer_waechter.py
 tests/test_funktionen_screenshots_waechter.py
 tests/test_validator_server.py
-tests/visual/email_pixel_diff.py
