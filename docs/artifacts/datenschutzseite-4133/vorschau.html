@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Vorschau Datenschutzseite (#4133)</title>
+<style>
+:root{--paper:#f6f4ee;--ink:#1a1a18;--muted:#5c5a52;--accent:#c45a2a;--card:#fff;--rule:#e2dfd2}
+*{box-sizing:border-box}body{margin:0;background:#e9e6da;font-family:'Inter Tight',system-ui,sans-serif;color:var(--ink);padding:24px}
+h1.t{font-size:15px;margin:0 0 14px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:24px;align-items:flex-start;margin-bottom:34px}
+.col{flex:1;min-width:0}.cap{font-size:13px;font-weight:600;margin:0 0 8px}
+.frame{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:22px 26px;height:640px;overflow:hidden}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 18px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 6px}p{font-size:13.5px;line-height:1.5;margin:0 0 6px;color:#3b3a34}
+h1{font-size:26px;margin:0 0 6px}.lead{color:var(--muted);font-size:14px;margin-bottom:16px}
+a{color:var(--accent)}.foot{text-align:center;font-size:14px;color:var(--muted);padding-top:14px}.foot a{color:inherit;margin:0 12px}
+.back{font-size:14px;margin-bottom:14px;display:block}.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.heute{display:flex;flex-direction:column;justify-content:space-between}.login{max-width:300px;margin:60px auto 0;text-align:center}
+.login .in{border:1px solid var(--rule);background:#fff;border-radius:6px;height:34px;margin:8px 0}
+.btn{background:var(--accent);color:#fff;border-radius:6px;padding:8px;font-size:14px;font-weight:600}
+.ext{border:1px dashed var(--muted);border-radius:8px;padding:12px;font-size:13px;color:var(--muted);margin:18px auto 0;max-width:300px;background:#fff}
+.flat p{max-width:60ch}.flat h2{margin-top:16px}
+</style></head><body>
+<h1 class="t">Datenschutzseite in der App — Heute / Entwurf (hell)</h1>
+<div class="row">
+ <div class="col"><p class="cap">Heute: Anmeldeseite, „Datenschutz“ führt auf eine fremde Website</p>
+  <div class="frame heute"><div class="login"><h2>Anmelden</h2><div class="in"></div><div class="in"></div><div class="btn">Anmelden</div>
+   <div class="ext">↗ Tippen auf „Datenschutz“ öffnet <b>henemm.com</b> in neuem Tab, die App wird verlassen</div></div>
+   <div class="foot"><a href="#">Impressum</a><a href="#">Datenschutz ↗</a></div></div></div>
+ <div class="col"><p class="cap">Entwurf A (Empfehlung): eigene Seite in der App, Abschnitte als Karten</p>
+  <div class="frame"><a class="back" href="#">← Zurück</a><h1>Datenschutz</h1>
+   <p class="lead">Was Gregor Zwanzig über dich speichert, wofür, und was du tun kannst. Stand 28.12.2026.</p>
+   <div class="card"><h2>Dein Konto</h2><p>E-Mail-Adresse, Anzeigename, Sprache und dein Passwort (nur als nicht lesbarer Hashwert).</p></div>
+   <div class="card"><h2>Deine Planungen</h2><p>Touren, Orte, Orts-Vergleiche, Empfänger und Einstellungen. Sie gehören zu deinem Konto und sind nur für dich sichtbar.</p></div>
+   <div class="card"><h2>Wetterdaten</h2><p>Für die Abfrage gehen nur die Koordinaten deiner Orte an die Wetterdienste, nie dein Name oder deine Adresse.</p></div>
+   <div class="card"><h2>Zustellung</h2><p>Briefings und Alarme gehen an die Kanäle, die du einrichtest …</p></div>
+   <div class="foot"><a href="#">Impressum</a><a href="#">Datenschutz</a></div></div></div>
+</div>
+<div class="row">
+ <div class="col"><p class="cap">Entwurf B (Alternative): durchgehender Text ohne Karten</p>
+  <div class="frame flat"><a class="back" href="#">← Zurück</a><h1>Datenschutz</h1>
+   <p class="lead">Was Gregor Zwanzig über dich speichert, wofür, und was du tun kannst. Stand 28.12.2026.</p>
+   <h2>Dein Konto</h2><p>E-Mail-Adresse, Anzeigename, Sprache und dein Passwort (nur als nicht lesbarer Hashwert).</p>
+   <h2>Deine Planungen</h2><p>Touren, Orte, Orts-Vergleiche, Empfänger und Einstellungen. Nur für dich sichtbar.</p>
+   <h2>Wetterdaten</h2><p>Nur die Koordinaten deiner Orte gehen an die Wetterdienste.</p>
+   <h2>Zustellung</h2><p>Briefings und Alarme gehen an die Kanäle, die du einrichtest …</p></div></div>
+ <div class="col"><p class="cap">Entwurf A, Abschluss der Seite: Rechte und Kontakt</p>
+  <div class="frame"><div class="card"><h2>Cookies und Gerätespeicher</h2><p>Nur das Anmelde-Cookie sowie deine Sprach- und Darstellungswahl. Kein Tracking, keine Werbung.</p></div>
+   <div class="card"><h2>Weitergabe</h2><p>Nur an die oben genannten Dienstleister, soweit für die Zustellung nötig.</p></div>
+   <div class="card"><h2>Deine Rechte</h2><p>Du kannst dein Konto unter „Konto“ jederzeit löschen; dann werden alle Daten dauerhaft entfernt. Auskunft, Berichtigung und Datenkopie: Kontakt siehe <a href="#">Impressum</a>.</p></div>
+   <p class="note">Gilt für beide Entwürfe: ohne Anmeldung erreichbar, Deutsch/Englisch nach Sprachwahl, Footer-Link und Hinweis bei der Registrierung führen hierher.</p></div></div>
+</div></body></html>

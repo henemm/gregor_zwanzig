@@ -2,6 +2,8 @@
 // „Impressum" und „Datenschutz".
 //
 // Spec: docs/specs/modules/app_footer_rechtstexte.md (AC-1 bis AC-7)
+// Umgestellt mit Issue #4133 (docs/specs/fast/datenschutzseite-app-4133.md, AC-4):
+// „Datenschutz" zeigt auf die App-Seite /datenschutz im selben Tab.
 //
 // WARUM DAS LAYOUT GERENDERT WIRD: Ob der Footer auf einer Route erscheint,
 // entscheidet allein der `{#if}`-Baum in `+layout.svelte` — nicht der Baustein
@@ -48,7 +50,9 @@ const Layout = (await import(pathToFileURL(path.join(FRONTEND, 'src/routes/+layo
 	.default;
 
 const IMPRESSUM = 'https://www.henemm.com/footer-information/imprint/';
-const DATENSCHUTZ = 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/';
+// Issue #4133 (AC-4): Datenschutz ist eine eigene App-Seite, das Impressum bleibt extern.
+const DATENSCHUTZ = '/datenschutz';
+const DATENSCHUTZ_ALT = 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/';
 
 /** Layout für einen Pfad rendern; der Seiteninhalt ist ein Marker-Element. */
 function layoutHtml(pathname: string): string {
@@ -148,7 +152,8 @@ describe('AC-3: Showcase /_design — bewusst KEIN Footer', () => {
 		assert.ok(html.includes('INHALT'), 'Showcase rendert den Seiteninhalt nicht');
 		assert.ok(!html.includes('<footer'), 'Showcase trägt einen <footer>');
 		assert.ok(!html.includes(IMPRESSUM), 'Impressum-Link im Showcase');
-		assert.ok(!html.includes(DATENSCHUTZ), 'Datenschutz-Link im Showcase');
+		assert.ok(!html.includes(`href="${DATENSCHUTZ}"`), 'Datenschutz-Link im Showcase');
+		assert.ok(!html.includes(DATENSCHUTZ_ALT), 'alter Datenschutz-Link im Showcase');
 	});
 });
 
@@ -202,17 +207,21 @@ describe('AC-6: Mobil — Footer scrollt mit und erbt die BottomNav-Freihaltung'
 	});
 });
 
-describe('AC-7: Links öffnen in neuem Tab, ohne Rückverweis', () => {
-	for (const pfad of ['/trips', '/login']) {
-		test(`${pfad}: target=_blank und rel enthält noopener und noreferrer`, () => {
+// Issue #4133 (AC-4): nur das externe Impressum oeffnet einen neuen Tab; der
+// Datenschutz-Link navigiert intern im selben Tab (kein target, kein rel noopener).
+describe('AC-7 / #4133 AC-4: Impressum in neuem Tab, Datenschutz im selben Tab', () => {
+	for (const pfad of ['/trips', '/login', '/register', '/datenschutz']) {
+		test(`${pfad}: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target`, () => {
 			const links = footerLinks(layoutHtml(pfad));
 			assert.equal(links.length, 2, `Auf ${pfad} fehlen die Footer-Links`);
-			for (const l of links) {
-				assert.equal(attr(l.tag, 'target'), '_blank', `${l.text}: target != _blank`);
-				const rel = (attr(l.tag, 'rel') ?? '').split(/\s+/);
-				assert.ok(rel.includes('noopener'), `${l.text}: rel ohne noopener`);
-				assert.ok(rel.includes('noreferrer'), `${l.text}: rel ohne noreferrer`);
-			}
+			const [impressum, datenschutz] = links;
+			assert.equal(attr(impressum.tag, 'href'), IMPRESSUM);
+			assert.equal(attr(impressum.tag, 'target'), '_blank', 'Impressum: target != _blank');
+			const rel = (attr(impressum.tag, 'rel') ?? '').split(/\s+/);
+			assert.ok(rel.includes('noopener'), 'Impressum: rel ohne noopener');
+			assert.ok(rel.includes('noreferrer'), 'Impressum: rel ohne noreferrer');
+			assert.equal(attr(datenschutz.tag, 'href'), DATENSCHUTZ, `${pfad}: Datenschutz zeigt nicht auf ${DATENSCHUTZ}`);
+			assert.equal(attr(datenschutz.tag, 'target'), null, `${pfad}: Datenschutz oeffnet einen neuen Tab`);
 		});
 	}
 });

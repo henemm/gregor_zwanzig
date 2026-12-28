@@ -171,4 +171,5 @@ Direkt nach dem `<form>`-Element (das den Knopf enthält), VOR `{#if data.google
 
 ## Changelog
 
+- 2026-12-28: Datenschutz-Ziel im Footer und auf `/register` zeigt jetzt auf die eigene Route `/datenschutz` im selben Tab (Issue #4133, Spec `docs/specs/fast/datenschutzseite-app-4133.md`). Dadurch gelten die Angaben zur externen Datenschutz-URL und zum neuen Tab (`target="_blank"`) in Purpose, Expected Behavior sowie AC-1, AC-7 und AC-8 nur noch für das Impressum; die Datenschutz-URL bleibt als Rechtstext-Link auf henemm.com erhalten, ist aber nicht mehr Footer-Ziel.
 - 2026-09-21: Initial spec created (Issue #2268, S1 von #2146, Epic #2138)

@@ -2,6 +2,7 @@
 // Datenschutz-Link unter dem Knopf „Konto erstellen".
 //
 // Spec: docs/specs/modules/app_footer_rechtstexte.md (AC-8, AC-9, AC-10)
+// Umgestellt mit Issue #4133 (docs/specs/fast/datenschutzseite-app-4133.md, AC-4).
 //
 // Die Registrierungsseite wird ECHT serverseitig gerendert (svelte/server, Hooks:
 // frontend/test-svelte-ssr-hooks.mjs), mit `googleEnabled` true UND false — der
@@ -37,7 +38,8 @@ const Register = (
 	await import(pathToFileURL(path.join(FRONTEND, 'src/routes/register/+page.svelte')).href)
 ).default;
 
-const DATENSCHUTZ = 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/';
+// Issue #4133 (AC-4): Ziel ist die App-Seite /datenschutz, im selben Tab.
+const DATENSCHUTZ = '/datenschutz';
 const SATZ = 'Hinweise zum Umgang mit deinen Daten: Datenschutz';
 
 function seite(googleEnabled: boolean): string {
@@ -66,15 +68,13 @@ for (const google of [true, false]) {
 			assert.equal(text, SATZ);
 		});
 
-		test('AC-8: genau ein Link im Absatz — nur auf „Datenschutz", mit Ziel/target/rel', () => {
+		test('AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab', () => {
 			const absatz = hinweisAbsaetze(html)[0] ?? '';
 			const links = [...absatz.matchAll(/<a\b[^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
 			assert.equal(links.length, 1, `Erwartet genau 1 Link, gefunden: ${links.length}`);
 			assert.equal(links[0].replace(/<[^>]+>/g, '').trim(), 'Datenschutz');
 			assert.match(links[0], new RegExp(`href="${DATENSCHUTZ}"`));
-			assert.match(links[0], /target="_blank"/);
-			const rel = links[0].match(/rel="([^"]*)"/)?.[1].split(/\s+/) ?? [];
-			assert.ok(rel.includes('noopener') && rel.includes('noreferrer'), `rel: ${rel.join(' ')}`);
+			assert.doesNotMatch(links[0], /\starget=/, 'Datenschutz-Link oeffnet einen neuen Tab');
 		});
 
 		test('AC-9: Reihenfolge Knopf → Satz (→ „oder"-Trenner)', () => {

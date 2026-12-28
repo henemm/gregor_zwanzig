@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { t } from '$lib/i18n';
 	// Issue #2268 (S1 von #2146, Epic #2138) — app-weites Chrome mit den zwei
-	// Rechtstext-Links. Die Ziele liegen auf henemm.com, Gregor betreibt keine
-	// eigene Rechtstext-Route. Wortlaut und URLs sind PO-Vorgabe: Aenderung nur
-	// mit neuer Freigabe. Eine Quelle der Wahrheit fuer beide Ziele:
+	// Rechtstext-Links. Wortlaut ist PO-Vorgabe: Aenderung nur mit neuer Freigabe.
+	// Das Impressum liegt auf henemm.com; die Datenschutzhinweise sind seit
+	// Issue #4133 eine eigene App-Seite (/datenschutz, ohne Anmeldung erreichbar).
 	const IMPRESSUM_URL = 'https://www.henemm.com/footer-information/imprint/';
-	const DATENSCHUTZ_URL = 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/';
+	const DATENSCHUTZ_PFAD = '/datenschutz';
 
-	// target=_blank + rel: die App laeuft als PWA (Standalone) — ein Wechsel im
-	// selben Tab nahme dem Nutzer den Rueckweg in die App.
+	// Impressum: target=_blank + rel — die App laeuft als PWA (Standalone), ein
+	// Wechsel im selben Tab nahme dem Nutzer den Rueckweg in die App. Datenschutz
+	// navigiert intern im selben Tab (#4133).
 	// min-height 44px ist die Mindest-Tippflaeche; `inline-flex` ist dafuer
 	// notwendig, weil ein reines Inline-Element `min-height` ignoriert. Die Farbe
 	// erbt der Link vom <footer>, damit kein Browser-Blau die Lesbarkeit
@@ -28,7 +29,7 @@
 		style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px;"
 	>
 		<a href={IMPRESSUM_URL} target="_blank" rel="noopener noreferrer" style={LINK_STIL}>{$t('bausteine.footer.impressum')}</a>
-		<a href={DATENSCHUTZ_URL} target="_blank" rel="noopener noreferrer" style={LINK_STIL}>
+		<a href={DATENSCHUTZ_PFAD} style={LINK_STIL}>
 			{$t('bausteine.footer.datenschutz')}
 		</a>
 	</nav>

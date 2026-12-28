@@ -1,0 +1,170 @@
+(node:82971) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ AC-1: ausgeloggt auf /datenschutz -> 200, keine Umleitung, kein userId, kein Mandant, no-cache (10.881875ms)
+✔ AC-1: Query aendert nichts, ungueltige Sitzung wird wie ausgeloggt behandelt (0.497958ms)
+✔ AC-2: ausgeloggt mit Cookie gz_lang=en -> 200 und Sprache en (0.222542ms)
+✔ AC-3: angemeldet auf /datenschutz -> 200 mit userId (0.250833ms)
+✔ AC-3: Nachbarpfade bleiben geschuetzt (302 /login) (0.651458ms)
+(node:82972) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ F12: Reste der Allowlist (AC-1)
+  ✔ de: jeder Render ist byte-gleich zum Stand vor der Umstellung (832.838083ms)
+  ✔ en: englische Texte stehen im Render, kein deutsches Signalwort (2.198334ms)
+  ✔ Anker: Katalog liefert de wortgleich zum Bestand und en wie verankert (0.09275ms)
+✔ F12: Reste der Allowlist (AC-1) (835.524375ms)
+(node:82973) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ AC-5: das Golden enthaelt die 112 Bestandsschluessel (0.280125ms)
+✔ #3969: jeder entfallene Schluessel steht im Golden und fehlt im Katalog (de und en) (0.079583ms)
+✔ AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert (0.049667ms)
+✔ AC-5: jeder nicht entfallene Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte (0.214958ms)
+✔ AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete (0.733ms)
+✔ AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert (0.408459ms)
+(node:82974) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form
+  ✔ Messaufbau: alle 22 Bereiche, je de und en (0.359084ms)
+  ✔ jeder Katalogschluessel mit Produktbegriff im Deutschen traegt die Glossar-Form im Englischen (6.351125ms)
+  ✔ Hilfe und Infoboxen: Beispiele aus der Spec (0.280167ms)
+  ✔ Gegenprobe: falsche Uebersetzung und Ausnahme werden erkannt (0.137458ms)
+  ✔ Ausnahmen sind nicht veraltet: jeder Ausnahme-Schluessel existiert mit dem Stamm (1.780041ms)
+✔ AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form (9.893583ms)
+▶ #3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)
+  ✔ die neunzehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en) (3.400458ms)
+  ✔ Gegenprobe: ein Resttext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe) (0.125583ms)
+  ✔ #3657 AC-5: Glossar-Zeile „Ortsvergleich“ nennt Hilfe und Willkommen als umgestellt (0.113917ms)
+✔ #3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“) (3.755292ms)
+▶ AC-3: die feste Liste stimmt mit dem Glossar ueberein
+  ✔ jede Zeile der Liste steht im Glossar mit derselben englischen Form (0.260458ms)
+✔ AC-3: die feste Liste stimmt mit dem Glossar ueberein (0.31175ms)
+(node:82975) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+  ✔ fehlender englischer Schluessel (0.634375ms)
+  ✔ zusaetzlicher englischer Schluessel (0.064834ms)
+  ✔ abweichende Platzhalter (0.090583ms)
+  ✔ gleiche Schluessel und Platzhalter sind gruen (0.041625ms)
+✔ Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel (1.251208ms)
+▶ AC-3: die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz)
+  ✔ je Sprache existieren genau die 22 Bereichsdateien (0.207042ms)
+  ✔ Schluessel- und Platzhaltermengen sind je Bereich gleich (3.055458ms)
+  ✔ kein Schluessel steht in zwei Bereichsdateien (1.733417ms)
+  ✔ index.ts vereinigt genau die Bereichsdateien (de und en) (2.78325ms)
+  ✔ kein Katalogwert ist leer (0.60625ms)
+✔ AC-3: die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz) (8.534959ms)
+(node:82976) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1: App-Route (/trips) — Footer mit genau zwei Links, innerhalb <main> als letztes Kind
+  ✔ genau zwei Links: Impressum und Datenschutz mit wörtlichen Zielen (0.581583ms)
+  ✔ der Footer steht INNERHALB <main> und ist dessen letztes Kind (0.116375ms)
+  ✔ es gibt genau EINEN Footer (kein zweiter neben <main>) (0.040708ms)
+✔ AC-1: App-Route (/trips) — Footer mit genau zwei Links, innerhalb <main> als letztes Kind (1.10775ms)
+▶ AC-2: öffentlicher Zweig (/login, /register) — Footer ohne Sidebar und BottomNav
+  ✔ /login: derselbe Footer mit den zwei Links, kein App-Chrome (0.214416ms)
+  ✔ /register: derselbe Footer mit den zwei Links, kein App-Chrome (0.070125ms)
+✔ AC-2: öffentlicher Zweig (/login, /register) — Footer ohne Sidebar und BottomNav (0.333667ms)
+▶ AC-3: Showcase /_design — bewusst KEIN Footer
+  ✔ weder <footer> noch einer der beiden Links im Ergebnis (0.044583ms)
+✔ AC-3: Showcase /_design — bewusst KEIN Footer (0.077875ms)
+▶ AC-4: /trips/new (App-Zweig ohne BottomNav) — Footer unterhalb des Editors
+  ✔ Footer als letztes Kind von <main>, mit beiden Links (0.053417ms)
+  ✔ keine BottomNav, und der Footer ist kein festes/klebendes Element (0.065792ms)
+✔ AC-4: /trips/new (App-Zweig ohne BottomNav) — Footer unterhalb des Editors (0.175167ms)
+▶ AC-5: /compare/new (Editor mit klebendem Fuß) — Footer erreichbar hinter dem Editor
+  ✔ Footer steht im <main> NACH dem Editorinhalt, nicht als Geschwister neben <main> (0.174666ms)
+✔ AC-5: /compare/new (Editor mit klebendem Fuß) — Footer erreichbar hinter dem Editor (0.199292ms)
+▶ AC-6: Mobil — Footer scrollt mit und erbt die BottomNav-Freihaltung
+  ✔ der Footer steht innerhalb des Elements mit Klasse mobile-scroll-pad (0.317375ms)
+  ✔ der Footer ist kein position:fixed-Element (0.546083ms)
+✔ AC-6: Mobil — Footer scrollt mit und erbt die BottomNav-Freihaltung (0.908083ms)
+▶ AC-7 / #4133 AC-4: Impressum in neuem Tab, Datenschutz im selben Tab
+  ✔ /trips: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.36225ms)
+  ✔ /login: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.121583ms)
+  ✔ /register: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.039167ms)
+  ✔ /datenschutz: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.025416ms)
+✔ AC-7 / #4133 AC-4: Impressum in neuem Tab, Datenschutz im selben Tab (0.600375ms)
+(node:82976) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82977) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1/AC-3: /datenschutz im oeffentlichen Zweig des Layouts
+  ✔ ausgeloggt: Inhalt mit Footer, ohne Seitenleiste und untere Navigation (1.079417ms)
+  ✔ angemeldet: dieselbe Seite ohne Seitenleiste, mit Footer (0.108083ms)
+✔ AC-1/AC-3: /datenschutz im oeffentlichen Zweig des Layouts (1.535834ms)
+▶ Gegenkontrolle: Nachbarpfade bekommen das App-Geruest
+  ✔ /datenschutz/x angemeldet: Seitenleiste und <main> (1.458875ms)
+  ✔ /datenschutzx angemeldet: Seitenleiste und <main> (0.295083ms)
+  ✔ /trips angemeldet: Seitenleiste und <main> (0.21525ms)
+✔ Gegenkontrolle: Nachbarpfade bekommen das App-Geruest (2.053542ms)
+(node:82977) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:82978) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1: Titel und sieben Abschnitte (Deutsch)
+  ✔ <h1> ist „Datenschutz" (1.049875ms)
+  ✔ sieben Karten in der Soll-Reihenfolge mit den Titeln der PO-Vorschau (0.528334ms)
+  ✔ jeder Abschnitt hat unter dem Titel einen Text (0.157791ms)
+  ✔ Einleitung zwischen Titel und erstem Abschnitt nennt den Stand (0.143ms)
+  ✔ Inhalte laut Spec: nur Koordinaten, vier Kanaele, kein Tracking (0.121167ms)
+✔ AC-1: Titel und sieben Abschnitte (Deutsch) (2.3835ms)
+▶ AC-3: „← Zurück" nach / vor dem Titel
+  ✔ de: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.190458ms)
+  ✔ en: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.078667ms)
+✔ AC-3: „← Zurück" nach / vor dem Titel (0.317875ms)
+▶ AC-2: Englisch und Deutsch aus dem Katalog datenschutz.json
+  ✔ Bereichsdatei datenschutz.json existiert in de und en mit denselben Schluesseln, alle unter datenschutz.* (0.181292ms)
+  ✔ Deutsch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.912708ms)
+  ✔ Englisch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.422417ms)
+  ✔ Englisch: Titel und alle sieben Abschnittstitel englisch, keine deutschen Woerter (0.364667ms)
+  ✔ Englisch und Deutsch unterscheiden sich in jedem Abschnittstext (0.137208ms)
+✔ AC-2: Englisch und Deutsch aus dem Katalog datenschutz.json (2.105042ms)
+▶ AC-6: Abschnitt „Rechte"
+  ✔ de: Konto unter „Konto" loeschen; Auskunft, Berichtigung, Datenkopie ueber das Impressum (0.070333ms)
+  ✔ en: Konto unter „Account" loeschen; Link auf das Impressum (0.055083ms)
+✔ AC-6: Abschnitt „Rechte" (0.146208ms)
+▶ AC-7: Abschnitt „Weitergabe" nennt die Empfaenger des Codes
+  ✔ de: nennt Resend namentlich, und der Dienst steht im Code (0.351625ms)
+  ✔ de: nennt Telegram namentlich, und der Dienst steht im Code (0.08825ms)
+  ✔ de: nennt seven.io namentlich, und der Dienst steht im Code (0.085792ms)
+  ✔ de: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.076375ms)
+  ✔ de: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.067208ms)
+  ✔ de: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.081292ms)
+  ✔ de: nennt Météo-France namentlich, und der Dienst steht im Code (0.075334ms)
+  ✔ en: nennt Resend namentlich, und der Dienst steht im Code (0.098042ms)
+  ✔ en: nennt Telegram namentlich, und der Dienst steht im Code (0.070583ms)
+  ✔ en: nennt seven.io namentlich, und der Dienst steht im Code (0.070125ms)
+  ✔ en: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.073917ms)
+  ✔ en: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.07125ms)
+  ✔ en: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.091792ms)
+  ✔ en: nennt Météo-France namentlich, und der Dienst steht im Code (0.070292ms)
+✔ AC-7: Abschnitt „Weitergabe" nennt die Empfaenger des Codes (1.46825ms)
+▶ AC-7 Ratsche: jeder Host im Inventar ist im Abschnitt genannt oder begruendet ausgenommen
+  ✔ de: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.143875ms)
+  ✔ de: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.128209ms)
+  ✔ en: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.095541ms)
+  ✔ en: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.099375ms)
+✔ AC-7 Ratsche: jeder Host im Inventar ist im Abschnitt genannt oder begruendet ausgenommen (0.497042ms)
+(node:82979) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ googleEnabled=true
+  ✔ AC-8: der Satz steht wörtlich da (0.435875ms)
+  ✔ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.116334ms)
+  ✔ AC-9: Reihenfolge Knopf → Satz (→ „oder"-Trenner) (0.053042ms)
+  ✔ AC-8: der Satz steht NACH dem <form>, nicht darin (Formular unverändert) (0.022334ms)
+  ✔ AC-10: kein Zustimmungsschritt — 3 Eingaben, keine Checkbox, Knopf nicht gesperrt (0.320084ms)
+✔ googleEnabled=true (1.345ms)
+▶ googleEnabled=false
+  ✔ AC-8: der Satz steht wörtlich da (0.043333ms)
+  ✔ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.03475ms)
+  ✔ AC-9: Reihenfolge Knopf → Satz (→ „oder"-Trenner) (0.027042ms)
+  ✔ AC-8: der Satz steht NACH dem <form>, nicht darin (Formular unverändert) (0.020084ms)
+  ✔ AC-10: kein Zustimmungsschritt — 3 Eingaben, keine Checkbox, Knopf nicht gesperrt (0.043917ms)
+✔ googleEnabled=false (0.257458ms)
+ℹ tests 94
+ℹ suites 23
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1253.947792

@@ -24,6 +24,7 @@ import { F12_ANKER } from '../../components/__tests__/f12KatalogAnker.ts';
 import ZUSTELLUNG_DE from '../messages/de/zustellung.json' with { type: 'json' };
 import FUNKTIONEN_DE from '../messages/de/funktionen.json' with { type: 'json' };
 import TEST_SCHICKEN_DE from '../messages/de/test_schicken.json' with { type: 'json' };
+import DATENSCHUTZ_DE from '../messages/de/datenschutz.json' with { type: 'json' };
 
 const GOLDEN = JSON.parse(
 	readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'de_katalog_vor_i18n.json'), 'utf-8')
@@ -692,6 +693,9 @@ const NEU_IN_FOLGEPAKETEN = [
 	...Object.keys(FUNKTIONEN_DE),
 	// #3440: neuer Bereich test_schicken.json (Menü „Test schicken ▾“) — vollständig neu.
 	...Object.keys(TEST_SCHICKEN_DE),
+	// #4133: neuer Bereich datenschutz.json (Datenschutzseite /datenschutz) — vollständig neu;
+	// Inhalt prueft routes/datenschutz/__tests__/datenschutz_seite.test.ts.
+	...Object.keys(DATENSCHUTZ_DE),
 	// #3364: Zeilenmarke der Karte „Was steht wo“ fuer Groessen, die nur ein Briefing fuehrt.
 	'wetter.wsw.nur_briefing.morning', 'wetter.wsw.nur_briefing.evening',
 	// #3442: Rückfrage im Kebab-Menü (aktionen.kebab.*) — Wortlaut verankert in kebab_bestaetigung.test.ts.
