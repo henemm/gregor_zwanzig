@@ -6,9 +6,14 @@ Anlass: je Browserstart bleibt am MacBook-WindowServer ein Mach-Port liegen
 (henemm-infra#1019). Deshalb:
 
 * Fixtures ``browser`` (Chromium) und ``browser_fuer(name)``: genau ein
-  Browser je Lauf bzw. xdist-Worker und Browserart (Session-Scope, Start erst
-  bei Bedarf). ``browser_kontext`` gibt je Test einen frischen Kontext und
-  schliesst ihn danach.
+  Browser je Testdatei (Modul-Scope, Start erst bei Bedarf) und Browserart,
+  statt einer je Test. ``browser_kontext`` gibt je Test einen frischen
+  Kontext und schliesst ihn danach.
+  Bewusst Modul- und nicht Session-Scope: ein gestartetes Sync-Playwright
+  haelt im Haupt-Thread eine laufende asyncio-Schleife offen; solange sie
+  lebt, scheitern im selben Prozess jedes ``asyncio.run`` und jedes andere
+  ``sync_playwright()`` (die Validatoren aus ``.claude/hooks`` laufen in
+  Tests im Prozess). Mit dem Ende der Testdatei wird Playwright gestoppt.
 * Zaehler: jeder ``BrowserType.launch``-Aufruf im Prozess (sync und async)
   wird mit Browserart und aufrufender Datei gezaehlt; der Wrapper reicht
   Argumente und Ergebnis unveraendert durch. Die Abschlusszeile lautet
@@ -145,9 +150,9 @@ def pytest_terminal_summary(terminalreporter, exitstatus, config):
 # Fixtures
 # --------------------------------------------------------------------------
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser_fuer():
-    """``browser_fuer(name)`` -> der eine Browser dieser Art im Lauf/Worker."""
+    """``browser_fuer(name)`` -> der eine Browser dieser Art je Testdatei."""
     from playwright.sync_api import sync_playwright
 
     laufend = {}
@@ -167,9 +172,9 @@ def browser_fuer():
         laufend["pw"].stop()
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser(browser_fuer):
-    """Der gemeinsame Chromium-Browser des Laufs bzw. xdist-Workers."""
+    """Der gemeinsame Chromium-Browser der Testdatei."""
     return browser_fuer("chromium")
 
 
