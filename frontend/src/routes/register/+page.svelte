@@ -101,12 +101,11 @@
 		     und VOR dem „oder"-Trenner, damit ihn auch Google-Registrierer sieht.
 		     Wortlaut und Ziel sind PO-Vorgabe, der Link liegt nur auf dem letzten
 		     Wort. KEINE Zustimmungs-Checkbox (#2269 gestrichen): Rechtsgrundlage
-		     ist Art. 6 Abs. 1 lit. b DSGVO. -->
+		     ist Art. 6 Abs. 1 lit. b DSGVO. Issue #4133: Ziel ist die App-Seite
+		     /datenschutz im selben Tab. -->
 		<p class="text-center text-xs text-muted-foreground">
 			{$t('auth.register.datenschutz_hinweis')} <a
-				href="https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/"
-				target="_blank"
-				rel="noopener noreferrer"
+				href="/datenschutz"
 				class="underline hover:no-underline">{$t('auth.register.datenschutz_link')}</a
 			>
 		</p>

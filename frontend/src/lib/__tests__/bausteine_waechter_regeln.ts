@@ -518,7 +518,9 @@ const SEITEN_SCOPE: string[] = [
 	'routes/funktionen/+page.svelte',
 	'routes/funktionen/[thema]/+page.svelte',
 	// #3442: Rückfrage im Kebab-Menü bzw. Aktionsblatt — nur DropdownMenu.Item/Btn, Rahmen in app.css.
-	'lib/components/shared/KebabBestaetigungPanel.svelte'
+	'lib/components/shared/KebabBestaetigungPanel.svelte',
+	// #4133: Datenschutzseite als duenne Seite, Aufbau im Organismus organisms/datenschutz/.
+	'routes/datenschutz/+page.svelte'
 ];
 
 /** Freigegebene Kompositionen außerhalb der Baustein-Ordner (Import-Ausnahme für Regel (a)). */

@@ -29,7 +29,8 @@ const MANDANT_HEADER = 'x-gz-mandant';
  * `/funktionen/unbekannt`, `/funktionen/trips/x`, `/funktionenx`, `/funktionen/`
  * bleiben geschuetzt. Kein userId, kein Mandant-Header (#2131).
  */
-const OEFFENTLICHE_SEITEN: ReadonlySet<string> = new Set(['/', ...FUNKTIONEN_PFADE]);
+// Issue #4133: exakt `/datenschutz` (Datenschutzseite); `/datenschutz/x` bleibt geschuetzt.
+const OEFFENTLICHE_SEITEN: ReadonlySet<string> = new Set(['/', '/datenschutz', ...FUNKTIONEN_PFADE]);
 
 function mandantenKennung(userId: string): string {
 	return createHash('sha256').update(userId).digest('hex').slice(0, 16);
