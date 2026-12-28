@@ -1,0 +1,185 @@
+(node:40529) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-10: offline.html führt dieselben Dark-Werte wie app.css
+  ✔ --paper (offline, dunkel) = --g-paper (app.css, dunkel) (1.503292ms)
+  ✔ --card (offline, dunkel) = --g-card (app.css, dunkel) (0.34775ms)
+  ✔ --ink (offline, dunkel) = --g-ink (app.css, dunkel) (0.231167ms)
+  ✔ --ink-muted (offline, dunkel) = --g-ink-muted (app.css, dunkel) (0.172667ms)
+  ✔ --border (offline, dunkel) = --g-ink-faint (app.css, dunkel) (0.158417ms)
+  ✔ helle Offline-Werte bleiben unverändert (0.192958ms)
+✔ AC-10: offline.html führt dieselben Dark-Werte wie app.css (3.258166ms)
+▶ AC-10 (#4128): stoerung.html führt dieselben Dark-Werte wie app.css
+  ✖ --paper (stoerung, dunkel) = --g-paper (app.css, dunkel) (0.21875ms)
+  ✖ --card (stoerung, dunkel) = --g-card (app.css, dunkel) (0.069042ms)
+  ✖ --ink (stoerung, dunkel) = --g-ink (app.css, dunkel) (0.071416ms)
+  ✖ --ink-muted (stoerung, dunkel) = --g-ink-muted (app.css, dunkel) (0.057416ms)
+  ✖ --border (stoerung, dunkel) = --g-ink-faint (app.css, dunkel) (0.039125ms)
+  ✖ helle Störungs-Werte entsprechen der Offline-Seite (0.045958ms)
+  ✖ Seite nennt „Dienst gestört“ und lädt stoerung.js (kein Inline-Handler) (0.067958ms)
+✖ AC-10 (#4128): stoerung.html führt dieselben Dark-Werte wie app.css (0.761083ms)
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/pwa/stoerung.ts' imported from /Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/pwa/stoerung.test.ts
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at nextResolve (node:internal/modules/esm/hooks:771:28)
+    at resolve (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/test-lib-hooks.mjs:19:16)
+    at nextResolve (node:internal/modules/esm/hooks:771:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:266:30)
+    at MessagePort.handleMessage (node:internal/modules/esm/worker:252:24)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:876:20)
+    at MessagePort.<anonymous> (node:internal/per_context/messageport:23:28) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/pwa/stoerung.ts'
+}
+
+Node.js v26.14.0
+✖ src/lib/pwa/stoerung.test.ts (166.025292ms)
+ℹ tests 14
+ℹ suites 2
+ℹ pass 6
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.360459
+
+✖ failing tests:
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:82:3
+✖ --paper (stoerung, dunkel) = --g-paper (app.css, dunkel) (0.21875ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at dark (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:80:13)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:83:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:82:3
+✖ --card (stoerung, dunkel) = --g-card (app.css, dunkel) (0.069042ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at dark (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:80:13)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:83:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:82:3
+✖ --ink (stoerung, dunkel) = --g-ink (app.css, dunkel) (0.071416ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at dark (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:80:13)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:83:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:82:3
+✖ --ink-muted (stoerung, dunkel) = --g-ink-muted (app.css, dunkel) (0.057416ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at dark (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:80:13)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:83:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:82:3
+✖ --border (stoerung, dunkel) = --g-ink-faint (app.css, dunkel) (0.039125ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at dark (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:80:13)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:83:19)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:88:2
+✖ helle Störungs-Werte entsprechen der Offline-Seite (0.045958ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:89:26)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/__tests__/offline_dark_konsistenz.test.ts:95:2
+✖ Seite nennt „Dienst gestört“ und lädt stoerung.js (kein Inline-Handler) (0.067958ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+      at readFileSync (node:fs:627:20)
+      at STOERUNG (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:78:25)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/src/lib/__tests__/offline_dark_konsistenz.test.ts:96:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/synthetic-prancing-lynx/frontend/static/stoerung.html'
+  }
+
+test at src/lib/pwa/stoerung.test.ts:1:1
+✖ src/lib/pwa/stoerung.test.ts (166.025292ms)
+  'test failed'
