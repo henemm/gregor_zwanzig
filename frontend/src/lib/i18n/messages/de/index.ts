@@ -28,6 +28,8 @@ import test_schicken from './test_schicken.json' with { type: 'json' };
 import datenschutz from './datenschutz.json' with { type: 'json' };
 // Issue #4148: „Was ist neu“, je Neuerung ein Eintrag (neuigkeiten.<n>.*).
 import neuigkeiten from './neuigkeiten.json' with { type: 'json' };
+// Issue #4132 (PWA-19): Karte „Mit Claude verbinden“ im Konto (claude.verbinden.*).
+import claude from './claude.json' with { type: 'json' };
 
 export const de = {
 	...start,
@@ -52,5 +54,6 @@ export const de = {
 	...funktionen,
 	...test_schicken,
 	...datenschutz,
-	...neuigkeiten
+	...neuigkeiten,
+	...claude
 };

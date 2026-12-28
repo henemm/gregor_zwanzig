@@ -38,7 +38,7 @@
 			stand = await ladeVerbindungen();
 			fehler = '';
 		} catch {
-			fehler = $t('aktionen.claude_verbinden.fehler_laden');
+			fehler = $t('claude.verbinden.fehler_laden');
 		}
 	}
 
@@ -47,10 +47,10 @@
 		meldung = '';
 		try {
 			await trenneVerbindung(id);
-			meldung = $t('aktionen.claude_verbinden.getrennt');
+			meldung = $t('claude.verbinden.getrennt');
 			await neuLaden();
 		} catch {
-			fehler = $t('aktionen.claude_verbinden.fehler_trennen');
+			fehler = $t('claude.verbinden.fehler_trennen');
 		} finally {
 			laeuft = false;
 		}
@@ -76,52 +76,52 @@
 {#if stand?.freigegeben}
 	<Card.Root data-testid="claude-verbinden-card">
 		<Card.Header>
-			<Card.Title>{$t('aktionen.claude_verbinden.titel')}</Card.Title>
+			<Card.Title>{$t('claude.verbinden.titel')}</Card.Title>
 		</Card.Header>
 		<Card.Content class="space-y-4">
-			<p class="text-sm text-muted-foreground">{$t('aktionen.claude_verbinden.einleitung')}</p>
+			<p class="text-sm text-muted-foreground">{$t('claude.verbinden.einleitung')}</p>
 
 			<div>
-				<h3 class="mb-2 text-sm font-semibold">{$t('aktionen.claude_verbinden.schritte_titel')}</h3>
+				<h3 class="mb-2 text-sm font-semibold">{$t('claude.verbinden.schritte_titel')}</h3>
 				<ol class="list-decimal space-y-1 pl-5 text-sm" data-testid="claude-anleitung">
-					<li>{$t('aktionen.claude_verbinden.schritt1')}</li>
+					<li>{$t('claude.verbinden.schritt1')}</li>
 					<li>
-						{$t('aktionen.claude_verbinden.schritt2')}
+						{$t('claude.verbinden.schritt2')}
 						<div class="my-1 flex flex-wrap items-center gap-2">
 							<code class="break-all rounded bg-muted px-2 py-1 text-sm" data-testid="claude-adresse">{stand.adresse}</code>
 							<Btn variant="outline" data-testid="claude-adresse-kopieren" onclick={kopieren}>
-								{kopiert ? $t('aktionen.claude_verbinden.kopiert') : $t('aktionen.claude_verbinden.kopieren')}
+								{kopiert ? $t('claude.verbinden.kopiert') : $t('claude.verbinden.kopieren')}
 							</Btn>
 						</div>
 					</li>
-					<li>{$t('aktionen.claude_verbinden.schritt3')}</li>
-					<li>{$t('aktionen.claude_verbinden.schritt4')}</li>
+					<li>{$t('claude.verbinden.schritt3')}</li>
+					<li>{$t('claude.verbinden.schritt4')}</li>
 				</ol>
 			</div>
 
-			<p class="text-sm" data-testid="claude-nur-lesen">{$t('aktionen.claude_verbinden.nur_lesen')}</p>
+			<p class="text-sm" data-testid="claude-nur-lesen">{$t('claude.verbinden.nur_lesen')}</p>
 
 			<div>
-				<h3 class="mb-2 text-sm font-semibold">{$t('aktionen.claude_verbinden.verbindungen_titel')}</h3>
+				<h3 class="mb-2 text-sm font-semibold">{$t('claude.verbinden.verbindungen_titel')}</h3>
 				{#if stand.verbindungen.length === 0}
-					<p class="text-sm text-muted-foreground" data-testid="claude-keine">{$t('aktionen.claude_verbinden.keine')}</p>
+					<p class="text-sm text-muted-foreground" data-testid="claude-keine">{$t('claude.verbinden.keine')}</p>
 				{:else}
 					<ul class="space-y-2">
 						{#each stand.verbindungen as v (v.id)}
 							<li class="flex items-center justify-between gap-2 text-sm" data-testid="claude-verbindung">
 								<span>
 									<span class="font-medium">{v.name}</span>
-									<span class="block text-muted-foreground">{$t('aktionen.claude_verbinden.erneuert', { datum: datum(v.erneuert) })}</span>
+									<span class="block text-muted-foreground">{$t('claude.verbinden.erneuert', { datum: datum(v.erneuert) })}</span>
 								</span>
 								<Btn variant="outline" data-testid="claude-trennen" disabled={laeuft} onclick={() => trennen(v.id)}>
-									{$t('aktionen.claude_verbinden.trennen')}
+									{$t('claude.verbinden.trennen')}
 								</Btn>
 							</li>
 						{/each}
 					</ul>
 					{#if stand.verbindungen.length > 1}
 						<Btn class="mt-3" variant="destructive" data-testid="claude-alle-trennen" disabled={laeuft} onclick={() => trennen()}>
-							{$t('aktionen.claude_verbinden.alle_trennen')}
+							{$t('claude.verbinden.alle_trennen')}
 						</Btn>
 					{/if}
 				{/if}

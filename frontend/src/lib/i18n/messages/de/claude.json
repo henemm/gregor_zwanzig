@@ -1,0 +1,20 @@
+{
+	"claude.verbinden.titel": "Mit Claude verbinden",
+	"claude.verbinden.einleitung": "Verbinde Claude mit Gregor, dann kannst du Claude nach dem Wetter fragen, z. B. „Regnet es gleich in Chamonix?“. Claude darf nur Wetter für einen Ort abrufen, also nur lesen: Deine Trips, Orte, Vergleiche und Empfänger sieht Claude nie.",
+	"claude.verbinden.schritte_titel": "So verbindest du Claude",
+	"claude.verbinden.schritt1": "Öffne Claude und gehe zu Einstellungen → Konnektoren.",
+	"claude.verbinden.schritt2": "Wähle „Benutzerdefinierten Konnektor hinzufügen“ und trage Name „Gregor Wetter“ und diese Adresse ein:",
+	"claude.verbinden.schritt3": "Bestätige mit „Hinzufügen“ und melde dich bei Gregor an, falls Claude danach fragt.",
+	"claude.verbinden.schritt4": "Prüfe die Zustimmungsseite und erlaube den Zugriff. Danach erscheint die Verbindung hier.",
+	"claude.verbinden.kopieren": "Adresse kopieren",
+	"claude.verbinden.kopiert": "Adresse kopiert",
+	"claude.verbinden.nur_lesen": "Alle Werkzeuge lesen nur: Orte suchen, Wetter abrufen, Regen der nächsten Stunden. Es wird nichts verändert oder gesendet.",
+	"claude.verbinden.verbindungen_titel": "Aktive Verbindungen",
+	"claude.verbinden.keine": "Zurzeit ist keine Verbindung aktiv.",
+	"claude.verbinden.erneuert": "zuletzt erneuert am {datum}",
+	"claude.verbinden.trennen": "Trennen",
+	"claude.verbinden.alle_trennen": "Alle trennen",
+	"claude.verbinden.getrennt": "Verbindung getrennt. Claude hat keinen Zugriff mehr.",
+	"claude.verbinden.fehler_laden": "Die Verbindungen konnten nicht geladen werden.",
+	"claude.verbinden.fehler_trennen": "Trennen fehlgeschlagen. Bitte versuche es noch einmal."
+}

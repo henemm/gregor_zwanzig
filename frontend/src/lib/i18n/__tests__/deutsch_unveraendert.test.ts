@@ -708,8 +708,8 @@ const NEU_IN_FOLGEPAKETEN = [
 	...Object.keys(de).filter((k) => k.startsWith('aktionen.aktivieren.')),
 	// #4128 (PWA-07): Seite „Dienst gestört“ (+error.svelte, stoerung.html) — Wortlaut verankert in stoerung_seiten.test.ts.
 	...Object.keys(de).filter((k) => k.startsWith('fehler.dienst_gestoert.')),
-	// #4132 (PWA-19): Karte „Mit Claude verbinden“ (aktionen.claude_verbinden.*) — Darstellung prueft claude_verbinden_card_render.test.ts.
-	...Object.keys(de).filter((k) => k.startsWith('aktionen.claude_verbinden.'))
+	// #4132 (PWA-19): Karte „Mit Claude verbinden“ (claude.verbinden.*) — Darstellung prueft claude_verbinden_card_render.test.ts.
+	...Object.keys(de).filter((k) => k.startsWith('claude.verbinden.'))
 ];
 
 test('AC-5: das Golden enthaelt die 112 Bestandsschluessel', () => {

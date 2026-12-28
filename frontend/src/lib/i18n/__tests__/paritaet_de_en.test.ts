@@ -4,7 +4,7 @@
 // Issue #2647 (i18n S2) — AC-3: je Bereichsdatei sind Schluesselmenge und
 // Platzhaltermenge in `de` und `en` gleich. Die Pruefung laeuft erst gegen
 // absichtlich kaputte Katalog-Objekte (muss rot werden und Bereich + Schluessel
-// nennen) und dann gegen die echten 23 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz, #4148: + neuigkeiten) (muss gruen sein).
+// nennen) und dann gegen die echten 24 Bereichspaare (#4132: + claude, #2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz, #4148: + neuigkeiten) (muss gruen sein).
 // Zusaetzlich: die Index-Dateien vereinigen GENAU die Bereichsdateien, und kein
 // Schluessel steht in zwei Bereichen (sonst ueberschriebe einer den anderen).
 // Spec: docs/specs/modules/i18n_s2_frontend_sprachkern_2647.md
@@ -33,7 +33,9 @@ export const BEREICHE = [
 	// Issue #4133: oeffentliche Datenschutzseite /datenschutz (datenschutz.*).
 	'datenschutz',
 	// Issue #4148: Seite „Was ist neu“ und Version im Menüfuß (neuigkeiten.*).
-	'neuigkeiten'
+	'neuigkeiten',
+	// Issue #4132 (PWA-19): Karte „Mit Claude verbinden“ (claude.verbinden.*).
+	'claude'
 ] as const;
 
 type Katalog = Record<string, string>;
@@ -91,8 +93,8 @@ describe('Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluesse
 	});
 });
 
-describe('AC-3: die echten 23 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz, #4148: + neuigkeiten)', () => {
-	test('je Sprache existieren genau die 23 Bereichsdateien', () => {
+describe('AC-3: die echten 24 Bereichspaare (#4132: + claude, #2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz, #4148: + neuigkeiten)', () => {
+	test('je Sprache existieren genau die 24 Bereichsdateien', () => {
 		const soll = BEREICHE.map((b) => `${b}.json`).sort();
 		for (const lang of ['de', 'en']) {
 			const ist = readdirSync(join(MESSAGES, lang)).filter((f) => f.endsWith('.json')).sort();
