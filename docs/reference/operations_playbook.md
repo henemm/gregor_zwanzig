@@ -264,6 +264,8 @@ dessen CI-Ampel (alle 6 Checks) auf dem letzten Stand grün ist. Danach in diese
 | 4c | Live-Dialog SMS-Eingang (nur wenn die Spec ihn fordert) | Pflichtschritt gegen **Produktion**, weil Staging keinen SMS-Eingangsweg hat: Premium-SMS `tests/tdd/test_premium_sms_empfang_live.py` (`GZ_PREMIUM_SMS_LIVE_DIALOG=1`, #2417 AC-27), normale SMS `tests/e2e/test_3652_sms_eingang_live.py` (`GZ_SMS_LIVE_DIALOG=1`, #3652 AC-1). Beide nutzen die zweite seven.io-Nummer — **nie parallel**: der SMS-Test macht sie für seine Dauer zur bestätigten Handynummer des Prüfkontos (schlägt die Garmin-Zuordnung, AC-4) und trägt sie im `finally` wieder aus |
 | 5 | Issue schließen | `gh issue close <N>` — nur wenn 4b Exit 0 (und 4c bestanden, falls gefordert) |
 
+**Pflichtprüfung „Was ist neu“ (#4149, Epic #4120, PWA-27):** Ändert ein PR Sichtbares für Nutzer (`frontend/src/` außer Tests, Renderer und Kanal-Texte unter `src/output/` und `src/i18n/messages/*/{mail,sms,telegram}.json`), braucht er einen **neuen** Eintrag im Katalog `frontend/src/lib/i18n/messages/{de,en}/neuigkeiten.json` (nächste freie Nummer, lückenlos, DE und EN, `.satz`, `.datum`, `.kanaele`, optional `.punkt.<k>`; Alltagssprache) **oder** im PR-Text eine Zeile `Neuigkeit: keine – <Grund>`. Prüfung: `scripts/neuigkeit_pflicht.py` als Schritt im CI-Job `lint` (kein siebter Check). Bis 2027-01-04 nur Hinweis, danach roter Schritt. Zwei parallele PRs mit derselben Nummer ergeben bewusst einen Merge-Konflikt in der Katalogdatei; der zweite nimmt die nächste Nummer. `scripts/ship.py` setzt `Closes` auf die Workflow-Nummer: Vermerk und `Closes #<Issue>` im PR-Text prüfen.
+
 Ausführlich (aus `CLAUDE.md` ausgelagert, #2640):
 
 | Schritt | Was |

@@ -187,6 +187,21 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # #4149: Pull-Request-Checkout ist ein Merge-Commit; mit Tiefe 2 ist
+          # HEAD^1 (= Basis des PR) vorhanden, die Pflichtpruefung „Was ist neu“
+          # vergleicht dagegen.
+          fetch-depth: 2
+      # #4149 (Epic #4120): Pflichtpruefung „Was ist neu“. Nutzersichtbare
+      # Aenderung braucht neuen Katalog-Eintrag oder `Neuigkeit: keine – <Grund>`
+      # im PR-Text. Bis 2027-01-04 nur Hinweis, danach harter Fehler.
+      - name: Was ist neu (Pflichtpruefung)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr_text.txt"
+          python3 scripts/neuigkeit_pflicht.py HEAD^1 "$RUNNER_TEMP/pr_text.txt"
       # #2961: Geheimnis-Suche ueber den Arbeitsstand (nicht die Historie), VOR
       # uv sync, damit nur der ausgecheckte Stand geprueft wird. Feste Version,
       # Release-Archiv gegen die veroeffentlichte SHA-256-Summe geprueft.

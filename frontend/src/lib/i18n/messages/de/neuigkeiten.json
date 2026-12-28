@@ -12,5 +12,13 @@
 	"neuigkeiten.1.kanaele": "APP",
 	"neuigkeiten.1.satz": "Neu im Konto-Menü: „Was ist neu“.",
 	"neuigkeiten.1.punkt.1": "Hier steht ab jetzt jede Neuerung, auch zu Mail, Telegram und SMS.",
-	"neuigkeiten.1.punkt.2": "Unten im Konto-Menü siehst du, welche Version du benutzt."
+	"neuigkeiten.1.punkt.2": "Unten im Konto-Menü siehst du, welche Version du benutzt.",
+	"neuigkeiten.2.datum": "2026-12-28",
+	"neuigkeiten.2.kanaele": "APP",
+	"neuigkeiten.2.satz": "Neue Seite „Datenschutz“ in der App.",
+	"neuigkeiten.2.punkt.1": "Dort steht, welche Daten Gregor speichert und wofür.",
+	"neuigkeiten.3.datum": "2026-12-28",
+	"neuigkeiten.3.kanaele": "APP",
+	"neuigkeiten.3.satz": "Klarere Meldung, wenn der Dienst gestört ist.",
+	"neuigkeiten.3.punkt.1": "Die App unterscheidet jetzt „Dienst gestört“ von „Kein Netz“, damit du weißt, woran es liegt."
 }

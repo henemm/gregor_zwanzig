@@ -886,18 +886,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/navigation.de.html": {
-   "sha256": "f4916f557ced752152bcb0acf25e57a48bfee6063fbf2b74bbb869d42faedca7",
+   "sha256": "16c6bd96cc2fc10c38fdbef3c44b7bea4604fe8f402ee3b1c0f6f4f957fa06b7",
    "art": "fachlich",
    "datum": "2026-12-28",
-   "beleg": "#4120",
-   "notiz": "Konto-Blatt: Punkt „Was ist neu“, echte Version im Fuß statt „V0.20 · Wetter-Briefing“ (Prüfplatzhalter VERSION); Vorschau Heute/Entwurf in #4120 mit PO-Auswahl 2026-12-28, Wortlaut der Version nach PO-Vorgabe 2026-12-28; umgesetzt in #4148"
+   "beleg": "#4149",
+   "notiz": "PO-Festlegung am #4120: fester Text V0.20 unter dem Logo entfällt, es bleibt Wetter-Briefing"
   },
   "f4_konto_admin_nav/navigation.en.html": {
-   "sha256": "c5848986088d3da14b35376e8313d7536e0f2055683d4595b50bd70e2e7ef277",
+   "sha256": "f59a3f2dd1176a9e516e7e143faae70357a4d059275543c4a971b2f1cd366eda",
    "art": "fachlich",
    "datum": "2026-12-28",
-   "beleg": "#4120",
-   "notiz": "Konto-Blatt: Punkt „Was ist neu“, echte Version im Fuß statt „V0.20 · Wetter-Briefing“ (Prüfplatzhalter VERSION); Vorschau Heute/Entwurf in #4120 mit PO-Auswahl 2026-12-28, Wortlaut der Version nach PO-Vorgabe 2026-12-28; umgesetzt in #4148"
+   "beleg": "#4149",
+   "notiz": "PO-Festlegung am #4120: fester Text V0.20 unter dem Logo entfällt, es bleibt Wetter-Briefing"
   },
   "f6_versand_tab/funktionen.de.txt": {
    "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",
