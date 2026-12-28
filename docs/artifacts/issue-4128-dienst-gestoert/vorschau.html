@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>#4128 Vorschau</title>
+<style>
+:root{--paper:#f6f4ee;--card:#fff;--ink:#1a1a18;--muted:#5c5a52;--border:#9c9a90;--hint-r:#c08a1a;--hint-g:rgba(192,138,26,.12);--hint-s:#6b4a06;--bad-r:#a3321f;--bad-g:rgba(163,50,31,.10);--bad-s:#7a2112;--ok:#2d6a3e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#e9e6dd;font-family:system-ui,-apple-system,sans-serif;color:var(--ink)}
+h2{font-size:18px;margin:28px 0 4px}p.sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.col{width:300px}.cap{font-size:13px;font-weight:700;margin:0 0 6px;letter-spacing:.02em}
+.phone{width:300px;height:520px;background:var(--paper);border:2px solid #222;border-radius:26px;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden}
+.card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:0 8px 24px rgba(26,26,24,.16)}
+h1{margin:0 0 10px;font-size:20px;line-height:1.25}p{margin:0 0 14px;font-size:14px;color:var(--muted);line-height:1.5}
+.btn{display:block;width:100%;min-height:44px;line-height:44px;text-align:center;border-radius:8px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15px}
+.hint{margin:0 0 14px;padding:9px 11px;border-left:3px solid var(--hint-r);background:var(--hint-g);color:var(--hint-s);font-size:13px;font-weight:600}
+.bad{border-left-color:var(--bad-r);background:var(--bad-g);color:var(--bad-s)}
+.status{font-size:12px;color:#4a4841;text-align:center;margin-top:8px}
+.diag{margin:0 0 14px;border:1px solid var(--border);border-radius:8px}.diag div{display:flex;justify-content:space-between;padding:9px 11px;font-size:13px;font-weight:600}.diag div+div{border-top:1px solid var(--border)}
+.ok{color:var(--ok)}.no{color:var(--bad-s)}
+.nginx{background:#fff;width:100%;height:100%;padding:12px;font-family:Times,serif;text-align:center}.nginx h1{font-family:Times,serif;font-size:28px;margin-top:150px}
+</style></head><body>
+<h1 style="font-size:22px">#4128 „Kein Netz“ und „Dienst gestört“ trennen — Vorschau (hell, Handy)</h1>
+
+<h2>Heute</h2><p class="sub">Ohne Netz zeigt die App ihre eigene Seite. Bei Serverfehlern sieht man dagegen die rohe Fehlerseite des Webservers (Englisch, ohne Hilfe) oder eine leere/Standard-Fehlerseite.</p>
+<div class="row">
+<div class="col"><p class="cap">Heute · Kein Netz</p><div class="phone"><div class="card"><h1>Keine Verbindung</h1><p>Gregor Zwanzig erreicht gerade das Netz nicht. Die App selbst liegt auf dem Gerät, die Inhalte kommen vom Server. Sobald wieder Empfang da ist, lädt die Seite normal.</p><p class="hint">Alarme sind ohne Netz nicht abrufbar. Was hier fehlt, heißt nicht „keine Warnung“ — es heißt „nicht abgefragt“.</p><span class="btn">Erneut versuchen</span></div></div></div>
+<div class="col"><p class="cap">Heute · Dienst gestört</p><div class="phone" style="padding:0"><div class="nginx"><h1>502 Bad Gateway</h1><hr><p style="color:#000">nginx</p></div></div></div>
+</div>
+
+<h2>Entwurf A (Empfehlung) — zwei klar getrennte Seiten, gleiche Gestaltung</h2><p class="sub">„Kein Netz“ nennt das Gerät als Ursache; „Dienst gestört“ sagt, dass es nicht am Netz liegt, und fragt von selbst alle 15 s nach. „Wieder da“ erst, wenn der Dienst wirklich antwortet.</p>
+<div class="row">
+<div class="col"><p class="cap">A · Kein Netz</p><div class="phone"><div class="card"><h1>Kein Netz</h1><p>Dein Gerät hat gerade keine Verbindung. Die App liegt auf dem Gerät; Inhalte kommen, sobald wieder Empfang da ist.</p><p class="hint">Alarme sind ohne Netz nicht abrufbar. Was hier fehlt, heißt nicht „keine Warnung“ — es heißt „nicht abgefragt“.</p><span class="btn">Erneut versuchen</span></div></div></div>
+<div class="col"><p class="cap">A · Dienst gestört</p><div class="phone"><div class="card"><h1>Dienst gestört</h1><p>Dein Netz ist in Ordnung, aber Gregor Zwanzig antwortet gerade nicht. Das liegt nicht an dir. Wir fragen automatisch weiter und laden die Seite, sobald der Dienst wieder da ist.</p><p class="hint bad">Alarme und Briefings können gerade verzögert sein. Was hier fehlt, heißt nicht „keine Warnung“.</p><span class="btn">Jetzt erneut versuchen</span><p class="status" style="margin:8px 0 0">Letzter Versuch 14:32 · nächster in 10 s</p></div></div></div>
+<div class="col"><p class="cap">A · Dienst gestört (Englisch)</p><div class="phone"><div class="card"><h1>Service unavailable</h1><p>Your connection is fine, but Gregor Zwanzig is not responding right now. It is not your fault. We keep checking and reload as soon as the service is back.</p><p class="hint bad">Alerts and briefings may be delayed. Missing here does not mean “no warning”.</p><span class="btn">Try again now</span><p class="status" style="margin:8px 0 0">Last try 14:32 · next in 10 s</p></div></div></div>
+</div>
+
+<h2>Entwurf B (Alternative) — eine Seite mit Zweizeilen-Diagnose</h2><p class="sub">Beide Fälle zeigen oben „Dein Gerät / Gregor-Dienst“ mit Haken/Kreuz. Klarer Vergleich, aber mehr Text und ein weiteres Bauteil.</p>
+<div class="row">
+<div class="col"><p class="cap">B · Kein Netz</p><div class="phone"><div class="card"><h1>Kein Netz</h1><div class="diag"><div>Dein Gerät<span class="no">✗ offline</span></div><div>Gregor-Dienst<span style="color:#4a4841">? nicht geprüft</span></div></div><p>Sobald wieder Empfang da ist, lädt die Seite von selbst.</p><span class="btn">Erneut versuchen</span></div></div></div>
+<div class="col"><p class="cap">B · Dienst gestört</p><div class="phone"><div class="card"><h1>Dienst gestört</h1><div class="diag"><div>Dein Gerät<span class="ok">✓ verbunden</span></div><div>Gregor-Dienst<span class="no">✗ antwortet nicht</span></div></div><p>Wir fragen automatisch weiter und laden die Seite, sobald der Dienst wieder da ist.</p><span class="btn">Jetzt erneut versuchen</span></div></div></div>
+</div>
+</body></html>
