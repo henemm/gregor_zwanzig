@@ -12,10 +12,11 @@
 // Umgebungsabhaengige kommt als Parameter herein.
 
 import { frischHalten } from './frisch.js';
+import type { FrischDaten } from './frisch.d';
 
 export interface FrischeDatenAbhaengigkeiten {
 	/** Fragt den Dienst nach dem Stand der Nutzerdaten. */
-	standHolen: () => Promise<{ stand: number }>;
+	standHolen: () => Promise<FrischDaten>;
 	/** Laedt die Daten der aktuellen Seite neu (invalidateAll). */
 	neuLaden: () => void | Promise<unknown>;
 	/** Wahr, solange eine Speicherung ausssteht oder laeuft. */
