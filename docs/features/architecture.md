@@ -1180,6 +1180,12 @@ Das Frontend ist eine installierbare Progressive Web App:
   `api.ts::getMitFassung`; Ortsvergleich: Inhalts-Fingerabdruck, da kein ETag existiert) — behebt
   das Zeitfenster, in dem eine neu geladene Seite trotz erfolgreicher `keepalive`-Speicherung noch
   den alten Stand zeigte. Details: `docs/specs/modules/speicherung_beim_neuladen.md`.
+- **Rangfolge der Systemhinweise (2026-12-28, Issue #4147, Scheibe S0 von Epic #4120):** Am unteren
+  Bildschirmrand erscheint nie mehr als ein Systemhinweis gleichzeitig. Reihenfolge: Neue Version
+  (Update-Hinweis) → Installieren (iOS) → übrige Angebote (Passkey). Auf den Anlege-Seiten bleibt der
+  Update-Hinweis zurückgehalten (#2316 AC-8), dann gilt der nächste Rang. Die Entscheidung trifft
+  `frontend/src/lib/pwa/systemhinweisRang.ts` (`sichtbarerSystemhinweis`), `+layout.svelte` zeigt nur
+  das Ergebnis. Grundlage: BED-02 in `docs/specs/modules/was_ist_neu.md`.
 - **Offline-Seite:** `frontend/static/offline.html` — seit #2131 keine Sackgasse mehr, sondern
   eine Übersicht der offline vorgehaltenen Ansichten (Titel + Stand), Einstiegspunkt auch für den
   Homescreen-Start (`start_url: "/"`).
