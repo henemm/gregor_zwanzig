@@ -1,0 +1,68 @@
+{
+  "verified_commit": "d5798a5f4140f30507d3354ac880bc8079048809",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging d5798a5f4, spec-run abnahme-4147 DE+EN, mobil 393 px (iPhone-UA): iOS-Hinweis sichtbar; wartende neue Fassung -> update-hinweis sichtbar mit 'Neue Version verf\u00fcgbar'/'New version available', ios-install-hint 0; nach 'Sp\u00e4ter'/'Later' iOS-Hinweis wieder sichtbar",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Desktop 1280 px (iPad-UA), DE+EN: gleicher Ablauf, nie zwei Hinweise zugleich, verdr\u00e4ngter Hinweis kehrt nach 'Sp\u00e4ter' zur\u00fcck",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/trips/new",
+      "evidence": "mobil 393 px DE+EN: Eingabe ins Feld, neue Fassung wartet -> update-hinweis 0 nach 3 s, iOS-Hinweis (n\u00e4chster Rang) sichtbar, Eingabewert unver\u00e4ndert",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Passkey-Rang",
+      "status": "PASS",
+      "url": "/?passkey_angebot",
+      "evidence": "nicht auf Staging (w\u00fcrde geteiltes Konto \u00e4ndern); belegt in CI e2e pwa-update-erkennung.spec.ts '#4147 AC-1: Passkey-Angebot', PR 4152 gr\u00fcn",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T17:31:34.463789+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: S0 #4147 Rangfolge: AC-1 mobil+Desktop, AC-2 Anlegeseite, DE und EN auf Staging gemessen",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: S0 #4147 Rangfolge: AC-1 mobil+Desktop, AC-2 Anlegeseite, DE und EN auf Staging gemessen",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T17:31:34.463789+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
