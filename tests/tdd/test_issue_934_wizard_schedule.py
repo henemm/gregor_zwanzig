@@ -19,8 +19,6 @@ import json
 import uuid
 import pytest
 import httpx
-from playwright.sync_api import sync_playwright
-
 # Dialt real (Prod-API/GeoSphere/Staging-Stack) -- #1211 Scheibe 2b Batch 3, nur via Marker ausfuehren.
 pytestmark = pytest.mark.staging
 
@@ -81,34 +79,32 @@ class TestBug1KeineDoppelteUI:
     ueber den DOM-Test unten und ``test_metriken_tab_zeigt_keine_zeitplan_elemente_in_edit_modus``.
     """
 
-    def test_playwright_trips_new_metriken_tab_ohne_zeitplan_content(self):
+    def test_playwright_trips_new_metriken_tab_ohne_zeitplan_content(self, browser):
         """
         Playwright: /trips/new lädt, Route-Tab zeigt keine Zeitplan-Elemente.
         Metriken-Tab ist ohne GPX gesperrt — prüft via DOM dass der Zeitplan-
         Inhalt nicht im Quelltext des gesamten Wizard-HTMLs versteckt ist.
         """
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            try:
-                pw_login(page)
-                page.goto(f"{BASE_URL}/trips/new")
-                # Wizard hat Tab-Leiste — warte auf den ersten Tab-Button
-                page.wait_for_selector('[role="tab"]:has-text("Route")', timeout=10000)
+        page = browser.new_page()
+        try:
+            pw_login(page)
+            page.goto(f"{BASE_URL}/trips/new")
+            # Wizard hat Tab-Leiste — warte auf den ersten Tab-Button
+            page.wait_for_selector('[role="tab"]:has-text("Route")', timeout=10000)
 
-                # Gesamter Seiteninhalt
-                content = page.content()
+            # Gesamter Seiteninhalt
+            content = page.content()
 
-                # Zeitplan-Elemente dürfen im Initial-Render (Route-Tab aktiv) nicht
-                # doppelt vorkommen. "Morgen-Report" erscheint genau EINMAL (im
-                # Zeitplan-Tab als DOM-Node, aber gesperrt+hidden) oder gar nicht.
-                morgen_count = content.count("Morgen-Report aktivieren")
-                assert morgen_count <= 1, (
-                    f"BUG 1: 'Morgen-Report aktivieren' kommt {morgen_count}× im HTML vor "
-                    f"(erwartet: maximal 1×, da nur Zeitplan-Tab es enthalten darf)."
-                )
-            finally:
-                browser.close()
+            # Zeitplan-Elemente dürfen im Initial-Render (Route-Tab aktiv) nicht
+            # doppelt vorkommen. "Morgen-Report" erscheint genau EINMAL (im
+            # Zeitplan-Tab als DOM-Node, aber gesperrt+hidden) oder gar nicht.
+            morgen_count = content.count("Morgen-Report aktivieren")
+            assert morgen_count <= 1, (
+                f"BUG 1: 'Morgen-Report aktivieren' kommt {morgen_count}× im HTML vor "
+                f"(erwartet: maximal 1×, da nur Zeitplan-Tab es enthalten darf)."
+            )
+        finally:
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -241,7 +237,7 @@ class TestBug2StateErhaltTabWechsel:
         t = trips[0]
         return t.get("id") or t.get("trip_id") or t.get("ID")
 
-    def test_zeitplan_einstellungen_bleiben_nach_tab_wechsel_erhalten(self):
+    def test_zeitplan_einstellungen_bleiben_nach_tab_wechsel_erhalten(self, browser):
         """
         Bestehender Trip (Edit-Modus):
         1. Zeitplan-Tab öffnen → Morgen-Report-Toggle Zustand lesen
@@ -255,68 +251,66 @@ class TestBug2StateErhaltTabWechsel:
         if not trip_id:
             pytest.skip("Kein Trip vorhanden für State-Erhalt-Test")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            try:
-                pw_login(page)
-                page.goto(f"{BASE_URL}/trips/{trip_id}")
-                page.wait_for_timeout(2000)
+        page = browser.new_page()
+        try:
+            pw_login(page)
+            page.goto(f"{BASE_URL}/trips/{trip_id}")
+            page.wait_for_timeout(2000)
 
-                # Im Detail-View heißt der Zeitplan/Schedule-Tab "Versand"
-                zeitplan_tab = None
-                for sel in ['[role="tab"]:has-text("Versand")', '[role="tab"]:has-text("Zeitplan")', 'button:has-text("Versand")']:
-                    el = page.locator(sel)
-                    if el.count() > 0 and el.first.is_enabled():
-                        zeitplan_tab = el.first
-                        break
-                assert zeitplan_tab is not None, "Versand/Zeitplan-Tab nicht gefunden oder gesperrt"
-                zeitplan_tab.click()
-                page.wait_for_timeout(800)
+            # Im Detail-View heißt der Zeitplan/Schedule-Tab "Versand"
+            zeitplan_tab = None
+            for sel in ['[role="tab"]:has-text("Versand")', '[role="tab"]:has-text("Zeitplan")', 'button:has-text("Versand")']:
+                el = page.locator(sel)
+                if el.count() > 0 and el.first.is_enabled():
+                    zeitplan_tab = el.first
+                    break
+            assert zeitplan_tab is not None, "Versand/Zeitplan-Tab nicht gefunden oder gesperrt"
+            zeitplan_tab.click()
+            page.wait_for_timeout(800)
 
-                # Morgen-Report Toggle-Zustand lesen
-                morgen_toggle = page.locator('[data-testid="morning-toggle"], input[type="checkbox"]').first
-                if morgen_toggle.count() == 0:
-                    # Fallback: Klick auf Label
-                    morgen_label = page.locator("text=Morgen-Report")
-                    assert morgen_label.is_visible(), "Morgen-Report nicht im Zeitplan-Tab"
+            # Morgen-Report Toggle-Zustand lesen
+            morgen_toggle = page.locator('[data-testid="morning-toggle"], input[type="checkbox"]').first
+            if morgen_toggle.count() == 0:
+                # Fallback: Klick auf Label
+                morgen_label = page.locator("text=Morgen-Report")
+                assert morgen_label.is_visible(), "Morgen-Report nicht im Zeitplan-Tab"
 
-                    # Zustand via aria oder checked-Klasse lesen
-                    initial_html = page.locator("text=Morgen-Report").locator("..").inner_html()
-                else:
-                    initial_checked = morgen_toggle.is_checked()
+                # Zustand via aria oder checked-Klasse lesen
+                initial_html = page.locator("text=Morgen-Report").locator("..").inner_html()
+            else:
+                initial_checked = morgen_toggle.is_checked()
 
-                # Im Trip-Detail heißt der WeatherMetrics-Tab "Inhalt" (createMode=false)
-                metriken_tab = None
-                for sel in ['[role="tab"]:has-text("Inhalt")', '[role="tab"]:has-text("Metriken")', '[role="tab"]:has-text("Wetter")', 'button:has-text("Inhalt")']:
-                    el = page.locator(sel)
-                    if el.count() > 0 and el.first.is_enabled():
-                        metriken_tab = el.first
-                        break
-                assert metriken_tab is not None, "Metriken/Inhalt-Tab nicht gefunden"
-                metriken_tab.click()
-                page.wait_for_timeout(600)
+            # Im Trip-Detail heißt der WeatherMetrics-Tab "Inhalt" (createMode=false)
+            metriken_tab = None
+            for sel in ['[role="tab"]:has-text("Inhalt")', '[role="tab"]:has-text("Metriken")', '[role="tab"]:has-text("Wetter")', 'button:has-text("Inhalt")']:
+                el = page.locator(sel)
+                if el.count() > 0 and el.first.is_enabled():
+                    metriken_tab = el.first
+                    break
+            assert metriken_tab is not None, "Metriken/Inhalt-Tab nicht gefunden"
+            metriken_tab.click()
+            page.wait_for_timeout(600)
 
-                # Zurück zum Zeitplan-Tab
-                zeitplan_tab.click()
-                page.wait_for_timeout(600)
+            # Zurück zum Zeitplan-Tab
+            zeitplan_tab.click()
+            page.wait_for_timeout(600)
 
-                # State-Prüfung
-                assert page.locator("text=Morgen-Report").is_visible(), (
-                    "BUG 2: Morgen-Report nicht mehr sichtbar nach Tab-Wechsel zurück zum Zeitplan-Tab"
+            # State-Prüfung
+            assert page.locator("text=Morgen-Report").is_visible(), (
+                "BUG 2: Morgen-Report nicht mehr sichtbar nach Tab-Wechsel zurück zum Zeitplan-Tab"
+            )
+
+            if morgen_toggle.count() > 0:
+                after_checked = morgen_toggle.is_checked()
+                assert initial_checked == after_checked, (
+                    f"BUG 2: Toggle-Zustand geändert nach Tab-Wechsel! "
+                    f"Vorher: {initial_checked}, Nachher: {after_checked}"
                 )
 
-                if morgen_toggle.count() > 0:
-                    after_checked = morgen_toggle.is_checked()
-                    assert initial_checked == after_checked, (
-                        f"BUG 2: Toggle-Zustand geändert nach Tab-Wechsel! "
-                        f"Vorher: {initial_checked}, Nachher: {after_checked}"
-                    )
+        finally:
+            page.context.close()
 
-            finally:
-                browser.close()
-
-    def test_metriken_tab_zeigt_keine_zeitplan_elemente_in_edit_modus(self):
+    def test_metriken_tab_zeigt_keine_zeitplan_elemente_in_edit_modus(self, browser):
         """
         (#3297: WeatherMetricsTab geloescht, der Wetter-Reiter ist WetterTabInhalt;
         die Zusicherung unten gilt unveraendert fuer den sichtbaren Reiter.)
@@ -330,35 +324,33 @@ class TestBug2StateErhaltTabWechsel:
         if not trip_id:
             pytest.skip("Kein Trip vorhanden")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
-            try:
-                pw_login(page)
-                page.goto(f"{BASE_URL}/trips/{trip_id}")
-                page.wait_for_timeout(2000)
+        page = browser.new_page()
+        try:
+            pw_login(page)
+            page.goto(f"{BASE_URL}/trips/{trip_id}")
+            page.wait_for_timeout(2000)
 
-                # Im Trip-Detail heißt der WeatherMetrics-Tab "Inhalt"
-                for sel in ['[role="tab"]:has-text("Inhalt")', '[role="tab"]:has-text("Metriken")', '[role="tab"]:has-text("Wetter")', 'button:has-text("Inhalt")']:
-                    el = page.locator(sel)
-                    if el.count() > 0 and el.first.is_enabled():
-                        el.first.click()
-                        break
-                page.wait_for_timeout(800)
+            # Im Trip-Detail heißt der WeatherMetrics-Tab "Inhalt"
+            for sel in ['[role="tab"]:has-text("Inhalt")', '[role="tab"]:has-text("Metriken")', '[role="tab"]:has-text("Wetter")', 'button:has-text("Inhalt")']:
+                el = page.locator(sel)
+                if el.count() > 0 and el.first.is_enabled():
+                    el.first.click()
+                    break
+            page.wait_for_timeout(800)
 
-                # Nach #942-Fix: EditReportConfigSection ist komplett aus WeatherMetricsTab entfernt.
-                # Der Inhalt-Tab darf KEINE Zeitplan-Elemente zeigen (die gehören in den Versand-Tab).
-                morgen_sichtbar = page.locator("text=Morgen-Report").is_visible()
-                abend_sichtbar = page.locator("text=Abend-Report").is_visible()
+            # Nach #942-Fix: EditReportConfigSection ist komplett aus WeatherMetricsTab entfernt.
+            # Der Inhalt-Tab darf KEINE Zeitplan-Elemente zeigen (die gehören in den Versand-Tab).
+            morgen_sichtbar = page.locator("text=Morgen-Report").is_visible()
+            abend_sichtbar = page.locator("text=Abend-Report").is_visible()
 
-                assert not (morgen_sichtbar or abend_sichtbar), (
-                    f"Bug #942 Regression: Inhalt-Tab zeigt Zeitplan-Elemente "
-                    f"(Morgen={morgen_sichtbar}, Abend={abend_sichtbar}). "
-                    f"EditReportConfigSection gehört nur in den Versand-Tab."
-                )
+            assert not (morgen_sichtbar or abend_sichtbar), (
+                f"Bug #942 Regression: Inhalt-Tab zeigt Zeitplan-Elemente "
+                f"(Morgen={morgen_sichtbar}, Abend={abend_sichtbar}). "
+                f"EditReportConfigSection gehört nur in den Versand-Tab."
+            )
 
-            finally:
-                browser.close()
+        finally:
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------

@@ -16,14 +16,12 @@ nicht). Nach dem Fix: beide gruen.
 """
 from __future__ import annotations
 
-import asyncio
 import os
 import uuid
 from typing import Any
 
 import httpx
 import pytest
-from playwright.async_api import async_playwright
 
 BASE_URL = os.getenv("GZ_TEST_BASE_URL", "https://staging.gregor20.henemm.com").rstrip("/")
 USER = os.getenv("GZ_TEST_USER", "default")
@@ -93,7 +91,7 @@ def _delete_trip(client: httpx.Client, trip_id: str) -> None:
         pass
 
 
-async def _run_move_down_persists() -> None:
+def _run_move_down_persists(browser) -> None:
     """
     GIVEN: Trip mit 3 Etappen [Alpha, Bravo, Charlie] im Edit-Dialog
     WHEN:  User klickt 'runter' bei Alpha (idx 0), dann Speichern
@@ -108,47 +106,45 @@ async def _run_move_down_persists() -> None:
     assert cookie, "Session-Cookie fehlt nach Login"
 
     try:
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            ctx = await browser.new_context()
-            from urllib.parse import urlparse
-            host = urlparse(BASE_URL).hostname or "localhost"
-            await ctx.add_cookies([{
-                "name": "gz_session",
-                "value": cookie,
-                "domain": host,
-                "path": "/",
-            }])
-            page = await ctx.new_page()
-            await page.goto(f"{BASE_URL}/trips/{trip_id}/edit")
-            await page.wait_for_load_state("networkidle")
+        ctx = browser.new_context()
+        from urllib.parse import urlparse
+        host = urlparse(BASE_URL).hostname or "localhost"
+        ctx.add_cookies([{
+            "name": "gz_session",
+            "value": cookie,
+            "domain": host,
+            "path": "/",
+        }])
+        page = ctx.new_page()
+        page.goto(f"{BASE_URL}/trips/{trip_id}/edit")
+        page.wait_for_load_state("networkidle")
 
-            # Initiale Reihenfolge
-            initial = await page.eval_on_selector_all(
-                'input[placeholder="Etappenname"]',
-                "els => els.map(e => e.value)",
-            )
-            assert initial == ["Alpha", "Bravo", "Charlie"], (
-                f"Initiale Reihenfolge unerwartet: {initial}"
-            )
+        # Initiale Reihenfolge
+        initial = page.eval_on_selector_all(
+            'input[placeholder="Etappenname"]',
+            "els => els.map(e => e.value)",
+        )
+        assert initial == ["Alpha", "Bravo", "Charlie"], (
+            f"Initiale Reihenfolge unerwartet: {initial}"
+        )
 
-            # Klick 'runter' bei Etappe 0
-            await page.click('[data-testid="stage-move-down-0"]', timeout=5000)
+        # Klick 'runter' bei Etappe 0
+        page.click('[data-testid="stage-move-down-0"]', timeout=5000)
 
-            # DOM-Reihenfolge nach Klick
-            after = await page.eval_on_selector_all(
-                'input[placeholder="Etappenname"]',
-                "els => els.map(e => e.value)",
-            )
-            assert after == ["Bravo", "Alpha", "Charlie"], (
-                f"Reihenfolge nach Klick falsch: {after}"
-            )
+        # DOM-Reihenfolge nach Klick
+        after = page.eval_on_selector_all(
+            'input[placeholder="Etappenname"]',
+            "els => els.map(e => e.value)",
+        )
+        assert after == ["Bravo", "Alpha", "Charlie"], (
+            f"Reihenfolge nach Klick falsch: {after}"
+        )
 
-            # Speichern
-            await page.click('button:has-text("Speichern")', timeout=5000)
-            # Nach Speichern wechselt Edit-Dialog typisch zu /trips
-            await page.wait_for_url(f"{BASE_URL}/trips", timeout=8000)
-            await browser.close()
+        # Speichern
+        page.click('button:has-text("Speichern")', timeout=5000)
+        # Nach Speichern wechselt Edit-Dialog typisch zu /trips
+        page.wait_for_url(f"{BASE_URL}/trips", timeout=8000)
+        ctx.close()
 
         # Persistenz-Check via API
         r = client.get(f"/api/trips/{trip_id}")
@@ -169,7 +165,7 @@ async def _run_move_down_persists() -> None:
         client.close()
 
 
-async def _run_disabled_at_edges() -> None:
+def _run_disabled_at_edges(browser) -> None:
     """
     GIVEN: Trip mit 3 Etappen
     WHEN:  Edit-Seite gerendert
@@ -182,36 +178,34 @@ async def _run_disabled_at_edges() -> None:
     assert cookie, "Session-Cookie fehlt nach Login"
 
     try:
-        async with async_playwright() as p:
-            browser = await p.chromium.launch(headless=True)
-            ctx = await browser.new_context()
-            from urllib.parse import urlparse
-            host = urlparse(BASE_URL).hostname or "localhost"
-            await ctx.add_cookies([{
-                "name": "gz_session",
-                "value": cookie,
-                "domain": host,
-                "path": "/",
-            }])
-            page = await ctx.new_page()
-            await page.goto(f"{BASE_URL}/trips/{trip_id}/edit")
-            await page.wait_for_load_state("networkidle")
+        ctx = browser.new_context()
+        from urllib.parse import urlparse
+        host = urlparse(BASE_URL).hostname or "localhost"
+        ctx.add_cookies([{
+            "name": "gz_session",
+            "value": cookie,
+            "domain": host,
+            "path": "/",
+        }])
+        page = ctx.new_page()
+        page.goto(f"{BASE_URL}/trips/{trip_id}/edit")
+        page.wait_for_load_state("networkidle")
 
-            up0 = await page.locator('[data-testid="stage-move-up-0"]').is_disabled()
-            assert up0, "Erster 'hoch'-Button muss disabled sein"
+        up0 = page.locator('[data-testid="stage-move-up-0"]').is_disabled()
+        assert up0, "Erster 'hoch'-Button muss disabled sein"
 
-            down_last = await page.locator('[data-testid="stage-move-down-2"]').is_disabled()
-            assert down_last, "Letzter 'runter'-Button muss disabled sein"
+        down_last = page.locator('[data-testid="stage-move-down-2"]').is_disabled()
+        assert down_last, "Letzter 'runter'-Button muss disabled sein"
 
-            await browser.close()
+        ctx.close()
     finally:
         _delete_trip(client, trip_id)
         client.close()
 
 
-def test_stage_reorder_move_down_persists() -> None:
-    asyncio.run(_run_move_down_persists())
+def test_stage_reorder_move_down_persists(browser) -> None:
+    _run_move_down_persists(browser)
 
 
-def test_stage_reorder_disabled_at_edges() -> None:
-    asyncio.run(_run_disabled_at_edges())
+def test_stage_reorder_disabled_at_edges(browser) -> None:
+    _run_disabled_at_edges(browser)
