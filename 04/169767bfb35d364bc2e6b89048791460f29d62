@@ -1,0 +1,64 @@
+{
+  "verified_commit": "04169767bfb35d364bc2e6b89048791460f29d62",
+  "findings": [
+    {
+      "ac": "AC-1 Karte nur mit Freigabe",
+      "status": "PASS",
+      "evidence": "Staging: freigegebener Nutzer sieht die Karte (DE und EN); zweiter Nutzer sieht keine Karte, API liefert freigegeben=false und leere Liste; ohne Anmeldung 401",
+      "workflow": "nachweis-4132"
+    },
+    {
+      "ac": "AC-2 Anleitung vollst\u00e4ndig",
+      "status": "PASS",
+      "evidence": "4 Schritte, Adresse https://staging.gregor20.henemm.com/api/mcp, Kopieren-Knopf, Nur-lesen-Hinweis; DE und EN. Alle 3 Werkzeuge readOnlyHint",
+      "workflow": "nachweis-4132"
+    },
+    {
+      "ac": "AC-3 Trennen wirkt",
+      "status": "PASS",
+      "evidence": "Trennen einzeln (DE) und alle (EN) im Browser: Werkzeugaufruf danach 401, Erneuern 400; andere Verbindung blieb bis dahin nutzbar; zweiter Nutzer kann fremde Verbindung nicht trennen",
+      "workflow": "nachweis-4132"
+    },
+    {
+      "ac": "Mailweg",
+      "status": "PASS",
+      "evidence": "staging_mail_pruefen.py --typ beide, de und en: Trip- und Orts-Mail Validator Exit 0",
+      "workflow": "nachweis-4132"
+    }
+  ],
+  "verified_at": "2026-12-28T23:08:23.460160+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4132 Karte, Anleitung und Trennen auf Staging abgenommen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "nachweis-4132": {
+      "verdict": "VERIFIED: #4132 Karte, Anleitung und Trennen auf Staging abgenommen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T23:08:23.460160+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
