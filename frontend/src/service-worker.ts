@@ -47,6 +47,8 @@ import {
 	vorgehalteneAnsichten,
 	vorgehalteneAntwort
 } from './lib/pwa/datenspeicher.ts';
+// #4128 (PWA-07): Serverfehler (5xx) getrennt von „Kein Netz“.
+import { antwortWahl, istDienstStoerung } from './lib/pwa/stoerung.ts';
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -68,6 +70,26 @@ const PROGRAMMPFADE = new Set(PROGRAMMDATEIEN);
 /** Liegt als Datei in `static/`, kommt also ueber `files` in den Speicher. */
 const OFFLINE_SEITE = '/offline.html';
 
+/** #4128: Seite „Dienst gestört“, ebenfalls aus `static/` im Vorab-Speicher. */
+const STOERUNG_SEITE = '/stoerung.html';
+
+/**
+ * #4128 (PWA-07): Antwort mit Status 5xx -> Seite „Dienst gestört“ aus dem
+ * Speicher, Status 503, nie abgelegt. Fehlt die Seite im Speicher (vom
+ * Betriebssystem geleert), geht die urspruengliche Antwort durch -- lieber die
+ * Fehlerseite des Servers als eine leere Seite.
+ */
+async function stoerungsseite(original: Response): Promise<Response> {
+	const grundlage = await caches.match(STOERUNG_SEITE);
+	if (!grundlage) return original;
+	return new Response(await grundlage.text(), {
+		status: 503,
+		headers: {
+			'content-type': 'text/html; charset=utf-8',
+			'cache-control': 'no-store'
+		}
+	});
+}
 
 /** Laedt die Programmdateien vollstaendig in den Speicher der eigenen Version. */
 async function programmdateienAblegen(): Promise<void> {
@@ -301,6 +323,17 @@ function geraetMeldetOffline(): boolean {
 	return navigator.onLine === false;
 }
 
+/** Abgelegter Stand der Ansicht samt Stand-Meldung an die Fenster, falls vorhanden. */
+async function abgelegtMitStand(ansicht: string, schluessel: string): Promise<Response | undefined> {
+	const abgelegt = await ausDatenspeicher(schluessel);
+	if (!abgelegt) return undefined;
+	const eintrag = (await vorgehalteneAnsichten(caches, Date.now())).find(
+		(e) => e.pfad === ansicht
+	);
+	await meldeStand(ansicht, eintrag?.stand ?? null);
+	return abgelegt;
+}
+
 /**
  * Regel 2 -- Ansichten der Positivliste: Netz zuerst (und dabei ablegen), ohne
  * Netz aus dem Gerätespeicher.
@@ -315,20 +348,23 @@ async function netzSonstSpeicher(
 		const antwort = await fetch(request);
 		// #2961: auch eine nicht abgelegte Antwort (z. B. 404) mit Kennung raeumt.
 		await nachMandantRaeumen(caches, antwort).catch(() => {});
+		// #4128 (PWA-07): Seitenaufruf mit 5xx -- abgelegter Stand hat Vorrang
+		// (wie ohne Netz), sonst „Dienst gestört“. Nie ablegen. `__data.json`
+		// bleibt unveraendert.
+		if (request.mode === 'navigate' && istDienstStoerung(antwort.status)) {
+			const abgelegt = await abgelegtMitStand(ansicht, schluessel);
+			const wahl = antwortWahl({ status: antwort.status, hatAbgelegt: abgelegt !== undefined });
+			if (wahl === 'abgelegt' && abgelegt) return abgelegt;
+			return stoerungsseite(antwort);
+		}
 		if (antwort.ok && antwort.status === 200) {
 			await ablegen(ansicht, schluessel, antwort.clone());
 		}
 		await meldeStand(ansicht, null);
 		return antwort;
 	} catch (fehler) {
-		const abgelegt = await ausDatenspeicher(schluessel);
-		if (abgelegt) {
-			const eintrag = (await vorgehalteneAnsichten(caches, Date.now())).find(
-				(e) => e.pfad === ansicht
-			);
-			await meldeStand(ansicht, eintrag?.stand ?? null);
-			return abgelegt;
-		}
+		const abgelegt = await abgelegtMitStand(ansicht, schluessel);
+		if (abgelegt) return abgelegt;
 		// Nichts vorgehalten: die Uebersicht ist der ehrliche Ausgang -- sie
 		// nennt, was da ist, statt eine leere Ansicht vorzuspiegeln.
 		if (request.mode === 'navigate') return offlineUebersicht();
@@ -415,6 +451,8 @@ sw.addEventListener('fetch', (event) => {
 				} catch {
 					return offlineUebersicht();
 				}
+				// #4128 (PWA-07): Serverfehler -> „Dienst gestört“ (503, nie abgelegt).
+				if (istDienstStoerung(antwort.status)) return stoerungsseite(antwort);
 				// #2961 / ADR-0063 §4: auch eine nicht abgelegte Seite raeumt
 				// fremde Inhaltsspeicher, sobald sie eine Mandantenkennung traegt.
 				await nachMandantRaeumen(caches, antwort).catch(() => {});
