@@ -112,21 +112,12 @@ def test_ac6_adr_0135_geltungsbereich_cloud_bleibt_manual():  # doc-compliance-t
     assert modus and modus.group(1) == "manual", f"Cloud muss manual laufen: {punkt}"
 
 
-def test_ac3_claude_md_freigabezeile_nennt_ampel_und_verbot():  # doc-compliance-test
-    zeile = _absatz(CLAUDE_MD, "- **Freigabepflichtig")
-    for wort in ("getippt `approved`/`freigabe`", "Ampel", "ADR-0135", "Hard Gate"):
-        assert wort in zeile, f"CLAUDE.md-Freigabezeile ohne {wort!r}: {zeile}"
-    assert re.search(r"'go' ist verboten", zeile), zeile
-    assert "Halt nur, wenn ein Hard Gate scheitert" in zeile, zeile
-    assert "gibt grüne Briefing-Ampel frei" in zeile, zeile
-    assert not re.search(r"\brot", zeile), f"Freigabezeile nennt rot: {zeile}"
-
-
-def test_ac2_claude_md_po_frage_nennt_spec_freigabe_nicht_als_dialog():  # doc-compliance-test
-    zeile = _absatz(CLAUDE_MD, "- **Den PO fragen nur")
-    assert "Spec-Freigabe" not in zeile, (
-        f"Spec-Freigabe läuft getippt, nicht per Dialog: {zeile}"
-    )
+def test_ac3_claude_md_hat_keine_phasen_freigabe_mehr():  # doc-compliance-test
+    """Vorlage #1714: CLAUDE.md trägt keine Spec-Freigabepflicht und keine Freigabewörter mehr."""
+    text = _text(CLAUDE_MD)
+    for wort in ("Freigabepflichtig", "'go' ist verboten", "auto-approve"):
+        assert wort not in text, f"CLAUDE.md nennt {wort!r} noch (Vorlage #1714: ohne Phasen)"
+    assert "Freigabewörter gibt es nicht" in text
 
 
 def test_ac3_workflow_ref_freigabeabsatz_nennt_beide_wege():  # doc-compliance-test
