@@ -245,8 +245,9 @@ export function starteGeraetelog(): void {
 	document.addEventListener('visibilitychange', () => {
 		const sichtbar = document.visibilityState === 'visible';
 		notiere(sichtbar ? 'shown' : 'hidden', { online: navigator.onLine });
+		// Kein Senden beim Sichtbarwerden: der Update-Nachweis (PWA-Update-Erkennung
+		// AC-14) verlangt dort ausser dem Worker-Skript keine weiteren Abrufe.
 		if (!sichtbar) sichern();
-		else void senden();
 	});
 	addEventListener('pagehide', sichern);
 	addEventListener('error', (e) =>
