@@ -25,6 +25,7 @@ import ZUSTELLUNG_DE from '../messages/de/zustellung.json' with { type: 'json' }
 import FUNKTIONEN_DE from '../messages/de/funktionen.json' with { type: 'json' };
 import TEST_SCHICKEN_DE from '../messages/de/test_schicken.json' with { type: 'json' };
 import DATENSCHUTZ_DE from '../messages/de/datenschutz.json' with { type: 'json' };
+import NEUIGKEITEN_DE from '../messages/de/neuigkeiten.json' with { type: 'json' };
 
 const GOLDEN = JSON.parse(
 	readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'de_katalog_vor_i18n.json'), 'utf-8')
@@ -154,7 +155,7 @@ const NEU_IN_F4 = [
 	'nav.hauptmenue.vergleich', 'nav.hauptmenue.archiv', 'nav.admin', 'nav.konto', 'nav.system_status',
 	'nav.hell', 'nav.dunkel', 'nav.abmelden', 'nav.unten.uebersicht', 'nav.unten.vergleich',
 	'nav.konto_sheet.kanaele_empfaenger', 'nav.konto_sheet.einstellungen', 'nav.konto_sheet.dunkles_design',
-	'nav.konto_sheet.datenexport', 'nav.konto_sheet.schliessen', 'nav.konto_sheet.version', 'nav.gespeichert',
+	'nav.konto_sheet.datenexport', 'nav.konto_sheet.schliessen', 'nav.gespeichert',
 	'nav.nicht_gespeichert', 'nav.speichere', 'nav.nochmal_speichern', 'nav.konflikt', 'nav.speicherfehler',
 	'nav.speicherfehler_mit'
 ];
@@ -696,6 +697,9 @@ const NEU_IN_FOLGEPAKETEN = [
 	// #4133: neuer Bereich datenschutz.json (Datenschutzseite /datenschutz) — vollständig neu;
 	// Inhalt prueft routes/datenschutz/__tests__/datenschutz_seite.test.ts.
 	...Object.keys(DATENSCHUTZ_DE),
+	// #4148: neuer Bereich neuigkeiten.json („Was ist neu“, waechst je Version) — vollständig neu;
+	// Inhalt prueft lib/neuigkeiten/__tests__/neuigkeiten.test.ts. Dafuer entfaellt nav.konto_sheet.version.
+	...Object.keys(NEUIGKEITEN_DE),
 	// #3364: Zeilenmarke der Karte „Was steht wo“ fuer Groessen, die nur ein Briefing fuehrt.
 	'wetter.wsw.nur_briefing.morning', 'wetter.wsw.nur_briefing.evening',
 	// #3442: Rückfrage im Kebab-Menü (aktionen.kebab.*) — Wortlaut verankert in kebab_bestaetigung.test.ts.

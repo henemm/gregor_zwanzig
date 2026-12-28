@@ -9,6 +9,7 @@
 	// Konto-Kreis neben der Tabbar oeffnet (docs/design-requests/
 	// mobile_shell_ohne_topbar.md).
 	import KontoSheet from '$lib/components/ui/sidebar/KontoSheet.svelte';
+	import { erstbesuchMerken } from '$lib/neuigkeiten/neuigkeiten';
 	import { initialen } from '$lib/utils/initialen';
 	// Issue #2128/#2316 — die app-weiten Systemhinweise der PWA. Sie haengen
 	// BEWUSST ausserhalb des Chrome-Blocks: der Update-Hinweis gehoert auch auf
@@ -155,6 +156,7 @@
 		if (darkMode) applyDarkMode(document, true);
 
 		iosHinweisSichtbar = iosHinweisFaellig();
+		erstbesuchMerken(); // #4148: ein neues Geraet gilt als auf aktuellem Stand
 
 		// Issue #2248: der Marker steht in der Adresse des gerade geladenen
 		// Dokuments — genau dann, wenn die Passwort-Anmeldung eben hierher

@@ -9,8 +9,10 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import MoonIcon from '@lucide/svelte/icons/moon';
 	import SunIcon from '@lucide/svelte/icons/sun';
+	import StarIcon from '@lucide/svelte/icons/star';
 	import Wordmark from '$lib/components/ui/wordmark/Wordmark.svelte';
-	import { t } from '$lib/i18n';
+	import { t, locale } from '$lib/i18n';
+	import { aktuelleVersion, versionText } from '$lib/neuigkeiten/neuigkeiten';
 
 	interface SidebarProps {
 		userId: string | null | undefined;
@@ -27,6 +29,7 @@
 	const shownName = $derived((displayName && displayName.trim()) || userId || '');
 
 	let userMenuOpen = $state(false);
+	const version = aktuelleVersion();
 
 	// Nav-Items fest nach JSX BRAND_NAV_ITEMS (brand-kit.jsx Zeile 259–264).
 	const baseNavItems = $derived([
@@ -156,6 +159,7 @@
 	<!-- Footer mit User-Badge + Dropdown (Container per Inline-Style, Lucide im Dropdown erlaubt) -->
 	<div style="padding: 16px 18px; border-top: 1px solid var(--g-rule-soft); position: relative;">
 		<button
+			data-testid="benutzermenue-knopf"
 			onclick={() => userMenuOpen = !userMenuOpen}
 			class="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-[var(--g-sidebar-active-bg)]"
 		>
@@ -203,6 +207,15 @@
 						{$t('nav.dunkel')}
 					{/if}
 				</button>
+				<!-- #4148 (BED-09): „Was ist neu“; die Version steht zuletzt. -->
+				<a
+					href="/neuigkeiten"
+					class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-[var(--g-accent-deep)] hover:text-[var(--g-on-accent)] transition-colors"
+					onclick={closeUserMenu}
+				>
+					<StarIcon class="size-4 opacity-70" />
+					{$t('neuigkeiten.titel')}
+				</a>
 				<div class="my-1 h-px bg-border"></div>
 				<form method="POST" action="/logout">
 					<button type="submit" class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive hover:bg-destructive/10 transition-colors">
@@ -210,6 +223,9 @@
 						{$t('nav.abmelden')}
 					</button>
 				</form>
+				{#if version}
+					<div data-testid="benutzermenue-version" class="px-2 py-1.5 text-xs text-[var(--g-ink-3)]">{versionText(version, $locale)}</div>
+				{/if}
 			</div>
 		{/if}
 	</div>

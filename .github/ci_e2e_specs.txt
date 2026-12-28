@@ -791,3 +791,9 @@ e2e/versandzeit-stundenwahl.spec.ts
 #             Zielverbund misst der CI-Hauptlauf des PR.
 #   Filter C: keine Aufnahmen, schreibt keine Datei (Testdaten per Aufraeumliste entfernt).
 e2e/orte-anlegen-zustellung-3333.spec.ts
+
+# Aufnahme 2026-12-28 (#4148, Epic #4120):
+# was-ist-neu.spec.ts -- Seite „Was ist neu“, Menuepunkt mobil und am Rechner, echte Version im
+# Menuefuss, Englisch, Merker im Geraet. Fallzahl: 5. Keine Wartezeiten, keine Aufnahmen, die
+# Sprache wird nach dem englischen Fall zurueckgesetzt.
+e2e/was-ist-neu.spec.ts

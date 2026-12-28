@@ -233,7 +233,6 @@ export const F4_ANKER: [schluessel: string, de: string, en: string][] = [
 	['nav.konto_sheet.dunkles_design', 'Dunkles Design', 'Dark theme'],
 	['nav.konto_sheet.datenexport', 'Datenexport', 'Data export'],
 	['nav.konto_sheet.schliessen', 'Schließen', 'Close'],
-	['nav.konto_sheet.version', 'V0.20 · Wetter-Briefing', 'V0.20 · Weather briefing'],
 	['nav.gespeichert', 'Gespeichert', 'Saved'],
 	['nav.nicht_gespeichert', 'Nicht gespeichert', 'Not saved'],
 	['nav.speichere', 'Speichere …', 'Saving …'],

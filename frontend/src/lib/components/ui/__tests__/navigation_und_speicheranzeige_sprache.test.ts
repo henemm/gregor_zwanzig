@@ -18,6 +18,7 @@ import { get } from 'svelte/store';
 import { locale, navRendern, layoutDaten } from '../../../../routes/__tests__/f4KontoAdminNavSsr.ts';
 import { FRONTEND, render, ohneKommentare, teilbaum } from '../../../../routes/__tests__/onboardingSsr.ts';
 import { deutscheReste, sichtbarerText, attributText } from '../../../../routes/__tests__/f3Sprachpruefung.ts';
+import { aktuelleVersion, versionText } from '../../../neuigkeiten/neuigkeiten.ts';
 
 const SaveIndicator = (await import(pathToFileURL(path.join(FRONTEND, 'src/lib/components/ui/SaveIndicator.svelte')).href)).default;
 const { createSaveStatus } = await import(pathToFileURL(path.join(FRONTEND, 'src/lib/stores/saveStatusStore.svelte.ts')).href);
@@ -62,12 +63,15 @@ describe('AC-5: Navigation ueber das echte Layout (data.lang)', () => {
 			'Help',
 			'Dark theme',
 			'Admin',
+			'What’s new',
 			'Data export'
 		].map((s) => s.replace('&', '&amp;')));
 		assert.match(blatt, /aria-label="Close"/);
 		assert.match(teilbaum(blatt, 'konto-sheet-dark')!, /aria-label="Dark theme"/);
 		assert.equal(sichtbarerText(teilbaum(blatt, 'konto-sheet-logout')!), 'Sign out');
-		assert.ok(sichtbarerText(blatt).includes('V0.20 · Weather briefing'));
+		// #4148: echte Version (hoechste Eintragsnummer) statt des festen Texts.
+		assert.equal(sichtbarerText(teilbaum(blatt, 'konto-sheet-version')!), versionText(aktuelleVersion()!, 'en'));
+		assert.ok(!sichtbarerText(blatt).includes('V0.20'));
 	});
 
 	test('Sidebar-Benutzermenue (geoeffnet): Konto, System-Status, Hell/Dunkel, Abmelden', () => {
@@ -76,12 +80,12 @@ describe('AC-5: Navigation ueber das echte Layout (data.lang)', () => {
 		try {
 			const menue = (dunkel: boolean) => {
 				const sb = teilbaum(navRendern(layoutDaten('de')), 'desktop-sidebar')!;
-				assert.ok(sichtbarerText(sb).includes('Konto System-Status Dark Mode Abmelden'), 'Messaufbau: Menue zu');
+				assert.ok(sichtbarerText(sb).includes('Konto System-Status Dark Mode Was ist neu Abmelden'), 'Messaufbau: Menue zu');
 				locale.set('en');
 				return sichtbarerText(teilbaum(navRendern(layoutDaten('en', { darkMode: dunkel })), 'desktop-sidebar')!);
 			};
 			const t = menue(false);
-			assert.ok(t.includes('Golden Account System status Dark mode Sign out'), t);
+			assert.ok(t.includes('Golden Account System status Dark mode What’s new Sign out'), t);
 			assert.ok(!/Konto|Abmelden|Mode\b/.test(t), t);
 		} finally {
 			g.__gzSidebarMenueOffen = false;

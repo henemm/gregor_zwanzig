@@ -1,0 +1,16 @@
+{
+	"neuigkeiten.titel": "Was ist neu",
+	"neuigkeiten.einleitung": "Alles, was sich für dich geändert hat, in der App und in Mail, Telegram und SMS.",
+	"neuigkeiten.version": "Die Version „{version}“ · {datum}",
+	"neuigkeiten.mehrere": "{n} Neuerungen seit deinem letzten Besuch.",
+	"neuigkeiten.standardsatz": "Kleine Verbesserungen und Fehlerbehebungen.",
+	"neuigkeiten.kanal.app": "APP",
+	"neuigkeiten.kanal.mail": "MAIL",
+	"neuigkeiten.kanal.telegram": "TELEGRAM",
+	"neuigkeiten.kanal.sms": "SMS",
+	"neuigkeiten.1.datum": "2026-12-28",
+	"neuigkeiten.1.kanaele": "APP",
+	"neuigkeiten.1.satz": "Neu im Konto-Menü: „Was ist neu“.",
+	"neuigkeiten.1.punkt.1": "Hier steht ab jetzt jede Neuerung, auch zu Mail, Telegram und SMS.",
+	"neuigkeiten.1.punkt.2": "Unten im Konto-Menü siehst du, welche Version du benutzt."
+}

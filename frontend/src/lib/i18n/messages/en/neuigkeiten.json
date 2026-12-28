@@ -1,0 +1,16 @@
+{
+	"neuigkeiten.titel": "What’s new",
+	"neuigkeiten.einleitung": "Everything that has changed for you, in the app and in email, Telegram and SMS.",
+	"neuigkeiten.version": "The version “{version}” · {datum}",
+	"neuigkeiten.mehrere": "{n} new things since your last visit.",
+	"neuigkeiten.standardsatz": "Small improvements and bug fixes.",
+	"neuigkeiten.kanal.app": "APP",
+	"neuigkeiten.kanal.mail": "EMAIL",
+	"neuigkeiten.kanal.telegram": "TELEGRAM",
+	"neuigkeiten.kanal.sms": "SMS",
+	"neuigkeiten.1.datum": "2026-12-28",
+	"neuigkeiten.1.kanaele": "APP",
+	"neuigkeiten.1.satz": "New in the account menu: “What’s new”.",
+	"neuigkeiten.1.punkt.1": "From now on, every change is listed here, including email, Telegram and SMS.",
+	"neuigkeiten.1.punkt.2": "At the bottom of the account menu you can see which version you are using."
+}

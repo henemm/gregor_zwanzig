@@ -2,7 +2,7 @@
 	// Mobile-Shell S2 — Konto-Sheet: ersetzt den mobilen Drawer (Hamburger).
 	// Oeffnet sich von unten ueber den Konto-Kreis der Tabbar. Inhalt (PO
 	// 2026-09-19): Kanaele & Empfaenger · Einstellungen · System-Status ·
-	// Dunkles Design · Datenexport · Abmelden. KEINE Benachrichtigungen-Zeile,
+	// Dunkles Design · Was ist neu (#4148, BED-09) · Datenexport · Abmelden. KEINE Benachrichtigungen-Zeile,
 	// bis ein echter Posteingang existiert (#1701).
 	// Soll: Design-Canvas „Gregor Mobile Shell", Artboard „Konto-Sheet".
 	// Konzept: docs/design-requests/mobile_shell_ohne_topbar.md §3, §8.
@@ -17,7 +17,9 @@
 	import ShieldIcon from '@lucide/svelte/icons/shield';
 	import XIcon from '@lucide/svelte/icons/x';
 	import HelpIcon from '@lucide/svelte/icons/circle-question-mark';
-	import { t } from '$lib/i18n';
+	import StarIcon from '@lucide/svelte/icons/star';
+	import { t, locale } from '$lib/i18n';
+	import { aktuelleVersion, versionText } from '$lib/neuigkeiten/neuigkeiten';
 
 	interface Props {
 		open: boolean;
@@ -36,6 +38,8 @@
 	// etwas anderes sagt.
 	const name = $derived((displayName && displayName.trim()) || userId || '');
 	const sub = $derived(userId && userId !== name ? userId : null);
+
+	const version = aktuelleVersion();
 
 	const links = $derived([
 		{ href: '/account#kanaele', label: $t('nav.konto_sheet.kanaele_empfaenger'), icon: MessageSquare, testid: 'konto-sheet-kanaele' },
@@ -79,6 +83,11 @@
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g-ink-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
 				</a>
 			{/if}
+			<a href="/neuigkeiten" data-testid="konto-sheet-neuigkeiten" class="konto__zeile" onclick={onClose}>
+				<StarIcon class="size-[22px] shrink-0" />
+				<span class="konto__label">{$t('neuigkeiten.titel')}</span>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--g-ink-4)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+			</a>
 			<a href="/account#datenexport" data-testid="konto-sheet-export" class="konto__zeile" onclick={onClose}>
 				<DownloadIcon class="size-[22px] shrink-0" />
 				<span class="konto__label">{$t('nav.konto_sheet.datenexport')}</span>
@@ -87,7 +96,7 @@
 		</div>
 
 		<div class="konto__fuss">
-			<span class="mono konto__version">{$t('nav.konto_sheet.version')}</span>
+			<span data-testid="konto-sheet-version" class="konto__version">{version ? versionText(version, $locale) : ''}</span>
 			<form method="POST" action="/logout">
 				<button type="submit" data-testid="konto-sheet-logout" class="konto__logout">
 					<LogOut class="size-[18px]" />
@@ -173,6 +182,13 @@
 		font-size: 15px;
 		background: var(--g-card);
 	}
+	/* #4148: Mit acht Zeilen (Admin) braucht das Blatt 618 px, es darf aber nur 84 % der
+	   Fensterhoehe nutzen. Unter 736 px laege „Abmelden“ sonst unter dem Bildschirmrand. */
+	@media (max-height: 735px) {
+		.konto__zeile {
+			min-height: 48px;
+		}
+	}
 	.konto__zeile + .konto__zeile {
 		border-top: 1px solid var(--g-rule-soft);
 	}
@@ -188,8 +204,6 @@
 	}
 	.konto__version {
 		font-size: 11px;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--g-ink-3);
 	}
 	.konto__logout {
