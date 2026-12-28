@@ -329,6 +329,8 @@ func New(deps Deps) chi.Router {
 	r.Post("/api/groups", handler.CreateGroupHandler(deps.Store))
 	r.Patch("/api/groups/{id}", handler.UpdateGroupHandler(deps.Store))
 	r.Delete("/api/groups/{id}", handler.DeleteGroupHandler(deps.Store))
+	// Issue #4127 (PWA-05): Stand der Nutzerdaten fuer „frische Daten bei Rueckkehr".
+	r.Get("/api/stand", handler.StandHandler(deps.Store))
 	r.Get("/api/trips", handler.TripsHandler(deps.Store))
 	r.Get("/api/trips/{id}", handler.TripHandler(deps.Store))
 	r.Post("/api/trips", handler.CreateTripHandler(deps.Store, deps.Config.PythonCoreURL))

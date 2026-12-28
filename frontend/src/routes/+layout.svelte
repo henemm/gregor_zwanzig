@@ -19,7 +19,9 @@
 	import { setContext, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, erzeugeSpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
 	// Issue #2131 — Offline-Ansicht mit Stand-Kennzeichnung.
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
+	// Issue #4127 (PWA-05) — frische Daten bei Rueckkehr in die App.
+	import { starteFrischeDaten } from '$lib/pwa/frischeDaten';
 	import { initOfflineStand, standAnwenden } from '$lib/pwa/offlineStand';
 	import { applyDarkMode } from '$lib/darkMode';
 	import OfflineSperre from '$lib/components/shared/OfflineSperre.svelte';
@@ -149,6 +151,19 @@
 	afterNavigate(() => {
 		standAnwenden();
 		kontoOpen = false;
+	});
+
+
+	// #4127: einmal je Seite, nur fuer angemeldete Nutzer (der Stand ist nutzerbezogen).
+	let frischeDatenGestartet = false;
+	$effect(() => {
+		if (!browser || !data.userId || frischeDatenGestartet) return;
+		frischeDatenGestartet = true;
+		starteFrischeDaten({
+			standHolen: () => api.get<{ stand: number }>('/api/stand'),
+			neuLaden: () => invalidateAll(),
+			speicherungOffen: () => speicherAnmeldestelle.speicherungOffen()
+		});
 	});
 
 	if (browser) {
