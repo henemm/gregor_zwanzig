@@ -66,3 +66,20 @@ Kopien liegen im Scratchpad der Sitzung (nicht im Repo).
 - Kundenwirkung: alle Nutzer sehen den Hinweis; falsche Rangfolge kann den Update-Weg (#2316/#2128) stören – bestehende E2E-Tests müssen grün bleiben.
 - Umfang: mehrere Module (Layout, Konto-Menü, Service Worker/Update-Logik, Katalog, CI-Prüfung) – Grenze 4–5 Dateien / ±250 Zeilen App-Code beachten, ggf. Schnitt in Scheiben.
 - Pflege-Disziplin: ohne harte Prüfung veraltet die Liste.
+
+## Analysis (Zwischenstand 28.12.2026, Sitzung 2)
+
+**Exploration (bestätigt):** Update-Hinweis `+layout.svelte` L233-235 `updateHinweisSichtbar = updateBereit && !iosHinweisSichtbar && !passkeyAngebotSichtbar && !istAnlegeSeite` → Update hat heute den NIEDRIGSTEN Rang (BED-02 verlangt den höchsten) = Bestand-Lücke, eigenes Issue. Service Worker: `/api/` am Worker vorbei; `static/` cache-first (nach Update veraltet, daher ungeeignet für Notizen der wartenden Version); SvelteKit-Route außerhalb `/api` = Netz ohne Ablage. Konto-Menü: `links`-Array L40-46, Fuß L90 `nav.konto_sheet.version` (gepinnt: `deutsch_unveraendert.test.ts:155`, `f4KatalogAnker.ts:236`, dazu „V0.20“ in `navigation_und_speicheranzeige_sprache.test.ts`, `en_restbegriffe_2919.test.ts`). Desktop-Benutzermenü `Sidebar.svelte` ~L160-205 ohne Hilfe/Version. Listen-Vorbild `routes/hilfe/+page.svelte` (iteriert `Object.keys(de).filter(regex)`, Kommentar `// i18n-dynamic: hilfe.befehle.` für den Verwaisten-Test). Anker `f12KatalogAnker.ts:23-25` pinnt `bausteine.hinweis.*`. E2E nutzen `getByTestId('update-hinweis')` und Knopf „Aktualisieren“ exakt. CI ohne Pfadfilter, Checkout flach; Pflichtprüfung braucht Fetch der PR-Basis.
+
+**Strategische Bewertung (Plan):**
+- Ablage: Katalog wie Paula (`neuigkeiten.<n>.satz/.punkt.<k>/.datum`, de+en, lückenlos), sichtbare Versionsnummer = höchste Eintragsnummer.
+- Notizen der wartenden Version vor dem Tipp: kleine Route (Netz, ohne Ablage, `?lang=`, mit Build-Kennung zur Gegenprüfung), ohne Anmeldung erreichbar (Auth-Positivliste). Nicht im Service Worker einbetten (wird bei jeder Update-Prüfung geladen, wächst).
+- Pflichtprüfung: CI-Schritt im PR, Pfadregel inkl. Renderer in `src/` (Mail/Telegram/SMS), Vermerk „Neuigkeit: keine – <Grund>“ im PR-Text; erst Hinweis, dann hart. Nummernkollision paralleler PRs = gewollter Konflikt.
+- Schnitt (Epic, 4 Scheiben): S1 Katalog + reine Logik + Seite „Was ist neu“ + Konto-Menü-Punkt mobil/Desktop + echte Versionsnummer (5 Dateien, ~230 LoC); S2 Pflichtprüfung + erste Einträge (3, ~120); S3 Notizen-Route + Inhalt im Update-Hinweis („Mehr erfahren“) (4, ~220); S4 „Aktualisiert“ einmalig + „Nach neuer Version suchen“ (3, ~150). Rangfolge-Issue vor S3.
+- Erste Einträge: Nr. 1 = diese Funktion plus höchstens 2-3 jüngste echte Neuerungen, kein rückwirkendes Aufarbeiten.
+
+**Produktfragen an den PO (offen, mit Vorschau):**
+1. Auslieferung ohne neuen Eintrag: Hinweis mit Standardsatz „Kleine Fehlerbehebungen und Verbesserungen.“ (Paula AC-09, PWA-Standard) vs. still beim nächsten Kaltstart (Plan-Empfehlung: weniger Störung/Datenvolumen bei mehreren Auslieferungen täglich; wäre Abweichung vom Standard → Regel/Ausnahme in `pwa-standard.json`).
+2. Kanal-Kennzeichnung in der Liste: A ohne Etikett (Satz nennt den Kanal) vs. B Etikett App/Mail/Telegram/SMS je Eintrag.
+
+**Vorschau:** „Heute“-Bilder von Staging (393 px, hell, Testkonto leer, Name durch „Anna Beispiel“ ersetzt) liegen unter `docs/artifacts/was-ist-neu-4120/heute-hinweis.png`, `heute-konto.png`; Werkzeug `werkzeug/heute.mjs` (läuft auf dem Server, `~/claude-4120-shot`, Zugang aus `validator.env` + Staging-`.env`; Anmeldung im Desktop-Kontext, Cookies in den Mobil-Kontext). Hinweis-Karte „Heute“ ist 1:1 aus dem Markup von `+layout.svelte` nachgebaut (echter Fall nicht auslösbar). Entwürfe: gleiches Werkzeug, Entwurfs-Markup in die echte Staging-Seite einspritzen (echte Farben/Schriften): Hinweis mit einer Neuerung, aufgeklappt mit mehreren, Konto-Menü mit „Was ist neu“ + echter Version, Liste A/B (auf `/hilfe` den Inhalt ersetzen). Dann Übersicht-HTML + Bild, committen (`git add -f`), Kommentar im Issue mit eingebettetem Bild, PO-Fragen per AskUserQuestion.
