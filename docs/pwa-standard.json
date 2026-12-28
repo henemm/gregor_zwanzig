@@ -11,6 +11,12 @@
       "grund": "Lädt die neue Version erst nach dem Tipp, um unterwegs Datenvolumen zu sparen.",
       "seit": "2026-12-27",
       "beleg": "henemm-infra#1022"
+    },
+    {
+      "kennung": "PWA-13",
+      "grund": "Die Karte im Etappen-Editor lädt ihre Kartenbilder (Kacheln) von OpenTopoMap, weil es dafür keine eigene Kartenquelle gibt; sonst keine fremden Anfragen.",
+      "seit": "2026-12-28",
+      "beleg": "#4130"
     }
   ]
 }
