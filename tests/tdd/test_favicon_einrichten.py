@@ -105,6 +105,20 @@ class TestWebManifest:
         assert data.get("theme_color") == "#f6f4ee", "theme_color sollte #f6f4ee (--g-paper) sein"
 
 
+    def test_site_webmanifest_pwa_standard_pwa01(self):
+        """PWA-01 (#4126): alle Felder des Standards, eigenes maskierbares Symbol."""
+        data = json.loads(read(STATIC / "site.webmanifest"))
+        for key in ("id", "name", "short_name", "lang", "start_url", "scope",
+                    "background_color", "theme_color"):
+            assert data.get(key), f"site.webmanifest: '{key}' fehlt"
+        assert data["lang"] == "de"
+        assert data["display"] == "standalone"
+        by_purpose = {i["purpose"]: i for i in data["icons"] if i["sizes"] == "512x512"}
+        assert "maskable" in by_purpose, "eigenes maskierbares 512er-Symbol fehlt"
+        assert by_purpose["maskable"]["src"] != by_purpose["any"]["src"]
+        assert (STATIC / by_purpose["maskable"]["src"].lstrip("/")).exists()
+
+
 class TestAppHtml:
     def test_app_html_has_ico_link(self):
         content = read(APP_HTML)
