@@ -886,18 +886,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/navigation.de.html": {
-   "sha256": "1eb56921d3c592cbacea298dc377e15f81c10abf72fde2250a28999beed2563b",
-   "art": "fachlich",
-   "datum": "2026-12-01",
-   "beleg": "#3639",
-   "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
+   "sha256": "20ca3e4fb2f01b3e07487a0d1d2bac8c5ec339b0ffcca383ff10cc186b2b7a37",
+   "art": "technisch",
+   "datum": "2026-12-28",
+   "beleg": "#4133",
+   "notiz": "Footer-Link Datenschutz auf /datenschutz statt extern; sichtbarer Text unveraendert"
   },
   "f4_konto_admin_nav/navigation.en.html": {
-   "sha256": "a97d139755f7e276211dccca34eb2888db0a28dccbd555f8a4dfda55a5faf4dc",
+   "sha256": "1222d8f7785e780d1dd44d96562a3eef1d2255e7b0b05e578bd2c4abb5b32ed2",
    "art": "technisch",
-   "datum": "2026-12-02",
-   "beleg": "#3639",
-   "notiz": "Zusammenführung der PO-freigegebenen Fassungen #3587 (1 Ort) und #3639 (Bereichsname Orte) beim Einmischen von main; sichtbare Texte nur die freigegebenen Umbenennungen"
+   "datum": "2026-12-28",
+   "beleg": "#4133",
+   "notiz": "Footer-Link Datenschutz auf /datenschutz statt extern; sichtbarer Text unveraendert"
   },
   "f6_versand_tab/funktionen.de.txt": {
    "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",

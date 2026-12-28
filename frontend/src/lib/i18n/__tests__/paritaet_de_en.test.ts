@@ -4,7 +4,7 @@
 // Issue #2647 (i18n S2) — AC-3: je Bereichsdatei sind Schluesselmenge und
 // Platzhaltermenge in `de` und `en` gleich. Die Pruefung laeuft erst gegen
 // absichtlich kaputte Katalog-Objekte (muss rot werden und Bereich + Schluessel
-// nennen) und dann gegen die echten 21 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken) (muss gruen sein).
+// nennen) und dann gegen die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz) (muss gruen sein).
 // Zusaetzlich: die Index-Dateien vereinigen GENAU die Bereichsdateien, und kein
 // Schluessel steht in zwei Bereichen (sonst ueberschriebe einer den anderen).
 // Spec: docs/specs/modules/i18n_s2_frontend_sprachkern_2647.md
@@ -29,7 +29,9 @@ export const BEREICHE = [
 	// Issue #3319: oeffentliche Funktionsseiten und Level-Tabelle (funktionen.*, level.*).
 	'funktionen',
 	// Issue #3440: Menü „Test schicken ▾“ (test_schicken.*).
-	'test_schicken'
+	'test_schicken',
+	// Issue #4133: oeffentliche Datenschutzseite /datenschutz (datenschutz.*).
+	'datenschutz'
 ] as const;
 
 type Katalog = Record<string, string>;
@@ -87,8 +89,8 @@ describe('Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluesse
 	});
 });
 
-describe('AC-3: die echten 21 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken)', () => {
-	test('je Sprache existieren genau die 21 Bereichsdateien', () => {
+describe('AC-3: die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz)', () => {
+	test('je Sprache existieren genau die 22 Bereichsdateien', () => {
 		const soll = BEREICHE.map((b) => `${b}.json`).sort();
 		for (const lang of ['de', 'en']) {
 			const ist = readdirSync(join(MESSAGES, lang)).filter((f) => f.endsWith('.json')).sort();

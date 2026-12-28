@@ -1,0 +1,1284 @@
+(node:8519) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✖ AC-1: ausgeloggt auf /datenschutz -> 200, keine Umleitung, kein userId, kein Mandant, no-cache (18.190541ms)
+✖ AC-1: Query aendert nichts, ungueltige Sitzung wird wie ausgeloggt behandelt (0.279583ms)
+✖ AC-2: ausgeloggt mit Cookie gz_lang=en -> 200 und Sprache en (0.146458ms)
+✔ AC-3: angemeldet auf /datenschutz -> 200 mit userId (1.568166ms)
+✖ AC-3: Nachbarpfade bleiben geschuetzt (302 /login) (0.344917ms)
+(node:8520) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form
+  ✖ Messaufbau: alle 22 Bereiche, je de und en (1.126ms)
+  ✔ jeder Katalogschluessel mit Produktbegriff im Deutschen traegt die Glossar-Form im Englischen (10.64325ms)
+  ✔ Hilfe und Infoboxen: Beispiele aus der Spec (0.338208ms)
+  ✔ Gegenprobe: falsche Uebersetzung und Ausnahme werden erkannt (0.183334ms)
+  ✔ Ausnahmen sind nicht veraltet: jeder Ausnahme-Schluessel existiert mit dem Stamm (1.565875ms)
+✖ AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form (15.162333ms)
+▶ #3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)
+  ✔ die neunzehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en) (3.3255ms)
+  ✔ Gegenprobe: ein Resttext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe) (0.209ms)
+  ✔ #3657 AC-5: Glossar-Zeile „Ortsvergleich“ nennt Hilfe und Willkommen als umgestellt (0.113709ms)
+✔ #3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“) (3.93775ms)
+▶ AC-3: die feste Liste stimmt mit dem Glossar ueberein
+  ✔ jede Zeile der Liste steht im Glossar mit derselben englischen Form (0.53225ms)
+✔ AC-3: die feste Liste stimmt mit dem Glossar ueberein (0.666833ms)
+(node:8522) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+  ✔ fehlender englischer Schluessel (0.986417ms)
+  ✔ zusaetzlicher englischer Schluessel (0.171708ms)
+  ✔ abweichende Platzhalter (0.256875ms)
+  ✔ gleiche Schluessel und Platzhalter sind gruen (0.075458ms)
+✔ Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel (2.228084ms)
+▶ AC-3: die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz)
+  ✖ je Sprache existieren genau die 22 Bereichsdateien (1.059667ms)
+  ✖ Schluessel- und Platzhaltermengen sind je Bereich gleich (2.108125ms)
+  ✖ kein Schluessel steht in zwei Bereichsdateien (1.059458ms)
+  ✖ index.ts vereinigt genau die Bereichsdateien (de und en) (0.792459ms)
+  ✔ kein Katalogwert ist leer (0.873583ms)
+✖ AC-3: die echten 22 Bereichspaare (#2795: + zustellung, #3319: + funktionen, #3440: + test_schicken, #4133: + datenschutz) (6.216709ms)
+(node:8523) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1: App-Route (/trips) — Footer mit genau zwei Links, innerhalb <main> als letztes Kind
+  ✖ genau zwei Links: Impressum und Datenschutz mit wörtlichen Zielen (1.166583ms)
+  ✔ der Footer steht INNERHALB <main> und ist dessen letztes Kind (0.17875ms)
+  ✔ es gibt genau EINEN Footer (kein zweiter neben <main>) (0.060167ms)
+✖ AC-1: App-Route (/trips) — Footer mit genau zwei Links, innerhalb <main> als letztes Kind (1.834083ms)
+▶ AC-2: öffentlicher Zweig (/login, /register) — Footer ohne Sidebar und BottomNav
+  ✖ /login: derselbe Footer mit den zwei Links, kein App-Chrome (0.349291ms)
+  ✖ /register: derselbe Footer mit den zwei Links, kein App-Chrome (0.127875ms)
+✖ AC-2: öffentlicher Zweig (/login, /register) — Footer ohne Sidebar und BottomNav (0.532084ms)
+▶ AC-3: Showcase /_design — bewusst KEIN Footer
+  ✔ weder <footer> noch einer der beiden Links im Ergebnis (0.052042ms)
+✔ AC-3: Showcase /_design — bewusst KEIN Footer (0.085959ms)
+▶ AC-4: /trips/new (App-Zweig ohne BottomNav) — Footer unterhalb des Editors
+  ✔ Footer als letztes Kind von <main>, mit beiden Links (0.060458ms)
+  ✔ keine BottomNav, und der Footer ist kein festes/klebendes Element (0.079458ms)
+✔ AC-4: /trips/new (App-Zweig ohne BottomNav) — Footer unterhalb des Editors (0.195792ms)
+▶ AC-5: /compare/new (Editor mit klebendem Fuß) — Footer erreichbar hinter dem Editor
+  ✔ Footer steht im <main> NACH dem Editorinhalt, nicht als Geschwister neben <main> (0.179375ms)
+✔ AC-5: /compare/new (Editor mit klebendem Fuß) — Footer erreichbar hinter dem Editor (0.213083ms)
+▶ AC-6: Mobil — Footer scrollt mit und erbt die BottomNav-Freihaltung
+  ✔ der Footer steht innerhalb des Elements mit Klasse mobile-scroll-pad (0.482333ms)
+  ✔ der Footer ist kein position:fixed-Element (0.225333ms)
+✔ AC-6: Mobil — Footer scrollt mit und erbt die BottomNav-Freihaltung (0.747042ms)
+▶ AC-7 / #4133 AC-4: Impressum in neuem Tab, Datenschutz im selben Tab
+  ✖ /trips: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.633958ms)
+  ✖ /login: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.212375ms)
+  ✖ /register: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.071ms)
+  ✖ /datenschutz: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.206125ms)
+✖ AC-7 / #4133 AC-4: Impressum in neuem Tab, Datenschutz im selben Tab (1.250958ms)
+(node:8523) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8524) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1/AC-3: /datenschutz im oeffentlichen Zweig des Layouts
+  ✖ ausgeloggt: Inhalt mit Footer, ohne Seitenleiste und untere Navigation (2.652833ms)
+  ✖ angemeldet: dieselbe Seite ohne Seitenleiste, mit Footer (0.338792ms)
+✖ AC-1/AC-3: /datenschutz im oeffentlichen Zweig des Layouts (3.367959ms)
+▶ Gegenkontrolle: Nachbarpfade bekommen das App-Geruest
+  ✔ /datenschutz/x angemeldet: Seitenleiste und <main> (0.261833ms)
+  ✔ /datenschutzx angemeldet: Seitenleiste und <main> (0.214125ms)
+  ✔ /trips angemeldet: Seitenleiste und <main> (0.18275ms)
+✔ Gegenkontrolle: Nachbarpfade bekommen das App-Geruest (0.780917ms)
+(node:8524) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8525) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ AC-1: Titel und sieben Abschnitte (Deutsch)
+  ✖ <h1> ist „Datenschutz" (0.564583ms)
+  ✖ sieben Karten in der Soll-Reihenfolge mit den Titeln der PO-Vorschau (0.1045ms)
+  ✖ jeder Abschnitt hat unter dem Titel einen Text (0.060667ms)
+  ✖ Einleitung zwischen Titel und erstem Abschnitt nennt den Stand (0.056917ms)
+  ✖ Inhalte laut Spec: nur Koordinaten, vier Kanaele, kein Tracking (0.066416ms)
+✖ AC-1: Titel und sieben Abschnitte (Deutsch) (1.248375ms)
+▶ AC-3: „← Zurück" nach / vor dem Titel
+  ✖ de: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.088417ms)
+  ✖ en: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.042625ms)
+✖ AC-3: „← Zurück" nach / vor dem Titel (0.179041ms)
+▶ AC-2: Englisch und Deutsch aus dem Katalog datenschutz.json
+  ✖ Bereichsdatei datenschutz.json existiert in de und en mit denselben Schluesseln, alle unter datenschutz.* (0.089667ms)
+  ✖ Deutsch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.469583ms)
+  ✖ Englisch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.9425ms)
+  ✖ Englisch: Titel und alle sieben Abschnittstitel englisch, keine deutschen Woerter (0.101041ms)
+  ✖ Englisch und Deutsch unterscheiden sich in jedem Abschnittstext (0.049709ms)
+✖ AC-2: Englisch und Deutsch aus dem Katalog datenschutz.json (1.746ms)
+▶ AC-6: Abschnitt „Rechte"
+  ✖ de: Konto unter „Konto" loeschen; Auskunft, Berichtigung, Datenkopie ueber das Impressum (0.057375ms)
+  ✖ en: Konto unter „Account" loeschen; Link auf das Impressum (0.044041ms)
+✖ AC-6: Abschnitt „Rechte" (0.125334ms)
+▶ AC-7: Abschnitt „Weitergabe" nennt die Empfaenger des Codes
+  ✖ de: nennt Resend namentlich, und der Dienst steht im Code (0.069083ms)
+  ✖ de: nennt Telegram namentlich, und der Dienst steht im Code (0.028666ms)
+  ✖ de: nennt seven.io namentlich, und der Dienst steht im Code (0.026833ms)
+  ✖ de: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.025875ms)
+  ✖ de: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.024959ms)
+  ✖ de: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.024541ms)
+  ✖ de: nennt Météo-France namentlich, und der Dienst steht im Code (0.02475ms)
+  ✖ en: nennt Resend namentlich, und der Dienst steht im Code (0.02475ms)
+  ✖ en: nennt Telegram namentlich, und der Dienst steht im Code (0.024333ms)
+  ✖ en: nennt seven.io namentlich, und der Dienst steht im Code (0.024208ms)
+  ✖ en: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.024458ms)
+  ✖ en: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.024167ms)
+  ✖ en: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.024166ms)
+  ✖ en: nennt Météo-France namentlich, und der Dienst steht im Code (0.024125ms)
+✖ AC-7: Abschnitt „Weitergabe" nennt die Empfaenger des Codes (0.476875ms)
+▶ AC-7 Ratsche: jeder Host im Inventar ist im Abschnitt genannt oder begruendet ausgenommen
+  ✖ de: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.572167ms)
+  ✖ de: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.102042ms)
+  ✖ en: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.072875ms)
+  ✖ en: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.068417ms)
+✖ AC-7 Ratsche: jeder Host im Inventar ist im Abschnitt genannt oder begruendet ausgenommen (0.846125ms)
+(node:8526) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+▶ googleEnabled=true
+  ✔ AC-8: der Satz steht wörtlich da (0.393625ms)
+  ✖ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.587042ms)
+  ✔ AC-9: Reihenfolge Knopf → Satz (→ „oder"-Trenner) (0.089084ms)
+  ✔ AC-8: der Satz steht NACH dem <form>, nicht darin (Formular unverändert) (0.033ms)
+  ✔ AC-10: kein Zustimmungsschritt — 3 Eingaben, keine Checkbox, Knopf nicht gesperrt (0.489375ms)
+✖ googleEnabled=true (2.173834ms)
+▶ googleEnabled=false
+  ✔ AC-8: der Satz steht wörtlich da (0.060584ms)
+  ✖ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.116333ms)
+  ✔ AC-9: Reihenfolge Knopf → Satz (→ „oder"-Trenner) (0.030875ms)
+  ✔ AC-8: der Satz steht NACH dem <form>, nicht darin (Formular unverändert) (0.022875ms)
+  ✔ AC-10: kein Zustimmungsschritt — 3 Eingaben, keine Checkbox, Knopf nicht gesperrt (0.084459ms)
+✖ googleEnabled=false (0.427042ms)
+ℹ tests 85
+ℹ suites 22
+ℹ pass 33
+ℹ fail 52
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1733.546125
+
+✖ failing tests:
+
+test at src/hooks.server.datenschutz_oeffentlich.test.ts:56:1
+✖ AC-1: ausgeloggt auf /datenschutz -> 200, keine Umleitung, kein userId, kein Mandant, no-cache (18.190541ms)
+  AssertionError [ERR_ASSERTION]: /datenschutz muss ohne Login offen sein
+  
+  302 !== 200
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/hooks.server.datenschutz_oeffentlich.test.ts:58:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/hooks.server.datenschutz_oeffentlich.test.ts:65:1
+✖ AC-1: Query aendert nichts, ungueltige Sitzung wird wie ausgeloggt behandelt (0.279583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  302 !== 200
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/hooks.server.datenschutz_oeffentlich.test.ts:66:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/hooks.server.datenschutz_oeffentlich.test.ts:73:1
+✖ AC-2: ausgeloggt mit Cookie gz_lang=en -> 200 und Sprache en (0.146458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  302 !== 200
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/hooks.server.datenschutz_oeffentlich.test.ts:75:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/hooks.server.datenschutz_oeffentlich.test.ts:88:1
+✖ AC-3: Nachbarpfade bleiben geschuetzt (302 /login) (0.344917ms)
+  AssertionError [ERR_ASSERTION]: /datenschutz selbst muss offen sein
+  
+  302 !== 200
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/hooks.server.datenschutz_oeffentlich.test.ts:95:9)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 302,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/glossar_konformitaet_de_en.test.ts:85:2
+✖ Messaufbau: alle 22 Bereiche, je de und en (1.126ms)
+  AssertionError [ERR_ASSERTION]: admin.json, aktionen.json, alarme.json, auth.json, bausteine.json, fehler.json, funktionen.json, hilfe.json, home.json, konto.json, layout.json, listen.json, nav.json, start.json, test_schicken.json, trip.json, vergleich.json, versand.json, wertebereiche.json, wetter.json, zustellung.json
+  
+  21 !== 22
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/glossar_konformitaet_de_en.test.ts:86:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 21,
+    expected: 22,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/paritaet_de_en.test.ts:93:2
+✖ je Sprache existieren genau die 22 Bereichsdateien (1.059667ms)
+  AssertionError [ERR_ASSERTION]: messages/de/
+  + actual - expected
+  
+    [
+      'admin.json',
+      'aktionen.json',
+      'alarme.json',
+      'auth.json',
+      'bausteine.json',
+  -   'datenschutz.json',
+      'fehler.json',
+      'funktionen.json',
+      'hilfe.json',
+      'home.json',
+      'konto.json',
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:97:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'admin.json',         'aktionen.json',
+      'alarme.json',        'auth.json',
+      'bausteine.json',     'fehler.json',
+      'funktionen.json',    'hilfe.json',
+      'home.json',          'konto.json',
+      'layout.json',        'listen.json',
+      'nav.json',           'start.json',
+      'test_schicken.json', 'trip.json',
+      'vergleich.json',     'versand.json',
+      'wertebereiche.json', 'wetter.json',
+      'zustellung.json'
+    ],
+    expected: [
+      'admin.json',     'aktionen.json',
+      'alarme.json',    'auth.json',
+      'bausteine.json', 'datenschutz.json',
+      'fehler.json',    'funktionen.json',
+      'hilfe.json',     'home.json',
+      'konto.json',     'layout.json',
+      'listen.json',    'nav.json',
+      'start.json',     'test_schicken.json',
+      'trip.json',      'vergleich.json',
+      'versand.json',   'wertebereiche.json',
+      'wetter.json',    'zustellung.json'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/lib/i18n/__tests__/paritaet_de_en.test.ts:100:2
+✖ Schluessel- und Platzhaltermengen sind je Bereich gleich (2.108125ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+      at readFileSync (node:fs:627:20)
+      at lies (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:65:20)
+      at file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:101:66
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:101:45)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+  }
+
+test at src/lib/i18n/__tests__/paritaet_de_en.test.ts:104:2
+✖ kein Schluessel steht in zwei Bereichsdateien (1.059458ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+      at readFileSync (node:fs:627:20)
+      at lies (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:65:20)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:109:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+  }
+
+test at src/lib/i18n/__tests__/paritaet_de_en.test.ts:117:2
+✖ index.ts vereinigt genau die Bereichsdateien (de und en) (0.792459ms)
+  Error: ENOENT: no such file or directory, open '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+      at readFileSync (node:fs:627:20)
+      at lies (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:65:20)
+      at file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:119:67
+      at Array.map (<anonymous>)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/__tests__/paritaet_de_en.test.ts:119:56)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/lib/i18n/messages/de/datenschutz.json'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:93:2
+✖ genau zwei Links: Impressum und Datenschutz mit wörtlichen Zielen (1.166583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'Impressum',
+        'https://www.henemm.com/footer-information/imprint/'
+      ],
+      [
+        'Datenschutz',
+  +     'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  -     '/datenschutz'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:96:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/' ] ],
+    expected: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', '/datenschutz' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:127:3
+✖ /login: derselbe Footer mit den zwei Links, kein App-Chrome (0.349291ms)
+  AssertionError [ERR_ASSERTION]: Auf /login fehlt der Footer oder seine Links weichen ab
+  + actual - expected
+  
+    [
+      [
+        'Impressum',
+        'https://www.henemm.com/footer-information/imprint/'
+      ],
+      [
+        'Datenschutz',
+  +     'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  -     '/datenschutz'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:129:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/' ] ],
+    expected: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', '/datenschutz' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:127:3
+✖ /register: derselbe Footer mit den zwei Links, kein App-Chrome (0.127875ms)
+  AssertionError [ERR_ASSERTION]: Auf /register fehlt der Footer oder seine Links weichen ab
+  + actual - expected
+  
+    [
+      [
+        'Impressum',
+        'https://www.henemm.com/footer-information/imprint/'
+      ],
+      [
+        'Datenschutz',
+  +     'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  -     '/datenschutz'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:129:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/' ] ],
+    expected: [ [ 'Impressum', 'https://www.henemm.com/footer-information/imprint/' ], [ 'Datenschutz', '/datenschutz' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:214:3
+✖ /trips: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.633958ms)
+  AssertionError [ERR_ASSERTION]: /trips: Datenschutz zeigt nicht auf /datenschutz
+  + actual - expected
+  
+  + 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  - '/datenschutz'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:223:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/',
+    expected: '/datenschutz',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:214:3
+✖ /login: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.212375ms)
+  AssertionError [ERR_ASSERTION]: /login: Datenschutz zeigt nicht auf /datenschutz
+  + actual - expected
+  
+  + 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  - '/datenschutz'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:223:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/',
+    expected: '/datenschutz',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:214:3
+✖ /register: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.071ms)
+  AssertionError [ERR_ASSERTION]: /register: Datenschutz zeigt nicht auf /datenschutz
+  + actual - expected
+  
+  + 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  - '/datenschutz'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:223:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/',
+    expected: '/datenschutz',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/app_footer_je_route.test.ts:214:3
+✖ /datenschutz: Impressum target=_blank mit noopener/noreferrer, Datenschutz ohne target (0.206125ms)
+  AssertionError [ERR_ASSERTION]: /datenschutz: Datenschutz zeigt nicht auf /datenschutz
+  + actual - expected
+  
+  + 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/'
+  - '/datenschutz'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/app_footer_je_route.test.ts:223:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/',
+    expected: '/datenschutz',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:56:2
+✖ ausgeloggt: Inhalt mit Footer, ohne Seitenleiste und untere Navigation (2.652833ms)
+  AssertionError [ERR_ASSERTION]: /datenschutz (ausgeloggt): App-Seitenleiste gerendert
+      at pruefeOeffentlich (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:47:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:57:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:59:2
+✖ angemeldet: dieselbe Seite ohne Seitenleiste, mit Footer (0.338792ms)
+  AssertionError [ERR_ASSERTION]: /datenschutz (angemeldet): App-Seitenleiste gerendert
+      at pruefeOeffentlich (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:47:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/__tests__/layout_datenschutz_oeffentlich.test.ts:60:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:100:2
+✖ <h1> ist „Datenschutz" (0.564583ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:101:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:104:2
+✖ sieben Karten in der Soll-Reihenfolge mit den Titeln der PO-Vorschau (0.1045ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:105:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:114:2
+✖ jeder Abschnitt hat unter dem Titel einen Text (0.060667ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:115:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:121:2
+✖ Einleitung zwischen Titel und erstem Abschnitt nennt den Stand (0.056917ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:122:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:126:2
+✖ Inhalte laut Spec: nur Koordinaten, vier Kanaele, kein Tracking (0.066416ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:127:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:137:3
+✖ de: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.088417ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:138:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:137:3
+✖ en: erster Link zeigt auf / und beginnt mit ←, steht vor <h1> (0.042625ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:138:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:150:2
+✖ Bereichsdatei datenschutz.json existiert in de und en mit denselben Schluesseln, alle unter datenschutz.* (0.089667ms)
+  AssertionError [ERR_ASSERTION]: messages/de/datenschutz.json fehlt
+      at lies (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:153:11)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:157:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:165:2
+✖ Deutsch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.469583ms)
+  AssertionError [ERR_ASSERTION]: Messaufbau: zu wenige deutsche datenschutz.*-Werte
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:167:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:170:2
+✖ Englisch: kein hart kodiertes Wort — alles stammt aus datenschutz.* (0.9425ms)
+  AssertionError [ERR_ASSERTION]: Messaufbau: zu wenige englische datenschutz.*-Werte
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:172:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:175:2
+✖ Englisch: Titel und alle sieben Abschnittstitel englisch, keine deutschen Woerter (0.101041ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:176:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:192:2
+✖ Englisch und Deutsch unterscheiden sich in jedem Abschnittstext (0.049709ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:193:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:202:2
+✖ de: Konto unter „Konto" loeschen; Auskunft, Berichtigung, Datenkopie ueber das Impressum (0.057375ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:203:23)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:210:2
+✖ en: Konto unter „Account" loeschen; Link auf das Impressum (0.044041ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:211:23)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt Resend namentlich, und der Dienst steht im Code (0.069083ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt Telegram namentlich, und der Dienst steht im Code (0.028666ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt seven.io namentlich, und der Dienst steht im Code (0.026833ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.025875ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.024959ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.024541ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ de: nennt Météo-France namentlich, und der Dienst steht im Code (0.02475ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt Resend namentlich, und der Dienst steht im Code (0.02475ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt Telegram namentlich, und der Dienst steht im Code (0.024333ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt seven.io namentlich, und der Dienst steht im Code (0.024208ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt Open-Meteo namentlich, und der Dienst steht im Code (0.024458ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt GeoSphere Austria namentlich, und der Dienst steht im Code (0.024167ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt Deutscher Wetterdienst namentlich, und der Dienst steht im Code (0.024166ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:274:4
+✖ en: nennt Météo-France namentlich, und der Dienst steht im Code (0.024125ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:275:34)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:295:3
+✖ de: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.572167ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:298:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at node:internal/test_runner/test:1948:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:308:3
+✖ de: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.102042ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:310:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:295:3
+✖ en: jeder Inventar-Host (Python und Go) ist einem genannten Dienst zugeordnet (0.072875ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:298:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:308:3
+✖ en: kein ungenutzter Dienst im Abschnitt, Ausgenommene nicht genannt (0.068417ms)
+  AssertionError [ERR_ASSERTION]: Seite fehlt: src/routes/datenschutz/+page.svelte
+      at seite (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:59:9)
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/datenschutz/__tests__/datenschutz_seite.test.ts:310:33)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at src/routes/register/__tests__/register_datenschutz_hinweis.test.ts:71:3
+✖ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.587042ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /href="\/datenschutz"/. Input:
+  
+  '<a href="https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Datenschutz</a>'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/register/__tests__/register_datenschutz_hinweis.test.ts:76:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<a href="https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Datenschutz</a>',
+    expected: /href="\/datenschutz"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at src/routes/register/__tests__/register_datenschutz_hinweis.test.ts:71:3
+✖ AC-8 / #4133 AC-4: genau ein Link im Absatz — nur auf „Datenschutz", Ziel /datenschutz im selben Tab (0.116333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /href="\/datenschutz"/. Input:
+  
+  '<a href="https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Datenschutz</a>'
+  
+      at TestContext.<anonymous> (file:///Users/hem/Developer/gregor-zwanzig/.claude/worktrees/issue-4133-datenschutz/frontend/src/routes/register/__tests__/register_datenschutz_hinweis.test.ts:76:11)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1950:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '<a href="https://www.henemm.com/legal/gregor-zwanzig/privacy-policy/" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Datenschutz</a>',
+    expected: /href="\/datenschutz"/,
+    operator: 'match',
+    diff: 'simple'
+  }

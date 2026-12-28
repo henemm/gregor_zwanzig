@@ -214,9 +214,11 @@
 	// Issue #2520 — `/` ist fuer Ausgeloggte die oeffentliche Startseite (ohne Chrome).
 	// Issue #3319 — die oeffentlichen Funktionsseiten (exakte Pfade aus derselben
 	// Seitenliste wie der Auth-Hook) rendern ohne Sidebar, mit Footer.
+	// Issue #4133 — die Datenschutzseite ebenso (exakter Pfad, auch fuer Angemeldete).
 	const isLogin = $derived(
 		publicPages.includes(page.url.pathname) ||
 			FUNKTIONEN_PFADE.has(page.url.pathname) ||
+			page.url.pathname === '/datenschutz' ||
 			(page.url.pathname === '/' && !data.userId)
 	);
 	// Showcase-Route (#370): ohne App-Chrome (Sidebar/BottomNav), damit

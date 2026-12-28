@@ -11,7 +11,7 @@ Die Funktionsübersicht `/funktionen` erklärt die Funktionen in neun Unterseite
 
 ## Öffentliche Pfade
 
-- Exakte Pfade, kein Präfix-Vergleich: `/`, `/funktionen`, `/funktionen/<slug>` für jede Seite der Liste.
+- Exakte Pfade, kein Präfix-Vergleich: `/`, `/funktionen`, `/funktionen/<slug>` für jede Seite der Liste, dazu `/datenschutz` (#4133; Datenschutzseite, eigene Route, Texte im Katalog `datenschutz.json`, Footer-Link zeigt darauf). `/datenschutz/x` bleibt geschützt.
 - Quelle der Liste: `frontend/src/lib/funktionen_seiten.ts` (Übersicht, Navigation und Hook nutzen dieselbe Liste).
 - Die Sprache folgt dem Cookie `gz_lang`, dann `Accept-Language`, sonst Deutsch. Es gibt kein `/en/`-Präfix.
 - Im Seitenkopf sehen Besucher ohne Anmeldung den Umschalter `DE | EN`. Angemeldete sehen stattdessen den Hinweis „Die Sprache stellst du in deinem Konto ein. Zum Konto“ (Link `/account#sprache`), weil für sie die gespeicherte Kontosprache gilt und der Umschalter dort nichts bewirkt (Spec `docs/specs/modules/sprachumschalter_angemeldet_3337.md`, Issue #3337).
@@ -56,6 +56,7 @@ Die Texte liegen im Katalog `frontend/src/lib/i18n/messages/{de,en}/funktionen.j
 
 ## Änderungen
 
+- 2026-12-28: Öffentliche Route `/datenschutz` ergänzt (Issue #4133, Spec `docs/specs/fast/datenschutzseite-app-4133.md`)
 - 2026-11-24: Sprachumschalter im Seitenkopf nur für Abgemeldete; Angemeldete sehen einen Hinweis auf die Sprachwahl im Konto (Issue #3337)
 
 - 2026-11-24: Prüfregeln nachgeschärft: erweiterte Erkennung von Handlungsempfehlungen DE/EN, Personendaten-Wächter auch für Renderer-Bilder, Drift-Test Ortsvergleich-Befehlssatz (Issue #3324)

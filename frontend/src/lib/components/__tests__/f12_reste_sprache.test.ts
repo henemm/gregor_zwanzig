@@ -69,7 +69,7 @@ const GOLDEN_DE: Record<string, string> = {
 	brandIcon: 'fea18731f8c3e391',
 	wordmarkLeft: '1f7d593ed264942b', // #2896: Logo-Punkt --g-ink-4 → --g-ink-3
 	wordmarkNone: 'a4629a8d8e332251', // #2896: Logo-Punkt --g-ink-4 → --g-ink-3
-	footer: '9c85c44385fe29e2',
+	footer: '77e6039e22c6109d', // #4133: Datenschutz-Link intern (/datenschutz, ohne target/rel)
 	locationForm: 'c04aa5edcee1d89c', // #2881 Lieferung B: Auswahl-Baustein (bits-ui Select) statt nativem <select>
 	zeileGesendet: '9e87c359f10cb71f',
 	zeileGeplant: '73f413bec9e8047c'

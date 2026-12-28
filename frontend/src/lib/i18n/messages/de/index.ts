@@ -24,6 +24,8 @@ import zustellung from './zustellung.json' with { type: 'json' };
 import funktionen from './funktionen.json' with { type: 'json' };
 // Issue #3440: Menü „Test schicken ▾“ im Hub-Kopf (test_schicken.*).
 import test_schicken from './test_schicken.json' with { type: 'json' };
+// Issue #4133: oeffentliche Datenschutzseite /datenschutz (datenschutz.*).
+import datenschutz from './datenschutz.json' with { type: 'json' };
 
 export const de = {
 	...start,
@@ -46,5 +48,6 @@ export const de = {
 	...wetter,
 	...zustellung,
 	...funktionen,
-	...test_schicken
+	...test_schicken,
+	...datenschutz
 };
