@@ -1,0 +1,75 @@
+{
+  "verified_commit": "3122c9f9ac80805ccf3c4b79e4e49ee2026eac17",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/datenschutz",
+      "evidence": "Staging 3122c9f, ohne Sitzung: HTTP 200, kein Redirect, H1 Datenschutz, Abschnitte sichtbar (DE und EN, 1280 und 390 px)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/datenschutz",
+      "evidence": "Cookie gz_lang=en: H1 Privacy policy; de: Datenschutz (Spec abnahme-4133, beide Sprachlaeufe 6/6)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/datenschutz/x",
+      "evidence": "Fremdpfad leitet auf /login um (exakter Pfad oeffentlich)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/register",
+      "evidence": "Link a[href=/datenschutz] ohne target, Klick fuehrt im selben Tab auf /datenschutz",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/datenschutz",
+      "evidence": "scrollWidth <= innerWidth bei 390 und 1280 px, kein waagerechtes Scrollen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T16:40:24.917535+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-1 bis AC-5 auf Staging 3122c9f gemessen, DE und EN, 390 und 1280 px",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-1 bis AC-5 auf Staging 3122c9f gemessen, DE und EN, 390 und 1280 px",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T16:40:24.917535+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
