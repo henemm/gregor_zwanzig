@@ -2,6 +2,7 @@
   "id": "/",
   "name": "gregor.zwanzig",
   "short_name": "gregor",
+  "lang": "de",
   "description": "Wetter-Briefing für Weitwanderungen",
   "start_url": "/",
   "scope": "/",
