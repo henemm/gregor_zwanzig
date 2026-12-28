@@ -92,7 +92,7 @@ test('AC-16 + AC-17: ein neuer Eintrag zeigt Titel und Satz, „Mehr“ klappt d
 		await expect(page.getByTestId('update-hinweis-punkte')).toHaveCount(0);
 
 		await page.getByTestId('update-hinweis-mehr').click();
-		await expect(page.getByTestId('update-hinweis-punkte')).toContainText(['Erster Punkt.', 'Zweiter Punkt.']);
+		await expect(page.getByTestId('update-hinweis-punkte').locator('li')).toHaveText(['Erster Punkt.', 'Zweiter Punkt.']);
 		await expect(page.getByTestId('update-hinweis-mehr')).toHaveText('Weniger');
 		await page.getByTestId('update-hinweis-mehr').click();
 		await expect(page.getByTestId('update-hinweis-punkte')).toHaveCount(0);
@@ -115,7 +115,7 @@ test('AC-17: zwei uebersprungene Versionen -> „2 Neuerungen seit deinem letzte
 		await expect(page.getByTestId('update-hinweis-titel')).toHaveText(`Die Version „${n + 2}“ ist bereit`);
 		await expect(page.getByTestId('update-hinweis-satz')).toHaveText('2 Neuerungen seit deinem letzten Besuch.');
 		await page.getByTestId('update-hinweis-mehr').click();
-		await expect(page.getByTestId('update-hinweis-punkte')).toContainText(['Satz zwei.', 'Satz eins.']);
+		await expect(page.getByTestId('update-hinweis-punkte').locator('li')).toHaveText(['Satz zwei.', 'Satz eins.']);
 	});
 });
 
