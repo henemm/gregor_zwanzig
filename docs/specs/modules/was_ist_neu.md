@@ -234,3 +234,4 @@ Kennzeichnung: [S0] = #4147, [S1] = #4148, [S2] = #4149, [S3] = #4150, [S4] = #4
 
 - 2026-12-28: Initial spec created (Epic #4120, Scheiben #4147-#4151)
 - 2026-12-28: v1.1 PO-Vorgabe Versions-Nennung („die Version „{n}““, Leitstand, Kommentar an #4120, Vorbild henemm/buha#346): Texte in Implementation Details, AC-4/7/16/22 angepasst, AC-28 neu
+- 2026-12-28: S1 umgesetzt (#4148): Eintrag 1 kommt schon mit S1, weil die Versionsnummer ihn braucht; Platzhalter `{version}` für die Versionsnummer, `{n}` nur für Anzahlen (AC-28); Etikett MAIL heißt englisch EMAIL

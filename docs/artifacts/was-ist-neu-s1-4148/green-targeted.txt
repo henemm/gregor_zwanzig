@@ -1,0 +1,525 @@
+
+> frontend@0.0.1 test
+> node --import ./test-lib-loader.mjs --experimental-strip-types --experimental-test-module-mocks --test src/hooks.server.neuigkeiten_nur_eingeloggt.test.ts src/lib/components/ui/__tests__/navigation_und_speicheranzeige_sprache.test.ts src/lib/i18n/__tests__/deutsch_unveraendert.test.ts src/lib/i18n/__tests__/glossar_konformitaet_de_en.test.ts src/lib/i18n/__tests__/paritaet_de_en.test.ts src/lib/neuigkeiten/__tests__/neuigkeiten.test.ts src/routes/neuigkeiten/__tests__/neuigkeiten_seite.test.ts
+
+TAP version 13
+# Subtest: \#4148: ohne Sitzung -> Umleitung auf /login, Inhalt wird nicht ausgeliefert
+ok 1 - \#4148: ohne Sitzung -> Umleitung auf /login, Inhalt wird nicht ausgeliefert
+  ---
+  duration_ms: 20.275708
+  type: 'test'
+  ...
+# Subtest: \#4148: ungueltige Sitzung wird wie ausgeloggt behandelt
+ok 2 - \#4148: ungueltige Sitzung wird wie ausgeloggt behandelt
+  ---
+  duration_ms: 0.632865
+  type: 'test'
+  ...
+# Subtest: \#4148: eingeloggt -> Seite wird ausgeliefert
+ok 3 - \#4148: eingeloggt -> Seite wird ausgeliefert
+  ---
+  duration_ms: 1.793004
+  type: 'test'
+  ...
+# (node:850397) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AC-5: Navigation ueber das echte Layout (data.lang)
+    # Subtest: Layout setzt die Sprache aus data.lang
+    ok 1 - Layout setzt die Sprache aus data.lang
+      ---
+      duration_ms: 13.464058
+      type: 'test'
+      ...
+    # Subtest: Sidebar: Hauptmenue englisch, exakte Labels
+    ok 2 - Sidebar: Hauptmenue englisch, exakte Labels
+      ---
+      duration_ms: 5.964984
+      type: 'test'
+      ...
+    # Subtest: untere Leiste: Labels exakt, Konto-Kreis aria-label „Account"
+    ok 3 - untere Leiste: Labels exakt, Konto-Kreis aria-label „Account"
+      ---
+      duration_ms: 3.043799
+      type: 'test'
+      ...
+    # Subtest: Konto-Blatt: Menuepunkte, Schalter, Schliessen, Abmelden englisch
+    ok 4 - Konto-Blatt: Menuepunkte, Schalter, Schliessen, Abmelden englisch
+      ---
+      duration_ms: 5.125988
+      type: 'test'
+      ...
+    # Subtest: Sidebar-Benutzermenue (geoeffnet): Konto, System-Status, Hell/Dunkel, Abmelden
+    ok 5 - Sidebar-Benutzermenue (geoeffnet): Konto, System-Status, Hell/Dunkel, Abmelden
+      ---
+      duration_ms: 6.684068
+      type: 'test'
+      ...
+    # Subtest: kein deutscher nav.*-Text im englischen Layout (Text und Attribute)
+    ok 6 - kein deutscher nav.*-Text im englischen Layout (Text und Attribute)
+      ---
+      duration_ms: 21.885725
+      type: 'test'
+      ...
+    # Subtest: Deutsch bleibt: Startseite, Übersicht, Kanäle & Empfänger, aria-label „Konto"
+    ok 7 - Deutsch bleibt: Startseite, Übersicht, Kanäle & Empfänger, aria-label „Konto"
+      ---
+      duration_ms: 5.166989
+      type: 'test'
+      ...
+    1..7
+ok 4 - AC-5: Navigation ueber das echte Layout (data.lang)
+  ---
+  duration_ms: 62.670691
+  type: 'suite'
+  ...
+# Subtest: AC-5: Speicher-Anzeige je Zustand
+    # Subtest: gespeichert: „Saved", Uhrzeit weiter im eigenen .save-time
+    ok 1 - gespeichert: „Saved", Uhrzeit weiter im eigenen .save-time
+      ---
+      duration_ms: 7.757074
+      type: 'test'
+      ...
+    # Subtest: ungespeichert / speichernd: „Not saved", „Saving …"
+    ok 2 - ungespeichert / speichernd: „Not saved", „Saving …"
+      ---
+      duration_ms: 0.521997
+      type: 'test'
+      ...
+    # Subtest: Konflikt: Ersatztext und Knopf „Save again"; Server-Text bleibt unveraendert
+    ok 3 - Konflikt: Ersatztext und Knopf „Save again"; Server-Text bleibt unveraendert
+      ---
+      duration_ms: 0.651051
+      type: 'test'
+      ...
+    # Subtest: Fehler: „Error while saving" und mit Meldung „Error while saving: …"
+    ok 4 - Fehler: „Error while saving" und mit Meldung „Error while saving: …"
+      ---
+      duration_ms: 0.640496
+      type: 'test'
+      ...
+    1..4
+ok 5 - AC-5: Speicher-Anzeige je Zustand
+  ---
+  duration_ms: 9.919625
+  type: 'suite'
+  ...
+# Subtest: AC-5: das Golden enthaelt die 112 Bestandsschluessel
+ok 6 - AC-5: das Golden enthaelt die 112 Bestandsschluessel
+  ---
+  duration_ms: 0.63754
+  type: 'test'
+  ...
+# Subtest: \#3969: jeder entfallene Schluessel steht im Golden und fehlt im Katalog (de und en)
+ok 7 - \#3969: jeder entfallene Schluessel steht im Golden und fehlt im Katalog (de und en)
+  ---
+  duration_ms: 0.170456
+  type: 'test'
+  ...
+# Subtest: AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert
+ok 8 - AC-5: jeder bewusst geaenderte Schluessel ist ein Bestandsschluessel mit anderem Wert
+  ---
+  duration_ms: 0.197678
+  type: 'test'
+  ...
+# Subtest: AC-5: jeder nicht entfallene Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte
+ok 9 - AC-5: jeder nicht entfallene Bestandsschluessel ist mit byte-gleichem Wert in der de-Karte
+  ---
+  duration_ms: 0.538473
+  type: 'test'
+  ...
+# Subtest: AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete
+ok 10 - AC-5: die de-Karte enthaelt ausser dem Bestand nur die neuen Schluessel dieses und der Folgepakete
+  ---
+  duration_ms: 1.321773
+  type: 'test'
+  ...
+# Subtest: AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert
+ok 11 - AC-5: trFor(de) und tr() mit Standard-Locale liefern die Bestandstexte unveraendert
+  ---
+  duration_ms: 0.444571
+  type: 'test'
+  ...
+# Subtest: AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form
+    # Subtest: Messaufbau: alle 23 Bereiche, je de und en
+    ok 1 - Messaufbau: alle 23 Bereiche, je de und en
+      ---
+      duration_ms: 0.756259
+      type: 'test'
+      ...
+    # Subtest: jeder Katalogschluessel mit Produktbegriff im Deutschen traegt die Glossar-Form im Englischen
+    ok 2 - jeder Katalogschluessel mit Produktbegriff im Deutschen traegt die Glossar-Form im Englischen
+      ---
+      duration_ms: 37.653377
+      type: 'test'
+      ...
+    # Subtest: Hilfe und Infoboxen: Beispiele aus der Spec
+    ok 3 - Hilfe und Infoboxen: Beispiele aus der Spec
+      ---
+      duration_ms: 0.743251
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe: falsche Uebersetzung und Ausnahme werden erkannt
+    ok 4 - Gegenprobe: falsche Uebersetzung und Ausnahme werden erkannt
+      ---
+      duration_ms: 0.320293
+      type: 'test'
+      ...
+    # Subtest: Ausnahmen sind nicht veraltet: jeder Ausnahme-Schluessel existiert mit dem Stamm
+    ok 5 - Ausnahmen sind nicht veraltet: jeder Ausnahme-Schluessel existiert mit dem Stamm
+      ---
+      duration_ms: 1.603338
+      type: 'test'
+      ...
+    1..5
+ok 12 - AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form
+  ---
+  duration_ms: 42.11982
+  type: 'suite'
+  ...
+# Subtest: \#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)
+    # Subtest: die neunzehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en)
+    ok 1 - die neunzehn umgestellten Schlüssel nennen weder „Vergleich“ noch „comparison“ (de und en)
+      ---
+      duration_ms: 7.797275
+      type: 'test'
+      ...
+    # Subtest: Gegenprobe: ein Resttext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe)
+    ok 2 - Gegenprobe: ein Resttext trägt den alten Namen noch (Messaufbau, nicht Teil der Scheibe)
+      ---
+      duration_ms: 0.415917
+      type: 'test'
+      ...
+    # Subtest: \#3657 AC-5: Glossar-Zeile „Ortsvergleich“ nennt Hilfe und Willkommen als umgestellt
+    ok 3 - \#3657 AC-5: Glossar-Zeile „Ortsvergleich“ nennt Hilfe und Willkommen als umgestellt
+      ---
+      duration_ms: 0.574416
+      type: 'test'
+      ...
+    1..3
+ok 13 - \#3639: Bereichsname „Orte“ in Anlegen, Menü, Liste, Startseite (Glossar „Bereichsname Orte“)
+  ---
+  duration_ms: 9.165749
+  type: 'suite'
+  ...
+# Subtest: AC-3: die feste Liste stimmt mit dem Glossar ueberein
+    # Subtest: jede Zeile der Liste steht im Glossar mit derselben englischen Form
+    ok 1 - jede Zeile der Liste steht im Glossar mit derselben englischen Form
+      ---
+      duration_ms: 0.746605
+      type: 'test'
+      ...
+    1..1
+ok 14 - AC-3: die feste Liste stimmt mit dem Glossar ueberein
+  ---
+  duration_ms: 1.010384
+  type: 'suite'
+  ...
+# Subtest: Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+    # Subtest: fehlender englischer Schluessel
+    ok 1 - fehlender englischer Schluessel
+      ---
+      duration_ms: 3.485815
+      type: 'test'
+      ...
+    # Subtest: zusaetzlicher englischer Schluessel
+    ok 2 - zusaetzlicher englischer Schluessel
+      ---
+      duration_ms: 0.196456
+      type: 'test'
+      ...
+    # Subtest: abweichende Platzhalter
+    ok 3 - abweichende Platzhalter
+      ---
+      duration_ms: 0.251069
+      type: 'test'
+      ...
+    # Subtest: gleiche Schluessel und Platzhalter sind gruen
+    ok 4 - gleiche Schluessel und Platzhalter sind gruen
+      ---
+      duration_ms: 0.285941
+      type: 'test'
+      ...
+    1..4
+ok 15 - Gegenprobe: kaputte Kataloge sind rot und nennen Bereich und Schluessel
+  ---
+  duration_ms: 8.154324
+  type: 'suite'
+  ...
+# Subtest: AC-3: die echten 23 Bereichspaare (\#2795: + zustellung, \#3319: + funktionen, \#3440: + test_schicken, \#4133: + datenschutz, \#4148: + neuigkeiten)
+    # Subtest: je Sprache existieren genau die 23 Bereichsdateien
+    ok 1 - je Sprache existieren genau die 23 Bereichsdateien
+      ---
+      duration_ms: 1.506832
+      type: 'test'
+      ...
+    # Subtest: Schluessel- und Platzhaltermengen sind je Bereich gleich
+    ok 2 - Schluessel- und Platzhaltermengen sind je Bereich gleich
+      ---
+      duration_ms: 13.029473
+      type: 'test'
+      ...
+    # Subtest: kein Schluessel steht in zwei Bereichsdateien
+    ok 3 - kein Schluessel steht in zwei Bereichsdateien
+      ---
+      duration_ms: 2.678428
+      type: 'test'
+      ...
+    # Subtest: index.ts vereinigt genau die Bereichsdateien (de und en)
+    ok 4 - index.ts vereinigt genau die Bereichsdateien (de und en)
+      ---
+      duration_ms: 5.49256
+      type: 'test'
+      ...
+    # Subtest: kein Katalogwert ist leer
+    ok 5 - kein Katalogwert ist leer
+      ---
+      duration_ms: 3.703413
+      type: 'test'
+      ...
+    1..5
+ok 16 - AC-3: die echten 23 Bereichspaare (\#2795: + zustellung, \#3319: + funktionen, \#3440: + test_schicken, \#4133: + datenschutz, \#4148: + neuigkeiten)
+  ---
+  duration_ms: 28.993339
+  type: 'suite'
+  ...
+# Subtest: Eintraege lesen
+    # Subtest: neueste zuerst, nach Zahl sortiert (12 vor 9), fremde Schluessel zaehlen nicht
+    ok 1 - neueste zuerst, nach Zahl sortiert (12 vor 9), fremde Schluessel zaehlen nicht
+      ---
+      duration_ms: 3.238282
+      type: 'test'
+      ...
+    # Subtest: Punkte in Reihenfolge, mehrere Kanaele, ohne Punkte leere Liste
+    ok 2 - Punkte in Reihenfolge, mehrere Kanaele, ohne Punkte leere Liste
+      ---
+      duration_ms: 0.494555
+      type: 'test'
+      ...
+    1..2
+ok 17 - Eintraege lesen
+  ---
+  duration_ms: 4.876843
+  type: 'suite'
+  ...
+# Subtest: AC-7: Versionsnummer = hoechste Eintragsnummer
+    # Subtest: auch wenn der Eintrag nicht zuletzt im Katalog steht
+    ok 1 - auch wenn der Eintrag nicht zuletzt im Katalog steht
+      ---
+      duration_ms: 0.571571
+      type: 'test'
+      ...
+    # Subtest: leerer Katalog hat keine Version
+    ok 2 - leerer Katalog hat keine Version
+      ---
+      duration_ms: 0.193512
+      type: 'test'
+      ...
+    # Subtest: Text nennt „die Version“ mit Nummer in Anfuehrungszeichen und Datum
+    ok 3 - Text nennt „die Version“ mit Nummer in Anfuehrungszeichen und Datum
+      ---
+      duration_ms: 1.645702
+      type: 'test'
+      ...
+    1..3
+ok 18 - AC-7: Versionsnummer = hoechste Eintragsnummer
+  ---
+  duration_ms: 2.722103
+  type: 'suite'
+  ...
+# Subtest: AC-8: seit() und Zusammenfassung
+    # Subtest: seit(2, 5) liefert 5, 4, 3
+    ok 1 - seit(2, 5) liefert 5, 4, 3
+      ---
+      duration_ms: 0.554837
+      type: 'test'
+      ...
+    # Subtest: Eintraege ueber der aktuellen Version zaehlen nicht
+    ok 2 - Eintraege ueber der aktuellen Version zaehlen nicht
+      ---
+      duration_ms: 0.434334
+      type: 'test'
+      ...
+    # Subtest: Merker = aktuell, Merker neuer oder kein Merker: nichts neu
+    ok 3 - Merker = aktuell, Merker neuer oder kein Merker: nichts neu
+      ---
+      duration_ms: 0.387373
+      type: 'test'
+      ...
+    # Subtest: mehrere: Anzahl; genau einer: sein Satz; keiner: Standardsatz
+    ok 4 - mehrere: Anzahl; genau einer: sein Satz; keiner: Standardsatz
+      ---
+      duration_ms: 0.519653
+      type: 'test'
+      ...
+    1..4
+ok 19 - AC-8: seit() und Zusammenfassung
+  ---
+  duration_ms: 2.642774
+  type: 'suite'
+  ...
+# Subtest: AC-9/AC-10: Merker im Geraet
+    # Subtest: ohne Merker: null; Erstbesuch setzt still die aktuelle Version
+    ok 1 - ohne Merker: null; Erstbesuch setzt still die aktuelle Version
+      ---
+      duration_ms: 4.592644
+      type: 'test'
+      ...
+    # Subtest: Erstbesuch ueberschreibt einen vorhandenen aelteren Merker nicht
+    ok 2 - Erstbesuch ueberschreibt einen vorhandenen aelteren Merker nicht
+      ---
+      duration_ms: 0.23936
+      type: 'test'
+      ...
+    # Subtest: gelesen setzt auf die aktuelle Version
+    ok 3 - gelesen setzt auf die aktuelle Version
+      ---
+      duration_ms: 2.32833
+      type: 'test'
+      ...
+    # Subtest: unbrauchbarer Merker zaehlt als keiner
+    ok 4 - unbrauchbarer Merker zaehlt als keiner
+      ---
+      duration_ms: 0.196677
+      type: 'test'
+      ...
+    # Subtest: gesperrter Speicher (privater Modus) wirft nicht
+    ok 5 - gesperrter Speicher (privater Modus) wirft nicht
+      ---
+      duration_ms: 1.134161
+      type: 'test'
+      ...
+    1..5
+ok 20 - AC-9/AC-10: Merker im Geraet
+  ---
+  duration_ms: 8.848931
+  type: 'suite'
+  ...
+# Subtest: AC-6: Regeln des echten Katalogs
+    # Subtest: de: Nummern lueckenlos ab 1, Datum gueltig und nie rueckwaerts, bekannte Kanaele
+    ok 1 - de: Nummern lueckenlos ab 1, Datum gueltig und nie rueckwaerts, bekannte Kanaele
+      ---
+      duration_ms: 1.0947
+      type: 'test'
+      ...
+    # Subtest: de: Eintragstexte einzeilig, ohne Platzhalter und ohne HTML
+    ok 2 - de: Eintragstexte einzeilig, ohne Platzhalter und ohne HTML
+      ---
+      duration_ms: 1.334131
+      type: 'test'
+      ...
+    # Subtest: en: Nummern lueckenlos ab 1, Datum gueltig und nie rueckwaerts, bekannte Kanaele
+    ok 3 - en: Nummern lueckenlos ab 1, Datum gueltig und nie rueckwaerts, bekannte Kanaele
+      ---
+      duration_ms: 0.638783
+      type: 'test'
+      ...
+    # Subtest: en: Eintragstexte einzeilig, ohne Platzhalter und ohne HTML
+    ok 4 - en: Eintragstexte einzeilig, ohne Platzhalter und ohne HTML
+      ---
+      duration_ms: 1.605872
+      type: 'test'
+      ...
+    # Subtest: de und en: gleiche Daten und Kanaele je Eintrag
+    ok 5 - de und en: gleiche Daten und Kanaele je Eintrag
+      ---
+      duration_ms: 2.303172
+      type: 'test'
+      ...
+    # Subtest: AC-28: jeder Text mit Versionsnummer nennt „die Version“ und setzt die Nummer in Anfuehrungszeichen
+    ok 6 - AC-28: jeder Text mit Versionsnummer nennt „die Version“ und setzt die Nummer in Anfuehrungszeichen
+      ---
+      duration_ms: 4.808889
+      type: 'test'
+      ...
+    1..6
+ok 21 - AC-6: Regeln des echten Katalogs
+  ---
+  duration_ms: 12.274365
+  type: 'suite'
+  ...
+# (node:850445) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: AC-4/AC-6: Seite „Was ist neu“
+    # Subtest: Titel, Einleitung und alle Eintraege des Katalogs, deutsch und englisch
+    ok 1 - Titel, Einleitung und alle Eintraege des Katalogs, deutsch und englisch
+      ---
+      duration_ms: 6.502074
+      type: 'test'
+      ...
+    # Subtest: Reihenfolge der Kopfzeilen wie uebergeben (neueste zuerst)
+    ok 2 - Reihenfolge der Kopfzeilen wie uebergeben (neueste zuerst)
+      ---
+      duration_ms: 1.086388
+      type: 'test'
+      ...
+    # Subtest: ohne Punkte steht keine leere Aufzaehlung
+    ok 3 - ohne Punkte steht keine leere Aufzaehlung
+      ---
+      duration_ms: 0.482477
+      type: 'test'
+      ...
+    1..3
+ok 22 - AC-4/AC-6: Seite „Was ist neu“
+  ---
+  duration_ms: 8.8823
+  type: 'suite'
+  ...
+# Subtest: AC-5: Kanal-Etiketten (Variante B)
+    # Subtest: nur betroffene Kanaele, mehrere moeglich, je Sprache aus dem Katalog
+    ok 1 - nur betroffene Kanaele, mehrere moeglich, je Sprache aus dem Katalog
+      ---
+      duration_ms: 0.733816
+      type: 'test'
+      ...
+    1..1
+ok 23 - AC-5: Kanal-Etiketten (Variante B)
+  ---
+  duration_ms: 2.099095
+  type: 'suite'
+  ...
+# Subtest: AC-11: Sonderzeichen erscheinen woertlich, ohne HTML-Auswertung
+ok 24 - AC-11: Sonderzeichen erscheinen woertlich, ohne HTML-Auswertung
+  ---
+  duration_ms: 0.547204
+  type: 'test'
+  ...
+# Subtest: AC-3/AC-7: Menuepunkt und Versionszeile
+    # Subtest: Konto-Blatt (de): Punkt vor dem Datenexport, echte Version statt V0.20
+    ok 1 - Konto-Blatt (de): Punkt vor dem Datenexport, echte Version statt V0.20
+      ---
+      duration_ms: 9.315996
+      type: 'test'
+      ...
+    # Subtest: Benutzermenue am Rechner (de): Punkt vor Abmelden, Version zuletzt
+    ok 2 - Benutzermenue am Rechner (de): Punkt vor Abmelden, Version zuletzt
+      ---
+      duration_ms: 2.562263
+      type: 'test'
+      ...
+    # Subtest: Konto-Blatt (en): Punkt vor dem Datenexport, echte Version statt V0.20
+    ok 3 - Konto-Blatt (en): Punkt vor dem Datenexport, echte Version statt V0.20
+      ---
+      duration_ms: 2.479497
+      type: 'test'
+      ...
+    # Subtest: Benutzermenue am Rechner (en): Punkt vor Abmelden, Version zuletzt
+    ok 4 - Benutzermenue am Rechner (en): Punkt vor Abmelden, Version zuletzt
+      ---
+      duration_ms: 1.857069
+      type: 'test'
+      ...
+    1..4
+ok 25 - AC-3/AC-7: Menuepunkt und Versionszeile
+  ---
+  duration_ms: 16.541728
+  type: 'suite'
+  ...
+1..25
+# tests 67
+# suites 15
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9500.651113

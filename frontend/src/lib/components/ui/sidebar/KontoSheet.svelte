@@ -96,7 +96,7 @@
 		</div>
 
 		<div class="konto__fuss">
-			<span data-testid="konto-sheet-version" class="mono konto__version">{version ? versionText(version, $locale) : ''}</span>
+			<span data-testid="konto-sheet-version" class="konto__version">{version ? versionText(version, $locale) : ''}</span>
 			<form method="POST" action="/logout">
 				<button type="submit" data-testid="konto-sheet-logout" class="konto__logout">
 					<LogOut class="size-[18px]" />
