@@ -72,3 +72,30 @@ describe('AC-10: offline.html führt dieselben Dark-Werte wie app.css', () => {
 		assert.equal(wert(hell, 'ink-muted'), '#5c5a52');
 	});
 });
+
+// Issue #4128 (PWA-07) AC-10: auch die Störungsseite führt dieselben Dark-Werte.
+describe('AC-10 (#4128): stoerung.html führt dieselben Dark-Werte wie app.css', () => {
+	const STOERUNG = () => readFileSync(join(FRONTEND, 'static/stoerung.html'), 'utf-8');
+	const dark = () =>
+		blockNach(STOERUNG(), /(?::root|html)\[data-theme=(["'])dark\1\]\s*\{/, 'stoerung.html Dark-Regel');
+	for (const [name, app] of Object.entries(PAARE)) {
+		test(`--${name} (stoerung, dunkel) = --${app} (app.css, dunkel)`, () => {
+			const o = wert(dark(), name);
+			assert.ok(o, `stoerung.html Dark-Regel ohne --${name}`);
+			assert.equal(o, appDarkHex(app));
+		});
+	}
+	test('helle Störungs-Werte entsprechen der Offline-Seite', () => {
+		const hell = blockNach(STOERUNG(), /:root\s*\{/, 'stoerung.html :root');
+		assert.equal(wert(hell, 'paper'), '#f6f4ee');
+		assert.equal(wert(hell, 'card'), '#ffffff');
+		assert.equal(wert(hell, 'ink'), '#1a1a18');
+		assert.equal(wert(hell, 'ink-muted'), '#5c5a52');
+	});
+	test('Seite nennt „Dienst gestört“ und lädt stoerung.js (kein Inline-Handler)', () => {
+		const h = STOERUNG();
+		assert.match(h, /Dienst gestört/);
+		assert.match(h, /src="\/stoerung\.js"/);
+		assert.doesNotMatch(h, /\sonclick=/);
+	});
+});

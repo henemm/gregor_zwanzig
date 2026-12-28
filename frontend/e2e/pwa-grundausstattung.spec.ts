@@ -333,7 +333,7 @@ test('AC-21: nach normaler Nutzung liegen nur Programm und Positivlisten-Daten i
 });
 
 // ===========================================================================
-// AC-7 — HTML im Speicher NUR aus der Positivliste (plus die Offline-Seite)
+// AC-7 — HTML im Speicher NUR aus der Positivliste (plus Offline- und Störungsseite, #4128)
 // ===========================================================================
 //
 // Bis #2128 lautete die Zusicherung „gar kein HTML". Seit #2131 (Scheibe 4)
@@ -364,6 +364,7 @@ test('AC-7: nach mehreren Seitenwechseln liegt HTML nur aus der Positivliste im 
 		(e) =>
 			e.contentType.includes('text/html') &&
 			!e.url.endsWith('/offline.html') &&
+			!e.url.endsWith('/stoerung.html') &&
 			new URL(e.url).pathname !== `/trips/${trip.id}`
 	);
 	expect(

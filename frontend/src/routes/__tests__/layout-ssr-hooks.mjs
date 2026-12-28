@@ -20,8 +20,13 @@ export const page = {
 	},
 	params: {},
 	route: { id: null },
-	status: 200,
-	error: null,
+	// #4128: Status und Fehler fuer den Rendertest von +error.svelte einstellbar.
+	get status() {
+		return globalThis.__gzLayoutTestStatus ?? 200;
+	},
+	get error() {
+		return globalThis.__gzLayoutTestError ?? null;
+	},
 	data: {},
 	form: null
 };

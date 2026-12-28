@@ -2,7 +2,7 @@
 <html lang="de">
 	<head>
 		<meta charset="utf-8" />
-		<title>Keine Verbindung — Gregor Zwanzig</title>
+		<title>Kein Netz — Gregor Zwanzig</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#f6f4ee" />
 		<!--
@@ -160,15 +160,17 @@
 	</head>
 	<body>
 		<main data-testid="offline-uebersicht">
-			<h1>Keine Verbindung</h1>
-			<p>
-				Gregor Zwanzig erreicht gerade das Netz nicht. Die App selbst liegt auf dem Gerät, die
-				Inhalte kommen vom Server. Sobald wieder Empfang da ist, lädt die Seite normal.
+			<!-- Issue #4128 (PWA-07): „Kein Netz“ nennt das Geraet als Ursache;
+			     Englisch setzt offline.js nach Geraetesprache (data-gz-text). -->
+			<h1 data-gz-text="titel">Kein Netz</h1>
+			<p data-gz-text="text">
+				Dein Gerät hat gerade keine Verbindung. Die App liegt auf dem Gerät; Inhalte kommen,
+				sobald wieder Empfang da ist.
 			</p>
 			<!-- Issue #2131 AC-8: das Fehlen der Alarme wird ausdruecklich benannt.
 			     Eine leere Stelle waere von „keine Alarme" nicht zu unterscheiden —
 			     genau die Ununterscheidbarkeit, die ADR-0034 ausschliesst. -->
-			<p class="hinweis" data-testid="offline-alarme-hinweis">
+			<p class="hinweis" data-testid="offline-alarme-hinweis" data-gz-text="hinweis">
 				Alarme sind ohne Netz nicht abrufbar. Was hier fehlt, heißt nicht „keine Warnung“ —
 				es heißt „nicht abgefragt“.
 			</p>
@@ -177,7 +179,7 @@
 			<!--GZ_LISTE-->
 			<!-- Issue #2961: kein Inline-Handler; offline.js (Programmdatei, liegt im
 			     Gerätespeicher) haengt das Neuladen an. -->
-			<button type="button" data-gz-erneut>Erneut versuchen</button>
+			<button type="button" data-gz-erneut data-gz-text="knopf">Erneut versuchen</button>
 		</main>
 		<script src="/offline.js"></script>
 	</body>

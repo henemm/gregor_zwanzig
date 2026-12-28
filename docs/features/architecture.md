@@ -1183,6 +1183,15 @@ Das Frontend ist eine installierbare Progressive Web App:
 - **Offline-Seite:** `frontend/static/offline.html` — seit #2131 keine Sackgasse mehr, sondern
   eine Übersicht der offline vorgehaltenen Ansichten (Titel + Stand), Einstiegspunkt auch für den
   Homescreen-Start (`start_url: "/"`).
+- **„Kein Netz“ und „Dienst gestört“ (Issue #4128, PWA-07, Spec `docs/specs/modules/pwa_dienst_gestoert.md`):**
+  Zwei getrennte Zustände. Ohne Netz des Geräts zeigt `offline.html` „Kein Netz“ (DE/EN nach
+  Gerätesprache). Antwortet der Server mit Status ≥ 500, legt der Service Worker nichts ab und liefert
+  `frontend/static/stoerung.html` („Dienst gestört“, Status 503, `cache-control: no-store`). Die Seite
+  fragt `/api/health` alle 15 s ab (10 s Zeitgrenze) und lädt erst bei einer 2xx-Antwort neu. Bei
+  Trip-/Vergleichsansichten hat ein abgelegter Stand Vorrang. Die Weiche liegt in
+  `frontend/src/lib/pwa/stoerung.ts` (`istDienstStoerung`, `antwortWahl`); die App-interne Fehlerseite
+  `frontend/src/routes/+error.svelte` zeigt bei Status ≥ 500 denselben Text aus dem Katalog
+  `messages/{de,en}/fehler.json`. ADR-0061 bleibt gültig.
 - **Fonts:** lokal ausgeliefert statt über Google Fonts geladen (kein externer Ladepfad mehr).
 - **Icon:** maskable Symbol für die Installation.
 
