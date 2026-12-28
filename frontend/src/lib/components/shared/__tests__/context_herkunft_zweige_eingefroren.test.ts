@@ -147,7 +147,7 @@ const ZAEHLBEFEHL =
  *   * die 22 BLEIBT-Eintraege werden auf ihre neu gemessenen Zeilennummern
  *     nachgefuehrt und sind ALLE in `BLEIBT_MIT_INHALT` gefesselt — geprueft
  *     wird der Bedingungstext, nicht die Position,
- *   * `wetter-tab/corridorEditorState.ts:331` und
+ *   * `wetter-tab/corridorEditorState.ts:331` (seit #4020 C2 :72) und
  *     `wetter-tab/wertebereicheVergleichSpeicherung.ts:200` bleiben AUF
  *     IHRER ZEILE; fuer sie gilt weiterhin der alte, positionsbasierte
  *     Vertrag. Die Textaenderung an :200 (`!!p.ws` -> `!!p.zustand`) bekommt
@@ -235,7 +235,9 @@ const EINGEFROREN: readonly string[] = [
 	// CorridorEditorMobile.svelte 11) entfallen mit der entfernten Oberflaeche — eine
 	// ENTFERNTE Verzweigung, keine verschobene. Die Logik-Weiche der Korridor-Logik zog mit
 	// dem Modul nach wetter-tab/ um (Zeile unveraendert, nur der Pfad). Soll 48 → 26.
-	'wetter-tab/corridorEditorState.ts:331',
+	// #4020 C2: der tote Route-Teil oberhalb ist geloescht; dieselbe Weiche
+	// (`supportsMark`, `if (context !== 'route') return true;`) rueckt von :331 auf :72.
+	'wetter-tab/corridorEditorState.ts:72',
 	// #3385: `versand-tab/VTSchedulePlan.svelte:72` mit der Waise geloescht (Soll 13 → 10).
 	// #3969: `alarme-tab/alarmeTabSections.ts:27/:38` mit der Datei geloescht (Soll 7 → 2).
 	// #3276: -5 (Durchreicher hourly_/outlook_* und Import entfernt), Weiche unveraendert.

@@ -143,7 +143,6 @@ describe('#3021 Vergleichs-Katalog in Nutzersprache', () => {
 		locale.set('en');
 		await Promise.all([
 			lader.loadCompareMetricCatalog(),
-			lader.loadRouteExtraMetricDefs(),
 			lader.loadCompareSelectionEntries()
 		]);
 		await lader.loadCompareSelectionEntries();

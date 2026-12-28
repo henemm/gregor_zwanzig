@@ -22,10 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
-import { ROUTE_METRIC_DEFS } from '../corridorEditorState.ts';
-
 const STATE_MODULE = '../corridorEditorState.ts';
-const LOADER_MODULE = '../compareMetricCatalogLoader.ts';
 
 // Pfadregel #1409: Prueflings-Wurzel relativ zur EIGENEN Testdatei (Worktree),
 // nicht ueber einen festen Hauptrepo-Pfad — sonst prueft der Test aus dem
@@ -64,7 +61,7 @@ async function loadSupportsMark(): Promise<SupportsMark> {
 }
 
 // Die drei Tages-Summen, die im Trip-Reiter angeboten werden:
-//   precipitation_sum  — Route-Key aus ROUTE_METRIC_DEFS (kein Katalog-Key)
+//   precipitation_sum  — gespeicherter Trip-Key (kein Katalog-Key)
 //   snow_new_sum_cm    — Katalog-Key, aggregation='sum'
 //   sunny_hours_h      — Katalog-Key, aggregation='sum'
 const TRIP_SUM_METRICS = ['precipitation_sum', 'snow_new_sum_cm', 'sunny_hours_h'];
@@ -119,17 +116,16 @@ describe('AC-4 (Frontend): supportsMark() blendet den Markieren-Schalter nur im 
 describe('AC-4 Drift-Waechter: die Ausnahme folgt der Auswertung im LIVE-Katalog', () => {
 	test('jede im Trip angebotene Groesse mit aggregation="sum" ist nicht markierbar, jede andere schon', async () => {
 		const supportsMark = await loadSupportsMark();
-		const loader = (await import(LOADER_MODULE)) as Record<string, unknown>;
-		const buildRouteMetricDefsFromCatalog = loader.buildRouteMetricDefsFromCatalog as
-			(entries: unknown[]) => Array<{ metric: string }>;
 		const entries = fetchLiveCatalogEntries();
 		const aggregationByKey = new Map(entries.map((e) => [e.key, e.aggregation]));
 
-		// Genau das Angebot des Trip-Reiters: 6 fest verdrahtete Route-Defs +
-		// die Katalog-Zusaetze (Teil 1). Keine zweite, driftende Liste.
+		// #4020 C2: der tote Route-Pool (fest verdrahtete Trip-Zeilen + Katalog-Zusaetze)
+		// ist geloescht. Geprueft wird jetzt der ganze LIVE-Katalog plus der gespeicherte
+		// Trip-Key precipitation_sum; precip_sum_mm ist dessen Katalog-Pendant und wird
+		// im Trip ueber precipitation_sum gefuehrt, darum hier ausgenommen.
 		const offered = [
-			...ROUTE_METRIC_DEFS.map((d) => d.metric),
-			...buildRouteMetricDefsFromCatalog(entries as unknown[]).map((d) => d.metric)
+			'precipitation_sum',
+			...entries.map((e) => e.key).filter((k) => k !== 'precip_sum_mm')
 		];
 		assert.ok(offered.length >= 20, `Erwartet >=20 angebotene Groessen, gefunden ${offered.length}`);
 

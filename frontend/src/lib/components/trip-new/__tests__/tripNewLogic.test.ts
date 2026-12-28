@@ -38,10 +38,9 @@ import {
 import { reconstructTripAlertChannels } from '../../shared/alarme-tab/tripChannelReconstruction.ts';
 // Issue #2277 S2a — echte Editor-Zeilenlogik (kein Hand-Fixture fuer corridors).
 import {
-	buildRoutePool,
-	addRow,
 	patchRow,
 	buildCorridorSavePayload,
+	type CorridorRowState,
 } from '../../shared/wetter-tab/corridorEditorState.ts';
 
 // ── AC-2/AC-3: Progressiver Lock-State (TN_unlocked) ────────────────────────
@@ -363,10 +362,8 @@ describe('#2794 AC-6: Kette Wetter → Zustellung (loest S2a-Wertebereiche-Schri
 });
 
 describe('AC-2/AC-6 (S2a): buildCreateTripPayload traegt corridors', () => {
-	// #2347 S4 (AC-20): die Aussage gilt dem Payload-Bau, nicht der Seite — die
-	// Anlege-Seite belegt corridors seit AC-20 ueber den CorridorEditor vor
-	// (buildRoutePrefillRows -> onCorridorsChange -> state.corridors); fehlt der
-	// State trotzdem (z.B. Katalog noch nicht geladen), bleibt es [] statt null.
+	// #2347 S4 (AC-20): die Aussage gilt dem Payload-Bau, nicht der Seite; fehlt
+	// der State (z.B. Katalog noch nicht geladen), bleibt es [] statt null.
 	test('AC-6: Payload-Bau ohne corridors im State → payload.corridors ist exakt [] (nie undefined/null)', () => {
 		const p = buildCreateTripPayload(baseTripState()) as { corridors?: unknown };
 		assert.ok('corridors' in p, 'AC-6 FAIL: payload hat kein corridors-Feld — der POST-Body liesse es weg');
@@ -374,10 +371,12 @@ describe('AC-2/AC-6 (S2a): buildCreateTripPayload traegt corridors', () => {
 	});
 
 	test('AC-2: corridors aus der echten Editor-Zeilenlogik landen unveraendert im Payload', () => {
-		// Zeilen ueber die ECHTEN Editor-Funktionen (addRow/patchRow/buildCorridorSavePayload),
-		// kein von Hand gebautes Corridor-Array.
-		const pool = buildRoutePool([], [{ metric_id: 'gust', enabled: true }] as never, []);
-		let rows = addRow(pool.rows, pool.poolLeft, 'wind_gust').rows;
+		// Zeilen ueber die ECHTEN Editor-Funktionen (patchRow/buildCorridorSavePayload),
+		// kein von Hand gebautes Corridor-Array. #4020 C2: der tote Route-Pool ist
+		// geloescht; die Ausgangszeile steht als Zeilen-Zustand da.
+		let rows: CorridorRowState[] = [
+			{ metric: 'wind_gust', label: 'Wind', unit: 'km/h', scale: [0, 120], step: 5, min: null, max: 70, notify: true, mark: false },
+		];
 		rows = patchRow(rows, 'wind_gust', { max: 80 });
 		const corridors = buildCorridorSavePayload(rows, {}).corridors;
 		const p = buildCreateTripPayload({ ...baseTripState(), corridors } as CreateTripState) as {

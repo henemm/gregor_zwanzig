@@ -1,9 +1,4 @@
 {
-  "eintraege": {
-    "frontend/src/lib/components/shared/wetter-tab/corridorEditorState.ts": {
-      "FRONTEND_LISTE": 3,
-      "FRONTEND_VERZWEIGUNG": 1
-    }
-  },
-  "hoechststand": 4
+  "eintraege": {},
+  "hoechststand": 0
 }

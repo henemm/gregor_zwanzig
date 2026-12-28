@@ -1,12 +1,11 @@
 // TDD RED — Issue #1311, Scheibe C1 von Epic #1301: Entkopplung notify <->
-// active_metrics (AC-3) + #1293-Wurzelfix buildRoutePool (AC-5, inkl.
-// snow_line-Namensraum-Bruecke). AC-9/AC-4/AC-7-Anteile, die schon heute
+// active_metrics (AC-3). #4020 C2: der Route-Pool-Teil (AC-5) ist geloescht.
+// AC-4/AC-7-Anteile, die schon heute
 // gruen sind, laufen hier als markierte Regressions-Anker mit — sie duerfen
 // durch die C1-Aenderung NICHT brechen.
 //
 // Spec: docs/specs/modules/compare_weather_metrics_tab.md
 //   § Implementation Details Abschnitt 3 (notify-Entkopplung),
-//     Abschnitt 4 (buildRoutePool-Filter + ROUTE_CORRIDOR_CATALOG_IDS)
 //   § AC-3, AC-4, AC-5, AC-7, AC-9
 //
 // Ausfuehrung:
@@ -17,7 +16,6 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-	buildRoutePool,
 	buildComparePool,
 	buildCompareCorridorSavePayload,
 } from '../wetter-tab/corridorEditorState.ts';
@@ -157,94 +155,5 @@ describe('buildComparePresetSavePayload — AC-4 Regressions-Anker (bereits heut
 	});
 });
 
-// ════════════════════════════════════════════════════════════════════════
-// AC-5 / #1293-Wurzelfix: buildRoutePool folgt der Tab-Auswahl.
-// ════════════════════════════════════════════════════════════════════════
-describe('buildRoutePool — AC-5 #1293 Wurzelfix: Pool folgt der Wetter-Tab-Auswahl', () => {
-	// Issue #1425 S2 Teil 2 Scheibe B: 6 -> 5. Gewitter ist keine fest
-	// verdrahtete Route-Groesse mehr, sondern kommt ordinal aus dem Katalog
-	// (ueber den dritten Parameter extraDefs, fuer den dieses Gating bewusst
-	// NICHT gilt).
-	test('ohne zweiten Parameter -> Alt-Verhalten bleibt erhalten (alle 5 im poolLeft, Regressions-Anker)', () => {
-		const { poolLeft } = buildRoutePool([]);
-		assert.equal(poolLeft.length, 5, 'Regression: buildRoutePool(corridors) ohne Filter muss weiterhin alle fest verdrahteten Metriken anbieten');
-		assert.equal(poolLeft.some((m) => m.metric === 'thunder_level'), false, 'Scheibe B: die Prozent-Gewitter-Zeile ist ausgezogen');
-	});
-
-	test('activeCatalogMetrics filtert poolLeft auf die aus dem Wetter-Tab aktiven Metriken', () => {
-		const activeCatalogMetrics = [
-			{ metric_id: 'gust', enabled: true },
-			{ metric_id: 'temperature', enabled: true },
-			{ metric_id: 'precipitation', enabled: false }, // im Wetter-Tab abgewaehlt
-			// 'thunder' und 'snowfall_limit' fehlen komplett im Katalog des Nutzers
-		];
-		const { poolLeft } = buildRoutePool([], activeCatalogMetrics);
-		const ids = poolLeft.map((m) => m.metric).sort();
-		assert.deepEqual(
-			ids,
-			['temperature_max', 'temperature_min', 'wind_gust'],
-			'AC-5 FAIL: buildRoutePool(corridors, activeCatalogMetrics) filtert den Pool noch nicht — ' +
-				`Ist: ${JSON.stringify(ids)}. Erwartet nur die Metriken, die im Wetter-Metriken-Tab aktiv sind ` +
-				'(gust->wind_gust, temperature->temperature_min/max), NICHT precipitation (enabled=false), ' +
-				'thunder/snowfall_limit (fehlen im Katalog)'
-		);
-	});
-
-	test('leerer activeCatalogMetrics-Array -> poolLeft ist komplett leer (keine Metrik im Wetter-Tab aktiv)', () => {
-		const { poolLeft } = buildRoutePool([], []);
-		assert.equal(
-			poolLeft.length,
-			0,
-			'AC-5 FAIL: bei leerer Metrik-Auswahl im Wetter-Tab muss der "+ Metrik hinzufuegen"-Pool leer sein'
-		);
-	});
-
-	// Known Limitations / Adversary-Pflichtpunkt: snow_line-Namensraum-Bruecke.
-	// alertMetricTable.ts::CATALOG_TO_ALERT_METRICS kennt snow_line seit #959
-	// NICHT mehr (in freezing_level konsolidiert) — buildRoutePool braucht eine
-	// EIGENE Mapping-Konstante (ROUTE_CORRIDOR_CATALOG_IDS), sonst verschwindet
-	// der Schneefallgrenze-Korridor nach dem #1293-Fix dauerhaft.
-	test('#1293 Namensraum-Bruecke: Katalog-ID "snowfall_limit" aktiv -> snow_line-Korridor bleibt im Pool waehlbar', () => {
-		const activeCatalogMetrics = [{ metric_id: 'snowfall_limit', enabled: true }];
-		const { poolLeft } = buildRoutePool([], activeCatalogMetrics);
-		assert.ok(
-			poolLeft.some((m) => m.metric === 'snow_line'),
-			'AC-5 FAIL (Known-Limitations-Punkt snow_line-Mapping): snow_line-Korridor fehlt im Pool, obwohl ' +
-				'die Katalog-Metrik "snowfall_limit" im Wetter-Tab aktiv ist — ' +
-				'CATALOG_TO_ALERT_METRICS reicht NICHT, es braucht die eigene ROUTE_CORRIDOR_CATALOG_IDS-Bruecke'
-		);
-	});
-
-	test('snowfall_limit deaktiviert (enabled=false) -> snow_line NICHT im Pool', () => {
-		const activeCatalogMetrics = [{ metric_id: 'snowfall_limit', enabled: false }];
-		const { poolLeft } = buildRoutePool([], activeCatalogMetrics);
-		assert.equal(
-			poolLeft.some((m) => m.metric === 'snow_line'),
-			false,
-			'AC-5 FAIL: eine im Wetter-Tab deaktivierte snowfall_limit-Metrik darf snow_line nicht im Pool anbieten'
-		);
-	});
-
-	// AC-9 (Datenerhalt bei De-Selektion): ein bereits gespeicherter Korridor
-	// bleibt als Zeile bestehen, auch wenn seine Metrik im Wetter-Tab nicht
-	// mehr aktiv ist — nur poolLeft ("+ hinzufuegen") wird gefiltert, rows
-	// (bereits gespeicherte Wertebereiche) NIE. Mit der heutigen Implementierung
-	// (Filter-Parameter existiert nicht) ist dies zufaellig bereits erfuellt;
-	// dieser Test ist der Regressions-Anker, der sicherstellen soll, dass die
-	// #1293-Filterung in buildRoutePool NIE auf `rows` angewendet wird.
-	test('AC-9 Regressions-Anker: gespeicherter snow_line-Korridor bleibt Zeile, auch wenn snowfall_limit im Filter fehlt', () => {
-		const corridors = [{ metric: 'snow_line', range: [1500, null], notify: true, mark: false }];
-		const activeCatalogMetrics = [{ metric_id: 'gust', enabled: true }]; // snowfall_limit NICHT aktiv
-		const { rows, poolLeft } = buildRoutePool(corridors, activeCatalogMetrics);
-		assert.ok(
-			rows.some((r) => r.metric === 'snow_line'),
-			'AC-9 FAIL: der bereits gespeicherte snow_line-Korridor verschwindet aus rows, wenn die Metrik ' +
-				'im Wetter-Tab abgewaehlt ist — das waere ein stiller Datenverlust (BUG-DATALOSS-Klasse)'
-		);
-		assert.equal(
-			poolLeft.some((m) => m.metric === 'snow_line'),
-			false,
-			'snow_line darf nicht gleichzeitig im "+ hinzufuegen"-Pool erscheinen, wenn es bereits eine Zeile ist'
-		);
-	});
-});
+// #4020 C2: der AC-5-Block (Route-Pool folgt der Wetter-Tab-Auswahl) entfaellt mit dem
+// toten Route-Teil von corridorEditorState.ts.

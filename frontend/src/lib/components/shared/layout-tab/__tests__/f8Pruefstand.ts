@@ -61,18 +61,7 @@ export const html = (k: unknown, props: Record<string, unknown> = {}) => ohneKom
 
 // ── Korridor-Logik (Daten fuer die Speicher-Nutzlast, AC-4) ─────────────────
 
-/** Gespeicherte Trip-Korridore (Nutzer golden-de): offen links, offen rechts, beidseitig offen (Pflicht-Fehler), Ordinal. */
-export const ROUTE_KORRIDORE = [
-	{ metric: 'wind_gust', range: [null, 70], notify: true, mark: true },
-	{ metric: 'temperature_min', range: [-5, null], notify: true, mark: false },
-	{ metric: 'snow_line', range: [null, null], notify: true, mark: false },
-	{ metric: 'thunder_level_max', range: [0, 1], notify: false, mark: true }
-];
-/** Zusatz-Metriken aus GET /api/compare/metrics (Labels und Stufen sind API-Daten, F5). */
-export const ROUTE_EXTRA = [
-	{ metric: 'thunder_level_max', label: 'Gewitter', aggregationLabel: 'max', unit: '', scale: [0, 2], step: 1, kind: 'ordinal', ordinalLabels: ['kein', 'mittel', 'hoch'], defaultMin: null, defaultMax: 0 },
-	{ metric: 'visibility_min_m', label: 'Sichtweite', aggregationLabel: 'min', unit: 'm', scale: [0, 10000], step: 500, defaultMin: 2000, defaultMax: null }
-];
+// #4020 C2: Trip-Korridore und Zusatz-Metriken des toten Route-Pools entfallen.
 export const VERGLEICH_DEFS = [
 	{ metric: 'wind_max_kmh', label: 'Wind', aggregationLabel: 'max', unit: 'km/h', scale: [0, 100], step: 5, kind: 'range', alarmCapable: true, defaultMin: 0, defaultMax: 50 },
 	{ metric: 'thunder_level_max', label: 'Gewitter', aggregationLabel: 'max', unit: '', scale: [0, 2], step: 1, kind: 'ordinal', ordinalLabels: ['kein', 'mittel', 'hoch'], alarmCapable: true, defaultMin: null, defaultMax: 0 },
@@ -136,9 +125,7 @@ export function funktionsTabelle(): string {
 	const j = (v: unknown) => JSON.stringify(v);
 	for (const [k, p] of CAP_FAELLE) z.push(`ltCapNoteText(${k}) → ${j(lt.ltCapNoteText(p))}`);
 	z.push(`ltKanalAbwahlHinweisText() → ${j(lt.ltKanalAbwahlHinweisText())}`);
-	for (const d of ce.ROUTE_METRIC_DEFS) {
-		z.push(`ROUTE_METRIC_DEFS(${d.metric}) → ${j({ label: d.label, note: d.note, unit: d.unit, scale: d.scale, step: d.step, defaultMin: d.defaultMin, defaultMax: d.defaultMax })}`);
-	}
+	// #4020 C2: die fest verdrahtete Trip-Zeilenliste ist samt Route-Teil geloescht.
 	for (const [profil, liste] of Object.entries(ce.PROFILE_METRICS_WITH_SCALES as Record<string, { key: string; label: string }[]>))
 		z.push(`PROFILE_METRICS_WITH_SCALES(${profil}) → ${j(liste.map((m) => ({ key: m.key, label: m.label })))}`);
 	// #4020 B1: CONTENT_MODULE_DESCRIPTIONS (mailInhaltKonstanten.ts) ohne Produktionsaufrufer geloescht.

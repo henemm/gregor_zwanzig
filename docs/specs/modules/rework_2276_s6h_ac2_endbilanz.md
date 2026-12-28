@@ -104,7 +104,7 @@ Diese Scheibe:
 
 | Datei:Zeile | Grund |
 |---|---|
-| `wetter-tab/corridorEditorState.ts:331` | Markieren-Schalter bei Tages-Summen nur im Trip gesperrt |
+| `wetter-tab/corridorEditorState.ts:72` | Markieren-Schalter bei Tages-Summen nur im Trip gesperrt (seit #4020 C2 von :331 nachgerückt, toter Route-Teil darüber gelöscht) |
 
 ### DARSTELLUNG (0 — nur Beschriftung/Sichtbarkeit, kein Datenweg-Unterschied)
 
