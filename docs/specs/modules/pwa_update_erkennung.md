@@ -251,3 +251,4 @@ compare/[id]/+page.svelte + trips/[id]/+page.svelte (Scheibe A):
   Profil B (App vor dem Deploy beendet, danach Kaltstart): Hinweis erscheint. Beide Profile vor dem
   Deploy nachweislich kontrolliert (`controller` gesetzt). Messprotokoll im Abschluss-Kommentar von
   Issue #2316.
+- 2026-12-28 (#4150, Epic #4120): Der Update-Hinweis zeigt die Neuerungen der wartenden Version (Route `/version-notizen`, frisch vom Netz, ohne Anmeldung; Fallback Standardsatz). Siehe `was_ist_neu.md`.

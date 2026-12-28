@@ -9,7 +9,9 @@
 	// Konto-Kreis neben der Tabbar oeffnet (docs/design-requests/
 	// mobile_shell_ohne_topbar.md).
 	import KontoSheet from '$lib/components/ui/sidebar/KontoSheet.svelte';
-	import { erstbesuchMerken } from '$lib/neuigkeiten/neuigkeiten';
+	import { aktuelleVersion, erstbesuchMerken } from '$lib/neuigkeiten/neuigkeiten';
+	import { holeNotizen, hinweisInhalt, type Notizen } from '$lib/pwa/versionNotizen';
+	import { version as laufendeBuild } from '$app/environment';
 	import { initialen } from '$lib/utils/initialen';
 	// Issue #2128/#2316 — die app-weiten Systemhinweise der PWA. Sie haengen
 	// BEWUSST ausserhalb des Chrome-Blocks: der Update-Hinweis gehoert auch auf
@@ -56,6 +58,11 @@
 
 	let updateBereit = $state(false);
 	let updateFehlgeschlagen = $state(false);
+	// Issue #4150: Neuigkeiten der wartenden Version (frisch vom Netz, nie aus dem Worker-Speicher);
+	// bis sie da sind oder wenn sie fehlen, zeigt der Hinweis den Standardsatz.
+	let notizen = $state<Notizen | null>(null);
+	let mehrOffen = $state(false);
+	const hinweisText = $derived(hinweisInhalt(notizen, aktuelleVersion()?.nummer ?? 0, $locale));
 	let updateUebernehmen: (() => void | Promise<void>) | null = null;
 
 	// Issue #2317 Baustein 2: die Detailseiten melden hier ihren SaveStatus an;
@@ -183,6 +190,7 @@
 						container: navigator.serviceWorker,
 						onUpdateReady: () => {
 							updateBereit = true;
+							void holeNotizen(fetch, $locale, laufendeBuild).then((n) => (notizen = n));
 						},
 						reload: () => location.reload(),
 						document,
@@ -327,7 +335,30 @@
 			{#if updateFehlgeschlagen}
 				{$t('bausteine.hinweis.update_fehlgeschlagen')}
 			{:else}
-				{$t('bausteine.hinweis.update_verfuegbar')}
+				{#if hinweisText.version !== null}
+					<strong data-testid="update-hinweis-titel" style="display: block;"
+						>{$t('neuigkeiten.hinweis.titel', { version: hinweisText.version })}</strong
+					>
+				{/if}
+				<span data-testid="update-hinweis-satz" style="display: block;">{hinweisText.satz}</span>
+				{#if hinweisText.punkte.length > 0}
+					{#if mehrOffen}
+						<ul data-testid="update-hinweis-punkte" style="margin: 6px 0 0; padding-left: 18px;">
+							{#each hinweisText.punkte as punkt}
+								<li>{punkt}</li>
+							{/each}
+						</ul>
+					{/if}
+					<button
+						type="button"
+						data-testid="update-hinweis-mehr"
+						aria-expanded={mehrOffen}
+						onclick={() => (mehrOffen = !mehrOffen)}
+						style="background: transparent; border: none; color: inherit; font-size: 13px;
+						       text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0;"
+					>{mehrOffen ? $t('neuigkeiten.hinweis.weniger') : $t('neuigkeiten.hinweis.mehr')}</button>
+				{/if}
+				<span style="display: block; opacity: 0.8;">{$t('bausteine.hinweis.update_verfuegbar')}</span>
 			{/if}
 		</div>
 		<div style="display: flex; align-items: center; gap: 16px; justify-content: flex-end;">
