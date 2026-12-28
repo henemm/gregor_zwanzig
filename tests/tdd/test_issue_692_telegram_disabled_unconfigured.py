@@ -176,72 +176,58 @@ class TestAC1TelegramHintForUnconfiguredUser:
            Toggle-Button für Telegram hat disabled-Attribut
     """
 
-    def test_telegram_hint_visible_in_wm2_kanaele(self, trip_id_no_tg: str) -> None:
+    def test_telegram_hint_visible_in_wm2_kanaele(self, trip_id_no_tg: str, browser) -> None:
         """AC-1: channel-telegram-hint muss in WeatherV2Kanaele sichtbar sein."""
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_NO_TG, TEST_PASS)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            # Navigiere zum Trip, direkt zum Wetter-Tab
+            page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
+            time.sleep(2)
+
+            # WeatherV2Kanaele-Container muss vorhanden sein
+            kanaele = page.locator('[data-testid="wm2-kanaele"]')
+            kanaele.wait_for(timeout=10_000)
+
+            # AC-1: Telegram-Hint muss sichtbar sein
+            hint = kanaele.locator('[data-testid="channel-telegram-hint"]')
+            assert hint.is_visible(), (
+                "RED: data-testid='channel-telegram-hint' ist NICHT sichtbar in "
+                "wm2-kanaele, obwohl Nutzer keine telegram_chat_id hat. "
+                "WeatherV2Kanaele.svelte muss availability-Prop + Hint implementieren."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_NO_TG, TEST_PASS)
+        finally:
+            ctx.close()
 
-                # Navigiere zum Trip, direkt zum Wetter-Tab
-                page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
-                time.sleep(2)
-
-                # WeatherV2Kanaele-Container muss vorhanden sein
-                kanaele = page.locator('[data-testid="wm2-kanaele"]')
-                kanaele.wait_for(timeout=10_000)
-
-                # AC-1: Telegram-Hint muss sichtbar sein
-                hint = kanaele.locator('[data-testid="channel-telegram-hint"]')
-                assert hint.is_visible(), (
-                    "RED: data-testid='channel-telegram-hint' ist NICHT sichtbar in "
-                    "wm2-kanaele, obwohl Nutzer keine telegram_chat_id hat. "
-                    "WeatherV2Kanaele.svelte muss availability-Prop + Hint implementieren."
-                )
-            finally:
-                browser.close()
-
-    def test_telegram_toggle_is_disabled_for_unconfigured_user(self, trip_id_no_tg: str) -> None:
+    def test_telegram_toggle_is_disabled_for_unconfigured_user(self, trip_id_no_tg: str, browser) -> None:
         """AC-1: Telegram-Toggle-Button muss disabled sein wenn kein Chat-ID konfiguriert."""
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_NO_TG, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
+            time.sleep(2)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            kanaele = page.locator('[data-testid="wm2-kanaele"]')
+            kanaele.wait_for(timeout=10_000)
+
+            # Telegram-Karte: button[data-channel="telegram"] muss disabled sein
+            tg_btn = kanaele.locator('[data-channel="telegram"] button').first
+            assert tg_btn.is_disabled(), (
+                "RED: Telegram-Toggle-Button ist NICHT disabled, obwohl keine "
+                "telegram_chat_id konfiguriert. WeatherV2Kanaele muss disabled="
+                "!(availability?.telegram ?? true) setzen."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_NO_TG, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
-                time.sleep(2)
-
-                kanaele = page.locator('[data-testid="wm2-kanaele"]')
-                kanaele.wait_for(timeout=10_000)
-
-                # Telegram-Karte: button[data-channel="telegram"] muss disabled sein
-                tg_btn = kanaele.locator('[data-channel="telegram"] button').first
-                assert tg_btn.is_disabled(), (
-                    "RED: Telegram-Toggle-Button ist NICHT disabled, obwohl keine "
-                    "telegram_chat_id konfiguriert. WeatherV2Kanaele muss disabled="
-                    "!(availability?.telegram ?? true) setzen."
-                )
-            finally:
-                browser.close()
+        finally:
+            ctx.close()
 
 
 # ---------------------------------------------------------------------------
@@ -255,43 +241,36 @@ class TestAC2TelegramActiveForConfiguredUser:
     THEN:  Kein channel-telegram-hint sichtbar, Toggle funktioniert
     """
 
-    def test_no_telegram_hint_when_configured(self, trip_id_with_tg: str) -> None:
+    def test_no_telegram_hint_when_configured(self, trip_id_with_tg: str, browser) -> None:
         """AC-2: Kein Hint wenn Telegram konfiguriert ist."""
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_WITH_TG, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id_with_tg}?tab=weather", wait_until="networkidle")
+            time.sleep(2)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            kanaele = page.locator('[data-testid="wm2-kanaele"]')
+            kanaele.wait_for(timeout=10_000)
+
+            # Kein Hint sichtbar
+            hint_count = kanaele.locator('[data-testid="channel-telegram-hint"]').count()
+            assert hint_count == 0, (
+                f"AC-2: channel-telegram-hint sollte NICHT erscheinen bei "
+                f"konfiguriertem Telegram (chat_id={FAKE_TG_CHAT_ID}). "
+                f"Gefunden: {hint_count} Elemente."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_WITH_TG, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id_with_tg}?tab=weather", wait_until="networkidle")
-                time.sleep(2)
 
-                kanaele = page.locator('[data-testid="wm2-kanaele"]')
-                kanaele.wait_for(timeout=10_000)
-
-                # Kein Hint sichtbar
-                hint_count = kanaele.locator('[data-testid="channel-telegram-hint"]').count()
-                assert hint_count == 0, (
-                    f"AC-2: channel-telegram-hint sollte NICHT erscheinen bei "
-                    f"konfiguriertem Telegram (chat_id={FAKE_TG_CHAT_ID}). "
-                    f"Gefunden: {hint_count} Elemente."
-                )
-
-                # Toggle-Button nicht disabled
-                tg_btn = kanaele.locator('[data-channel="telegram"] button').first
-                assert not tg_btn.is_disabled(), (
-                    "AC-2: Telegram-Toggle muss für konfigurierten Nutzer klickbar sein."
-                )
-            finally:
-                browser.close()
+            # Toggle-Button nicht disabled
+            tg_btn = kanaele.locator('[data-channel="telegram"] button').first
+            assert not tg_btn.is_disabled(), (
+                "AC-2: Telegram-Toggle muss für konfigurierten Nutzer klickbar sein."
+            )
+        finally:
+            ctx.close()
 
 
 # ---------------------------------------------------------------------------
@@ -305,72 +284,58 @@ class TestAC4AllChannelsUnconfigured:
     THEN:  Alle drei Hints sichtbar, keine Überlappung mit kurzform-row
     """
 
-    def test_all_three_hints_visible(self, trip_id_no_tg: str) -> None:
+    def test_all_three_hints_visible(self, trip_id_no_tg: str, browser) -> None:
         """AC-4: Alle drei channel-{email,telegram,sms}-hint sichtbar."""
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_NO_TG, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
+            time.sleep(2)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            kanaele = page.locator('[data-testid="wm2-kanaele"]')
+            kanaele.wait_for(timeout=10_000)
+
+            missing: list[str] = []
+            for channel in ("email", "telegram", "sms"):
+                hint = kanaele.locator(f'[data-testid="channel-{channel}-hint"]')
+                if not hint.is_visible():
+                    missing.append(channel)
+
+            assert not missing, (
+                f"RED: Hints für {missing} fehlen in wm2-kanaele. "
+                f"Alle drei Kanäle müssen Hints zeigen wenn kein Kanal konfiguriert. "
+                f"WeatherV2Kanaele.svelte muss availability-Prop + bedingte Hints implementieren."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_NO_TG, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
-                time.sleep(2)
+        finally:
+            ctx.close()
 
-                kanaele = page.locator('[data-testid="wm2-kanaele"]')
-                kanaele.wait_for(timeout=10_000)
-
-                missing: list[str] = []
-                for channel in ("email", "telegram", "sms"):
-                    hint = kanaele.locator(f'[data-testid="channel-{channel}-hint"]')
-                    if not hint.is_visible():
-                        missing.append(channel)
-
-                assert not missing, (
-                    f"RED: Hints für {missing} fehlen in wm2-kanaele. "
-                    f"Alle drei Kanäle müssen Hints zeigen wenn kein Kanal konfiguriert. "
-                    f"WeatherV2Kanaele.svelte muss availability-Prop + bedingte Hints implementieren."
-                )
-            finally:
-                browser.close()
-
-    def test_telegram_kurzform_row_not_shown_when_telegram_disabled(self, trip_id_no_tg: str) -> None:
+    def test_telegram_kurzform_row_not_shown_when_telegram_disabled(self, trip_id_no_tg: str, browser) -> None:
         """AC-4: Telegram-Kurzform-Row darf nicht erscheinen wenn Telegram disabled."""
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_NO_TG, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
+            time.sleep(2)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            kanaele = page.locator('[data-testid="wm2-kanaele"]')
+            kanaele.wait_for(timeout=10_000)
+
+            # .kurzform-row darf nicht im DOM sichtbar sein
+            kurzform = kanaele.locator(".kurzform-row")
+            assert not kurzform.is_visible(), (
+                "AC-4: .kurzform-row ist sichtbar obwohl Telegram disabled (unconfigured). "
+                "Kurzform-Row darf nur erscheinen wenn Telegram aktiviert UND konfiguriert."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_NO_TG, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id_no_tg}?tab=weather", wait_until="networkidle")
-                time.sleep(2)
-
-                kanaele = page.locator('[data-testid="wm2-kanaele"]')
-                kanaele.wait_for(timeout=10_000)
-
-                # .kurzform-row darf nicht im DOM sichtbar sein
-                kurzform = kanaele.locator(".kurzform-row")
-                assert not kurzform.is_visible(), (
-                    "AC-4: .kurzform-row ist sichtbar obwohl Telegram disabled (unconfigured). "
-                    "Kurzform-Row darf nur erscheinen wenn Telegram aktiviert UND konfiguriert."
-                )
-            finally:
-                browser.close()
+        finally:
+            ctx.close()
 
 
 # ---------------------------------------------------------------------------
