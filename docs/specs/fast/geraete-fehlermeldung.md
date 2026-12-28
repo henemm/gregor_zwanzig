@@ -3,6 +3,7 @@ entity_id: pwa_geraete_fehlermeldung
 type: module
 created: 2026-12-28
 updated: 2026-12-28
+supersedes: []
 status: draft
 version: "1.0"
 tags: [pwa, frontend, go-api, diagnose, issue-4135, epic-4125, pwa-25]
