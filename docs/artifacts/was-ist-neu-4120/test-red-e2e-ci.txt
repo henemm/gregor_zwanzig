@@ -1,5 +1,9 @@
-Received 98220516 of 98220516 (100.0%), 130.8 MBs/sec
-Received 55922344 of 55922344 (100.0%), 88.3 MBs/sec
-^[[1A^[[2K  3 passed (58.2s)
+# E2E-RED-Nachweis aus der CI: Lauf 52286244440 (Entwurfs-PR #4152), Job e2e, Schritt „E2E-Gate auswerten (Zweitlauf, PWA)“
+# Wörtlicher Auszug aus `gh run view 52286244440 --log` (Zeitstempel entfernt)
+E2E-GATE ROT (e2e-report-pwa.json):
+  - 2 unerwartete (rote) Testfaelle (unexpected != 0).
+  - nur 63 von mindestens 65 ausgefuehrten Testfaellen (expected < E2E_MIN_EXECUTED).
   ROT: pwa-update-erkennung.spec.ts: #4147 AC-1: iOS-Installationshinweis sichtbar → Update-Hinweis verdraengt ihn, nach „Später" kehrt er zurueck -- Error: #4147 AC-1: Update-Hinweis hat den hoechsten Rang
   ROT: pwa-update-erkennung.spec.ts: #4147 AC-1: Passkey-Angebot sichtbar → Update-Hinweis verdraengt es, nach „Später" kehrt es zurueck -- Error: #4147 AC-1: Update-Hinweis hat den hoechsten Rang
+Zahlen: expected=63 unexpected=2 skipped=0 E2E_MIN_EXECUTED=65
+##[error]Process completed with exit code 1.
