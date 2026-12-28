@@ -630,35 +630,28 @@ class TestAC4LevelHintTakesPriorityOverContactHint:
            (NICHT "Handynummer fehlt")
     """
 
-    def test_free_user_sees_level_hint_not_contact_hint(self, ensure_frontend_test_fixtures) -> None:
-        try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
-
+    def test_free_user_sees_level_hint_not_contact_hint(self, ensure_frontend_test_fixtures, browser) -> None:
         client = _login(USER_FREE, TEST_PASS)
         trip_id = _create_trip(client, "ac4")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_FREE, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
-                time.sleep(1)
+        ctx = browser.new_context(http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        try:
+            _login_playwright(page, USER_FREE, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
+            time.sleep(1)
 
-                hint = page.get_by_test_id("channel-sms-hint")
-                hint.wait_for(timeout=10_000)
-                text = hint.inner_text()
-                assert "standard" in text.lower(), (
-                    f"RED: erwartet Level-Hinweis ('ab Standard verfügbar'), bekommen: {text!r}"
-                )
-                assert "handynummer" not in text.lower(), (
-                    f"RED: Level-Hinweis muss Vorrang vor Kontakt-Hinweis haben, bekommen: {text!r}"
-                )
-            finally:
-                browser.close()
+            hint = page.get_by_test_id("channel-sms-hint")
+            hint.wait_for(timeout=10_000)
+            text = hint.inner_text()
+            assert "standard" in text.lower(), (
+                f"RED: erwartet Level-Hinweis ('ab Standard verfügbar'), bekommen: {text!r}"
+            )
+            assert "handynummer" not in text.lower(), (
+                f"RED: Level-Hinweis muss Vorrang vor Kontakt-Hinweis haben, bekommen: {text!r}"
+            )
+        finally:
+            ctx.close()
 
 
 # Dialt real (Staging-Stack, Playwright) -- #1211 Scheibe 2b Batch 3, nur via Marker ausfuehren.
@@ -670,32 +663,25 @@ class TestAC5ContactHintUnchangedForAllowedTier:
     THEN:  Hinweis bleibt "Handynummer fehlt" (Altverhalten unveraendert)
     """
 
-    def test_standard_user_without_contact_sees_contact_hint(self, ensure_frontend_test_fixtures) -> None:
-        try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
-
+    def test_standard_user_without_contact_sees_contact_hint(self, ensure_frontend_test_fixtures, browser) -> None:
         client = _login(USER_STANDARD, TEST_PASS)
         trip_id = _create_trip(client, "ac5")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_STANDARD, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
-                time.sleep(1)
+        ctx = browser.new_context(http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        try:
+            _login_playwright(page, USER_STANDARD, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
+            time.sleep(1)
 
-                hint = page.get_by_test_id("channel-sms-hint")
-                hint.wait_for(timeout=10_000)
-                text = hint.inner_text()
-                assert "handynummer" in text.lower(), (
-                    f"erwartet unveraendertes 'Handynummer fehlt', bekommen: {text!r}"
-                )
-            finally:
-                browser.close()
+            hint = page.get_by_test_id("channel-sms-hint")
+            hint.wait_for(timeout=10_000)
+            text = hint.inner_text()
+            assert "handynummer" in text.lower(), (
+                f"erwartet unveraendertes 'Handynummer fehlt', bekommen: {text!r}"
+            )
+        finally:
+            ctx.close()
 
 
 # Dialt real (Staging-Stack, Playwright) -- #1211 Scheibe 2b Batch 3, nur via Marker ausfuehren.
@@ -707,32 +693,25 @@ class TestAC6PremiumSmsSlotVisibleButDisabled:
     THEN:  Ein sichtbarer, dauerhaft deaktivierter "Premium-SMS"-Menüpunkt ist erkennbar
     """
 
-    def test_premium_sms_slot_visible_and_disabled(self, ensure_frontend_test_fixtures) -> None:
-        try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
-
+    def test_premium_sms_slot_visible_and_disabled(self, ensure_frontend_test_fixtures, browser) -> None:
         client = _login(USER_FREE, TEST_PASS)
         trip_id = _create_trip(client, "ac6")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_FREE, TEST_PASS)
-                page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
-                time.sleep(1)
+        ctx = browser.new_context(http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        try:
+            _login_playwright(page, USER_FREE, TEST_PASS)
+            page.goto(f"{STAGING}/trips/{trip_id}?tab=briefings", wait_until="networkidle")
+            time.sleep(1)
 
-                slot = page.get_by_text("Premium-SMS", exact=False)
-                assert slot.count() > 0 and slot.first.is_visible(), (
-                    "RED: kein sichtbarer 'Premium-SMS'-Menüpunkt gefunden."
+            slot = page.get_by_text("Premium-SMS", exact=False)
+            assert slot.count() > 0 and slot.first.is_visible(), (
+                "RED: kein sichtbarer 'Premium-SMS'-Menüpunkt gefunden."
+            )
+            checkbox = page.locator('[data-testid="channel-premium-sms"] input')
+            if checkbox.count() > 0:
+                assert checkbox.first.is_disabled(), (
+                    "Premium-SMS-Checkbox muss dauerhaft deaktiviert sein."
                 )
-                checkbox = page.locator('[data-testid="channel-premium-sms"] input')
-                if checkbox.count() > 0:
-                    assert checkbox.first.is_disabled(), (
-                        "Premium-SMS-Checkbox muss dauerhaft deaktiviert sein."
-                    )
-            finally:
-                browser.close()
+        finally:
+            ctx.close()
