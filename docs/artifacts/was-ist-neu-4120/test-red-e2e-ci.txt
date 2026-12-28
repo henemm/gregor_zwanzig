@@ -1,0 +1,5 @@
+Received 98220516 of 98220516 (100.0%), 130.8 MBs/sec
+Received 55922344 of 55922344 (100.0%), 88.3 MBs/sec
+^[[1A^[[2K  3 passed (58.2s)
+  ROT: pwa-update-erkennung.spec.ts: #4147 AC-1: iOS-Installationshinweis sichtbar → Update-Hinweis verdraengt ihn, nach „Später" kehrt er zurueck -- Error: #4147 AC-1: Update-Hinweis hat den hoechsten Rang
+  ROT: pwa-update-erkennung.spec.ts: #4147 AC-1: Passkey-Angebot sichtbar → Update-Hinweis verdraengt es, nach „Später" kehrt es zurueck -- Error: #4147 AC-1: Update-Hinweis hat den hoechsten Rang
