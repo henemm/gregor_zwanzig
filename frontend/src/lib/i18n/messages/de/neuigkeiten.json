@@ -20,5 +20,9 @@
 	"neuigkeiten.3.datum": "2026-12-28",
 	"neuigkeiten.3.kanaele": "APP",
 	"neuigkeiten.3.satz": "Klarere Meldung, wenn der Dienst gestört ist.",
-	"neuigkeiten.3.punkt.1": "Die App unterscheidet jetzt „Dienst gestört“ von „Kein Netz“, damit du weißt, woran es liegt."
+	"neuigkeiten.3.punkt.1": "Die App unterscheidet jetzt „Dienst gestört“ von „Kein Netz“, damit du weißt, woran es liegt.",
+	"neuigkeiten.4.datum": "2026-12-28",
+	"neuigkeiten.4.kanaele": "APP",
+	"neuigkeiten.4.satz": "Neue Daten erscheinen von selbst, wenn du in die App zurückkehrst.",
+	"neuigkeiten.4.punkt.1": "Du musst die Seite nicht mehr neu laden. Beim Tippen wartet die Anzeige, bis du fertig bist."
 }

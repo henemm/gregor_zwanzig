@@ -797,3 +797,5 @@ e2e/orte-anlegen-zustellung-3333.spec.ts
 # Menuefuss, Englisch, Merker im Geraet. Fallzahl: 5. Keine Wartezeiten, keine Aufnahmen, die
 # Sprache wird nach dem englischen Fall zurueckgesetzt.
 e2e/was-ist-neu.spec.ts
+# #4127 (PWA-05): frische Daten bei Rueckkehr. Fallzahl: 3 (AC-1 bis AC-3), keine Wartezeiten.
+e2e/frische-daten-4127.spec.ts

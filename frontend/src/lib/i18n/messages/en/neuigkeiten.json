@@ -20,5 +20,9 @@
 	"neuigkeiten.3.datum": "2026-12-28",
 	"neuigkeiten.3.kanaele": "APP",
 	"neuigkeiten.3.satz": "Clearer message when the service is down.",
-	"neuigkeiten.3.punkt.1": "The app now tells “Service unavailable” apart from “No connection”, so you know what is wrong."
+	"neuigkeiten.3.punkt.1": "The app now tells “Service unavailable” apart from “No connection”, so you know what is wrong.",
+	"neuigkeiten.4.datum": "2026-12-28",
+	"neuigkeiten.4.kanaele": "APP",
+	"neuigkeiten.4.satz": "New data appears on its own when you return to the app.",
+	"neuigkeiten.4.punkt.1": "No need to reload the page. While you type, the view waits until you are done."
 }

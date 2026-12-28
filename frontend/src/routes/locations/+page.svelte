@@ -18,6 +18,10 @@
 	let { data } = $props();
 
 	let locations: Location[] = $state(data.locations);
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App) uebernehmen, ohne Neuladen der Seite.
+	$effect(() => {
+		locations = data.locations;
+	});
 	let refetching = $state(false);
 	async function refetchLocations() {
 		refetching = true;

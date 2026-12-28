@@ -269,6 +269,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/gpx/parse` | POST |
 | `/api/groups` | GET, POST |
 | `/api/groups/{id}` | DELETE, PATCH |
+| `/api/stand` | GET | — angemeldet: `{"stand": <int>}`, Mikrosekunden der jüngsten Änderung der Nutzerdaten (Briefings/Trips, Orte, Gruppen, Metrik-Vorlagen) des Nutzers aus dem Auth-Kontext, steigt mit jeder Änderung, fällt nie zurück; ohne Anmeldung 401; die App fragt es bei Rückkehr und alle 30 s und lädt nur bei gestiegenem Stand neu (#4127, PWA-05) |
 | `/api/health` | GET | — öffentlich, immer 200: ohne gültigen Header `X-GZ-Status-Token` nur `{"status":"ok"\|"degraded"}`; mit gültigem Status-Token (`GZ_STATUS_TOKEN`, ADR-0079) zusätzlich `version`, `python_core`, `commit`, `webauthn_rpid` (#3854)
 | `/api/internal/premium-sms-learn` | POST | — Auth `X-GZ-Core-Auth`: 401 fehlend/falsch, 503 nicht konfiguriert (#2159); interner Lernweg der Garmin-Antwortadresse (#1676 S1; im Inventar nachgetragen #2218)
 | `/api/internal/telegram-connect` | POST | — Auth `X-GZ-Core-Auth`: 401 fehlend/falsch, 503 nicht konfiguriert (#2159); interner Verknüpfungsweg des Telegram-Kontos (#2141)
