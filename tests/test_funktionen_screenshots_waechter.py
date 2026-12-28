@@ -98,21 +98,9 @@ def test_pruefe_vor_aufnahme_laesst_fiktivtext_durch():
 _HTML = "<html><body><main style='padding:16px;font:16px sans-serif'>{}</main></body></html>"
 
 
-@pytest.fixture(scope="module")
-def browser_seite():
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
-        try:
-            yield browser
-        finally:
-            browser.close()
-
-
 @pytest.fixture
-def seite(browser_seite):
-    page = browser_seite.new_page(viewport={"width": 800, "height": 600})
+def seite(browser):
+    page = browser.new_page(viewport={"width": 800, "height": 600})
     try:
         yield page
     finally:

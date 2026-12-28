@@ -26,18 +26,6 @@ NUMMER = "+49 171 2345678"
 _HTML = "<html><body style='margin:0;font:16px sans-serif'>{}</body></html>"
 
 
-@pytest.fixture(scope="module")
-def browser():
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as pw:
-        b = pw.chromium.launch(headless=True)
-        try:
-            yield b
-        finally:
-            b.close()
-
-
 @pytest.fixture
 def page(browser):
     p = browser.new_page(viewport={"width": 800, "height": 600})

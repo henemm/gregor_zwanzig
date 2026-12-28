@@ -195,7 +195,7 @@ class TestAC4_WizardDropdownFahrradOptions:
     RED: Dropdown kennt diese Einträge noch nicht.
     """
 
-    def test_fahrrad_options_in_activity_dropdown(self):
+    def test_fahrrad_options_in_activity_dropdown(self, browser):
         """
         GIVEN: /trips/new (Tab-Editor) auf Staging
         WHEN: Auf Tab "Wetter-Metriken" geklickt und Aktivitäts-Dropdown geöffnet
@@ -215,57 +215,50 @@ class TestAC4_WizardDropdownFahrradOptions:
         - Nach Klick auf Tab erscheint das Dropdown (wenn Tab entsperrt)
         oder prüfen via page.content() ob die Optionen im HTML sind.
         """
+        context = browser.new_context(viewport={"width": 1280, "height": 800})
+        page = context.new_page()
+
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            # Staging-Login
+            page.goto(f"{STAGING_BASE}/login")
+            page.fill('[name="username"]', TEST_USER)
+            page.fill('[name="password"]', TEST_PASS)
+            page.click('button[type="submit"]')
+            page.wait_for_url(f"{STAGING_BASE}/**", timeout=10_000)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(viewport={"width": 1280, "height": 800})
-            page = context.new_page()
+            # TripNewEditor öffnen (tab-basiert, KEIN Wizard)
+            page.goto(f"{STAGING_BASE}/trips/new")
+            # Warte auf den Tab-Editor (Name-Input im Desktop oder Mobile)
+            page.wait_for_selector('[data-testid="trip-new-name-input"]', timeout=10_000)
 
-            try:
-                # Staging-Login
-                page.goto(f"{STAGING_BASE}/login")
-                page.fill('[name="username"]', TEST_USER)
-                page.fill('[name="password"]', TEST_PASS)
-                page.click('button[type="submit"]')
-                page.wait_for_url(f"{STAGING_BASE}/**", timeout=10_000)
+            # Name und Datum eingeben (entsperrt Etappen-Tab)
+            page.fill('[data-testid="trip-new-name-input"]', "Fahrradtest 674")
+            # Datum-Input: Desktop-Input (kein testid) via type selector
+            date_input = page.locator('.tn-desktop input[type="date"]').first
+            date_input.fill("2026-07-01")
+            page.wait_for_timeout(300)
 
-                # TripNewEditor öffnen (tab-basiert, KEIN Wizard)
-                page.goto(f"{STAGING_BASE}/trips/new")
-                # Warte auf den Tab-Editor (Name-Input im Desktop oder Mobile)
-                page.wait_for_selector('[data-testid="trip-new-name-input"]', timeout=10_000)
+            # Prüfen: Seite enthält die Fahrrad-Optionen im HTML
+            # (auch wenn Tab noch gesperrt ist, sind die Optionen im DOM
+            # sobald der metriken-Tab gerendert wird)
+            # Direkter Weg: Klick auf "Wetter-Metriken" Tab erzwingen
+            # Tab ist gesperrt bis GPX hochgeladen — aber wir können
+            # via page.content() prüfen ob Optionen im gesamten HTML der Seite sind.
+            # Alternativ: Tab forciert anklicken um zu sehen ob Dropdown erscheint.
 
-                # Name und Datum eingeben (entsperrt Etappen-Tab)
-                page.fill('[data-testid="trip-new-name-input"]', "Fahrradtest 674")
-                # Datum-Input: Desktop-Input (kein testid) via type selector
-                date_input = page.locator('.tn-desktop input[type="date"]').first
-                date_input.fill("2026-07-01")
-                page.wait_for_timeout(300)
+            # Klick auf "Wetter-Metriken" Tab (auch wenn gesperrt, Flash-Animation)
+            metriken_tab = page.locator('div[role="tab"]:has-text("Wetter-Metriken")').first
+            metriken_tab.click(force=True)
+            page.wait_for_timeout(500)
 
-                # Prüfen: Seite enthält die Fahrrad-Optionen im HTML
-                # (auch wenn Tab noch gesperrt ist, sind die Optionen im DOM
-                # sobald der metriken-Tab gerendert wird)
-                # Direkter Weg: Klick auf "Wetter-Metriken" Tab erzwingen
-                # Tab ist gesperrt bis GPX hochgeladen — aber wir können
-                # via page.content() prüfen ob Optionen im gesamten HTML der Seite sind.
-                # Alternativ: Tab forciert anklicken um zu sehen ob Dropdown erscheint.
+            # Prüfen ob Dropdown im DOM sichtbar ist
+            # Falls Tab gesperrt: Dropdown nicht sichtbar, aber wir prüfen page.content()
+            page_content = page.content()
+            for label in ["Fahrrad (15 km/h)", "Fahrrad (20 km/h)", "Fahrrad (25 km/h)"]:
+                assert label in page_content, (
+                    f"Dropdown-Option {label!r} nicht im HTML gefunden. "
+                    f"RED: Fahrrad-Aktivitätstypen noch nicht implementiert."
+                )
 
-                # Klick auf "Wetter-Metriken" Tab (auch wenn gesperrt, Flash-Animation)
-                metriken_tab = page.locator('div[role="tab"]:has-text("Wetter-Metriken")').first
-                metriken_tab.click(force=True)
-                page.wait_for_timeout(500)
-
-                # Prüfen ob Dropdown im DOM sichtbar ist
-                # Falls Tab gesperrt: Dropdown nicht sichtbar, aber wir prüfen page.content()
-                page_content = page.content()
-                for label in ["Fahrrad (15 km/h)", "Fahrrad (20 km/h)", "Fahrrad (25 km/h)"]:
-                    assert label in page_content, (
-                        f"Dropdown-Option {label!r} nicht im HTML gefunden. "
-                        f"RED: Fahrrad-Aktivitätstypen noch nicht implementiert."
-                    )
-
-            finally:
-                browser.close()
+        finally:
+            context.close()
