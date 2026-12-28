@@ -14,6 +14,7 @@
 	// BEWUSST ausserhalb des Chrome-Blocks: der Update-Hinweis gehoert auch auf
 	// die Anmeldeseite, die ohne Sidebar/BottomNav rendert.
 	import { initServiceWorkerUpdate } from '$lib/pwa/serviceWorkerUpdate';
+	import { sichtbarerSystemhinweis } from '$lib/pwa/systemhinweisRang';
 	import { setContext, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, erzeugeSpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
 	// Issue #2131 — Offline-Ansicht mit Stand-Kennzeichnung.
@@ -228,10 +229,17 @@
 	const istAnlegeSeite = $derived(
 		page.url.pathname === '/trips/new' || page.url.pathname === '/compare/new'
 	);
-	// Issue #2316 (AC-7): nie zwei Systemhinweise am unteren Bildschirmrand
-	// uebereinander — der Update-Hinweis hat den geringsten Vorrang.
-	const updateHinweisSichtbar = $derived(
-		updateBereit && !iosHinweisSichtbar && !passkeyAngebotSichtbar && !istAnlegeSeite
+	// Issue #4147 (BED-02, loest #2316 AC-7 ab): nie zwei Systemhinweise am
+	// unteren Bildschirmrand uebereinander — der Update-Hinweis hat den hoechsten
+	// Rang, dann iOS-Installation, dann Passkey. Verdraengte Hinweise behalten
+	// ihren Zustand und erscheinen nach „Später" wieder.
+	const systemhinweis = $derived(
+		sichtbarerSystemhinweis({
+			updateBereit,
+			iosFaellig: iosHinweisSichtbar,
+			passkeyFaellig: passkeyAngebotSichtbar,
+			anlegeSeite: istAnlegeSeite
+		})
 	);
 
 	function updateAnwenden(): void {
@@ -298,7 +306,7 @@
 <!-- Issue #2128 — Systemhinweise, app-weit und ausserhalb des Chrome-Blocks.
      Der feste Rahmen ist nur der Bezugspunkt fuer die absolut positionierte
      Toast-Optik; er hat selbst keine Hoehe und faengt daher keine Klicks ab. -->
-{#if updateHinweisSichtbar && hinweiseErlaubt}
+{#if systemhinweis === 'update' && hinweiseErlaubt}
 	<!-- Issue #2316 — Zweiknopf-Hinweis nach Vorlage des Passkey-Banners
 	     (Muster unten): "Aktualisieren"/"Später" statt der frueheren
 	     Einknopf-Toast-Variante (#2128). -->
@@ -338,7 +346,7 @@
 	</div>
 {/if}
 
-{#if iosHinweisSichtbar && hinweiseErlaubt}
+{#if systemhinweis === 'ios' && hinweiseErlaubt}
 	<!-- z-index 59 (Issue #2370): unter dem Sheet-Backdrop (60), ueber der
 	     bottom-shell (50). Vorher 61 — lag ueber dem Konto-Sheet-Panel. -->
 	<div
@@ -366,7 +374,7 @@
 <!-- Issue #2248 — Passkey-Angebot nach der Passwort-Anmeldung. Gleiche Bauart
      wie der iOS-Hinweis daneben, aber mit ZWEI Aktionen; der Toast-Baustein
      kennt nur eine. -->
-{#if passkeyAngebotSichtbar && hinweiseErlaubt}
+{#if systemhinweis === 'passkey' && hinweiseErlaubt}
 	<div
 		data-testid="passkey-angebot"
 		role="status"

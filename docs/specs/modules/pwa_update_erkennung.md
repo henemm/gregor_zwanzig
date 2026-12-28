@@ -158,7 +158,7 @@ compare/[id]/+page.svelte + trips/[id]/+page.svelte (Scheibe A):
 - **AC-6:** Given der Update-Hinweis wird gerade angezeigt / When der Nutzer auf „Später" tippt / Then verschwindet der Hinweis bis zum nächsten Kaltstart der App, auch wenn in der Zwischenzeit weitere Prüf-Auslöser feuern. *(Scheibe B)*
   - Nachweis: Unit `node:test` und E2E Projekt `pwa`
 
-- **AC-7:** Given der iOS-Installationshinweis oder das Passkey-Angebot wird gerade am unteren Bildschirmrand angezeigt / When gleichzeitig ein Update verfügbar wird / Then bleibt der Update-Hinweis verborgen und erscheint erst, sobald der andere Hinweis geschlossen wurde — zwei Hinweise überlagern sich nie. *(Scheibe B)*
+- **AC-7:** Given der iOS-Installationshinweis oder das Passkey-Angebot wird gerade am unteren Bildschirmrand angezeigt / When gleichzeitig ein Update verfügbar wird / Then hat der Update-Hinweis Vorrang: iOS-Installationshinweis bzw. Passkey-Angebot treten zurück und erscheinen wieder, sobald der Nutzer beim Update-Hinweis „Später" tippt — zwei Hinweise überlagern sich nie. *(Scheibe B; abgelöst durch #4147 (BED-02): früher blieb der Update-Hinweis verborgen, bis der andere Hinweis geschlossen war. Rangfolge in `frontend/src/lib/pwa/systemhinweisRang.ts`.)*
   - Nachweis: E2E Projekt `pwa`, Mobil-Viewport
 
 - **AC-8:** Given der Nutzer bearbeitet gerade einen neuen Trip auf `/trips/new` oder einen neuen Ortsvergleich auf `/compare/new` / When währenddessen ein Update verfügbar wird / Then bleibt der Update-Hinweis zurückgehalten und erscheint erst nach dem Verlassen dieser Seite. *(Scheibe B)*

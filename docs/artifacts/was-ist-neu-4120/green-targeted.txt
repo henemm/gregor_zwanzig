@@ -1,0 +1,17 @@
+(node:58672) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+✔ AC-1: Update bereit und iOS-Installationshinweis fällig → nur der Update-Hinweis (0.3275ms)
+✔ AC-1: Update bereit und Passkey-Angebot fällig → nur der Update-Hinweis (0.035875ms)
+✔ AC-1: alle drei fällig → Update; nach „Später" (Update weg) → Installieren vor Passkey (0.028541ms)
+✔ AC-1: nie zwei Hinweise zugleich — iOS und Passkey fällig → nur iOS (0.021333ms)
+✔ AC-1: einzeln fällige Hinweise erscheinen; ohne Anlass keiner (0.026042ms)
+✔ AC-2: auf der Anlege-Seite bleibt der Update-Hinweis zurückgehalten (0.019ms)
+✔ AC-2: auf der Anlege-Seite folgt der nächste Rang wie heute (Update zurückgehalten) (0.017209ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.744459
