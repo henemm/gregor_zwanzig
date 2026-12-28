@@ -43,6 +43,7 @@ func exempt(reason string) guardEntry {
 // #2151 Scheibe B, Spec "Implementation Details" Punkt 2).
 var storeMethodRegister = map[string]guardEntry{
 	// --- guarded: bauen (direkt oder transitiv) einen Pfad aus s.UserID -----
+	"Stand":       guarded(func(s *Store) error { _, err := s.Stand(); return err }),
 	"LoadGroups":  guarded(func(s *Store) error { _, err := s.LoadGroups(); return err }),
 	"SaveGroup":   guarded(func(s *Store) error { return s.SaveGroup(model.Group{ID: "g1", Name: "G1"}) }),
 	"DeleteGroup": guarded(func(s *Store) error { return s.DeleteGroup("g1") }),
