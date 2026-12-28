@@ -102,6 +102,36 @@ def test_kontext_wird_geschlossen_und_naechster_ist_leer(tmp_path):
     assert _starts(lauf.stdout) == {"chromium": 1}
 
 
+SCHLEIFE_FREI_NACH_POOL = {
+    "test_a_pool.py": """
+    def test_nutzt_pool(browser):
+        browser.new_page().close()
+    """,
+    "test_b_danach.py": """
+    import asyncio
+    from playwright.sync_api import sync_playwright
+
+    def test_asyncio_run_geht_nach_dem_pool():
+        async def eins():
+            return 1
+        assert asyncio.run(eins()) == 1
+
+    def test_eigenes_sync_playwright_geht_nach_dem_pool():
+        with sync_playwright() as p:
+            assert p.chromium.name == "chromium"
+    """,
+}
+
+
+@pytest.mark.timeout(300)
+def test_nach_dem_pool_laufen_asyncio_run_und_fremdes_sync_playwright(tmp_path):
+    """AC-6: der Pool darf in anderen Testdateien desselben Prozesses weder
+    ``asyncio.run`` noch ein eigenes ``sync_playwright()`` blockieren."""
+    lauf = _lauf(tmp_path, SCHLEIFE_FREI_NACH_POOL, "-p", "no:randomly")
+    assert lauf.returncode == 0, lauf.stdout[-3000:] + lauf.stderr[-2000:]
+    assert "3 passed" in lauf.stdout
+
+
 ZWEI_DIREKTE_STARTS = """
     from playwright.sync_api import sync_playwright
 

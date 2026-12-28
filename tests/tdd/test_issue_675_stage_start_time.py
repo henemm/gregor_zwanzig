@@ -15,8 +15,6 @@ import time
 import uuid
 
 import pytest
-from playwright.sync_api import sync_playwright
-
 from tests.helpers.staging_auth import _load_validator_env
 
 # Dialt real gegen Staging/Prod (#1211 Scheibe 2a) -- nur via -m staging ausfuehren.
@@ -121,25 +119,23 @@ class TestAC1StartTimeFieldDesktop:
     RED: Widget existiert noch nicht → TimeoutError.
     """
 
-    def test_start_time_field_visible_desktop(self):
+    def test_start_time_field_visible_desktop(self, browser):
         """Playwright-E2E: Startzeit-Feld im Desktop-Etappen-Editor sichtbar."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            trip_id = None
-            try:
-                _login(page)
-                trip_id, _ = _create_trip(page, "ac1")
-                page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
-                time.sleep(2)
-                # RED: Widget data-testid="stage-start-time-field" existiert noch nicht
-                page.locator('[data-testid="stage-start-time-field"]').wait_for(
-                    state="visible", timeout=5000
-                )
-            finally:
-                if trip_id:
-                    _delete_trip(page, trip_id)
-                browser.close()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        trip_id = None
+        try:
+            _login(page)
+            trip_id, _ = _create_trip(page, "ac1")
+            page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
+            time.sleep(2)
+            # RED: Widget data-testid="stage-start-time-field" existiert noch nicht
+            page.locator('[data-testid="stage-start-time-field"]').wait_for(
+                state="visible", timeout=5000
+            )
+        finally:
+            if trip_id:
+                _delete_trip(page, trip_id)
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -153,36 +149,34 @@ class TestAC2StartTimePersists:
     RED: Feld existiert noch nicht → TimeoutError.
     """
 
-    def test_start_time_persists_after_save_reload(self):
+    def test_start_time_persists_after_save_reload(self, browser):
         """Playwright-E2E: start_time 15:00 überlebt Save + Reload."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            trip_id = None
-            try:
-                _login(page)
-                trip_id, _ = _create_trip(page, "ac2")
-                page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
-                time.sleep(2)
-                # RED: Feld nicht vorhanden → TimeoutError
-                time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
-                time_input.wait_for(state="visible", timeout=5000)
-                time_input.fill("15:00")
-                # Speichern
-                page.get_by_role("button", name="Etappen speichern").click()
-                time.sleep(1)
-                # Reload
-                page.reload(wait_until="networkidle")
-                time.sleep(2)
-                loaded = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
-                loaded.wait_for(state="visible", timeout=5000)
-                assert loaded.input_value() == "15:00", (
-                    f"start_time nicht persistiert: {loaded.input_value()}"
-                )
-            finally:
-                if trip_id:
-                    _delete_trip(page, trip_id)
-                browser.close()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        trip_id = None
+        try:
+            _login(page)
+            trip_id, _ = _create_trip(page, "ac2")
+            page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
+            time.sleep(2)
+            # RED: Feld nicht vorhanden → TimeoutError
+            time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
+            time_input.wait_for(state="visible", timeout=5000)
+            time_input.fill("15:00")
+            # Speichern
+            page.get_by_role("button", name="Etappen speichern").click()
+            time.sleep(1)
+            # Reload
+            page.reload(wait_until="networkidle")
+            time.sleep(2)
+            loaded = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
+            loaded.wait_for(state="visible", timeout=5000)
+            assert loaded.input_value() == "15:00", (
+                f"start_time nicht persistiert: {loaded.input_value()}"
+            )
+        finally:
+            if trip_id:
+                _delete_trip(page, trip_id)
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -196,42 +190,40 @@ class TestAC3CreateFlowStartTime:
     RED: Feld im /trips/new Wegpunkte-Tab fehlt → TimeoutError.
     """
 
-    def test_start_time_preserved_via_create_flow(self):
+    def test_start_time_preserved_via_create_flow(self, browser):
         """Playwright-E2E: start_time im Anlege-Wizard überlebt POST."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            try:
-                _login(page)
-                page.goto(f"{BASE}/trips/new", wait_until="networkidle")
-                time.sleep(2)
-                # Route-Tab: Name + Startdatum
-                name_val = f"TDD-675-create-{uuid.uuid4().hex[:6]}"
-                name_inp = page.locator("input[name='name']").or_(
-                    page.locator("input[placeholder*='name' i]").first
-                )
-                name_inp.fill(name_val)
-                page.locator("input[type='date']").first.fill("2026-08-01")
-                # Wegpunkte-Tab aktivieren
-                wp_tab = page.get_by_role("tab", name="Wegpunkte")
-                wp_tab.click()
-                time.sleep(1)
-                # RED: stage-start-time-field im /trips/new fehlt → TimeoutError
-                time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
-                time_input.wait_for(state="visible", timeout=5000)
-                time_input.fill("15:00")
-                # Trip anlegen
-                page.get_by_role("button", name="Trip anlegen").click()
-                page.wait_for_url(re.compile(r"/trips/"), timeout=15000)
-                time.sleep(2)
-                # Feld nach Anlegen: 15:00 erhalten?
-                loaded = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
-                loaded.wait_for(state="visible", timeout=5000)
-                assert loaded.input_value() == "15:00", (
-                    f"start_time ging im Create-Payload verloren: {loaded.input_value()}"
-                )
-            finally:
-                browser.close()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        try:
+            _login(page)
+            page.goto(f"{BASE}/trips/new", wait_until="networkidle")
+            time.sleep(2)
+            # Route-Tab: Name + Startdatum
+            name_val = f"TDD-675-create-{uuid.uuid4().hex[:6]}"
+            name_inp = page.locator("input[name='name']").or_(
+                page.locator("input[placeholder*='name' i]").first
+            )
+            name_inp.fill(name_val)
+            page.locator("input[type='date']").first.fill("2026-08-01")
+            # Wegpunkte-Tab aktivieren
+            wp_tab = page.get_by_role("tab", name="Wegpunkte")
+            wp_tab.click()
+            time.sleep(1)
+            # RED: stage-start-time-field im /trips/new fehlt → TimeoutError
+            time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
+            time_input.wait_for(state="visible", timeout=5000)
+            time_input.fill("15:00")
+            # Trip anlegen
+            page.get_by_role("button", name="Trip anlegen").click()
+            page.wait_for_url(re.compile(r"/trips/"), timeout=15000)
+            time.sleep(2)
+            # Feld nach Anlegen: 15:00 erhalten?
+            loaded = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
+            loaded.wait_for(state="visible", timeout=5000)
+            assert loaded.input_value() == "15:00", (
+                f"start_time ging im Create-Payload verloren: {loaded.input_value()}"
+            )
+        finally:
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -245,46 +237,44 @@ class TestAC4EmptyStartTimeDefault:
     RED: Feld nicht vorhanden → TimeoutError.
     """
 
-    def test_empty_start_time_falls_back_to_default(self):
+    def test_empty_start_time_falls_back_to_default(self, browser):
         """Playwright-E2E: geleerte Startzeit → Ankünfte ab 08:xx."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            trip_id = None
-            try:
-                _login(page)
-                trip_id, stage_id = _create_trip(page, "ac4")
-                # start_time vorab via API auf 15:00 setzen
-                trip_resp = page.request.get(f"{BASE}/api/trips/{trip_id}")
-                trip_data = trip_resp.json()
-                trip_data["stages"][0]["start_time"] = "15:00"
-                page.request.put(
-                    f"{BASE}/api/trips/{trip_id}",
-                    data=json.dumps(trip_data),
-                    headers={"Content-Type": "application/json"},
-                )
-                page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
-                time.sleep(2)
-                # RED: Feld nicht vorhanden → TimeoutError
-                time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
-                time_input.wait_for(state="visible", timeout=5000)
-                # Feld leeren und speichern
-                time_input.fill("")
-                page.get_by_role("button", name="Etappen speichern").click()
-                time.sleep(1)
-                page.reload(wait_until="networkidle")
-                time.sleep(2)
-                # Erste Ankunft muss mit "08:" beginnen
-                first_arrival = page.locator('[data-testid="wp-arrival-0"]')
-                first_arrival.wait_for(state="visible", timeout=5000)
-                arrival_text = first_arrival.text_content() or ""
-                assert arrival_text.startswith("08:"), (
-                    f"Default-Startzeit 08:00 nicht wiederhergestellt, Ankunft: {arrival_text!r}"
-                )
-            finally:
-                if trip_id:
-                    _delete_trip(page, trip_id)
-                browser.close()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        trip_id = None
+        try:
+            _login(page)
+            trip_id, stage_id = _create_trip(page, "ac4")
+            # start_time vorab via API auf 15:00 setzen
+            trip_resp = page.request.get(f"{BASE}/api/trips/{trip_id}")
+            trip_data = trip_resp.json()
+            trip_data["stages"][0]["start_time"] = "15:00"
+            page.request.put(
+                f"{BASE}/api/trips/{trip_id}",
+                data=json.dumps(trip_data),
+                headers={"Content-Type": "application/json"},
+            )
+            page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
+            time.sleep(2)
+            # RED: Feld nicht vorhanden → TimeoutError
+            time_input = page.locator('[data-testid="stage-start-time-field"] input[type="time"]')
+            time_input.wait_for(state="visible", timeout=5000)
+            # Feld leeren und speichern
+            time_input.fill("")
+            page.get_by_role("button", name="Etappen speichern").click()
+            time.sleep(1)
+            page.reload(wait_until="networkidle")
+            time.sleep(2)
+            # Erste Ankunft muss mit "08:" beginnen
+            first_arrival = page.locator('[data-testid="wp-arrival-0"]')
+            first_arrival.wait_for(state="visible", timeout=5000)
+            arrival_text = first_arrival.text_content() or ""
+            assert arrival_text.startswith("08:"), (
+                f"Default-Startzeit 08:00 nicht wiederhergestellt, Ankunft: {arrival_text!r}"
+            )
+        finally:
+            if trip_id:
+                _delete_trip(page, trip_id)
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -298,25 +288,23 @@ class TestAC5MobileStartTimeField:
     RED: Widget fehlt im Mobile-Markup → TimeoutError.
     """
 
-    def test_start_time_field_visible_mobile(self):
+    def test_start_time_field_visible_mobile(self, browser):
         """Playwright-E2E 375px: Startzeit-Feld im Mobile-Editor sichtbar."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 375, "height": 812})
-            trip_id = None
-            try:
-                _login(page)
-                trip_id, _ = _create_trip(page, "ac5")
-                page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
-                time.sleep(2)
-                # RED: Widget fehlt im Mobile-Markup → TimeoutError
-                page.locator('[data-testid="stage-start-time-field"]').wait_for(
-                    state="visible", timeout=5000
-                )
-            finally:
-                if trip_id:
-                    _delete_trip(page, trip_id)
-                browser.close()
+        page = browser.new_page(viewport={"width": 375, "height": 812})
+        trip_id = None
+        try:
+            _login(page)
+            trip_id, _ = _create_trip(page, "ac5")
+            page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
+            time.sleep(2)
+            # RED: Widget fehlt im Mobile-Markup → TimeoutError
+            page.locator('[data-testid="stage-start-time-field"]').wait_for(
+                state="visible", timeout=5000
+            )
+        finally:
+            if trip_id:
+                _delete_trip(page, trip_id)
+            page.context.close()
 
 
 # ---------------------------------------------------------------------------
@@ -331,30 +319,28 @@ class TestAC6NoPauseStartTime:
     RED: Bei normaler Etappe fehlt das Feld → TimeoutError.
     """
 
-    def test_no_start_time_field_on_pause_day(self):
+    def test_no_start_time_field_on_pause_day(self, browser):
         """Playwright-E2E: Startzeit-Feld nur bei normaler Etappe, nicht bei Pausentag."""
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1440, "height": 900})
-            trip_id = None
-            try:
-                _login(page)
-                trip_id, _ = _create_trip(page, "ac6", with_pause=True)
-                page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
-                time.sleep(2)
-                # Wandertag (Index 0) muss Feld zeigen [RED: fehlt → TimeoutError]
-                page.locator('[data-testid="stage-card-0"]').click()
-                time.sleep(1)
-                page.locator('[data-testid="stage-start-time-field"]').wait_for(
-                    state="visible", timeout=5000
-                )
-                # Auf Pausentag (Index 1) wechseln: kein Feld erwartet
-                page.locator('[data-testid="stage-card-pause-1"]').click()
-                time.sleep(1)
-                assert not page.locator('[data-testid="stage-start-time-field"]').is_visible(), (
-                    "stage-start-time-field darf bei Pausentag nicht sichtbar sein"
-                )
-            finally:
-                if trip_id:
-                    _delete_trip(page, trip_id)
-                browser.close()
+        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        trip_id = None
+        try:
+            _login(page)
+            trip_id, _ = _create_trip(page, "ac6", with_pause=True)
+            page.goto(f"{BASE}/trips/{trip_id}/edit", wait_until="networkidle")
+            time.sleep(2)
+            # Wandertag (Index 0) muss Feld zeigen [RED: fehlt → TimeoutError]
+            page.locator('[data-testid="stage-card-0"]').click()
+            time.sleep(1)
+            page.locator('[data-testid="stage-start-time-field"]').wait_for(
+                state="visible", timeout=5000
+            )
+            # Auf Pausentag (Index 1) wechseln: kein Feld erwartet
+            page.locator('[data-testid="stage-card-pause-1"]').click()
+            time.sleep(1)
+            assert not page.locator('[data-testid="stage-start-time-field"]').is_visible(), (
+                "stage-start-time-field darf bei Pausentag nicht sichtbar sein"
+            )
+        finally:
+            if trip_id:
+                _delete_trip(page, trip_id)
+            page.context.close()

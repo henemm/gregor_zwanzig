@@ -21,8 +21,6 @@ import tempfile
 
 import httpx
 import pytest
-from playwright.sync_api import sync_playwright
-
 from tests.helpers.staging_auth import (  # Bündel H #987: Staging-Basic-Auth
     httpx_auth,
     playwright_http_credentials,
@@ -47,42 +45,40 @@ STATE_FILE = os.path.join(_STATE_DIR, "storage-state.json")
 # Session-Fixture
 # ---------------------------------------------------------------------------
 
-def _ensure_session_state() -> dict:
+def _ensure_session_state(browser) -> dict:
     if os.path.exists(STATE_FILE):
         with open(STATE_FILE) as f:
             state = json.load(f)
         if state.get("cookies"):
             return state
 
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch()
-        ctx = browser.new_context(http_credentials=playwright_http_credentials())
-        page = ctx.new_page()
-        page.goto(BASE, wait_until="networkidle")
-        result = page.evaluate("""
-            async ([u, p]) => {
-                const r = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({username: u, password: p}),
-                    credentials: 'include',
-                });
-                return {status: r.status, ok: r.ok};
-            }
-        """, [USER, PASS])
-        if not result.get("ok"):
-            raise RuntimeError(f"Login fehlgeschlagen: {result}")
-        state = ctx.storage_state()
-        fd = os.open(STATE_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as f:
-            json.dump(state, f)
-        browser.close()
+    ctx = browser.new_context(http_credentials=playwright_http_credentials())
+    page = ctx.new_page()
+    page.goto(BASE, wait_until="networkidle")
+    result = page.evaluate("""
+        async ([u, p]) => {
+            const r = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p}),
+                credentials: 'include',
+            });
+            return {status: r.status, ok: r.ok};
+        }
+    """, [USER, PASS])
+    if not result.get("ok"):
+        raise RuntimeError(f"Login fehlgeschlagen: {result}")
+    state = ctx.storage_state()
+    fd = os.open(STATE_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(state, f)
+    ctx.close()
     return state
 
 
 @pytest.fixture(scope="module")
-def session_state():
-    return _ensure_session_state()
+def session_state(browser):
+    return _ensure_session_state(browser)
 
 
 @pytest.fixture(scope="module")
@@ -104,7 +100,7 @@ class TestAC1CheckboxReflectsStoredFalse:
     Then Checkbox 'Vortag-Vergleich' ist unchecked.
     """
 
-    def test_ac1_checkbox_exists_and_is_unchecked(self, session_state, api_cookie):
+    def test_ac1_checkbox_exists_and_is_unchecked(self, session_state, api_cookie, browser):
         # Sicherstellen: Trip hat show_yesterday_comparison=false als Ausgangszustand
         resp = httpx.put(
             f"https://staging.gregor20.henemm.com/api/trips/{TRIP_ID_OFF}",
@@ -126,26 +122,24 @@ class TestAC1CheckboxReflectsStoredFalse:
         )
         assert resp.status_code == 200, f"Setup PUT fehlgeschlagen: {resp.text}"
 
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
+        ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
 
-            # Reports-Tab öffnen
-            # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
-            page.locator('[data-testid="trip-detail-tab-weather"]').click()
+        # Reports-Tab öffnen
+        # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
+        page.locator('[data-testid="trip-detail-tab-weather"]').click()
 
-            # Checkbox muss existieren — schlägt fehl wenn Element fehlt (RED)
-            checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
-            checkbox.wait_for(timeout=5000)
+        # Checkbox muss existieren — schlägt fehl wenn Element fehlt (RED)
+        checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
+        checkbox.wait_for(timeout=5000)
 
-            # Zustand: unchecked
-            input_el = checkbox.locator('input[type="checkbox"]')
-            assert not input_el.is_checked(), (
-                "Checkbox 'Vortag-Vergleich' sollte unchecked sein (show_yesterday_comparison=false)"
-            )
-            browser.close()
+        # Zustand: unchecked
+        input_el = checkbox.locator('input[type="checkbox"]')
+        assert not input_el.is_checked(), (
+            "Checkbox 'Vortag-Vergleich' sollte unchecked sein (show_yesterday_comparison=false)"
+        )
+        ctx.close()
 
 
 # ---------------------------------------------------------------------------
@@ -159,7 +153,7 @@ class TestAC2SavePersistsToAPI:
     Then GET /api/trips/<id> liefert show_yesterday_comparison=false.
     """
 
-    def test_ac2_uncheck_and_save_reflects_in_api(self, session_state, api_cookie):
+    def test_ac2_uncheck_and_save_reflects_in_api(self, session_state, api_cookie, browser):
         # Sicherstellen: Trip hat show_yesterday_comparison=true als Ausgangszustand
         resp = httpx.put(
             f"https://staging.gregor20.henemm.com/api/trips/{TRIP_ID_OFF}",
@@ -181,31 +175,29 @@ class TestAC2SavePersistsToAPI:
         )
         assert resp.status_code == 200, f"Vorbereitung PUT fehlgeschlagen: {resp.text}"
 
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
+        ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
 
-            # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
-            page.locator('[data-testid="trip-detail-tab-weather"]').click()
+        # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
+        page.locator('[data-testid="trip-detail-tab-weather"]').click()
 
-            # Checkbox muss existieren (RED: fehlt → TimeoutError)
-            checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
-            checkbox.wait_for(timeout=5000)
-            input_el = checkbox.locator('input[type="checkbox"]')
+        # Checkbox muss existieren (RED: fehlt → TimeoutError)
+        checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
+        checkbox.wait_for(timeout=5000)
+        input_el = checkbox.locator('input[type="checkbox"]')
 
-            # Angehakt → abwählen
-            assert input_el.is_checked(), "Checkbox sollte initial angehakt sein (true)"
-            input_el.uncheck()
+        # Angehakt → abwählen
+        assert input_el.is_checked(), "Checkbox sollte initial angehakt sein (true)"
+        input_el.uncheck()
 
-            # Speichern (Auto-Save oder Save-Button)
-            save_btn = page.locator('[data-testid="save-report-config"], button:has-text("Speichern")').first
-            if save_btn.count() > 0:
-                save_btn.click()
-            page.wait_for_timeout(1500)
+        # Speichern (Auto-Save oder Save-Button)
+        save_btn = page.locator('[data-testid="save-report-config"], button:has-text("Speichern")').first
+        if save_btn.count() > 0:
+            save_btn.click()
+        page.wait_for_timeout(1500)
 
-            browser.close()
+        ctx.close()
 
         # API verifizieren
         get_resp = httpx.get(
@@ -231,25 +223,23 @@ class TestAC4LegacyTripShowsChecked:
     Then Checkbox 'Vortag-Vergleich' ist angehakt (Default=true).
     """
 
-    def test_ac4_legacy_trip_checkbox_defaults_to_true(self, session_state):
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            page.goto(f"{BASE}/trips/{TRIP_ID_LEGACY}", wait_until="networkidle")
+    def test_ac4_legacy_trip_checkbox_defaults_to_true(self, session_state, browser):
+        ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        page.goto(f"{BASE}/trips/{TRIP_ID_LEGACY}", wait_until="networkidle")
 
-            # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
-            page.locator('[data-testid="trip-detail-tab-weather"]').click()
+        # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
+        page.locator('[data-testid="trip-detail-tab-weather"]').click()
 
-            # Checkbox muss existieren (RED: fehlt → TimeoutError)
-            checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
-            checkbox.wait_for(timeout=5000)
-            input_el = checkbox.locator('input[type="checkbox"]')
+        # Checkbox muss existieren (RED: fehlt → TimeoutError)
+        checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
+        checkbox.wait_for(timeout=5000)
+        input_el = checkbox.locator('input[type="checkbox"]')
 
-            assert input_el.is_checked(), (
-                "Checkbox 'Vortag-Vergleich' soll bei Altdaten (kein Feld) angehakt sein (Default=true)"
-            )
-            browser.close()
+        assert input_el.is_checked(), (
+            "Checkbox 'Vortag-Vergleich' soll bei Altdaten (kein Feld) angehakt sein (Default=true)"
+        )
+        ctx.close()
 
 
 # ---------------------------------------------------------------------------
@@ -263,7 +253,7 @@ class TestAC5CompactFormatDisablesCheckbox:
     Then Checkbox 'Vortag-Vergleich' ist disabled (analog anderen 3 Bausteinen).
     """
 
-    def test_ac5_compact_format_disables_yesterday_checkbox(self, session_state, api_cookie):
+    def test_ac5_compact_format_disables_yesterday_checkbox(self, session_state, api_cookie, browser):
         # Trip auf Kompakt-Format setzen
         resp = httpx.put(
             f"https://staging.gregor20.henemm.com/api/trips/{TRIP_ID_OFF}",
@@ -285,21 +275,19 @@ class TestAC5CompactFormatDisablesCheckbox:
         )
         assert resp.status_code == 200
 
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
-            page = ctx.new_page()
-            page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
+        ctx = browser.new_context(storage_state=session_state, http_credentials=playwright_http_credentials())
+        page = ctx.new_page()
+        page.goto(f"{BASE}/trips/{TRIP_ID_OFF}", wait_until="networkidle")
 
-            # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
-            page.locator('[data-testid="trip-detail-tab-weather"]').click()
+        # Wetter-Tab enthält die E-Mail-Inhalt-Card (showMailContent=true)
+        page.locator('[data-testid="trip-detail-tab-weather"]').click()
 
-            # Checkbox muss existieren (RED: fehlt → TimeoutError)
-            checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
-            checkbox.wait_for(timeout=5000)
-            input_el = checkbox.locator('input[type="checkbox"]')
+        # Checkbox muss existieren (RED: fehlt → TimeoutError)
+        checkbox = page.locator('[data-testid="report-show-yesterday-comparison"]')
+        checkbox.wait_for(timeout=5000)
+        input_el = checkbox.locator('input[type="checkbox"]')
 
-            assert input_el.is_disabled(), (
-                "Checkbox 'Vortag-Vergleich' muss im Kompakt-Modus disabled sein"
-            )
-            browser.close()
+        assert input_el.is_disabled(), (
+            "Checkbox 'Vortag-Vergleich' muss im Kompakt-Modus disabled sein"
+        )
+        ctx.close()
