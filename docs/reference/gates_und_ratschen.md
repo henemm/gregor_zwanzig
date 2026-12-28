@@ -566,6 +566,21 @@ läuft deshalb zuletzt. Details und Begründung ausführlich kommentiert in
 `.github/workflows/ci.yml` (env-Block + Step „Playwright-Specs ausführen (Zweitlauf, PWA-Strecke
 --project=pwa)").
 
+### Vierter Playwright-Lauf: WebKit (`--project=webkit --project=webkit-pwa`, ab #4131, PWA-15)
+
+Die iPhone-Technik ist WebKit; bis #4131 lief alles nur in Chromium. Die Projekte `webkit`
+(Handy-Nachweise `mobile-bottom-nav-floating`, `mobile-konto-sheet`, `was-ist-neu`; Service Worker
+gesperrt wie im Projekt `tests`) und `webkit-pwa` (alle `pwa-*.spec.ts`, Worker erlaubt) nutzen das
+Gerät „iPhone 14“ (390 × 664, Touch) und **existieren nur mit `GZ_WEBKIT=1`** in
+`frontend/playwright.config.ts`: Ohne die Bedingung liefen sie bei jedem Dateiaufruf der
+Chromium-Läufe mit und verdoppelten deren Zählschwellen. Eigener CI-Schritt „WebKit-Lauf“ mit
+Schwelle `E2E_MIN_EXECUTED_WEBKIT` (Gate wie bei den anderen Läufen: nichts rot, nichts
+übersprungen, Mindestzahl). Er läuft **nach** dem PWA-Zweitlauf und **vor** bug-703 (Login-Kontingent,
+siehe oben). Lokal wird er auf dem MacBook nicht gestartet (henemm-infra#1019); Nachweis allein
+über die CI. Eine Datei in die WebKit-Auswahl aufnehmen = Liste `WEBKIT_MOBIL` in der Config
+ergänzen und die Schwelle neu messen (`GZ_WEBKIT=1 npx playwright test --list --project=webkit
+--project=webkit-pwa`).
+
 ## Thunder-Scale-Wächter (#1480, seit 2026-08-20)
 
 Zwei Tests blockieren jede **neue** lokale Kopie der Gewitter-Stufenskala (`NONE`/`LOW`/`MED`/
