@@ -1,0 +1,16 @@
+{
+  "fassung": 1,
+  "merkmale": [
+    "lesen-ohne-netz",
+    "claude",
+    "mehrere-nutzer"
+  ],
+  "ausnahmen": [
+    {
+      "kennung": "PWA-03",
+      "grund": "Lädt die neue Version erst nach dem Tipp, um unterwegs Datenvolumen zu sparen.",
+      "seit": "2026-12-27",
+      "beleg": "henemm-infra#1022"
+    }
+  ]
+}

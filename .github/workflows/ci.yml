@@ -214,6 +214,8 @@ jobs:
         run: uv sync --dev
       - name: Run ruff check
         run: uv run ruff check src/ tests/
+      - name: PWA-Standard (nur Hinweis)
+        run: python3 docs/pwa_pruefen.py . | tee -a "$GITHUB_STEP_SUMMARY"
 
   # #1771 S2: eigener PARALLELER Job (kein `needs:`, AC-1) -- eigener,
   # isolierter Stack (Python-Core + Go-Server, Fixtures, leere Datenwurzel)
