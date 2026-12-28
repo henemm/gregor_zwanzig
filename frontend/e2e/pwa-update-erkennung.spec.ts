@@ -1,6 +1,7 @@
 // TDD RED — Issue #2316 Scheibe B: aktive Update-Erkennung der installierten App.
 // Spec: docs/specs/modules/pwa_update_erkennung.md
-// Abgedeckt (E2E, Projekt `pwa`): AC-1, AC-2, AC-3, AC-6, AC-7 (Mobil), AC-8,
+// Abgedeckt (E2E, Projekt `pwa`): AC-1, AC-2, AC-3, AC-6, AC-7 (Mobil, seit #4147
+//   mit Rangfolge BED-02: Update zuerst), AC-8,
 //   AC-10 (ueber den echten Update-Weg), AC-11, AC-14.
 // Issue #2317 (docs/specs/modules/speicherung_beim_neuladen.md): AC-6 —
 //   „Aktualisieren" wartet auf den regulaeren Abschluss der ausstehenden Speicherung.
@@ -271,9 +272,12 @@ test('AC-6: „Später" blendet den Hinweis bis zum naechsten Kaltstart aus', as
 
 // ===========================================================================
 // AC-7 — nie zwei Hinweise uebereinander (Mobil)
+// Issue #4147 (Epic #4120 S0, Spec was_ist_neu.md AC-1): Rangfolge nach BED-02
+// — der Update-Hinweis hat den HOECHSTEN Rang und verdraengt Installations- und
+// Passkey-Angebot; nach „Später" erscheint das verdraengte Angebot wieder.
 // ===========================================================================
 
-test('AC-7: iOS-Installationshinweis sichtbar → Update-Hinweis bleibt verborgen bis zum Schliessen', async ({
+test('#4147 AC-1: iOS-Installationshinweis sichtbar → Update-Hinweis verdraengt ihn, nach „Später" kehrt er zurueck', async ({
 	browser,
 	baseURL
 }) => {
@@ -294,11 +298,14 @@ test('AC-7: iOS-Installationshinweis sichtbar → Update-Hinweis bleibt verborge
 			await ausl.neueFassungAusliefern();
 			await feuere(page, 'sichtbar');
 			await expect.poll(() => wartenderWorker(page), { timeout: 30_000 }).toBe(true);
-			await page.waitForTimeout(2_000);
-			await expect(hinweis(page), 'AC-7: zwei Hinweise ueberlagern sich').toHaveCount(0);
+			await expect(hinweis(page), '#4147 AC-1: Update-Hinweis hat den hoechsten Rang').toBeVisible({
+				timeout: 15_000
+			});
+			await expect(ios, '#4147 AC-1: nie zwei Hinweise zugleich (iOS-Hinweis verdraengt)').toHaveCount(0);
 
-			await ios.getByRole('button', { name: 'Schließen' }).click();
-			await expect(hinweis(page), 'AC-7: nach dem Schliessen muss der Update-Hinweis erscheinen').toBeVisible({
+			await hinweis(page).getByRole('button', { name: 'Später' }).click();
+			await expect(hinweis(page)).toHaveCount(0);
+			await expect(ios, '#4147 AC-1: nach „Später" erscheint der iOS-Hinweis wieder').toBeVisible({
 				timeout: 15_000
 			});
 		} finally {
@@ -307,7 +314,7 @@ test('AC-7: iOS-Installationshinweis sichtbar → Update-Hinweis bleibt verborge
 	});
 });
 
-test('AC-7: Passkey-Angebot sichtbar → Update-Hinweis bleibt verborgen bis zum Abweisen', async ({
+test('#4147 AC-1: Passkey-Angebot sichtbar → Update-Hinweis verdraengt es, nach „Später" kehrt es zurueck', async ({
 	browser,
 	baseURL
 }) => {
@@ -334,11 +341,14 @@ test('AC-7: Passkey-Angebot sichtbar → Update-Hinweis bleibt verborgen bis zum
 			await ausl.neueFassungAusliefern();
 			await feuere(page, 'sichtbar');
 			await expect.poll(() => wartenderWorker(page), { timeout: 30_000 }).toBe(true);
-			await page.waitForTimeout(2_000);
-			await expect(hinweis(page), 'AC-7: Update-Hinweis ueber dem Passkey-Angebot').toHaveCount(0);
+			await expect(hinweis(page), '#4147 AC-1: Update-Hinweis hat den hoechsten Rang').toBeVisible({
+				timeout: 15_000
+			});
+			await expect(angebot, '#4147 AC-1: nie zwei Hinweise zugleich (Passkey-Angebot verdraengt)').toHaveCount(0);
 
-			await angebot.getByRole('button', { name: 'Nicht jetzt' }).click();
-			await expect(hinweis(page), 'AC-7: nach dem Abweisen muss der Update-Hinweis erscheinen').toBeVisible({
+			await hinweis(page).getByRole('button', { name: 'Später' }).click();
+			await expect(hinweis(page)).toHaveCount(0);
+			await expect(angebot, '#4147 AC-1: nach „Später" erscheint das Passkey-Angebot wieder').toBeVisible({
 				timeout: 15_000
 			});
 		} finally {
