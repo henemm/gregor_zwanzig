@@ -88,4 +88,4 @@ Kopien liegen im Scratchpad der Sitzung (nicht im Repo).
 
 **PO-Entscheidungen 28.12.2026:** (1) Auslieferung ohne neuen Eintrag → Hinweis mit Standardsatz „Kleine Verbesserungen und Fehlerbehebungen.“ (standardkonform, keine Ausnahme). (2) Liste „Was ist neu“ → Variante B mit Kanal-Etikett je Eintrag (APP/MAIL/TELEGRAM/SMS, mehrere möglich) → Katalog-Eintrag braucht Feld `kanaele`. Wortlaut aller sichtbaren Texte im Issue-Kommentar „PO-Entscheidungen“.
 
-**Noch offen in Phase 2:** #4120 als Epic kennzeichnen (direkter PO-Auftrag) und Unter-Issues S1–S4 + Rangfolge-Issue (BED-02: Update höchster Rang) anlegen; dann `workflow.py phase phase3_spec`, `chain 30-write-spec` (Spec über das ganze Vorhaben, Umsetzung je Scheibe).
+**Epic-Schnitt (erledigt 28.12.2026):** #4120 trägt `epic`; Unter-Issues #4147 Rangfolge BED-02 (vor S3), #4148 S1, #4149 S2, #4150 S3, #4151 S4. `epic:freigegeben` setzt PO/Leitstand. Weiter mit `/30-write-spec #4120` (Spec über das ganze Vorhaben, Umsetzung je Scheibe).
