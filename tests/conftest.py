@@ -19,7 +19,13 @@ if str(src) not in sys.path:
 _tests_dir = str(Path(__file__).resolve().parent)
 if _tests_dir not in sys.path:
     sys.path.insert(0, _tests_dir)
-pytest_plugins = ["_loopback_port_guard", "_env_sammel_waechter"]
+# Issue #4123: gemeinsamer Browser je Lauf/Worker (Fixtures browser,
+# browser_fuer, browser_kontext) plus Zaehler der Browserstarts.
+pytest_plugins = [
+    "_loopback_port_guard",
+    "_env_sammel_waechter",
+    "tests.helpers.browser_pool",
+]
 
 # ---------------------------------------------------------------------------
 # Issue #1196 Klasse B: geteilte .env-Fixture statt Modul-weitem load_dotenv()
