@@ -16,9 +16,9 @@
 
 - **Kanäle (vier):** E-Mail · Telegram · SMS · **Premium-SMS** (Garmin inReach, ADR-0049). Signal ist entfernt (#610, ADR-0004).
 - **Zweisprachig DE/EN (ADR-0104, Epic #2644):** Sprache am Nutzer (`language`), Protokoll-Token (`sms_code`, `compact_label`, Kürzel) nie übersetzen, neue Nutzertexte nur über den Katalog; Regeln: `docs/reference/i18n_konventionen.md`.
-- **Alle vier Kanäle sind gleichrangig relevant, kein Kanal ersetzt einen anderen** (PO-Vorgabe). Die Empfangslage unterwegs ist **unvorhersehbar** (PO-Korrektur 2026-09-05: auf der Hütte eher WLAN als Satellit, auf dem Pass normaler Handyempfang). Daher muss **jeder Kanal jede Frage beantworten können**, mit demselben Inhalt (Epic #2133); Alarme erreichen **alle** Kanäle (#1701). Volltext: `docs/adr/0095-kanal-paritaet-jeder-kanal-jede-frage.md`.
+- **Alle vier Kanäle sind gleichrangig relevant, kein Kanal ersetzt einen anderen** (PO-Vorgabe). Die Empfangslage unterwegs ist **unvorhersehbar** (PO 2026-09-05: Hütte WLAN, Pass Handynetz). Daher beantwortet **jeder Kanal jede Frage**, mit demselben Inhalt (Epic #2133); Alarme erreichen **alle** Kanäle (#1701). Volltext: ADR-0095.
 - **Premium-SMS-Reichweite:** Versandkanal in Trip- UND Ortsvergleich-Briefing (#2275), Alarm-Kanal in beiden für **alle** Alarmarten inkl. Radar, über die geteilte Kanal-Auflösung (#1533).
-- **Multi-User-Produkt:** jeder Nutzer hat eigene Trips, Orte, Orts-Vergleiche, Empfänger, Settings unter `data/users/<user_id>/`. Isolation über `s.WithUser(…UserIDFromContext…)` (Go) bzw. `user_id`-Parameter (Python). **PFLICHT:** echte `user_id` aus dem Auth-Kontext, **niemals** Fallback auf `"default"` (Cross-User-Datenleck). Jeder datenbewegende Endpoint wird mit **zwei verschiedenen Nutzern** getestet. „Senden" heißt immer „an die konfigurierten Empfänger dieses Nutzers", es gibt kein systemseitiges „an mich".
+- **Multi-User-Produkt:** jeder Nutzer hat eigene Trips, Orte, Orts-Vergleiche, Empfänger, Settings unter `data/users/<user_id>/`. Isolation über `s.WithUser(…UserIDFromContext…)` (Go) bzw. `user_id`-Parameter (Python). **PFLICHT:** echte `user_id` aus dem Auth-Kontext, **niemals** Fallback auf `"default"` (Cross-User-Datenleck). Jeder datenbewegende Endpoint: Test mit **zwei Nutzern**. „Senden" = „an die konfigurierten Empfänger dieses Nutzers", nie systemseitig „an mich".
 
 ## Architektur
 
@@ -58,7 +58,7 @@ OpenSpec-Workflow (`/00-intake` auch für Bugs, `/01-feature`, dann `/10-context
 
 ## Test-Politik: Zwei Schichten
 
-Verboten ist **Mock-Theater** (`Mock()`/`patch()`/`MagicMock`, die nur die eigene Annahme spiegeln) und Dateiinhalt-Checks als Verhaltensnachweis (Ausnahme `# doc-compliance-test`). Die Kern-Schicht (deterministisch, ohne Netz) muss immer 100 % grün sein, die Live-E2E-Schicht läuft nur in `/e2e-verify`/Deploy; ein Bug wird erst aus Nutzersicht rot nachgewiesen. **`uv run pytest` ohne benannte Testdateien ist gesperrt** (#1477); Tabelle und Ausnahmen: `docs/reference/gates_und_ratschen.md`.
+Verboten ist **Mock-Theater** (`Mock()`/`patch()`/`MagicMock`, die nur die Annahme spiegeln) und Dateiinhalt-Checks als Verhaltensnachweis (Ausnahme `# doc-compliance-test`). Die Kern-Schicht (deterministisch, ohne Netz) muss immer 100 % grün sein, die Live-E2E-Schicht läuft nur in `/e2e-verify`/Deploy; ein Bug wird erst aus Nutzersicht rot nachgewiesen. **`uv run pytest` ohne benannte Testdateien ist gesperrt** (#1477); Tabelle und Ausnahmen: `docs/reference/gates_und_ratschen.md`.
 
 ## E2E-Verifikation & Deploy
 
@@ -68,15 +68,17 @@ Verifikation läuft **nach** dem Push gegen staging (`https://staging.gregor20.h
 
 ## Mail-Validatoren & Renderer-Gate
 
-Je Mail-Pfad ein Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Testpostfach (nie Mock/Gmail), u. a. Orte-Mail (Übersicht) `email_spec_validator.py` (früher Orts-Vergleich, `--min-locations`; Exit 0 = „E2E bestanden"), Trip-Briefing `briefing_mail_validator.py`. Renderer-Commit-Gate blockt Mail-Inhalts-Commits bis Modus-Matrix-Test und Validator frisch grün. Mehr: `mail_validators.md`, Gate `gates_und_ratschen.md`.
+Je Mail-Pfad ein Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Testpostfach (nie Mock/Gmail), u. a. Orte-Mail (Übersicht) `email_spec_validator.py` (früher Orts-Vergleich, `--min-locations`; Exit 0 = „E2E bestanden"), Trip-Briefing `briefing_mail_validator.py`. Renderer-Commit-Gate blockt Mail-Commits bis Modus-Matrix-Test und Validator frisch grün. Mehr: `mail_validators.md`, Gate `gates_und_ratschen.md`.
 
 ## Design-Leitprinzip
 
 **Hoher Kontrast = Lesbarkeit** gewinnt gegen weiche Optik (WCAG-AA, PO-bestätigt 2026-05-25); Details: `docs/reference/design_system.md`.
 
+**PWA-Standard:** Vor jeder Arbeit an der Web-App `docs/pwa-standard.md` lesen (Kopie aus henemm-infra, hier nicht ändern) und die Vorbilder daraus übernehmen. Merkmale und bewusste Ausnahmen stehen in `docs/pwa-standard.json`.
+
 ## Trip/Ortsvergleich-Code-Teilung (PO-Vorgabe, mehrfach bekräftigt)
 
-Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Reiter Wetter/Zustellung (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell (Epic #2345). Anlegen nach Trip-Muster (#622), **nicht erneut vorlegen.** Compare-eigen NUR: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist Verstoß (#1170). Volltext: `docs/reference/gates_und_ratschen.md`.
+Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Reiter Wetter/Zustellung (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell (Epic #2345). Anlegen nach Trip-Muster (#622), **nicht erneut vorlegen**. Compare-eigen NUR: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist Verstoß (#1170). Volltext: `docs/reference/gates_und_ratschen.md`.
 
 ## Confidence — NICHT wählbar als Metrik (Issue #710, Final)
 
