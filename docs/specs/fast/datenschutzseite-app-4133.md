@@ -29,13 +29,42 @@ Sprache wie überall (Profil, sonst Cookie/Accept-Language). Aufbau: „← Zur�
 (Ziel `/`), Titel, Einleitung mit Stand, Abschnitte als Karten (Muster der
 Hilfe-Seite), je Abschnitt Titel und Text:
 Konto · Planungen · Wetterdaten (nur Koordinaten) · Zustellung (E-Mail, Telegram,
-SMS, Premium-SMS) · Cookies und Gerätespeicher (kein Tracking) · Weitergabe ·
+SMS, Premium-SMS) · Cookies und Gerätespeicher (kein Tracking) · Weitergabe
+(konkrete Empfänger, siehe unten) ·
 Rechte (Konto unter „Konto" löschen; Auskunft, Berichtigung, Datenkopie über den
 Kontakt im Impressum, Link nach henemm.com). Das Impressum bleibt extern.
 Footer-Link „Datenschutz" und der Hinweis auf `/register` zeigen auf
 `/datenschutz` (gleicher Tab, kein `target=_blank`, interne Navigation). Der
 Wortlaut ist PO-Vorgabe-Text aus der Vorschau; die Rechtsgrundlage
 (Art. 6 Abs. 1 lit. b DSGVO, #2268) bleibt unverändert.
+
+### Empfänger im Abschnitt „Weitergabe" (belegt aus dem Code)
+
+Quelle: Host-Inventar `src/app/egress_guard.py`, `internal/egress/inventory.go`,
+Kanäle `src/output/channels/`. Der Abschnitt nennt nur Dienste, die Gregor im
+Betrieb wirklich aufruft, je mit dem, was dorthin geht:
+
+- **E-Mail-Versand:** Versanddienst Resend (Produktion, `src/app/config.py`)
+  — Empfängeradresse und Mailinhalt.
+- **Telegram:** `api.telegram.org` — Telegram-Kennung und Nachrichtentext.
+- **SMS und Premium-SMS (Garmin inReach):** `gateway.seven.io` (seven.io) —
+  Telefonnummer bzw. inReach-Adresse und Nachrichtentext.
+- **Wetterdienste, nur Koordinaten (kein Name, keine Adresse):** Open-Meteo
+  (inkl. Luftqualität, Ensemble), GeoSphere Austria, Deutscher Wetterdienst
+  (opendata.dwd.de, Bright Sky), Météo-France.
+- **Warndienste, nur Koordinaten/Region:** MeteoAlarm, Lawinenlagebericht
+  (avalanche.report, SLF), Waldbrandwarnung Frankreich
+  (risque-prevention-incendie.fr).
+- **Ortssuche und Höhen:** Nominatim/OpenStreetMap (Suchtext des Ortes),
+  Open-Elevation (Koordinaten); Tour-Import: Komoot und Google-Maps-Links nur
+  für die Adresse, die der Nutzer selbst eingibt.
+- **Anmeldung mit Google (nur wenn der Nutzer sie wählt):** Google.
+- Nicht genannt, weil keine Nutzerdaten fließen: Betriebsüberwachung
+  (BetterStack-Heartbeat).
+
+Ratsche gegen Veralten: ein Test liest die Hostliste des Codes und vergleicht
+sie mit den Abschnittstexten (fehlt ein genutzter Dienst oder steht ein
+ungenutzter darin, ist das ein Fehler).
 
 ## Scope
 
@@ -56,6 +85,8 @@ Keine neuen Berechtigungen, keine Speicherschlüssel, keine Abhängigkeiten.
 - **AC-4:** Given der Footer auf einer beliebigen Seite und die Registrierungsseite / When der Nutzer „Datenschutz" antippt / Then führt der Link nach `/datenschutz` im selben Tab; das Impressum im Footer bleibt unverändert extern.
 - **AC-5:** Given die Seite im Browser (Handy 390 px und Desktop) / When sie gerendert wird / Then ist sie ohne waagerechtes Scrollen lesbar und Kontrast und Tippflächen entsprechen dem Footer-Standard (WCAG-AA, 44 px).
 - **AC-6:** Given der Abschnitt „Rechte" / When er gelesen wird / Then nennt er das Löschen des Kontos unter „Konto" und verweist für Auskunft, Berichtigung und Datenkopie auf das Impressum (Link nach henemm.com).
+
+- **AC-7:** Given der Abschnitt „Weitergabe" / When er gelesen wird / Then nennt er Resend, Telegram, seven.io (SMS und Premium-SMS), Open-Meteo, GeoSphere Austria, Deutschen Wetterdienst und Météo-France namentlich, und jeder dieser Hosts kommt im Host-Inventar des Codes vor.
 
 ## Test Plan
 
