@@ -62,11 +62,11 @@ test('#577 AC-1 WIcon enthält custom SVG für kind="headlamp" (rect+path)', () 
 	);
 });
 
-test('#577 AC-1 WIcon enthält custom SVG für kind="thunder" (Blitz-Pfad)', () => {
+test('#577 AC-1 WIcon enthält custom SVG für kind="bolt" (Blitz-Pfad, #4020 C1 vormals thunder)', () => {
 	const src = read(WICON);
 	assert.ok(
 		/M12 14l-2 4h3l-2 4/.test(src),
-		'WIcon thunder-Pfad fehlt: erwartet d="M12 14l-2 4h3l-2 4" aus atoms.jsx'
+		'WIcon bolt-Pfad fehlt: erwartet d="M12 14l-2 4h3l-2 4" aus atoms.jsx'
 	);
 });
 

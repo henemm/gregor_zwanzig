@@ -148,15 +148,8 @@ const alsText = (f: Fund): string =>
 // Register nicht, denn jede neue Fundstelle verlangt eine Zeile mit Begruendung
 // und faellt damit im Review auf.
 // #3384 S4: Eintrag utils/alertMetricCatalogIds.ts mit der Waise gelöscht.
-const BEKANNTE_KOLLISIONEN: { datei: string; schluessel: string; grund: string }[] = [
-	{
-		datei: 'frontend/src/lib/components/molecules/AlertRow.svelte',
-		schluessel: 'thunder_level',
-		grund:
-			'Ton- und Icon-Zuordnung der Alarmzeile (TONE_MAP/KIND_MAP) — bildet ' +
-			'Alarm-Arten auf Darstellung ab, nicht Stundenverlaufs-Schluessel auf Groessen.'
-	}
-];
+// #4020 C1: Eintrag AlertRow.svelte geloescht (TONE_MAP/KIND_MAP entfallen).
+const BEKANNTE_KOLLISIONEN: { datei: string; schluessel: string; grund: string }[] = [];
 
 const istBekannt = (f: Fund): boolean =>
 	BEKANNTE_KOLLISIONEN.some((k) => k.datei === f.datei && k.schluessel === f.schluessel);

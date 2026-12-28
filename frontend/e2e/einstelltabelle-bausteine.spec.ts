@@ -127,34 +127,34 @@ test.describe('Einstell-Tabelle', () => {
 		await expect(fest.getByRole('img', { name: /immer dabei$/ })).toHaveCount(3);
 
 		// Haken: genau ein Ereignis mit Metrik und Stelle; der Knopf gibt es nur bei gesetztem Haken.
-		const windMail = zelle(orte, 'wind', 'email');
+		const windMail = zelle(orte, 'demo_wind', 'email');
 		await expect(windMail.getByRole('button', { name: 'Darstellung Wind in E-Mail: Roh' })).toBeVisible();
 		await windMail.getByRole('checkbox', { name: 'Wind in E-Mail' }).click();
 		await expect(windMail.getByRole('checkbox')).not.toBeChecked();
 		await expect(windMail.getByRole('button')).toHaveCount(0);
 		await expect(windMail.locator('[data-slot="et-beispiel"]')).toHaveCount(0);
-		expect(await ereignisse(page)).toEqual([{ quelle: 'orte', art: 'haken', metrik: 'wind', stelle: 'email', an: false }]);
+		expect(await ereignisse(page)).toEqual([{ quelle: 'orte', art: 'haken', metrik: 'demo_wind', stelle: 'email', an: false }]);
 		await windMail.getByRole('checkbox').click();
 		await expect(windMail.getByRole('button', { name: 'Darstellung Wind in E-Mail: Roh' })).toBeVisible();
 
 		// Format: genau ein Ereignis; die Knöpfe der anderen Stellen bleiben, wie sie sind.
-		await zelle(orte, 'wind', 'hourly').getByRole('button', { name: 'Darstellung Wind im Stundenverlauf: Roh' }).click();
-		await expect(zelle(orte, 'wind', 'hourly').getByRole('button')).toHaveText('Einfach', { useInnerText: true });
-		await expect(zelle(orte, 'wind', 'email').getByRole('button')).toHaveText('Roh', { useInnerText: true });
-		await expect(zelle(orte, 'wind', 'outlook').getByRole('button')).toHaveText('Roh', { useInnerText: true });
-		expect((await ereignisse(page)).slice(2)).toEqual([{ quelle: 'orte', art: 'format', metrik: 'wind', stelle: 'hourly', format: 'simplified' }]);
+		await zelle(orte, 'demo_wind', 'hourly').getByRole('button', { name: 'Darstellung Wind im Stundenverlauf: Roh' }).click();
+		await expect(zelle(orte, 'demo_wind', 'hourly').getByRole('button')).toHaveText('Einfach', { useInnerText: true });
+		await expect(zelle(orte, 'demo_wind', 'email').getByRole('button')).toHaveText('Roh', { useInnerText: true });
+		await expect(zelle(orte, 'demo_wind', 'outlook').getByRole('button')).toHaveText('Roh', { useInnerText: true });
+		expect((await ereignisse(page)).slice(2)).toEqual([{ quelle: 'orte', art: 'format', metrik: 'demo_wind', stelle: 'hourly', format: 'simplified' }]);
 
 		// Nie ein Knopf in der SMS-Spalte; Marken stehen in ihrer Zelle.
 		await expect(orte.locator('[data-slot="et-zelle"][data-stelle="sms"]').getByRole('button')).toHaveCount(0);
-		await expect(zelle(orte, 'sunshine', 'sms').locator('[data-slot="et-marke"]')).toHaveText('passt nicht mehr');
-		await expect(zelle(orte, 'sunshine', 'hourly').getByRole('img', { name: 'Sonnenstunden im Stundenverlauf: kein Stundenwert' })).toBeVisible();
-		await expect(zelle(trip, 'visibility', 'telegram').locator('[data-slot="et-marke"]')).toHaveText('nur Tageswert');
+		await expect(zelle(orte, 'demo_sunshine', 'sms').locator('[data-slot="et-marke"]')).toHaveText('passt nicht mehr');
+		await expect(zelle(orte, 'demo_sunshine', 'hourly').getByRole('img', { name: 'Sonnenstunden im Stundenverlauf: kein Stundenwert' })).toBeVisible();
+		await expect(zelle(trip, 'demo_visibility', 'telegram').locator('[data-slot="et-marke"]')).toHaveText('nur Tageswert');
 	});
 
 	test('ET-5: nicht bedienbare Spalte — Haken gesperrt für Eingaben, kein Knopf, kein Ereignis', async ({ page }) => {
 		await oeffne(page);
 		const orte = page.getByTestId('demo-orte');
-		await expect(zelle(orte, 'wind', 'telegram').getByRole('button')).toHaveCount(1);
+		await expect(zelle(orte, 'demo_wind', 'telegram').getByRole('button')).toHaveCount(1);
 		await page.getByTestId('demo-kurzstil').click();
 		await expect(orte.locator('[data-slot="et-kopf-stelle"][data-stelle="telegram"]')).toContainText('Kurzstil: wie SMS');
 		const haken = orte.locator('[data-slot="et-zelle"][data-stelle="telegram"]').getByRole('checkbox');
@@ -162,9 +162,9 @@ test.describe('Einstell-Tabelle', () => {
 		expect(anzahl).toBeGreaterThanOrEqual(3);
 		for (let i = 0; i < anzahl; i++) await expect(haken.nth(i)).toBeDisabled();
 		await expect(orte.locator('[data-slot="et-zelle"][data-stelle="telegram"]').getByRole('button')).toHaveCount(0);
-		await expect(zelle(orte, 'wind', 'telegram').getByRole('checkbox')).toBeChecked();
-		await zelle(orte, 'wind', 'telegram').getByRole('checkbox').click({ force: true });
-		await expect(zelle(orte, 'wind', 'email').getByRole('checkbox')).toBeEnabled();
+		await expect(zelle(orte, 'demo_wind', 'telegram').getByRole('checkbox')).toBeChecked();
+		await zelle(orte, 'demo_wind', 'telegram').getByRole('checkbox').click({ force: true });
+		await expect(zelle(orte, 'demo_wind', 'email').getByRole('checkbox')).toBeEnabled();
 		expect(await ereignisse(page)).toEqual([]);
 	});
 
@@ -172,8 +172,8 @@ test.describe('Einstell-Tabelle', () => {
 		await oeffne(page);
 		const orte = page.getByTestId('demo-orte');
 		const start = await reihenfolge(orte);
-		expect(start.slice(0, 3)).toEqual(['temperature', 'wind', 'gust']);
-		const griff = zeile(orte, 'temperature').getByTestId('drag-handle');
+		expect(start.slice(0, 3)).toEqual(['demo_temperature', 'demo_wind', 'demo_gust']);
+		const griff = zeile(orte, 'demo_temperature').getByTestId('drag-handle');
 		await expect(griff).toHaveAttribute('aria-label', /Temperatur/);
 		await griff.focus();
 		await expect(griff).toBeFocused();
@@ -181,12 +181,12 @@ test.describe('Einstell-Tabelle', () => {
 		await page.keyboard.press('ArrowDown');
 		expect(await ereignisse(page), 'vor dem Ablegen wird nichts gemeldet').toEqual([]);
 		await page.keyboard.press('Space');
-		const neu = ['wind', 'temperature', ...start.slice(2)];
+		const neu = ['demo_wind', 'demo_temperature', ...start.slice(2)];
 		await expect.poll(() => reihenfolge(orte)).toEqual(neu);
 		expect(await ereignisse(page)).toEqual([{ quelle: 'orte', art: 'reihenfolge', metriken: neu }]);
 		// Die feste Zeile bleibt oben.
 		const fest = (await orte.locator('[data-slot="et-fest"]').boundingBox())!;
-		expect(fest.y).toBeLessThan((await zeile(orte, 'wind').boundingBox())!.y);
+		expect(fest.y).toBeLessThan((await zeile(orte, 'demo_wind').boundingBox())!.y);
 	});
 
 	test('ET-7: Umsortieren per Ziehen am Griff', async ({ page }) => {
@@ -280,8 +280,8 @@ test.describe('Handy 390 px', () => {
 		expect(await beispiele.evaluateAll((els) => els.filter((el) => el.checkVisibility()).map((el) => el.textContent))).toEqual([]);
 
 		// Bedienung per Tippen in der letzten Spalte.
-		await zelle(orte, 'wind', 'outlook').getByRole('checkbox').tap();
-		expect(await ereignisse(page)).toEqual([{ quelle: 'orte', art: 'haken', metrik: 'wind', stelle: 'outlook', an: false }]);
+		await zelle(orte, 'demo_wind', 'outlook').getByRole('checkbox').tap();
+		expect(await ereignisse(page)).toEqual([{ quelle: 'orte', art: 'haken', metrik: 'demo_wind', stelle: 'outlook', an: false }]);
 	});
 });
 
@@ -324,7 +324,7 @@ test.describe('Nicht-Text-Kontrast', () => {
 				expect(kontrastVerhaeltnis(vorn, hinten), `${was} (${thema}): ${vorn} auf ${hinten}`).toBeGreaterThanOrEqual(SCHWELLE);
 
 			// Strich (gesperrt mit Kurztext, nicht in der E-Mail ohne Text): der Messhelfer misst das Zeichen selbst.
-			for (const [metrik, stelle] of [['sunshine', 'hourly'], ['gust', 'outlook']] as const) {
+			for (const [metrik, stelle] of [['demo_sunshine', 'hourly'], ['demo_gust', 'outlook']] as const) {
 				const strich = (await messeKontrast(zelle(orte, metrik, stelle))).find((b) => b.text === '–');
 				expect(strich, `Strich ${metrik}/${stelle} nicht gemessen`).toBeTruthy();
 				expect(strich!.berechenbar).toBe(true);
@@ -340,13 +340,13 @@ test.describe('Nicht-Text-Kontrast', () => {
 
 			// Kästchen: leer der Rahmen gegen den Zeilengrund und gegen die eigene Fläche, gesetzt die Fläche
 			// gegen den Zeilengrund und der Haken gegen die Fläche.
-			const zeilenGrund = await grundVon(zeile(orte, 'wind'), 'Wind');
-			const leer = zelle(orte, 'wind', 'telegram').locator('[data-slot="haken"] > span');
-			await expect(zelle(orte, 'wind', 'telegram').getByRole('checkbox')).not.toBeChecked();
+			const zeilenGrund = await grundVon(zeile(orte, 'demo_wind'), 'Wind');
+			const leer = zelle(orte, 'demo_wind', 'telegram').locator('[data-slot="haken"] > span');
+			await expect(zelle(orte, 'demo_wind', 'telegram').getByRole('checkbox')).not.toBeChecked();
 			messe('Kästchen leer, Rahmen gegen Zeile', await farbe(leer, 'border-top-color'), zeilenGrund);
 			messe('Kästchen leer, Rahmen gegen Fläche', await farbe(leer, 'border-top-color'), await farbe(leer, 'background-color'));
-			const gesetzt = zelle(orte, 'wind', 'email').locator('[data-slot="haken"] > span');
-			await expect(zelle(orte, 'wind', 'email').getByRole('checkbox')).toBeChecked();
+			const gesetzt = zelle(orte, 'demo_wind', 'email').locator('[data-slot="haken"] > span');
+			await expect(zelle(orte, 'demo_wind', 'email').getByRole('checkbox')).toBeChecked();
 			messe('Kästchen gesetzt, Fläche gegen Zeile', await farbe(gesetzt, 'background-color'), zeilenGrund);
 			messe('Kästchen gesetzt, Haken gegen Fläche', await farbe(gesetzt, 'border-bottom-color', '::after'), await farbe(gesetzt, 'background-color'));
 

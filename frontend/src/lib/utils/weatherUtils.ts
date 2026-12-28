@@ -11,9 +11,9 @@ export type WIconKind =
 	| 'sun'
 	| 'cloud'
 	| 'rain'
-	| 'thunder'
+	| 'bolt'
 	| 'snow'
-	| 'wind'
+	| 'breeze'
 	| 'moon'
 	| 'headlamp';
 

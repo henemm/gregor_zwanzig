@@ -1,21 +1,9 @@
 {
   "eintraege": {
-    "frontend/src/lib/components/molecules/AlertRow.svelte": {
-      "FRONTEND_LISTE": 2
-    },
     "frontend/src/lib/components/shared/wetter-tab/corridorEditorState.ts": {
       "FRONTEND_LISTE": 3,
       "FRONTEND_VERZWEIGUNG": 1
-    },
-    "frontend/src/lib/components/ui/wicon/WIcon.svelte": {
-      "FRONTEND_VERZWEIGUNG": 2
-    },
-    "frontend/src/routes/_design-system/+page.svelte": {
-      "FRONTEND_LISTE": 1
-    },
-    "frontend/src/routes/_design-system/einstelltabelle/beispieldaten.ts": {
-      "FRONTEND_LISTE": 2
     }
   },
-  "hoechststand": 11
+  "hoechststand": 4
 }

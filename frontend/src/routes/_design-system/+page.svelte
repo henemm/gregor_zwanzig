@@ -123,7 +123,7 @@
 	];
 	let ampelStufe = $state('orange');
 
-	const WICON_KINDS = ['sun', 'cloud', 'rain', 'thunder', 'snow', 'wind', 'moon', 'headlamp'] as const;
+	const WICON_KINDS = ['sun', 'cloud', 'rain', 'bolt', 'snow', 'breeze', 'moon', 'headlamp'] as const;
 
 	const DEMO_USERS = [
 		{ name: 'Henning Emmrich', initials: 'HE' },
@@ -688,8 +688,8 @@
 				<div style:display="grid" style:grid-template-columns="1fr 1fr 1fr" style:gap="24px">
 					<div>
 						{@render MonoTag('variant="icon"')}
-						<AlertRow alert={{ kind: 'thunder', when: 'Heute 14:00', channel: 'email', msg: 'Gewitter-Wahrscheinlichkeit 78% — Briefing-Sonderlauf um 13:00.' }} />
-						<AlertRow alert={{ kind: 'wind', when: 'Morgen 17:00', channel: 'email', msg: 'Böen 50 km/h NW — Helmhotel exponiert.' }} last />
+						<AlertRow alert={{ kind: 'thunder', icon: 'bolt', tone: 'bad', when: 'Heute 14:00', channel: 'email', msg: 'Gewitter-Wahrscheinlichkeit 78% — Briefing-Sonderlauf um 13:00.' }} />
+						<AlertRow alert={{ kind: 'wind', icon: 'breeze', tone: 'warn', when: 'Morgen 17:00', channel: 'email', msg: 'Böen 50 km/h NW — Helmhotel exponiert.' }} last />
 					</div>
 					<div>
 						{@render MonoTag('variant="dot"')}

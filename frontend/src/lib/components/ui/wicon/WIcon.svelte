@@ -34,7 +34,7 @@
 	<path d="M7 14h10a4 4 0 0 0 0.5-7.97A6 6 0 0 0 6.1 8 4 4 0 0 0 7 14z"/>
 	<path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/>
 </svg>
-{:else if kind === 'thunder'}
+{:else if kind === 'bolt'}
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class={className} aria-hidden="true">
 	<path d="M7 14h10a4 4 0 0 0 0.5-7.97A6 6 0 0 0 6.1 8 4 4 0 0 0 7 14z"/>
 	<path d="M12 14l-2 4h3l-2 4"/>
@@ -43,7 +43,7 @@
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} stroke-width="1.5" stroke-linecap="round" class={className} aria-hidden="true">
 	<path d="M12 3v18M5 7l14 10M5 17l14-10"/>
 </svg>
-{:else if kind === 'wind'}
+{:else if kind === 'breeze'}
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} stroke-width="1.5" stroke-linecap="round" class={className} aria-hidden="true">
 	<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h9"/>
 </svg>

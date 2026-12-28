@@ -23,7 +23,7 @@ const AlertRow = await load('src/lib/components/molecules/AlertRow.svelte');
 
 const BLITZ = 'M12 14l-2 4h3l-2 4';
 const WINDLINIEN = 'M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h9';
-const html = (c: unknown, props: Record<string, unknown>) => render(c as never, { props }).body;
+const html = (c: unknown, props: Record<string, unknown>) => render(c as never, { props: props as never }).body;
 
 describe('#4020 C1 AC-1: WIcon-Symbole heissen nach ihrer Gestalt', () => {
 	test('bolt zeichnet den Blitz', () => {
