@@ -90,7 +90,7 @@ Keine neuen Berechtigungen, keine Speicherschlüssel, keine Abhängigkeiten.
 
 ## Test Plan
 
-Unit (Node): Seite serverseitig rendern, beide Sprachen, Abschnittsliste,
+Unit (Node): Seite serverseitig rendern, beide Sprachen, Abschnittsliste, Abschnitt „Rechte" (AC-6: Löschen unter „Konto", Link zum Impressum),
 Katalog-Parität; Auth-Hook: `/datenschutz` öffentlich, `/datenschutz/x` nicht;
 Footer- und Register-Test auf neues Ziel umgestellt. Browser-Nachweis (AC-1,
 AC-5) über CI-e2e bzw. `/e2e-verify` auf Staging, nie lokal auf dem MacBook.
