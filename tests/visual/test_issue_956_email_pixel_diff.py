@@ -135,24 +135,20 @@ def _require_playwright():
         pytest.skip("playwright nicht installiert — visueller Test übersprungen")
 
 
-def _dom_query(html: str, js: str):
+def _dom_query(html: str, js: str, browser):
     """Rendert HTML headless und wertet einen JS-Ausdruck gegen das DOM aus.
 
     Prüft das TATSÄCHLICH GERENDERTE DOM (nicht den Roh-HTML-String) —
     zulässig laut Auftrags-Brief als visuell/DOM-basierter Nachweis.
     """
-    from playwright.sync_api import sync_playwright
-
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_context(
-            viewport={"width": _VIEWPORT[0], "height": _VIEWPORT[1]},
-            device_scale_factor=1,
-        ).new_page()
-        page.set_content(html, wait_until="networkidle")
-        page.wait_for_timeout(300)
-        result = page.evaluate(js)
-        browser.close()
+    page = browser.new_context(
+        viewport={"width": _VIEWPORT[0], "height": _VIEWPORT[1]},
+        device_scale_factor=1,
+    ).new_page()
+    page.set_content(html, wait_until="networkidle")
+    page.wait_for_timeout(300)
+    result = page.evaluate(js)
+    page.context.close()
     return result
 
 
@@ -166,7 +162,7 @@ def _dom_query(html: str, js: str):
 HEADER_DIFF_DIAGNOSTIC = 15.0  # %
 
 
-def test_header_no_extra_lines_and_no_stage_eyebrow():
+def test_header_no_extra_lines_and_no_stage_eyebrow(browser):
     """Test 1 (AC-1, Teil A): Header-Linien + "· ETAPPE 3"-Eyebrow.
 
     RED-Gate (DOM): Aktuell trägt der Eyebrow den Zusatz "· ETAPPE 3"
@@ -215,7 +211,7 @@ def test_header_no_extra_lines_and_no_stage_eyebrow():
         return {
             eyebrowText: eyebrow ? eyebrow.innerText.trim() : null,
         };
-    }""")
+    }""", browser)
 
     eyebrow_text = dom["eyebrowText"] or ""
     # Der Bug: Eyebrow enthält den Etappen-Zusatz. Nach dem Fix: nur "…-BRIEFING".
@@ -227,7 +223,7 @@ def test_header_no_extra_lines_and_no_stage_eyebrow():
     )
 
 
-def test_header_container_has_no_bottom_border():
+def test_header_container_has_no_bottom_border(browser):
     """Test 1b (AC-1, Teil A): keine horizontale Trennlinie unter dem Header.
 
     RED-Gate (DOM, computed style): Der Header-Container-<div> (grauer
@@ -250,7 +246,7 @@ def test_header_container_has_no_bottom_border():
         if (!header) return {found: false};
         const cs = getComputedStyle(header);
         return {found: true, borderBottomWidth: cs.borderBottomWidth};
-    }""")
+    }""", browser)
 
     assert border["found"], (
         "Header-Container (padding 22px 28px 0) im DOM nicht gefunden — "
@@ -271,7 +267,7 @@ def test_header_container_has_no_bottom_border():
 SEG_DIFF_DIAGNOSTIC = 20.0  # %
 
 
-def test_segment_header_shows_km_and_elevation_span():
+def test_segment_header_shows_km_and_elevation_span(browser):
     """Test 2 (AC-2, Teil B): SEG-Header mit km-/Höhen-Spanne, ohne Titel-Text.
 
     RED-Gate (DOM): Der SEG-Header zeigt aktuell den Etappen-Titel
@@ -302,7 +298,7 @@ def test_segment_header_shows_km_and_elevation_span():
         const block = segTag ? segTag.closest('div').parentElement : null;
         const text = block ? block.innerText : '';
         return {segHeaderText: text};
-    }""")
+    }""", browser)
 
     header_text = (dom["segHeaderText"] or "").replace("\n", " ")
     # Bug-Marker 1: der alte Titel-Text ist noch da.
@@ -326,7 +322,7 @@ def test_segment_header_shows_km_and_elevation_span():
     )
 
 
-def test_segment_header_accumulates_km_for_later_segments():
+def test_segment_header_accumulates_km_for_later_segments(browser):
     """Test 2b (AC-2, Teil B): kumulierte km-Spanne auch für SEG 2 (fromKm > 0).
 
     RED-Gate (DOM): Der bisherige Test deckte nur SEG 1 (Trivialfall fromKm=0).
@@ -344,7 +340,7 @@ def test_segment_header_accumulates_km_for_later_segments():
         const block = segTag ? segTag.closest('div').parentElement : null;
         const text = block ? block.innerText : '';
         return {segHeaderText: text};
-    }""")
+    }""", browser)
 
     header_text = (dom["segHeaderText"] or "").replace("\n", " ")
     assert "von Soller" not in header_text and "Tossals" not in header_text, (
@@ -371,7 +367,7 @@ def test_segment_header_accumulates_km_for_later_segments():
 TINT_DIFF_DIAGNOSTIC = 25.0  # %
 
 
-def test_cell_tint_fills_cell_to_gridlines():
+def test_cell_tint_fills_cell_to_gridlines(browser):
     """Test 3 (AC-4, Teil E): getönter Hintergrund randlos bis an die Gitterlinien.
 
     RED-Gate (DOM, Geometrie): Die getönte Zelle wickelt ihren Inhalt in
@@ -446,7 +442,7 @@ def test_cell_tint_fills_cell_to_gridlines():
             }
         }
         return {found: false};
-    }""")
+    }""", browser)
 
     assert geom["found"], (
         "Getönte Zelle (background in td[data-label] oder innerem span) im DOM "

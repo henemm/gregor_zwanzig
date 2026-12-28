@@ -178,7 +178,7 @@ class TestAC1MobileFirstVisible:
             f".desktop-only ist nicht standardmäßig versteckt: {do.group(0)!r}"
         )
 
-    def test_visible_without_media_queries(self, tmp_path):
+    def test_visible_without_media_queries(self, tmp_path, browser):
         """
         GIVEN das gerenderte HTML, bei dem alle @media-Blöcke entfernt wurden
               (Simulation eines Clients der @media ignoriert, z.B. Gmail-Web)
@@ -190,26 +190,22 @@ class TestAC1MobileFirstVisible:
         Mobil versteckt → leere Tabelle (der reproduzierte Nutzer-Bug).
         """
         pytest.importorskip("playwright")
-        from playwright.sync_api import sync_playwright
-
         html_no_media = _strip_media_blocks(_render_full_html())
         p_html = tmp_path / "no_media.html"
         p_html.write_text(html_no_media, encoding="utf-8")
 
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch()
-            page = browser.new_context(
-                viewport={"width": 375, "height": 812}
-            ).new_page()
-            page.goto(f"file://{p_html}")
-            page.wait_for_load_state("networkidle")
-            res = page.evaluate("""() => ({
-                mobile: Array.from(document.querySelectorAll('.mobile-compact'))
-                    .map(e => e.offsetHeight),
-                desktop: Array.from(document.querySelectorAll('.desktop-only'))
-                    .map(e => e.offsetHeight),
-            })""")
-            browser.close()
+        page = browser.new_context(
+            viewport={"width": 375, "height": 812}
+        ).new_page()
+        page.goto(f"file://{p_html}")
+        page.wait_for_load_state("networkidle")
+        res = page.evaluate("""() => ({
+            mobile: Array.from(document.querySelectorAll('.mobile-compact'))
+                .map(e => e.offsetHeight),
+            desktop: Array.from(document.querySelectorAll('.desktop-only'))
+                .map(e => e.offsetHeight),
+        })""")
+        page.context.close()
 
         assert any(h > 0 for h in res["mobile"]), (
             f"Mobil-Variante unsichtbar ohne @media: heights={res['mobile']}\n"

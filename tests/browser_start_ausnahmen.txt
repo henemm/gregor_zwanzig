@@ -2,11 +2,7 @@
 # Liste kann nur schrumpfen: umgestellte Dateien hier streichen
 # (Ratsche: tests/test_browser_start_ratsche.py).
 tests/tdd/test_674_aktivitaetstyp_fahrrad.py
-tests/tdd/test_briefing_mail_inhalt.py
-tests/tdd/test_bug_691_autosave_trip_new.py
 tests/tdd/test_design_optimierungen.py
-tests/tdd/test_fix_911_visual_table.py
-tests/tdd/test_issue_1068_tier_model_display.py
 tests/tdd/test_issue_576_token_values.py
 tests/tdd/test_issue_577_atoms_values.py
 tests/tdd/test_issue_727_trips_null_safety.py
@@ -15,4 +11,3 @@ tests/test_funktionen_renderer_waechter.py
 tests/test_funktionen_screenshots_waechter.py
 tests/test_validator_server.py
 tests/visual/email_pixel_diff.py
-tests/visual/test_issue_956_email_pixel_diff.py

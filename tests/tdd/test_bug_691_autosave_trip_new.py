@@ -45,7 +45,7 @@ TEST_PASS = os.environ.get("GZ_TEST_691_PASS", "tdd691pass!")
 # ---------------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
-def pw_session():
+def pw_session(browser):
     """
     Startet einmalig Playwright mit cookie-injizierter Session (kein Login-Form-Aufruf).
 
@@ -53,11 +53,6 @@ def pw_session():
     Playwright injiziert den Cookie in den Browser-Kontext → keine zweite Login-Anfrage.
     Damit wird der Rate-Limit-Token nur einmal verbraucht.
     """
-    try:
-        from playwright.sync_api import sync_playwright
-    except ImportError:
-        pytest.skip("playwright nicht installiert")
-
     # Cookie per direkter API-Anfrage holen (umgeht nginx → eigener Rate-Limit-Bucket)
     # Alternativ: Umgebungsvariable GZ_TEST_691_COOKIE vorab setzen
     cookie_value = os.environ.get("GZ_TEST_691_COOKIE", "")
@@ -80,29 +75,28 @@ def pw_session():
         except Exception as e:
             pytest.skip(f"Staging-API nicht erreichbar: {e}")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        context = browser.new_context(
-            viewport={"width": 1280, "height": 800},
-            base_url=STAGING_BASE,
-        )
-        # Cookie direkt injizieren — kein Login-Form nötig
-        context.add_cookies([{
-            "name": "gz_session",
-            "value": cookie_value,
-            "domain": STAGING_BASE.replace("https://", ""),
-            "path": "/",
-            "httpOnly": True,
-            "secure": True,
-        }])
-        page = context.new_page()
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 800},
+        base_url=STAGING_BASE,
+    )
+    # Cookie direkt injizieren — kein Login-Form nötig
+    context.add_cookies([{
+        "name": "gz_session",
+        "value": cookie_value,
+        "domain": STAGING_BASE.replace("https://", ""),
+        "path": "/",
+        "httpOnly": True,
+        "secure": True,
+    }])
+    page = context.new_page()
 
-        # Prüfen ob Cookie gültig ist
-        page.goto(f"{STAGING_BASE}/trips/new")
-        if "/login" in page.url:
-            pytest.skip("Cookie ungültig oder abgelaufen.")
+    # Prüfen ob Cookie gültig ist
+    page.goto(f"{STAGING_BASE}/trips/new")
+    if "/login" in page.url:
+        pytest.skip("Cookie ungültig oder abgelaufen.")
 
-        yield page
+    yield page
+    context.close()
 
 
 def _trip_count_via_api(username: str = TEST_USER, password: str = TEST_PASS) -> int:

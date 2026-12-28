@@ -19,7 +19,6 @@ from zoneinfo import ZoneInfo
 import pytest
 
 playwright = pytest.importorskip("playwright.sync_api")
-from playwright.sync_api import sync_playwright  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -110,15 +109,13 @@ def _render_full_html(rows):
 DESKTOP_TABLE = "div.desktop-only table[data-table='resp'], div.desktop-only table.resp"
 
 
-def _with_desktop_page(html, fn):
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page(viewport={"width": 1000, "height": 1400})
-        page.set_content(html, wait_until="load")
-        try:
-            return fn(page)
-        finally:
-            browser.close()
+def _with_desktop_page(browser, html, fn):
+    page = browser.new_page(viewport={"width": 1000, "height": 1400})
+    page.set_content(html, wait_until="load")
+    try:
+        return fn(page)
+    finally:
+        page.context.close()
 
 
 def _cell_styles(page):
@@ -151,9 +148,9 @@ def _cell_styles(page):
 # AC-1 — Linienfarbe durchgängig #f0ece1
 # ===========================================================================
 class TestAC1LineColor:
-    def test_all_cell_borders_are_design_line_color(self):
+    def test_all_cell_borders_are_design_line_color(self, browser):
         html = _render_full_html([_warn_row()])
-        cells = _with_desktop_page(html, _cell_styles)
+        cells = _with_desktop_page(browser, html, _cell_styles)
         assert cells, "Desktop-Tabelle nicht gefunden / leer"
         wrong = [
             (c["label"], c["borderRight"], c["borderBottom"])
@@ -190,9 +187,9 @@ class TestAC2RiskBackground:
     }
 
     @pytest.mark.parametrize("label", ["Wind", "Gust", "Rain", "Rain%", "Visib"])
-    def test_warn_cell_has_tinted_background(self, label):
+    def test_warn_cell_has_tinted_background(self, label, browser):
         html = _render_full_html([_warn_row()])
-        cells = _with_desktop_page(html, _cell_styles)
+        cells = _with_desktop_page(browser, html, _cell_styles)
         assert cells, "Desktop-Tabelle nicht gefunden / leer"
         match = [c for c in cells if c["label"] == label]
         assert match, f"Spalte {label!r} nicht in Tabelle (labels: {[c['label'] for c in cells]})"
@@ -210,9 +207,9 @@ class TestAC2RiskBackground:
 # AC-3 — Tabelleninhalt Monospace (nicht Body-Font Inter/sans)
 # ===========================================================================
 class TestAC3Monospace:
-    def test_data_cell_font_is_monospace(self):
+    def test_data_cell_font_is_monospace(self, browser):
         html = _render_full_html([_warn_row()])
-        cells = _with_desktop_page(html, _cell_styles)
+        cells = _with_desktop_page(browser, html, _cell_styles)
         assert cells, "Desktop-Tabelle nicht gefunden / leer"
         c = cells[0]
         ff = c["fontFamily"].lower()
@@ -221,7 +218,7 @@ class TestAC3Monospace:
             "monospace. Die Tabelle erbt den serifenlosen Body-Font (Inter)."
         )
 
-    def test_table_renders_with_true_monospace_metrics(self):
+    def test_table_renders_with_true_monospace_metrics(self, browser):
         """Echte Monospace-Prüfung: 'WWWW' und 'iiii' in der Tabellen-Schrift
         müssen gleich breit sein (variable Fonts wie Inter wären unterschiedlich)."""
         html = _render_full_html([_warn_row()])
@@ -242,7 +239,7 @@ class TestAC3Monospace:
                 DESKTOP_TABLE,
             )
 
-        res = _with_desktop_page(html, measure)
+        res = _with_desktop_page(browser, html, measure)
         assert res, "Desktop-Tabelle nicht gefunden / leer"
         assert abs(res["w"] - res["i"]) < 0.5, (
             f"Tabellen-Font ist NICHT monospace: Breite 'WWWW'={res['w']}px vs "
@@ -270,9 +267,9 @@ class TestAC4AC5CellBackgroundInline:
     DOM für jede getönte Zelle.
     """
 
-    def test_ac5_no_negative_margin_span_in_data_cells(self):
+    def test_ac5_no_negative_margin_span_in_data_cells(self, browser):
         html = _render_full_html([_warn_row()])
-        count = _with_desktop_page(html, lambda page: page.evaluate(
+        count = _with_desktop_page(browser, html, lambda page: page.evaluate(
             """() => {
                 const tds = Array.from(document.querySelectorAll('tbody td[data-label]'));
                 return tds.filter(td => td.querySelector('span[style*="margin:-6"]') !== null).length;
@@ -285,12 +282,12 @@ class TestAC4AC5CellBackgroundInline:
             "die Zählung 0 sein."
         )
 
-    def test_ac4_tinted_background_geometry_matches_td(self):
+    def test_ac4_tinted_background_geometry_matches_td(self, browser):
         """Geometrie-Nachweis (best-effort, siehe Klassendocstring): das
         Hintergrund-tragende Element (Span jetzt, <td> nach dem Fix) muss die
         <td>-Fläche randlos abdecken (Lücke ≤ 1px)."""
         html = _render_full_html([_warn_row()])
-        geom = _with_desktop_page(html, lambda page: page.evaluate(
+        geom = _with_desktop_page(browser, html, lambda page: page.evaluate(
             """() => {
                 const tds = Array.from(document.querySelectorAll('tbody td[data-label]'));
                 for (const td of tds) {

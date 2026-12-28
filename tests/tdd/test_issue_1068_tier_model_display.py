@@ -230,35 +230,28 @@ class TestAC3TierBadgeVisibleOnAccountPage:
            ("Free"/"Standard"/"Premium") an
     """
 
-    def test_tier_badge_visible_in_account_section(self) -> None:
+    def test_tier_badge_visible_in_account_section(self, browser) -> None:
+        ctx = browser.new_context(
+            viewport={"width": 1280, "height": 800},
+            http_credentials=playwright_http_credentials(),
+        )
+        page = ctx.new_page()
         try:
-            from playwright.sync_api import sync_playwright
-        except ImportError:
-            pytest.skip("playwright nicht installiert")
+            _login_playwright(page, USER_FREE, TEST_PASS)
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            ctx = browser.new_context(
-                viewport={"width": 1280, "height": 800},
-                http_credentials=playwright_http_credentials(),
+            page.goto(f"{STAGING}/account", wait_until="networkidle")
+            time.sleep(1)
+
+            account_section = page.locator('[data-testid="account-section"]')
+            account_section.wait_for(timeout=10_000)
+
+            badge = account_section.get_by_text("Free", exact=False)
+            assert badge.count() > 0 and badge.first.is_visible(), (
+                "RED: kein sichtbares 'Free'-Element im Account-Bereich gefunden. "
+                "frontend/src/routes/account/+page.svelte muss ein Level-Badge rendern."
             )
-            page = ctx.new_page()
-            try:
-                _login_playwright(page, USER_FREE, TEST_PASS)
-
-                page.goto(f"{STAGING}/account", wait_until="networkidle")
-                time.sleep(1)
-
-                account_section = page.locator('[data-testid="account-section"]')
-                account_section.wait_for(timeout=10_000)
-
-                badge = account_section.get_by_text("Free", exact=False)
-                assert badge.count() > 0 and badge.first.is_visible(), (
-                    "RED: kein sichtbares 'Free'-Element im Account-Bereich gefunden. "
-                    "frontend/src/routes/account/+page.svelte muss ein Level-Badge rendern."
-                )
-            finally:
-                browser.close()
+        finally:
+            ctx.close()
 
 
 # ---------------------------------------------------------------------------
