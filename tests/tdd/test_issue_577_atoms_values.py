@@ -30,29 +30,25 @@ PASS = os.environ.get("GZ_AUTH_PASS", "")
 
 
 @pytest.fixture(scope="module")
-def page():
+def page(browser):
     pytest.importorskip("playwright.sync_api")
-    from playwright.sync_api import sync_playwright
-
     if not USER or not PASS:
         pytest.skip("GZ_AUTH_USER/PASS nicht gesetzt")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(
-            viewport={"width": 1024, "height": 680},
-            http_credentials=playwright_http_credentials(),
-        )
-        pg = ctx.new_page()
-        pg.goto(f"{STAGING}/login", timeout=20000)
-        pg.fill("input[name='username']", USER)
-        pg.fill("input[name='password']", PASS)
-        pg.click("button[type='submit']")
-        pg.wait_for_url(lambda u: "/login" not in u, timeout=15000)
-        pg.goto(f"{STAGING}/archiv", timeout=20000)
-        pg.wait_for_load_state("networkidle", timeout=15000)
-        yield pg
-        browser.close()
+    ctx = browser.new_context(
+        viewport={"width": 1024, "height": 680},
+        http_credentials=playwright_http_credentials(),
+    )
+    pg = ctx.new_page()
+    pg.goto(f"{STAGING}/login", timeout=20000)
+    pg.fill("input[name='username']", USER)
+    pg.fill("input[name='password']", PASS)
+    pg.click("button[type='submit']")
+    pg.wait_for_url(lambda u: "/login" not in u, timeout=15000)
+    pg.goto(f"{STAGING}/archiv", timeout=20000)
+    pg.wait_for_load_state("networkidle", timeout=15000)
+    yield pg
+    ctx.close()
 
 
 def _inject_and_read(page, html: str, props):

@@ -12,8 +12,6 @@ These tests MUST FAIL before implementation (RED phase).
 """
 import subprocess
 import pytest
-from playwright.sync_api import sync_playwright
-
 # Issue #1755: curl und Playwright gegen laufende Dienste (Port 3000/8090)
 # -- gehoert nicht in den Kern-Lauf.
 pytestmark = pytest.mark.live
@@ -48,19 +46,17 @@ def session_cookie():
 
 
 @pytest.fixture(scope="module")
-def browser_context(session_cookie):
+def browser_context(session_cookie, browser):
     """Create an authenticated Playwright browser context."""
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": 1400, "height": 900})
-        ctx.add_cookies([{
-            "name": "gz_session",
-            "value": session_cookie,
-            "domain": "127.0.0.1",
-            "path": "/",
-        }])
-        yield ctx
-        browser.close()
+    ctx = browser.new_context(viewport={"width": 1400, "height": 900})
+    ctx.add_cookies([{
+        "name": "gz_session",
+        "value": session_cookie,
+        "domain": "127.0.0.1",
+        "path": "/",
+    }])
+    yield ctx
+    ctx.close()
 
 
 class TestSidebarBorderRemoved:
