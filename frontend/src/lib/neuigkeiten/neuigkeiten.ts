@@ -71,10 +71,11 @@ export function zusammenfassung(neue: Neuigkeit[], lang: Lang): string {
 	return trFor(lang, 'neuigkeiten.mehrere', { n: neue.length });
 }
 
-// Der Merker ist Komfort: ein gesperrter Speicher (privater Modus) darf nie stoeren.
-export function gesehenVersion(speicher: Storage = localStorage): number | null {
+// Der Merker ist Komfort: ein gesperrter Speicher (privater Modus) darf nie stoeren. Schon der
+// Zugriff auf `localStorage` kann werfen, deshalb steht er im try und nicht als Vorgabewert.
+export function gesehenVersion(speicher?: Storage): number | null {
 	try {
-		const wert = speicher.getItem(MERKER) ?? '';
+		const wert = (speicher ?? localStorage).getItem(MERKER) ?? '';
 		return /^\d+$/.test(wert) ? Number(wert) : null;
 	} catch {
 		return null;
@@ -82,17 +83,17 @@ export function gesehenVersion(speicher: Storage = localStorage): number | null 
 }
 
 export function gesehenMerken(
-	speicher: Storage = localStorage,
+	speicher?: Storage,
 	nummer: number = aktuelleVersion()?.nummer ?? 0
 ): void {
 	try {
-		speicher.setItem(MERKER, String(nummer));
+		(speicher ?? localStorage).setItem(MERKER, String(nummer));
 	} catch {
 		// siehe oben
 	}
 }
 
 /** Erstbesuch oder neues Geraet: still auf die aktuelle Version setzen, nichts zeigen. */
-export function erstbesuchMerken(speicher: Storage = localStorage): void {
+export function erstbesuchMerken(speicher?: Storage): void {
 	if (gesehenVersion(speicher) === null) gesehenMerken(speicher);
 }

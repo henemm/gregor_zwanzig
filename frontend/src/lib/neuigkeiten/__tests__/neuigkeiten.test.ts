@@ -127,6 +127,37 @@ describe('AC-9/AC-10: Merker im Geraet', () => {
 		assert.doesNotThrow(() => gesehenMerken(zu));
 		assert.doesNotThrow(() => erstbesuchMerken(zu));
 	});
+	test('gesperrter Zugriff auf localStorage selbst (Website-Daten blockiert) wirft nicht', () => {
+		const vorher = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+		let zugriffe = 0;
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			get() {
+				zugriffe++;
+				throw new Error('SecurityError');
+			}
+		});
+		try {
+			assert.equal(gesehenVersion(), null);
+			assert.doesNotThrow(() => gesehenMerken());
+			assert.doesNotThrow(() => erstbesuchMerken());
+			assert.ok(zugriffe >= 3, 'Messaufbau: der gesperrte Speicher wurde nicht angefasst');
+		} finally {
+			if (vorher) Object.defineProperty(globalThis, 'localStorage', vorher);
+			else delete (globalThis as { localStorage?: Storage }).localStorage;
+		}
+	});
+	test('ohne Angabe wird der Speicher des Browsers benutzt', () => {
+		const vorher = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+		Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: speicher() });
+		try {
+			erstbesuchMerken();
+			assert.equal(gesehenVersion(), aktuelleVersion()!.nummer);
+		} finally {
+			if (vorher) Object.defineProperty(globalThis, 'localStorage', vorher);
+			else delete (globalThis as { localStorage?: Storage }).localStorage;
+		}
+	});
 });
 
 describe('AC-6: Regeln des echten Katalogs', () => {
@@ -150,6 +181,11 @@ describe('AC-6: Regeln des echten Katalogs', () => {
 			}
 		});
 	}
+	test('jede Sprache liest ihren eigenen Katalog (Wortlaut von Eintrag 1)', () => {
+		const satz = (l: 'de' | 'en') => eintraege(l).find((e) => e.nummer === 1)?.satz;
+		assert.equal(satz('en'), 'New in the account menu: “What’s new”.');
+		assert.notEqual(satz('de'), satz('en'));
+	});
 	test('de und en: gleiche Daten und Kanaele je Eintrag', () => {
 		const kern = (l: 'de' | 'en') => eintraege(l).map((e) => [e.nummer, e.datum.toISOString(), e.kanaele, e.punkte.length]);
 		assert.deepEqual(kern('de'), kern('en'));

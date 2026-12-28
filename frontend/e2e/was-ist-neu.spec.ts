@@ -69,6 +69,7 @@ test('AC-6 Englisch: Menü und Seite ohne deutsche Texte', async ({ page }) => {
 		await page.getByTestId('konto-sheet-neuigkeiten').click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('What’s new');
 		await expect(page.getByTestId('neuigkeit-version').first()).toHaveText(VERSION.en);
+		await expect(page.getByTestId('neuigkeit-1')).toContainText('New in the account menu: “What’s new”.');
 	} finally {
 		await sprache(page, 'de');
 	}

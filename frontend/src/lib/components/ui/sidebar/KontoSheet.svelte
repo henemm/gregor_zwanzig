@@ -182,6 +182,13 @@
 		font-size: 15px;
 		background: var(--g-card);
 	}
+	/* #4148: Mit acht Zeilen (Admin) braucht das Blatt 618 px, es darf aber nur 84 % der
+	   Fensterhoehe nutzen. Unter 736 px laege „Abmelden“ sonst unter dem Bildschirmrand. */
+	@media (max-height: 735px) {
+		.konto__zeile {
+			min-height: 48px;
+		}
+	}
 	.konto__zeile + .konto__zeile {
 		border-top: 1px solid var(--g-rule-soft);
 	}
