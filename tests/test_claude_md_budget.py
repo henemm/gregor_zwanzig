@@ -123,7 +123,7 @@ PO_VORGABEN = [
     ("confidence_pct", "Confidence nicht wählbar"),
     ("Read-Modify-Write", "Datenerhalt bei Schema-Änderungen"),
     ("Git ist allein Claudes Sache", "Rollen: Git/PR/Merge/Deploy ohne Rückfrage an den PO (#2858)"),
-    ("Den PO fragen nur zu Produktentscheidungen", "Rollen: PO-Fragen nur fachlich (#2858)"),
+    ("Gefragt wird nur nach dem Produkt", "Rollen: PO-Fragen nur fachlich (#2858, Vorlage #1714)"),
 ]
 
 

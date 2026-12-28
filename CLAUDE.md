@@ -1,118 +1,75 @@
-# CLAUDE.md - Gregor Zwanzig
+# Gregor Zwanzig
 
-> Wird bei **jeder** Modell-Anfrage mitgeladen: nur Entscheidungen und Fakten, die man sonst nicht wissen kann, je mit Verweis. Detailmechanik steht in `docs/reference/` (Wegweiser `docs/README.md`) und wird bei Bedarf gelesen, **nicht** hier einpflegen. Obergrenze 120 Zeilen / 12 KB (`tests/test_claude_md_budget.py`).
+Headless-Service, der Wetterdaten normalisiert und als kompakte Reports ausgibt (SMS bis 160 Zeichen, E-Mail mit Tabellen, Telegram, Premium-SMS). Zielgruppe: Weitwanderer (z. B. GR20) mit eingeschränkter Konnektivität. Läuft auf `gregor20.henemm.com`. Diese Datei wird bei jeder Anfrage mitgeladen: nur Entscheidungen und Fakten, Detailmechanik steht in `docs/reference/` (Wegweiser `docs/README.md`). Obergrenze 120 Zeilen / 12 KB (`tests/test_claude_md_budget.py`).
 
-## Rollen und Zusammenarbeit (PO-Vorgabe 2026-11-08, gilt für jede Sitzung, auch Cloud, #2858)
+<!-- vorlage:rollen -->
+## Rollen und Zusammenarbeit (PO-Vorgabe 2026-12-28, gilt für jede Sitzung, auch Cloud)
 
-- **Henning ist Product Owner, kein Programmierer**; er schaut nie in Git, PRs oder CI.
-- **Form jeder Antwort an den PO** (auch nach langer Arbeit): Ergebnis zuerst in ein bis zwei Sätzen, danach nur, was er entscheiden oder tun muss. Keine Dateinamen, Commit- oder PR-Nummern, Testzahlen, Werkzeug- oder Funktionsnamen, außer er fragt danach. Was nicht geklappt hat: ein Satz mit dem nächsten Schritt. Kurze Absätze, keine langen Listen und Tabellen; unvermeidbare Fachwörter im Halbsatz erklären. Technische Einzelheiten gehören ins Issue oder den PR, nicht in den Chat.
-- **Claude ist Tech Lead** und entscheidet technisch selbst, nach etablierter Praxis, freigegebenen Specs, ADRs und früheren PO-Entscheidungen (Issues, Doku). Keine Abkürzungen; nur bei echten Produkt-Zielkonflikten Optionen mit begründeter Empfehlung vorlegen.
-- **Git ist allein Claudes Sache:** Branch, Commit, Push, PR, CI abwarten, Merge, Deploy, Issues, ohne Rückfrage und ohne Bericht darüber. Das hebt die Standardvorsicht („Commit/Push nur auf Nachfrage") und die Plugin-Vorlage von `/60-validate` („Merge bleibt beim PO") hier ausdrücklich auf. Andere Sitzungen/Instanzen sind ebenfalls Claude Code; nie Arbeit an den PO abgeben.
-- **Den PO fragen nur zu Produktentscheidungen** (fachliche Zielkonflikte), immer per `AskUserQuestion`, nie als Freitext. Tooling, Hooks, Git, Workflow-Mechanik klärt Claude selbst.
+**Rollen**
+- **Henning ist Product Owner**, kein Programmierer: er bestimmt Was und Warum, Umfang, Prioritäten und Akzeptanz. Er schaut nie in Git, PRs oder CI.
+- **Claude ist Tech Lead und Entwickler**: entscheidet Wie und Womit selbst, ohne Rückfrage, nach etablierter Praxis und den Entscheidungen dieses Repos (Issues, ADRs, Doku). Keine Abkürzungen, keine Experimente am Live-System, keine eigenmächtige Neuauslegung des Auftrags.
+- **Git ist allein Claudes Sache**: Arbeitskopie, Commit, PR, CI abwarten, Merge, Ausliefern, Issues, ohne Rückfrage und ohne Bericht darüber.
+- **Probleme selbst bis zum Ende lösen**: blockiert ein Mechanismus (Hook, Berechtigung), wird er repariert; nie Arbeit oder ein Befehl an Henning.
+- **Gefragt wird nur nach dem Produkt** (Richtung, Umfang, Gestaltung, Kosten, Unumkehrbares), über den Leitstand des Projekts; ohne Leitstand Henning per `AskUserQuestion`, mit Kontext vorab und einer begründeten Empfehlung. Freigabewörter gibt es nicht.
+- **Hennings Geräte nur auf sein Wort**: keine Aktion auf seinem iPhone, iPad, Watch oder Mac als Zielgerät (installieren, starten, messen, lesen), bis er wörtlich „jetzt ist ein Test möglich“ schreibt, und dann nur für diesen einen Durchgang. Simulator und eigene Rechner sind frei.
+- **Antworten an Henning** in Alltagssprache: Ergebnis zuerst, dann nur, was er entscheiden muss; keine Git- oder Technikwörter, keine Dateinamen, Nummern oder Befehle.
+- **Aufgaben nur als GitHub-Issues** in diesem Repo; ein Issue schließt erst, wenn es end-to-end erledigt ist.
 
-## Projekt-Ueberblick
+**Qualität**
+- **Erst verstehen, dann bauen**: Problem in zwei Sätzen, bei Fehlern recherchieren, nachstellen, Ursache mit Codestelle belegen; keine spekulativen Fixes.
+- **Tests beweisen Nutzen**: für Logik und für jede sichtbare Änderung ein Test, der zuerst rot und dann grün ist.
+- **Benutzen statt nur bauen**: vor der Übergabe das Ergebnis so durchspielen, wie Henning es benutzt (App im Simulator, Seite im Browser, Dienst per Aufruf), mit dem Stand, den er bekommt; Beleg ins Issue.
+- **Klein und sauber**: höchstens 4–5 Dateien und ±250 Zeilen App-Code je Änderung (Testcode zählt nicht), darüber aufteilen; keine Seiteneffekte, kein Nebenbei-Umbau, keine neue Abhängigkeit ohne Hennings Ja.
+- **Sichtbare Umgestaltung erst als Entwurf**: vor dem Bauen „Heute“ neben „Entwurf“ (hell, mit mindestens einer Alternative) zur Auswahl über den Leitstand, außer das Bedienkonzept (`~/.claude/pwa-standard.md`) regelt es schon; gewählte Variante und neue Texte wörtlich ins Issue.
+- **Zweiter Prüfblick bei echtem Risiko** (Daten, Sicherheit, Geld, schwer Umkehrbares): Gegenprüfung durch einen frischen Teilagenten vor dem Merge.
+- **Fertig** heißt: Build und alle Tests grün, CI grün vor dem Merge, Durchlauf belegt, Doku und Issue aktuell, ausgeliefert und dort eingeschaltet, wo Henning es benutzt.
 
-**Gregor Zwanzig** ist ein Headless-Service zur Normalisierung von Wetterdaten und Ausgabe als kompakte Reports (SMS <=160 Zeichen, E-Mail mit Tabellen). Zielgruppe: Weitwanderer (z.B. GR20) mit eingeschraenkter Konnektivitaet. Stack: Python, uv, pytest.
+**Ablauf je Ticket** (ohne Phasen)
+1. Ticket lesen (`gh issue view <N> --json …`), dazu laufende Sitzungen und offene PRs; Belegtes nicht anfassen.
+2. Am Issue eintragen, eigene Arbeitskopie anlegen.
+3. Bauen, testen, benutzen wie oben.
+4. Ausliefern per PR mit `Closes #<N>`, CI abwarten, Merge.
+5. Issue schließen, eigene Reste wegräumen, Ergebnis in Alltagssprache melden.
+<!-- /vorlage:rollen -->
 
-- **Kanäle (vier):** E-Mail · Telegram · SMS · **Premium-SMS** (Garmin inReach, ADR-0049). Signal ist entfernt (#610, ADR-0004).
-- **Zweisprachig DE/EN (ADR-0104, Epic #2644):** Sprache am Nutzer (`language`), Protokoll-Token (`sms_code`, `compact_label`, Kürzel) nie übersetzen, neue Nutzertexte nur über den Katalog; Regeln: `docs/reference/i18n_konventionen.md`.
-- **Alle vier Kanäle sind gleichrangig relevant, kein Kanal ersetzt einen anderen** (PO-Vorgabe). Die Empfangslage unterwegs ist **unvorhersehbar** (PO 2026-09-05: Hütte WLAN, Pass Handynetz). Daher beantwortet **jeder Kanal jede Frage**, mit demselben Inhalt (Epic #2133); Alarme erreichen **alle** Kanäle (#1701). Volltext: ADR-0095.
-- **Premium-SMS-Reichweite:** Versandkanal in Trip- UND Ortsvergleich-Briefing (#2275), Alarm-Kanal in beiden für **alle** Alarmarten inkl. Radar, über die geteilte Kanal-Auflösung (#1533).
-- **Multi-User-Produkt:** jeder Nutzer hat eigene Trips, Orte, Orts-Vergleiche, Empfänger, Settings unter `data/users/<user_id>/`. Isolation über `s.WithUser(…UserIDFromContext…)` (Go) bzw. `user_id`-Parameter (Python). **PFLICHT:** echte `user_id` aus dem Auth-Kontext, **niemals** Fallback auf `"default"` (Cross-User-Datenleck). Jeder datenbewegende Endpoint: Test mit **zwei Nutzern**. „Senden" = „an die konfigurierten Empfänger dieses Nutzers", nie systemseitig „an mich".
-
-## Architektur
-
-```
-SvelteKit-Frontend  ->  Go-API (Port 8090)  ->  Python-Core (FastAPI, intern Port 8000)
-                        Auth/Store/Scheduler     Provider -> Risk Engine -> Renderer -> Channel
-```
-
-Go-API (`internal/`, `cmd/`): Auth, Mandantentrennung, Persistenz, einziger Cron-Taktgeber (ruft `POST /api/scheduler/*`; Python entscheidet Fälligkeit und versendet), Proxy. Python-Core (`api/`, `src/`): Wetter-Domäne, Renderer/Transporte, Alerts, Inbound. Details: `docs/features/architecture.md`.
-
-## Wichtige Referenzen
+## Projekt
+- **Technik:** Python (uv, pytest) für den Core (`api/`, `src/`), Go-API (`cmd/`, `internal/`, Port 8090), SvelteKit-Frontend (`frontend/`). Fluss: Frontend → Go-API (Auth, Mandantentrennung, Persistenz, einziger Cron-Taktgeber über `POST /api/scheduler/*`) → Python-Core (FastAPI, intern Port 8000: Provider → Risk Engine → Renderer → Kanal). Details: `docs/features/architecture.md`.
+- **Kanäle (vier):** E-Mail, Telegram, SMS, Premium-SMS (Garmin inReach, ADR-0049); Signal ist entfernt (ADR-0004). **Alle gleichrangig, kein Kanal ersetzt einen anderen:** die Empfangslage unterwegs ist unvorhersehbar, daher beantwortet jeder Kanal jede Frage mit demselben Inhalt und Alarme erreichen alle Kanäle (ADR-0095). **Premium-SMS-Reichweite:** Versandkanal in Trip- und Ortsvergleich-Briefing und Alarm-Kanal für alle Alarmarten über die geteilte Kanal-Auflösung.
+- **Zweisprachig DE/EN (ADR-0104):** Sprache am Nutzer (`language`); Protokoll-Token (`sms_code`, `compact_label`, Kürzel) nie übersetzen, neue Nutzertexte nur über den Katalog (`docs/reference/i18n_konventionen.md`).
+- **Multi-User:** Daten je Nutzer unter `data/users/<user_id>/`; Isolation über `s.WithUser(…UserIDFromContext…)` (Go) bzw. `user_id` (Python). **Immer die echte `user_id` aus dem Auth-Kontext, nie Fallback `"default"`** (Cross-User-Datenleck); jeder datenbewegende Endpoint bekommt einen Test mit zwei Nutzern. „Senden“ heißt an die Empfänger dieses Nutzers, nie systemseitig „an mich“.
+- **Betrieb:** Produktion https://gregor20.henemm.com (Systemd `gregor-python`, `gregor-api`, `gregor-frontend`), Staging https://staging.gregor20.henemm.com (je mit Suffix `-staging`). Monitoring (`last_run`), Pre-Test-Validierung (`python3 .claude/validate.py`) und Betriebsdetails: `docs/reference/operations_playbook.md`.
 
 | Dokument | Inhalt |
 |---|---|
-| `docs/reference/api_contract.md` | SSOT: DTOs & Datenformate |
-| `docs/reference/operations_playbook.md` | Liefer-Workflow, Deploy, Rollback, Staging, Token-Budget, Betrieb |
-| `docs/reference/gates_und_ratschen.md` | Detailmechanik aller Gates/Ratschen, Test-Politik, Prüfdaten |
-| `docs/reference/workflow_und_agenten.md` | Workflow-Befehle, Agenten-Modelle, Workflow-State, Nebenbefund-Triage, Messaging |
-| `docs/reference/mail_validators.md` | alle Mail-Validatoren, Marker-Header, Schwellen |
-| `docs/reference/sms_format.md` · `telegram_format.md` · `premium_sms_format.md` · `renderer_email_spec.md` | Kanal-Formate |
-| `docs/reference/decision_matrix.md` · `design_system.md` | Provider-Ist-Stand · Design |
+| `docs/reference/api_contract.md` | SSOT: DTOs und Datenformate |
+| `docs/reference/operations_playbook.md` | Liefer-Workflow, Deploy, Rollback, Staging, Betrieb |
+| `docs/reference/gates_und_ratschen.md` | Gates, Ratschen, Test-Politik, Prüfdaten |
+| `docs/reference/workflow_und_agenten.md` | Agenten, Nebenbefund-Triage, Messaging |
+| `docs/reference/mail_validators.md` | Mail-Validatoren, Marker-Header, Schwellen |
 | `docs/adr/README.md` | Architektur-Entscheidungen |
 
-**ADRs:** vor Änderungen an Entscheidungsflächen (Kanäle, Provider, Datenmodell, Auth, Editor-Paradigma, Test-/Deploy-Strategie) `docs/adr/` lesen. Eine Entscheidung wird nie still rückgängig gemacht: Abweichung ⇒ neues ADR („Abgelöst durch"); `tests/test_adr_index_drift.py` erzwingt Index-Konsistenz.
-
-**Specs:** jedes Modul braucht eine Spec vor der Implementierung (`docs/specs/_template.md`, Ablage `docs/specs/modules/[entity].md`). Specs `created >= 2026-05-11` brauchen `## Acceptance Criteria` mit `**AC-1:** Given.../When.../Then...` (>=30 Zeichen), sonst blockt `workflow_gate` Phase 6.
-
-## Workflow
-
-OpenSpec-Workflow (`/00-intake` auch für Bugs, `/01-feature`, dann `/10-context` bis `/70-deploy`); Befehle, Agenten-Modelle, Workflow-State und PO-Pattern: `docs/reference/workflow_und_agenten.md`.
-
-- **Freigabepflichtig ist allein die Spec** (ACs auf Deutsch, getippt `approved`/`freigabe`; im Auto-Modus gibt grüne Briefing-Ampel frei, ADR-0135). Deploy läuft dann ohne Halt bis Issue-Close durch (`/e2e-verify`, Selftest); „Tech-Lead-Brief" mit Bitte um 'go' ist verboten. Halt nur, wenn ein Hard Gate scheitert (Staging BROKEN, Selftest-Exit ≠ 0).
-- **Main Context orchestriert und schreibt keinen Code**; Implementierung macht der Developer Agent im Worktree. Workflow-Variable ist `OPENSPEC_ACTIVE_WORKFLOW`, beim Agent-Spawn immer im Prompt übergeben.
-- **Adversary + Mutations-Gegenprobe sind PFLICHT:** der `implementation-validator` verfälscht die Implementierung gezielt; eine Verfälschung, die kein Test fängt, ist ein Finding (Leitfrage: ist die Zusicherung dort geprüft, wo sie WIRKT?). Mutationen nur per String-Ersetzung mit externer Sicherungskopie, **nie `git checkout/stash/reset`**. Ablauf: `.claude/agents/implementation-validator.md`.
-
-**Hooks erzwingen diesen Workflow.** Blockiert ein Gate und die Meldung reicht nicht: `docs/reference/gates_und_ratschen.md`.
+**ADRs:** vor Änderungen an Entscheidungsflächen (Kanäle, Provider, Datenmodell, Auth, Editor-Paradigma, Test- und Deploy-Strategie) `docs/adr/` lesen. Eine Entscheidung wird nie still rückgängig gemacht: Abweichung heißt neues ADR („Abgelöst durch“).
 
 ## Test-Politik: Zwei Schichten
+Verboten ist **Mock-Theater** (`Mock()`/`patch()`/`MagicMock`, die nur die Annahme spiegeln) und Dateiinhalt-Checks als Verhaltensnachweis (Ausnahme `# doc-compliance-test`). Die Kern-Schicht (deterministisch, ohne Netz) ist immer 100 % grün, die Live-E2E-Schicht läuft nur im Deploy; ein Bug wird erst aus Nutzersicht rot nachgewiesen. Bei der Gegenprüfung werden Mutationen nur per String-Ersetzung mit externer Sicherungskopie gemacht, **nie `git checkout/stash/reset`**. **`uv run pytest` ohne benannte Testdateien ist gesperrt** (#1477); Tabelle und Ausnahmen: `docs/reference/gates_und_ratschen.md`.
 
-Verboten ist **Mock-Theater** (`Mock()`/`patch()`/`MagicMock`, die nur die Annahme spiegeln) und Dateiinhalt-Checks als Verhaltensnachweis (Ausnahme `# doc-compliance-test`). Die Kern-Schicht (deterministisch, ohne Netz) muss immer 100 % grün sein, die Live-E2E-Schicht läuft nur in `/e2e-verify`/Deploy; ein Bug wird erst aus Nutzersicht rot nachgewiesen. **`uv run pytest` ohne benannte Testdateien ist gesperrt** (#1477); Tabelle und Ausnahmen: `docs/reference/gates_und_ratschen.md`.
+## Ausliefern und E2E-Verifikation
+Verifikation läuft nach dem Push gegen Staging, **nie** durch lokalen Neustart des Live-Servers (= Produktion). Prod-Deploy braucht den frischen Nachweis `.claude/e2e_verified/<sha>.json`; Issue-Close nur bei Selftest-Exit 0. `main` ändert sich nur per Pull Request mit allen 6 CI-Checks grün (`test`, `lint`, `go-test`, `svelte-check`, `frontend-test`, `e2e`); Merge `gh pr merge --merge --delete-branch`, Deploy `deploy-gregor-prod.sh` plus `prod_selftest.py` durch Claude. Schritte, Doku-Ausnahme und Verbote: `docs/reference/operations_playbook.md`.
 
-## E2E-Verifikation & Deploy
-
-Verifikation läuft **nach** dem Push gegen staging (`https://staging.gregor20.henemm.com`), **nie** durch lokalen Neustart des Live-Servers (= Produktion, #339). Prod-Deploy ist Hard Gate: braucht frischen Nachweis `.claude/e2e_verified/<sha>.json`; Issue-Close nur bei Selftest-Exit 0.
-
-**Liefer-Workflow:** `main` ändert sich nur per Pull Request mit allen 6 CI-Checks grün (`test` · `lint` · `go-test` · `svelte-check` · `frontend-test` · `e2e`), Direkt-Push ist abgeschafft. Merge `gh pr merge --merge --delete-branch`, Deploy `deploy-gregor-prod.sh` + `prod_selftest.py` (Claude, siehe Rollen). Merge-Regel, Schritte, Doku-Ausnahme und Verbote: `docs/reference/operations_playbook.md`.
+## Parallele Sessions
+Code-Änderungen nie im Haupt-Checkout `/home/hem/gregor_zwanzig` (Deploys setzen ihn per `reset --hard origin/main` zurück), sondern in einer isolierten Kopie: `bash .claude/tools/gz-workspace new <name>` (unter `/home/hem/gz-workspaces/<name>`) bzw. `EnterWorktree`; nach jedem Issue sofort committen. Diese Instanz heißt `gregor`. **VERBOTEN: MQ-Nachrichten `gregor` → `gregor`**; Sitzungen im selben Projekt nutzen `SendMessage`, MQ nur instanzübergreifend.
 
 ## Mail-Validatoren & Renderer-Gate
+Je Mail-Pfad ein Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Testpostfach (nie Mock oder Gmail), u. a. Orte-Mail (Übersicht) `email_spec_validator.py` (früher Orts-Vergleich, `--min-locations`; Exit 0 = „E2E bestanden“) und Trip-Briefing `briefing_mail_validator.py`. Das Renderer-Commit-Gate blockt Mail-Commits, bis Modus-Matrix-Test und Validator frisch grün sind. Mehr: `docs/reference/mail_validators.md`.
 
-Je Mail-Pfad ein Validator (`.claude/hooks/`) gegen **echt zugestellte Staging-Mail** im Stalwart-Testpostfach (nie Mock/Gmail), u. a. Orte-Mail (Übersicht) `email_spec_validator.py` (früher Orts-Vergleich, `--min-locations`; Exit 0 = „E2E bestanden"), Trip-Briefing `briefing_mail_validator.py`. Renderer-Commit-Gate blockt Mail-Commits bis Modus-Matrix-Test und Validator frisch grün. Mehr: `mail_validators.md`, Gate `gates_und_ratschen.md`.
-
-## Design-Leitprinzip
-
-**Hoher Kontrast = Lesbarkeit** gewinnt gegen weiche Optik (WCAG-AA, PO-bestätigt 2026-05-25); Details: `docs/reference/design_system.md`.
-
-**PWA-Standard:** Vor jeder Arbeit an der Web-App `docs/pwa-standard.md` lesen (Kopie aus henemm-infra, hier nicht ändern) und die Vorbilder daraus übernehmen. Merkmale und bewusste Ausnahmen stehen in `docs/pwa-standard.json`.
+## Design
+**Hoher Kontrast = Lesbarkeit** gewinnt gegen weiche Optik (WCAG-AA, PO-bestätigt 2026-05-25), Details `docs/reference/design_system.md`. **PWA-Standard:** vor jeder Arbeit an der Web-App `docs/pwa-standard.md` lesen (Kopie aus henemm-infra, hier nicht ändern) und die Vorbilder übernehmen; Ausnahmen in `docs/pwa-standard.json`.
 
 ## Trip/Ortsvergleich-Code-Teilung (PO-Vorgabe, mehrfach bekräftigt)
+Der Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Reiter Wetter/Zustellung (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell. Anlegen nach Trip-Muster, **nicht erneut vorlegen**. Compare-eigen nur: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist ein Verstoß. Volltext: `docs/reference/gates_und_ratschen.md`.
 
-Compare-Editor funktioniert wie der Trip-Editor; EIN Code mit `context="route"|"vergleich"` für Editor-Rahmen, Reiter Wetter/Zustellung (`frontend/src/lib/components/shared/`), Liste → Detail-Hub → Anlegen, Datenmodell (Epic #2345). Anlegen nach Trip-Muster (#622), **nicht erneut vorlegen**. Compare-eigen NUR: Orte-Tab, transponierte Übersicht, Compare-Mail-Template; jede neue Komponente mit Pendant ist Verstoß (#1170). Volltext: `docs/reference/gates_und_ratschen.md`.
-
-## Confidence — NICHT wählbar als Metrik (Issue #710, Final)
-
-`confidence_pct` ist Meta-Aussage über Ensemble-Divergenz: nur Verlässlichkeits-Hinweis im E-Mail-Text oder intern, kein SMS-Token (#2233), **NIEMALS** in Editor, Wizard, Metrik-Auswahl, Etappen-Spalte.
-
-## Daten-Schema-Reworks (PFLICHT!)
-
-Bestandsdaten bleiben erhalten: **Read-Modify-Write mit Merge** (bestehendes Objekt laden, nur geänderte Felder überschreiben), **niemals Replace** (#102, BUG-DATALOSS-GR221). Edits an Schema-Dateien lösen den Pre-Snapshot-Hook `data_schema_backup.py` aus. Dateiliste, Migration, Anti-Pattern: `docs/reference/operations_playbook.md`.
-
-## Backlog & Nebenbefunde
-
-**GitHub Issues ist die einzige Quelle offener Arbeit**, nie Markdown-Planung; Einordnung (Ort, Art, Meilenstein, Epic, Priorität): `.github/einordnung.md`. Nebenbefunde (#1199) und Regel-Budget (neue Pflicht-Regel ersetzt eine alte oder hat Prüfdatum +90 T.): `docs/reference/workflow_und_agenten.md`.
-
-## Betrieb
-
-- **Production:** https://gregor20.henemm.com — Systemd (`gregor-python.service`, `gregor-api`, `gregor-frontend`)
-- **Staging:** https://staging.gregor20.henemm.com — Systemd (`gregor-python-staging`, `gregor-api-staging`, `gregor-frontend-staging`)
-
-Monitoring-Pflicht (`last_run`), Pre-Test-Validierung (`python3 .claude/validate.py`), Session-Artefakte nie weltlesbar nach /tmp: `docs/reference/operations_playbook.md`.
-
-## Parallele Sessions & Token-Budget
-
-Ein Projektordner trägt höchstens eine Claude-Session; eine zweite arbeitet per `EnterWorktree` bzw. `.claude/tools/gz-workspace` isoliert und liefert unabhängig über `origin/main` aus. Nach jedem Ticket `/clear`; Details: `docs/reference/operations_playbook.md`.
-
-Diese Instanz heißt `gregor`. **VERBOTEN: MQ-Nachrichten `gregor` → `gregor`**; Sitzungen im selben Projekt nutzen `SendMessage`, MQ nur instanzübergreifend (`docs/reference/workflow_und_agenten.md`).
-
-# Compact instructions
-
-Wird von `/compact` als Zusammenfassungs-Anleitung gelesen; einfaches `/compact` genügt (kein langer Text). Bei aktivem Workflow (`OPENSPEC_ACTIVE_WORKFLOW` gesetzt) IMMER bewahren:
-
-- **Workflow-Identität:** Issue-Nummer, Workflow-Name, aktuelle Phase
-- **Spec & Akzeptanz:** freigegebene ACs, Designentscheidungen aus der Analyse
-- **TDD-Stand:** rote Tests + warum (Bug-Reproduktion aus Nutzersicht), Source-/Test-Dateipfade, RED-Artefakt-Pfade, LoC-Limit
-- **Implementierung & QA:** geänderte Dateien, Adversary-Verdict, offene Fix-Loop-Punkte
-- **Deploy-relevant:** Scope (frontend-only vs. full-stack), `verified_commit`-Status, Staging-Verdict
-
-Verwerfen: rohe Tool-Output-Dumps, Hin-und-Her, Details, die schon in `.claude/workflows/<name>.json`, `.claude/e2e_verified/<sha>.json` oder `docs/artifacts/` stehen.
+## Verbote und Besonderheiten
+- **Confidence nicht wählbar (#710, final):** `confidence_pct` ist nur Verlässlichkeits-Hinweis im E-Mail-Text oder intern, kein SMS-Token, **nie** in Editor, Wizard, Metrik-Auswahl oder Etappen-Spalte.
+- **Schema-Änderungen an Bestandsdaten:** Read-Modify-Write mit Merge (Objekt laden, nur geänderte Felder überschreiben), **nie Replace** (#102, Datenverlust); Edits an Schema-Dateien lösen den Pre-Snapshot-Hook `data_schema_backup.py` aus. Details: `docs/reference/operations_playbook.md`.
+- **Backlog:** Einordnung (Ort, Art, Meilenstein, Epic, Priorität) nach `.github/einordnung.md`; Nebenbefunde und Regel-Budget (neue Pflicht-Regel ersetzt eine alte oder hat Prüfdatum +90 Tage): `docs/reference/workflow_und_agenten.md`.
+- **Hooks im Repo** (`.claude/hooks/`, Gates) sind Leitplanken; blockiert eines und die Meldung reicht nicht: `docs/reference/gates_und_ratschen.md`.
