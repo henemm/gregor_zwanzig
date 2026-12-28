@@ -541,6 +541,7 @@ const BESTAND: string[] = [
 	'lib/components/LocationForm.svelte',
 	'lib/components/account/PremiumSmsLinkCard.svelte',
 	'lib/components/account/SpracheAuswahl.svelte',
+	'lib/components/account/ClaudeVerbindenCard.svelte',
 	'lib/components/compare-new/CompareNewEditor.svelte',
 	'lib/components/compare/CompareDetail.svelte',
 	'lib/components/compare/CompareTabs.svelte',
@@ -698,7 +699,8 @@ const BESTAND: string[] = [
 // #3815: Wetter-Dialog der Orte-Liste (WeatherConfigDialog) geloescht (152 → 151).
 // #3969: alter Alarme-Baustein geloescht (AlarmeTab, AlertChannelPicker, ChannelToggle, TelegramKurzstilToggle,
 // fuenf Dateien aus alerts-tab/, drei aus ui/popover/) (151 → 139).
-const BESTAND_OBERGRENZE = 139;
+// #4132: ClaudeVerbindenCard (Konto-Karte wie SpracheAuswahl, Karte aus ui/card) kommt hinzu (139 → 140).
+const BESTAND_OBERGRENZE = 140;
 
 /** Token-Verstöße je Baustein-Datei (Ist-Stand 2026-11-10, ADR-0112). Darf nur sinken. */
 const AUSNAHMEN: Ausnahmen = {
