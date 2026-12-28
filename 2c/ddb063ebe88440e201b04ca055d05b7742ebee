@@ -1,0 +1,103 @@
+{
+  "verified_commit": "2cddb063ebe88440e201b04ca055d05b7742ebee",
+  "findings": [
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging 2cddb063e, e2e/was-ist-neu.spec.ts (393 px und 1440 px) gruen; Bilder 375x667 und 1440x900: Punkt \u201eWas ist neu\u201c im Konto-Blatt und im Benutzermenue, fuehrt zu /neuigkeiten, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "Einleitung woertlich, Eintrag \u201eDie Version \u201e1\u201c \u00b7 28.12.2026\u201c mit Satz und zwei Punkten. Der Katalog hat bisher nur einen Eintrag, die Reihenfolge mehrerer Eintraege belegt der Unit-Test, nicht Staging",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "Etikett APP sichtbar in DE und EN. Kombination MAIL/SMS kommt im Katalog noch nicht vor und ist nur durch den Unit-Test belegt, nicht auf Staging",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "EN: What's new, The version \u201c1\u201d \u00b7 28 Dec 2026, alle Texte der Seite und des Menuepunkts englisch (mobil und Rechner)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Fuss im Konto-Blatt und im Benutzermenue: \u201eDie Version \u201e1\u201c \u00b7 28.12.2026\u201c, gleiche Nummer wie oberster Eintrag der Seite",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Merker geloescht, neu geladen: kein Update-Hinweis, Merker still gesetzt",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-10",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "Merker 0, Seite geoeffnet: Merker gleich oberste Nummer, bleibt nach Neuladen, kein Hinweis",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-28",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "Versionsnummer in Menuefuss und Seite immer \u201eDie Version \u201e1\u201c\u201c bzw. \u201cThe version \u201c1\u201d\u201d, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8/AC-11",
+      "status": "PASS",
+      "url": "-",
+      "evidence": "Reine Logik bzw. Textausgabe ohne HTML: durch Unit-Tests in der CI (Lauf 52367049813, 6 von 6 gruen) belegt, auf Staging nicht herstellbar",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T20:18:42.622109+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Was ist neu S1 auf Staging DE+EN, mobil und Rechner (#4148)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Was ist neu S1 auf Staging DE+EN, mobil und Rechner (#4148)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T20:18:42.622109+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
