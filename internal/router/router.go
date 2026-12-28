@@ -319,6 +319,9 @@ func New(deps Deps) chi.Router {
 	r.Post("/api/mcp/oauth/authorize", mcpKonnektor.Autorisieren)
 	r.Post("/api/mcp/oauth/token", mcpKonnektor.Token)
 	r.Post("/api/mcp", mcpKonnektor.Endpunkt)
+	// Issue #4132 (PWA-19): Verbindungen sehen und trennen, mit Sitzung (nicht oeffentlich).
+	r.Get(mcp.VerbindungenPfad, mcpKonnektor.Verbindungen)
+	r.Delete(mcp.VerbindungenPfad, mcpKonnektor.Trennen)
 	r.Get("/api/mcp", mcpKonnektor.OhnePost)
 	r.Delete("/api/mcp", mcpKonnektor.OhnePost)
 	r.Post("/api/locations", handler.CreateLocationHandler(deps.Store))
