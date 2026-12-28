@@ -29,8 +29,10 @@ for (const pfad of ['/_design-system', '/_design-system/einstelltabelle']) {
 				// AC-3: Gewitter-Zeile der Alert-Galerie mit Symbol (Blitz) sichtbar.
 				const zeile = page.getByText('Gewitter-Wahrscheinlichkeit 78%').first();
 				await expect(zeile).toBeVisible();
-				const symbole = await zeile.locator('xpath=ancestor::*[.//svg][1]').locator('svg').count();
-				expect(symbole, 'Gewitter-Zeile trägt ein Symbol').toBeGreaterThan(0);
+				// Zeile = nächster Vorfahre-div mit Symbol-Spalte und Zeitangabe (AlertRow).
+				const alertZeile = zeile.locator('xpath=ancestor::div[.//*[local-name()="svg"] and .//*[contains(., "Heute 14:00")]][1]');
+				const symbole = await alertZeile.locator('svg').count();
+				expect(symbole, `Gewitter-Zeile trägt ein Symbol; HTML: ${(await zeile.evaluate((e) => e.parentElement?.parentElement?.outerHTML ?? '')).slice(0, 600)}`).toBeGreaterThan(0);
 			} else {
 				// AC-4: beide Einstelltabellen sichtbar, mit Zeilen.
 				for (const t of ['demo-trip', 'demo-orte']) {
