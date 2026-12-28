@@ -26,6 +26,7 @@ def screenshot_html(
     out_path: Path,
     viewport: tuple[int, int] = (700, 1000),
     clip: Optional[dict] = None,
+    browser=None,
 ) -> None:
     """Rendere einen HTML-String headless und screenshotte ihn.
 
@@ -34,22 +35,19 @@ def screenshot_html(
         out_path: Zielpfad für den Screenshot-PNG.
         viewport: (Breite, Höhe) des Browser-Viewports.
         clip: optionaler Bildausschnitt {"x","y","width","height"}.
+        browser: gemeinsamer Browser aus der Fixture `browser` (#4123).
     """
-    from playwright.sync_api import sync_playwright
-
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        context = browser.new_context(
-            viewport={"width": viewport[0], "height": viewport[1]},
-            device_scale_factor=1,
-        )
-        page = context.new_page()
-        page.set_content(html, wait_until="networkidle")
-        # Kurz warten, damit Web-Fonts (falls verfügbar) und Layout stabil sind.
-        page.wait_for_timeout(400)
-        page.screenshot(path=str(out_path), clip=clip)
-        browser.close()
+    context = browser.new_context(
+        viewport={"width": viewport[0], "height": viewport[1]},
+        device_scale_factor=1,
+    )
+    page = context.new_page()
+    page.set_content(html, wait_until="networkidle")
+    # Kurz warten, damit Web-Fonts (falls verfügbar) und Layout stabil sind.
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(out_path), clip=clip)
+    context.close()
 
 
 def compute_diff(ist_path: Path, soll_path: Path, diff_path: Path) -> float:

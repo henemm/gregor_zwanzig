@@ -178,7 +178,7 @@ def test_header_no_extra_lines_and_no_stage_eyebrow(browser):
     ist = _ART_DIR / "diff-header-ist.png"
     diff = _ART_DIR / "diff-header-diff.png"
     soll = _REF_DIR / "referenz-header-morgenbriefing.png"
-    screenshot_html(html, ist, viewport=_VIEWPORT,
+    screenshot_html(html, ist, viewport=_VIEWPORT, browser=browser,
                     clip={"x": 15, "y": 30, "width": 670, "height": 195})
     diff_pct = compute_diff(ist, soll, diff)
     print(f"[Teil A] header diff_pct={diff_pct:.2f}% (diagnostic {HEADER_DIFF_DIAGNOSTIC}%)")
@@ -285,7 +285,7 @@ def test_segment_header_shows_km_and_elevation_span(browser):
     ist = _ART_DIR / "diff-segment-ist.png"
     diff = _ART_DIR / "diff-segment-diff.png"
     soll = _REF_DIR / "soll-segment-header.png"
-    screenshot_html(html, ist, viewport=_VIEWPORT,
+    screenshot_html(html, ist, viewport=_VIEWPORT, browser=browser,
                     clip={"x": 40, "y": 360, "width": 620, "height": 50})
     diff_pct = compute_diff(ist, soll, diff)
     print(f"[Teil B] segment diff_pct={diff_pct:.2f}% (diagnostic {SEG_DIFF_DIAGNOSTIC}%)")
@@ -385,7 +385,7 @@ def test_cell_tint_fills_cell_to_gridlines(browser):
     ist = _ART_DIR / "diff-celltint-ist.png"
     diff = _ART_DIR / "diff-celltint-diff.png"
     soll = _REF_DIR / "soll-cell-tint-spacing.png"
-    screenshot_html(html, ist, viewport=_VIEWPORT,
+    screenshot_html(html, ist, viewport=_VIEWPORT, browser=browser,
                     clip={"x": 375, "y": 435, "width": 170, "height": 40})
     diff_pct = compute_diff(ist, soll, diff)
     print(f"[Teil E] cell-tint diff_pct={diff_pct:.2f}% (diagnostic {TINT_DIFF_DIAGNOSTIC}%)")
