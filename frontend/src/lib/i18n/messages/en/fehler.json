@@ -24,5 +24,8 @@
 	"fehler.code.service_unavailable": "The service is currently unavailable.",
 	"fehler.code.core_unavailable": "The core service is not reachable right now. Please try again later.",
 	"fehler.code.nothing_to_set": "No fields to set were given.",
-	"fehler.code.proxy_error": "The service did not respond. Please try again later."
+	"fehler.code.proxy_error": "The service did not respond. Please try again later.",
+	"fehler.dienst_gestoert.titel": "Service unavailable",
+	"fehler.dienst_gestoert.text": "Your connection is fine, but Gregor Zwanzig is not responding right now. It is not your fault. We keep checking and reload as soon as the service is back.",
+	"fehler.dienst_gestoert.hinweis": "Alerts and briefings may be delayed. Missing here does not mean “no warning”."
 }

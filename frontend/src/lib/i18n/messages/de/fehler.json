@@ -24,5 +24,8 @@
 	"fehler.code.service_unavailable": "Der Dienst ist gerade nicht verfügbar.",
 	"fehler.code.core_unavailable": "Der Kern-Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut.",
 	"fehler.code.nothing_to_set": "Es wurden keine Felder zum Setzen angegeben.",
-	"fehler.code.proxy_error": "Der Dienst antwortet nicht. Bitte versuche es später erneut."
+	"fehler.code.proxy_error": "Der Dienst antwortet nicht. Bitte versuche es später erneut.",
+	"fehler.dienst_gestoert.titel": "Dienst gestört",
+	"fehler.dienst_gestoert.text": "Dein Netz ist in Ordnung, aber Gregor Zwanzig antwortet gerade nicht. Das liegt nicht an dir. Wir fragen automatisch weiter und laden die Seite, sobald der Dienst wieder da ist.",
+	"fehler.dienst_gestoert.hinweis": "Alarme und Briefings können gerade verzögert sein. Was hier fehlt, heißt nicht „keine Warnung“."
 }
