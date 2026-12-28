@@ -701,7 +701,9 @@ const NEU_IN_FOLGEPAKETEN = [
 	// #3442: Rückfrage im Kebab-Menü (aktionen.kebab.*) — Wortlaut verankert in kebab_bestaetigung.test.ts.
 	...Object.keys(de).filter((k) => k.startsWith('aktionen.kebab.')),
 	// #3443: Hinweise und Meldungen „Aktivieren“ (aktionen.aktivieren.*) — Wortlaut verankert in entwurf_aktivieren.test.ts.
-	...Object.keys(de).filter((k) => k.startsWith('aktionen.aktivieren.'))
+	...Object.keys(de).filter((k) => k.startsWith('aktionen.aktivieren.')),
+	// #4128 (PWA-07): Seite „Dienst gestört“ (+error.svelte, stoerung.html) — Wortlaut verankert in stoerung_seiten.test.ts.
+	...Object.keys(de).filter((k) => k.startsWith('fehler.dienst_gestoert.'))
 ];
 
 test('AC-5: das Golden enthaelt die 112 Bestandsschluessel', () => {

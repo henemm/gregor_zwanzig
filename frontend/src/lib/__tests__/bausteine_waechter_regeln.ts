@@ -520,7 +520,9 @@ const SEITEN_SCOPE: string[] = [
 	// #3442: Rückfrage im Kebab-Menü bzw. Aktionsblatt — nur DropdownMenu.Item/Btn, Rahmen in app.css.
 	'lib/components/shared/KebabBestaetigungPanel.svelte',
 	// #4133: Datenschutzseite als duenne Seite, Aufbau im Organismus organisms/datenschutz/.
-	'routes/datenschutz/+page.svelte'
+	'routes/datenschutz/+page.svelte',
+	// #4128 (PWA-07): App-interne Fehlerseite „Dienst gestört“ nur aus Card und AlertRow.
+	'routes/+error.svelte'
 ];
 
 /** Freigegebene Kompositionen außerhalb der Baustein-Ordner (Import-Ausnahme für Regel (a)). */
