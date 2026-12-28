@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>„Was ist neu“ – Vorschau Heute und Entwurf (#4120)</title>
+<style>
+  body { margin: 0; padding: 32px 36px 40px; background: #f6f4ee; color: #1a1a18; font: 15px/1.45 -apple-system, "Inter", "Helvetica Neue", Arial, sans-serif; width: 1180px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .unter { color: #55534c; margin: 0 0 26px; }
+  h2 { font-size: 19px; margin: 30px 0 4px; }
+  h2 small { font-weight: 400; color: #55534c; font-size: 15px; }
+  .reihe { display: flex; gap: 22px; align-items: flex-start; margin-top: 12px; }
+  figure { margin: 0; width: 262px; }
+  figure img { width: 262px; display: block; border: 1px solid #d9d5c9; border-radius: 14px; }
+  figcaption { margin-top: 8px; font-size: 14px; }
+  .etikett { display: inline-block; font: 600 11px/1 ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; margin-right: 6px; }
+  .heute { background: #e4e0d4; color: #3d3b35; }
+  .entwurf { background: #8a3a12; color: #fff; }
+  .frage { border: 2px solid #8a3a12; border-radius: 12px; padding: 14px 18px 18px; margin-top: 30px; background: #fff; }
+  .frage h2 { margin-top: 0; }
+  .hinweis { font-size: 13px; color: #55534c; margin-top: 26px; }
+</style>
+</head>
+<body>
+  <h1>„Was ist neu“ – Vorschau</h1>
+  <p class="unter">Handy-Ansicht, echte Farben und Schriften der Testumgebung. Alle Neuerungen auf den Bildern sind Beispieltexte.</p>
+
+  <h2>1 · Hinweis auf eine neue Version <small>– sagt künftig, was neu ist</small></h2>
+  <div class="reihe">
+    <figure><img src="heute-hinweis.png" alt=""><figcaption><span class="etikett heute">Heute</span>Nur „Neue Version verfügbar“.</figcaption></figure>
+    <figure><img src="entwurf-hinweis-eine.png" alt=""><figcaption><span class="etikett entwurf">Entwurf</span>Eine Neuerung: Titel mit Versionsnummer, ein Satz, „Mehr“ klappt die Einzelheiten auf.</figcaption></figure>
+    <figure><img src="entwurf-hinweis-mehrere.png" alt=""><figcaption><span class="etikett entwurf">Entwurf</span>Mehrere Versionen verpasst, aufgeklappt: alles seit dem letzten Besuch.</figcaption></figure>
+    <figure><img src="entwurf-aktualisiert.png" alt=""><figcaption><span class="etikett entwurf">Entwurf</span>App hat sich ohne Hinweis erneuert: einmal „Aktualisiert – das ist neu“.</figcaption></figure>
+  </div>
+
+  <h2>2 · Konto-Menü <small>– neuer Punkt „Was ist neu“, echte Versionsnummer, „Nach neuer Version suchen“</small></h2>
+  <div class="reihe">
+    <figure><img src="heute-konto.png" alt=""><figcaption><span class="etikett heute">Heute</span>Fester Text „V0.20 · Wetter-Briefing“.</figcaption></figure>
+    <figure><img src="entwurf-konto.png" alt=""><figcaption><span class="etikett entwurf">Entwurf</span>„Was ist neu“ vor dem Datenexport; unten die echte Version mit Datum.</figcaption></figure>
+  </div>
+
+  <div class="frage">
+    <h2>3 · Seite „Was ist neu“ <small>– zur Auswahl: soll jede Neuerung den Kanal als Etikett tragen?</small></h2>
+    <div class="reihe">
+      <figure><img src="entwurf-liste-a.png" alt=""><figcaption><span class="etikett entwurf">Variante A</span>Ohne Etikett: der Satz sagt selbst, ob es um App, Mail, Telegram oder SMS geht.</figcaption></figure>
+      <figure><img src="entwurf-liste-b.png" alt=""><figcaption><span class="etikett entwurf">Variante B</span>Mit Etikett je Neuerung (App, Mail, SMS, Telegram) zum schnellen Überfliegen.</figcaption></figure>
+    </div>
+  </div>
+
+  <p class="hinweis">Gregor Zwanzig · Issue #4120 · Stand 28.12.2026</p>
+</body>
+</html>
