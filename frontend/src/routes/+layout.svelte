@@ -11,7 +11,8 @@
 	import KontoSheet from '$lib/components/ui/sidebar/KontoSheet.svelte';
 	import { aktuelleVersion, erstbesuchMerken } from '$lib/neuigkeiten/neuigkeiten';
 	import { holeNotizen, hinweisInhalt, type Notizen } from '$lib/pwa/versionNotizen';
-	import { version as laufendeBuild } from '$app/environment';
+	// Namensraum statt benanntem Import: die SSR-Test-Stubs von `$app/environment` kennen `version` nicht.
+	import * as appUmgebung from '$app/environment';
 	import { initialen } from '$lib/utils/initialen';
 	// Issue #2128/#2316 — die app-weiten Systemhinweise der PWA. Sie haengen
 	// BEWUSST ausserhalb des Chrome-Blocks: der Update-Hinweis gehoert auch auf
@@ -190,7 +191,7 @@
 						container: navigator.serviceWorker,
 						onUpdateReady: () => {
 							updateBereit = true;
-							void holeNotizen(fetch, $locale, laufendeBuild).then((n) => (notizen = n));
+							void holeNotizen(fetch, $locale, appUmgebung.version ?? '').then((n) => (notizen = n));
 						},
 						reload: () => location.reload(),
 						document,
