@@ -1,0 +1,75 @@
+{
+  "verified_commit": "dcf93e2381954e850165d2a273042fa9e8226f94",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Reine Loeschung des Route-Korridor-Bausteins; Staging-Checkout steht auf dcf93e23 (rev), Frontend baut und startet, Seiten /trips /compare /archiv laden (Staging-Abnahme #4035 3/3 gruen). Such-/Textkatalog-Tests und svelte-check in CI gruen (PR 4144).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/compare",
+      "evidence": "Bleibende Vergleichs-Tests (buildComparePool u.a.) in CI frontend-test gruen; /compare laedt auf Staging.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Sprachtests in CI gruen, Schluessel layout.korridor_* in de und en entfernt.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "test_alert_metric_mapping_parity in Vollsuite gruen (35446 passed).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "PASS",
+      "url": "n/a",
+      "evidence": "Ratsche ein_katalog meldet 0 Funde, Ausnahmeliste und Hoechststand 0; Vollsuite und alle 6 CI-Checks gruen.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T06:00:37.270107+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Reine Loeschung, Staging auf dcf93e23, CI 6/6 gruen, Smoke /trips /compare /archiv ok",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Reine Loeschung, Staging auf dcf93e23, CI 6/6 gruen, Smoke /trips /compare /archiv ok",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T06:00:37.270107+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
