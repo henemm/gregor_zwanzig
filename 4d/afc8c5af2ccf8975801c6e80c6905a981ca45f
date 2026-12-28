@@ -1,0 +1,47 @@
+{
+  "verified_commit": "4dafc8c5af2ccf8975801c6e80c6905a981ca45f",
+  "findings": [
+    {
+      "ac": "AC-15",
+      "status": "PASS",
+      "url": "/neuigkeiten",
+      "evidence": "Playwright gegen Staging (Stand 4dafc8c5a, 393x852, hell) mit angemeldetem Konto: DE und EN je 3 Eintraege (hoechstens 4), Eintrag 1 ueber 'Was ist neu' selbst, dazu Datenschutzseite und Meldung 'Dienst gestoert/Kein Netz', Alltagssprache ohne technische Begriffe, Seite je Sprache vollstaendig uebersetzt.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T21:30:41.912073+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: AC-15 auf Staging in DE und EN gemessen (3 Eintraege)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: AC-15 auf Staging in DE und EN gemessen (3 Eintraege)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T21:30:41.912073+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
