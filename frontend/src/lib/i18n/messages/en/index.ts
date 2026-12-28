@@ -26,6 +26,8 @@ import funktionen from './funktionen.json' with { type: 'json' };
 import test_schicken from './test_schicken.json' with { type: 'json' };
 // Issue #4133: oeffentliche Datenschutzseite /datenschutz (datenschutz.*).
 import datenschutz from './datenschutz.json' with { type: 'json' };
+// Issue #4148: „Was ist neu“, je Neuerung ein Eintrag (neuigkeiten.<n>.*).
+import neuigkeiten from './neuigkeiten.json' with { type: 'json' };
 
 export const en: Record<string, string> = {
 	...start,
@@ -49,5 +51,6 @@ export const en: Record<string, string> = {
 	...zustellung,
 	...funktionen,
 	...test_schicken,
-	...datenschutz
+	...datenschutz,
+	...neuigkeiten
 };
