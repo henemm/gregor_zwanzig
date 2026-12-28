@@ -1,8 +1,3 @@
 # Issue #4123: Testdateien mit direktem Browserstart (.launch( / sync_playwright).
 # Liste kann nur schrumpfen: umgestellte Dateien hier streichen
 # (Ratsche: tests/test_browser_start_ratsche.py).
-tests/tdd/test_issue_576_token_values.py
-tests/tdd/test_issue_727_trips_null_safety.py
-tests/tdd/test_orte_mail_uebersicht_breite.py
-tests/test_validator_server.py
-tests/visual/email_pixel_diff.py
