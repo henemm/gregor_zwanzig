@@ -46,14 +46,14 @@ export function orteMetriken(gemischt = false): EinstellMetrik[] {
 		}
 	});
 	const liste = [
-		zeile('temperature', 'Temperatur', '13°C / 4°C', 'Temp max 13°C · Temp min 4°C', 'D 13C L 4C'),
-		zeile('wind', 'Wind', '30 km/h', 'Wind 30 km/h', 'W 30 km/h', 'raw'),
-		zeile('gust', 'Böen', '51 km/h', 'Böen 51 km/h', 'G 51 km/h', 'raw'),
-		zeile('precipitation', 'Niederschlag', '1.8 mm', 'Regen 1.8 mm', 'R 1.8 mm', 'raw', true),
-		zeile('thunder', 'Gewitter', '–', 'Gewitter –', 'TH -', 'simplified', true, true),
-		zeile('rain_probability', 'Regenwahrscheinlichkeit', '60%', 'Regenwahrscheinlichkeit 60%', 'PR 60%', 'raw', true),
-		zeile('cloud_total', 'Bewölkung', '70%', 'Wolken 70%', 'CT 70%', 'simplified', true),
-		zeile('sunshine', 'Sonnenstunden', '3.0 h', 'Sonne 3.0h', 'SU 3.0h', 'simplified', true)
+		zeile('demo_temperature', 'Temperatur', '13°C / 4°C', 'Temp max 13°C · Temp min 4°C', 'D 13C L 4C'),
+		zeile('demo_wind', 'Wind', '30 km/h', 'Wind 30 km/h', 'W 30 km/h', 'raw'),
+		zeile('demo_gust', 'Böen', '51 km/h', 'Böen 51 km/h', 'G 51 km/h', 'raw'),
+		zeile('demo_precipitation', 'Niederschlag', '1.8 mm', 'Regen 1.8 mm', 'R 1.8 mm', 'raw', true),
+		zeile('demo_thunder', 'Gewitter', '–', 'Gewitter –', 'TH -', 'simplified', true, true),
+		zeile('demo_rain_probability', 'Regenwahrscheinlichkeit', '60%', 'Regenwahrscheinlichkeit 60%', 'PR 60%', 'raw', true),
+		zeile('demo_cloud_total', 'Bewölkung', '70%', 'Wolken 70%', 'CT 70%', 'simplified', true),
+		zeile('demo_sunshine', 'Sonnenstunden', '3.0 h', 'Sonne 3.0h', 'SU 3.0h', 'simplified', true)
 	];
 	liste[7].zellen.hourly = { zustand: 'locked', grund: 'kein Stundenwert' };
 	if (gemischt) {
@@ -79,19 +79,19 @@ export function tripMetriken(): EinstellMetrik[] {
 		}
 	});
 	const liste = [
-		zeile('temperature', 'Temperatur', 'Temp 14.4', 'T 9.6-15.2', 'D10/15'),
-		zeile('temperature_night', 'Tiefsttemperatur Nacht', '', '', 'N10'),
-		zeile('wind_chill', 'Gefühlte Temperatur', 'Feels 11.0', 'TF 6.8-11.7', 'TF- FN7 FD7/12'),
-		zeile('wind', 'Wind', 'Wind 36', 'W 20-38@15', 'W30@10(38@15)', 'raw'),
-		zeile('gust', 'Böen', 'Gust 50', 'G 30-52@15', 'G36@7(52@15)', 'raw'),
-		zeile('precipitation', 'Niederschlag', 'Rain 0.4', 'R 0.0-0.4', 'R-', 'raw'),
-		zeile('thunder', 'Gewitter', 'Thdr ● gelb', 'TH leicht', 'TH:L@13 TH+:-', 'simplified', false, true),
-		zeile('rain_probability', 'Regenwahrscheinlichkeit', 'Rain% 60', 'PR 10-60@14', 'PR60%@14', 'raw'),
-		zeile('visibility', 'Sichtweite', 'Visib 4.0', 'VS 4.0-15', 'VS-', undefined, true),
-		zeile('cloud_low', 'Tiefe Wolken', 'CldLow 🌥️', 'CL 🌤️-🌥️@15', 'CL85@15', 'simplified', true),
-		zeile('uv_index', 'UV-Index', 'UV 3.5', 'UV 0.0-4.0', 'UV-', undefined, true),
-		zeile('freezing_level', 'Nullgradgrenze', '0°Line 2120', 'FZ 2100-2320@04', 'FZ2100@15', undefined, true),
-		zeile('snowfall_limit', 'Schneefallgrenze', 'SnowL 1820', 'SL 1800-2020@04', 'SL1780', undefined, true)
+		zeile('demo_temperature', 'Temperatur', 'Temp 14.4', 'T 9.6-15.2', 'D10/15'),
+		zeile('demo_temperature_night', 'Tiefsttemperatur Nacht', '', '', 'N10'),
+		zeile('demo_wind_chill', 'Gefühlte Temperatur', 'Feels 11.0', 'TF 6.8-11.7', 'TF- FN7 FD7/12'),
+		zeile('demo_wind', 'Wind', 'Wind 36', 'W 20-38@15', 'W30@10(38@15)', 'raw'),
+		zeile('demo_gust', 'Böen', 'Gust 50', 'G 30-52@15', 'G36@7(52@15)', 'raw'),
+		zeile('demo_precipitation', 'Niederschlag', 'Rain 0.4', 'R 0.0-0.4', 'R-', 'raw'),
+		zeile('demo_thunder', 'Gewitter', 'Thdr ● gelb', 'TH leicht', 'TH:L@13 TH+:-', 'simplified', false, true),
+		zeile('demo_rain_probability', 'Regenwahrscheinlichkeit', 'Rain% 60', 'PR 10-60@14', 'PR60%@14', 'raw'),
+		zeile('demo_visibility', 'Sichtweite', 'Visib 4.0', 'VS 4.0-15', 'VS-', undefined, true),
+		zeile('demo_cloud_low', 'Tiefe Wolken', 'CldLow 🌥️', 'CL 🌤️-🌥️@15', 'CL85@15', 'simplified', true),
+		zeile('demo_uv_index', 'UV-Index', 'UV 3.5', 'UV 0.0-4.0', 'UV-', undefined, true),
+		zeile('demo_freezing_level', 'Nullgradgrenze', '0°Line 2120', 'FZ 2100-2320@04', 'FZ2100@15', undefined, true),
+		zeile('demo_snowfall_limit', 'Schneefallgrenze', 'SnowL 1820', 'SL 1800-2020@04', 'SL1780', undefined, true)
 	];
 	liste[1].zellen.email = { zustand: 'locked', grund: 'keine eigene Spalte' };
 	return liste;

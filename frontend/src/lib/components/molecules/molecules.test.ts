@@ -88,34 +88,24 @@ test('#372 AC-5/6: SSR-fest + Token-basiert', () => {
 	}
 });
 
-// Bug #417: AlertRow KIND_MAP + TONE_MAP vollstaendig
-// TDD RED: Tests schlagen fehl bis KIND_MAP/TONE_MAP in AlertRow.svelte implementiert sind.
-// Spec: docs/specs/modules/bug_417_alertrow_icon_mapping.md
-test('#417 AC-1/2/3/4/5: AlertRow KIND_MAP enthält alle erwarteten kind-Werte', () => {
-	const ar = read('AlertRow.svelte');
-	// KIND_MAP-Struktur muss explizit vorhanden sein (nicht nur ternäre Bedingung)
-	assert.ok(ar.includes('KIND_MAP'), 'KIND_MAP fehlt in AlertRow.svelte');
-	// Backend-Metrik-Namen müssen als Keys im KIND_MAP erscheinen
-	const expectedKinds = [
-		'thunder_level',       // AC-7: war bisher nicht abgedeckt
-		'wind_gust',           // AC-4: Backend-Metrik-Name
-		'wind_change',
-		'precipitation_sum',   // AC-2: rain-Kategorie
-		'precipitation_change',
-		'snow_line',           // AC-3: snow-Kategorie
-		'temperature_min',     // AC-5: sun-Kategorie
-		'temperature_max',
-		'temperature_change',
-	];
-	for (const kind of expectedKinds) {
-		assert.ok(ar.includes(`'${kind}'`), `KIND_MAP-Schlüssel '${kind}' fehlt in AlertRow.svelte`);
-	}
-});
+// Bug #417 / #4020 C1: AlertRow zeigt das angegebene Symbol im angegebenen Ton.
+// Frueher als Dateiinhalt-Test auf KIND_MAP/TONE_MAP; seit #4020 C1 sagt der
+// Aufrufer icon/tone an (ADR-0127 Nr. 3). Verhaltenstest per SSR-Render.
+// Spec: docs/specs/fast/ausnahmeliste-frontend-scheibe-c1.md (AC-2)
+test('#417/#4020 AC-2: AlertRow rendert angegebenes Symbol/Ton, sonst Rueckfall breeze/warn', async () => {
+	const { register } = await import('node:module');
+	const { pathToFileURL } = await import('node:url');
+	const frontend = join(here, '../../../..');
+	register(pathToFileURL(join(frontend, 'test-svelte-ssr-hooks.mjs')).href, pathToFileURL(frontend + '/').href);
+	const { render } = await import('svelte/server');
+	const AlertRow = (await import(pathToFileURL(join(here, 'AlertRow.svelte')).href)).default;
+	const body = (alert: Record<string, unknown>) => render(AlertRow as never, { props: { alert } as never }).body;
 
-test('#417 AC-7/8: AlertRow TONE_MAP enthält thunder_level als bad', () => {
-	const ar = read('AlertRow.svelte');
-	// TONE_MAP-Struktur muss explizit vorhanden sein (nicht nur ternäre Bedingung)
-	assert.ok(ar.includes('TONE_MAP'), 'TONE_MAP fehlt in AlertRow.svelte');
-	// thunder_level muss als bad eingestuft sein
-	assert.ok(ar.includes("'thunder_level'"), "TONE_MAP: 'thunder_level' fehlt in AlertRow.svelte");
+	const bolt = body({ kind: 'x', icon: 'snow', tone: 'bad', when: 'w', msg: 'm' });
+	assert.ok(bolt.includes('M12 3v18M5 7l14 10'), 'angegebenes Symbol snow fehlt');
+	assert.ok(bolt.includes('var(--g-danger)'), 'tone=bad muss Gefahr-Farbe zeigen');
+
+	const rueckfall = body({ kind: 'wind_gust', when: 'w', msg: 'm' });
+	assert.ok(rueckfall.includes('M3 8h11a3 3 0 1 0-3-3'), 'Rueckfall-Symbol breeze fehlt');
+	assert.ok(rueckfall.includes('var(--g-warning)'), 'Rueckfall-Ton muss Warnung sein');
 });

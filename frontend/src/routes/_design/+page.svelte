@@ -216,9 +216,9 @@
 				<WIcon kind="sun" />
 				<WIcon kind="cloud" />
 				<WIcon kind="rain" />
-				<WIcon kind="thunder" />
+				<WIcon kind="bolt" />
 				<WIcon kind="snow" />
-				<WIcon kind="wind" />
+				<WIcon kind="breeze" />
 				<WIcon kind="moon" />
 				<WIcon kind="headlamp" />
 			</div>

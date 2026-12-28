@@ -2,11 +2,11 @@
 	// Issue #372 — AlertRow-Molecule (kanonisch aus molecules.jsx, Svelte 5).
 	//
 	// Eine Alert-/Warn-Meldung in einer Liste. Drei Varianten:
-	//   variant="icon"  — WIcon links (Wetter-Symbol je nach alert.kind).
+	//   variant="icon"  — WIcon links (alert.icon, Rueckfall breeze; Farbe aus alert.tone).
 	//   variant="dot"   — kleiner Accent-Dot-Marker, kein Wetter-Icon.
 	//   variant="plain" — nur when + msg, kein Marker.
 	//
-	// alert: { kind, when, msg, channel? }
+	// alert: { kind, icon?, tone?, when, msg, channel? }
 	// last: unterdrueckt den Bottom-Divider. divider: dashed|solid|none.
 	//
 	// Kontrast: when nutzt --g-ink-3 statt Vorlagen-Wert --g-ink-3 (bereits AA).
@@ -21,6 +21,8 @@
 
 	interface Alert {
 		kind: string;
+		icon?: WIconKind;
+		tone?: 'bad' | 'warn';
 		when?: string;
 		msg?: string;
 		channel?: string;
@@ -50,31 +52,11 @@
 		divider === 'dashed' || divider === 'solid' || divider === 'none' ? divider : 'dashed'
 	);
 
-	const TONE_MAP: Record<string, 'bad' | 'warn'> = {
-		'thunder': 'bad',
-		'thunder_level': 'bad',
-	};
-	const tone = $derived<'bad' | 'warn'>(TONE_MAP[alert.kind] ?? 'warn');
+	// #4020 C1: Symbol und Ton sagt der Aufrufer an (keine Zuordnung von
+	// Metrik-Kennungen, ADR-0127 Nr. 3). kind ist ein freies Etikett.
+	const tone = $derived<'bad' | 'warn'>(alert.tone === 'bad' ? 'bad' : 'warn');
 	const toneColor = $derived(tone === 'bad' ? 'var(--g-danger)' : 'var(--g-warning)');
-
-	const KIND_MAP: Record<string, WIconKind> = {
-		'thunder': 'thunder',
-		'thunder_level': 'thunder',
-		'wind': 'wind',
-		'wind_gust': 'wind',
-		'wind_change': 'wind',
-		'rain': 'rain',
-		'precipitation_sum': 'rain',
-		'precipitation_change': 'rain',
-		'snow': 'snow',
-		'snow_line': 'snow',
-		'sun': 'sun',
-		'temperature': 'sun',
-		'temperature_min': 'sun',
-		'temperature_max': 'sun',
-		'temperature_change': 'sun',
-	};
-	const iconKind = $derived<WIconKind>(KIND_MAP[alert.kind] ?? 'wind');
+	const iconKind = $derived<WIconKind>(alert.icon ?? 'breeze');
 	const borderBottom = $derived(
 		last || resolvedDivider === 'none' ? 'none' : `1px ${resolvedDivider} var(--g-rule-soft)`
 	);
