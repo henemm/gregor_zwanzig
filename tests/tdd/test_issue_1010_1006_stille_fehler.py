@@ -26,7 +26,7 @@ import uuid
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import expect
 
 # Issue #1210 AC-1 Nebenwirkung: `_ui_login()` retried bis zu 3x mit
 # sleep(15) (bis zu 2x pro Test, AC-6) -- legitim >30s, daher deklarierter
@@ -74,13 +74,12 @@ _USER_A = "tdd1010-usera"
 _USER_B = "tdd1010-userb"
 
 
-def _browser_context(p, viewport=None):
-    browser = p.chromium.launch()
+def _browser_context(browser, viewport=None):
     ctx = browser.new_context(
         http_credentials=_HTTP_CREDS,
         viewport=viewport or {"width": 1440, "height": 900},
     )
-    return browser, ctx
+    return ctx
 
 
 
@@ -148,126 +147,123 @@ def _time_input(page):
 # AC-1 + AC-2 — reine Startzeit-Änderung wird gespeichert (sichtbar + persistent)
 # ---------------------------------------------------------------------------
 
-def test_ac1_ac2_startzeit_aenderung_speichert_und_persistiert():
+def test_ac1_ac2_startzeit_aenderung_speichert_und_persistiert(browser):
     """AC-1: NUR Startzeit ändern → nach Reload persistent.
     AC-2: Save-Indicator durchläuft sichtbar den Gespeichert-Zustand."""
-    with sync_playwright() as p:
-        browser, ctx = _browser_context(p)
-        page = ctx.new_page()
-        _ui_login(page, _USER_A)
-        trip_id = _create_trip(ctx, "ac1")
-        try:
-            page.goto(f"{BASE}/trips/{trip_id}?tab=stages", wait_until="networkidle")
-            field = _time_input(page)
-            field.fill("11:30")
-            field.dispatch_event("change")
+    ctx = _browser_context(browser)
+    page = ctx.new_page()
+    _ui_login(page, _USER_A)
+    trip_id = _create_trip(ctx, "ac1")
+    try:
+        page.goto(f"{BASE}/trips/{trip_id}?tab=stages", wait_until="networkidle")
+        field = _time_input(page)
+        field.fill("11:30")
+        field.dispatch_event("change")
 
-            # AC-2: sichtbarer Save-Durchlauf (kein stilles Versanden)
-            indicator = page.locator("[data-testid='save-indicator']")
-            expect(indicator).to_contain_text("Gespeichert", timeout=15000)
+        # AC-2: sichtbarer Save-Durchlauf (kein stilles Versanden)
+        indicator = page.locator("[data-testid='save-indicator']")
+        expect(indicator).to_contain_text("Gespeichert", timeout=15000)
 
-            # AC-1: Persistenz über echten Reload
-            page.reload(wait_until="networkidle")
-            field2 = _time_input(page)
-            expect(field2).to_have_value("11:30", timeout=20000)
+        # AC-1: Persistenz über echten Reload
+        page.reload(wait_until="networkidle")
+        field2 = _time_input(page)
+        expect(field2).to_have_value("11:30", timeout=20000)
 
-            # Beleg auch in den API-Daten (Server-Zustand, nicht nur UI)
-            resp = ctx.request.get(f"{BASE}/api/trips/{trip_id}")
-            data = resp.json()
-            assert data["stages"][0].get("start_time", "").startswith("11:30"), (
-                f"start_time nicht persistiert: {data['stages'][0].get('start_time')!r}"
-            )
-        finally:
-            _delete_trip(ctx, trip_id)
-            browser.close()
+        # Beleg auch in den API-Daten (Server-Zustand, nicht nur UI)
+        resp = ctx.request.get(f"{BASE}/api/trips/{trip_id}")
+        data = resp.json()
+        assert data["stages"][0].get("start_time", "").startswith("11:30"), (
+            f"start_time nicht persistiert: {data['stages'][0].get('start_time')!r}"
+        )
+    finally:
+        _delete_trip(ctx, trip_id)
+        ctx.close()
 
 
 # ---------------------------------------------------------------------------
 # AC-3 + AC-4 — 401: klare Meldung, Login, Rückkehr zur Ausgangsseite
 # ---------------------------------------------------------------------------
 
-def test_ac3_ac4_sitzungsablauf_meldung_login_rueckkehr():
+def test_ac3_ac4_sitzungsablauf_meldung_login_rueckkehr(browser):
     """AC-3: Aktion mit abgelaufener Sitzung → Anmeldeseite mit Hinweis
     'Sitzung abgelaufen'. AC-4: nach Login zurück zur Ausgangsseite."""
-    with sync_playwright() as p:
-        browser, ctx = _browser_context(p)
-        page = ctx.new_page()
-        _ui_login(page, _USER_A)
-        trip_id = _create_trip(ctx, "ac3")
-        try:
-            target_path = f"/trips/{trip_id}?tab=stages"
-            page.goto(f"{BASE}{target_path}", wait_until="networkidle")
-            field = _time_input(page)
+    ctx = _browser_context(browser)
+    page = ctx.new_page()
+    _ui_login(page, _USER_A)
+    trip_id = _create_trip(ctx, "ac3")
+    try:
+        target_path = f"/trips/{trip_id}?tab=stages"
+        page.goto(f"{BASE}{target_path}", wait_until="networkidle")
+        field = _time_input(page)
 
-            # Sitzung REAL entwerten: Cookie weg → der Server lehnt mit echtem
-            # 401 ab (identisch zum 24h-Ablauf; kein Mock, kein Fake-Server).
-            cookies = [c for c in ctx.cookies() if c["name"] != "gz_session"]
-            ctx.clear_cookies()
-            ctx.add_cookies(cookies)
+        # Sitzung REAL entwerten: Cookie weg → der Server lehnt mit echtem
+        # 401 ab (identisch zum 24h-Ablauf; kein Mock, kein Fake-Server).
+        cookies = [c for c in ctx.cookies() if c["name"] != "gz_session"]
+        ctx.clear_cookies()
+        ctx.add_cookies(cookies)
 
-            # Aktion aus dem offenen Tab (echter Klick-Pfad)
-            field.fill("09:45")
-            field.dispatch_event("change")
+        # Aktion aus dem offenen Tab (echter Klick-Pfad)
+        field.fill("09:45")
+        field.dispatch_event("change")
 
-            # AC-3: Anmeldeseite mit klarem Hinweis statt kryptischer Meldung
-            page.wait_for_url(re.compile(re.escape(BASE) + r"/login.*"), timeout=15000)
-            expect(page.locator("body")).to_contain_text(
-                re.compile("Sitzung abgelaufen", re.IGNORECASE), timeout=10000
-            )
+        # AC-3: Anmeldeseite mit klarem Hinweis statt kryptischer Meldung
+        page.wait_for_url(re.compile(re.escape(BASE) + r"/login.*"), timeout=15000)
+        expect(page.locator("body")).to_contain_text(
+            re.compile("Sitzung abgelaufen", re.IGNORECASE), timeout=10000
+        )
 
-            # AC-4: Login → zurück zur Ausgangsseite
-            page.fill("input[name='username'], input[type='text']", _USER_A)
-            page.fill("input[type='password']", _APP_PASS)
-            page.click("button[type='submit']")
-            page.wait_for_url(
-                re.compile(re.escape(BASE) + re.escape(target_path).replace(r"\?", r"\?") + r"$"),
-                timeout=30000,
-            )
-        finally:
-            _delete_trip(ctx, trip_id)
-            browser.close()
+        # AC-4: Login → zurück zur Ausgangsseite
+        page.fill("input[name='username'], input[type='text']", _USER_A)
+        page.fill("input[type='password']", _APP_PASS)
+        page.click("button[type='submit']")
+        page.wait_for_url(
+            re.compile(re.escape(BASE) + re.escape(target_path).replace(r"\?", r"\?") + r"$"),
+            timeout=30000,
+        )
+    finally:
+        _delete_trip(ctx, trip_id)
+        ctx.close()
 
 
 # ---------------------------------------------------------------------------
 # AC-6 — Zwei-Nutzer-Isolation
 # ---------------------------------------------------------------------------
 
-def test_ac6_zwei_nutzer_isolation():
+def test_ac6_zwei_nutzer_isolation(browser):
     """Nutzer A ändert seine Startzeit über die UI — Nutzer Bs Trip bleibt
     unangetastet (eigene Sitzung, eigene Daten)."""
-    with sync_playwright() as p:
-        browser_a, ctx_a = _browser_context(p)
-        page_a = ctx_a.new_page()
-        _ui_login(page_a, _USER_A)
-        trip_a = _create_trip(ctx_a, "isoA")
+    ctx_a = _browser_context(browser)
+    page_a = ctx_a.new_page()
+    _ui_login(page_a, _USER_A)
+    trip_a = _create_trip(ctx_a, "isoA")
 
-        browser_b, ctx_b = _browser_context(p)
-        page_b = ctx_b.new_page()
-        _ui_login(page_b, _USER_B)
-        trip_b = _create_trip(ctx_b, "isoB")
-        try:
-            page_a.goto(f"{BASE}/trips/{trip_a}?tab=stages", wait_until="networkidle")
-            field = _time_input(page_a)
-            field.fill("12:15")
-            field.dispatch_event("change")
-            expect(page_a.locator("[data-testid='save-indicator']")).to_contain_text(
-                "Gespeichert", timeout=15000
-            )
+    ctx_b = _browser_context(browser)
+    page_b = ctx_b.new_page()
+    _ui_login(page_b, _USER_B)
+    trip_b = _create_trip(ctx_b, "isoB")
+    try:
+        page_a.goto(f"{BASE}/trips/{trip_a}?tab=stages", wait_until="networkidle")
+        field = _time_input(page_a)
+        field.fill("12:15")
+        field.dispatch_event("change")
+        expect(page_a.locator("[data-testid='save-indicator']")).to_contain_text(
+            "Gespeichert", timeout=15000
+        )
 
-            resp_a = ctx_a.request.get(f"{BASE}/api/trips/{trip_a}")
-            assert resp_a.json()["stages"][0].get("start_time", "").startswith("12:15")
+        resp_a = ctx_a.request.get(f"{BASE}/api/trips/{trip_a}")
+        assert resp_a.json()["stages"][0].get("start_time", "").startswith("12:15")
 
-            resp_b = ctx_b.request.get(f"{BASE}/api/trips/{trip_b}")
-            b_start = resp_b.json()["stages"][0].get("start_time")
-            assert not b_start, f"Cross-User-Leck: Bs Trip hat start_time {b_start!r}"
+        resp_b = ctx_b.request.get(f"{BASE}/api/trips/{trip_b}")
+        b_start = resp_b.json()["stages"][0].get("start_time")
+        assert not b_start, f"Cross-User-Leck: Bs Trip hat start_time {b_start!r}"
 
-            # B darf As Trip gar nicht sehen
-            resp_cross = ctx_b.request.get(f"{BASE}/api/trips/{trip_a}")
-            assert resp_cross.status in (403, 404), (
-                f"Isolation verletzt: B liest As Trip mit HTTP {resp_cross.status}"
-            )
-        finally:
-            _delete_trip(ctx_a, trip_a)
-            _delete_trip(ctx_b, trip_b)
-            browser_a.close()
-            browser_b.close()
+        # B darf As Trip gar nicht sehen
+        resp_cross = ctx_b.request.get(f"{BASE}/api/trips/{trip_a}")
+        assert resp_cross.status in (403, 404), (
+            f"Isolation verletzt: B liest As Trip mit HTTP {resp_cross.status}"
+        )
+    finally:
+        _delete_trip(ctx_a, trip_a)
+        _delete_trip(ctx_b, trip_b)
+        ctx_a.close()
+        ctx_b.close()

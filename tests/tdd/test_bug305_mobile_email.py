@@ -262,7 +262,7 @@ class TestMobileLayoutPlaywright:
         p.write_text(html, encoding="utf-8")
         return str(p)
 
-    def test_table_has_no_internal_overflow_at_375px(self, html_path, tmp_path):
+    def test_table_has_no_internal_overflow_at_375px(self, html_path, tmp_path, browser):
         """
         AC-5: Tabelle darf bei 375 px keinen internen Overflow haben.
 
@@ -275,29 +275,25 @@ class TestMobileLayoutPlaywright:
         Screenshot gespeichert nach <tmp_path>/bug305_mobile_375px_ist.png
         (Issue #3209: je Test eigener Pfad, parallel kollisionsfrei).
         """
-        from playwright.sync_api import sync_playwright
-
         screenshot = tmp_path / "bug305_mobile_375px_ist.png"
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(
-                viewport={"width": 375, "height": 812},
-                device_scale_factor=3,
-            )
-            page = context.new_page()
-            page.goto(f"file://{html_path}")
-            page.wait_for_load_state("networkidle")
+        context = browser.new_context(
+            viewport={"width": 375, "height": 812},
+            device_scale_factor=3,
+        )
+        page = context.new_page()
+        page.goto(f"file://{html_path}")
+        page.wait_for_load_state("networkidle")
 
-            metrics = page.evaluate("""() => {
-                const tables = Array.from(document.querySelectorAll('table[data-table="resp"]'));
-                return tables.map(t => ({
-                    scrollWidth: t.scrollWidth,
-                    clientWidth: t.clientWidth,
-                    overflow: t.scrollWidth - t.clientWidth,
-                }));
-            }""")
-            page.screenshot(path=str(screenshot), full_page=False)
-            browser.close()
+        metrics = page.evaluate("""() => {
+            const tables = Array.from(document.querySelectorAll('table[data-table="resp"]'));
+            return tables.map(t => ({
+                scrollWidth: t.scrollWidth,
+                clientWidth: t.clientWidth,
+                overflow: t.scrollWidth - t.clientWidth,
+            }));
+        }""")
+        page.screenshot(path=str(screenshot), full_page=False)
+        context.close()
 
         assert metrics, "Keine table.resp-Elemente im gerenderten HTML gefunden"
         for i, tbl in enumerate(metrics):
@@ -311,7 +307,7 @@ class TestMobileLayoutPlaywright:
                 f"  laufen horizontal ueber den Bildschirmrand."
             )
 
-    def test_header_row_hidden_at_375px(self, html_path):
+    def test_header_row_hidden_at_375px(self, html_path, browser):
         """
         AC-6: Die DESKTOP-Header-Zeile (.desktop-only) muss bei 375 px versteckt sein.
 
@@ -326,26 +322,22 @@ class TestMobileLayoutPlaywright:
         Nur die .desktop-only-Tabelle darf bei 375px unsichtbar sein
         (versteckt via .desktop-only { display:none } auf den ganzen Wrapper).
         """
-        from playwright.sync_api import sync_playwright
+        context = browser.new_context(
+            viewport={"width": 375, "height": 812},
+        )
+        page = context.new_page()
+        page.goto(f"file://{html_path}")
+        page.wait_for_load_state("networkidle")
 
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(
-                viewport={"width": 375, "height": 812},
-            )
-            page = context.new_page()
-            page.goto(f"file://{html_path}")
-            page.wait_for_load_state("networkidle")
-
-            th_visible = page.evaluate("""() => {
-                const ths = Array.from(document.querySelectorAll('.desktop-only table[data-table="resp"] th'));
-                return ths.map(th => ({
-                    text: th.textContent.trim(),
-                    offsetHeight: th.offsetHeight,
-                    visible: th.offsetHeight > 0,
-                }));
-            }""")
-            browser.close()
+        th_visible = page.evaluate("""() => {
+            const ths = Array.from(document.querySelectorAll('.desktop-only table[data-table="resp"] th'));
+            return ths.map(th => ({
+                text: th.textContent.trim(),
+                offsetHeight: th.offsetHeight,
+                visible: th.offsetHeight > 0,
+            }));
+        }""")
+        context.close()
 
         visible_headers = [th for th in th_visible if th["visible"]]
         assert not visible_headers, (
@@ -496,7 +488,7 @@ class TestMobileCompactLayoutPlaywright:
         p.write_text(html, encoding="utf-8")
         return str(p)
 
-    def test_desktop_only_hidden_at_375px(self, html_path):
+    def test_desktop_only_hidden_at_375px(self, html_path, browser):
         """
         AC-11: .desktop-only-Elemente müssen bei 375px Viewport unsichtbar sein.
 
@@ -504,19 +496,15 @@ class TestMobileCompactLayoutPlaywright:
         WHEN Sichtbarkeit von .desktop-only geprüft wird
         THEN hat kein .desktop-only-Element offsetHeight > 0
         """
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(viewport={"width": 375, "height": 812})
-            page = context.new_page()
-            page.goto(f"file://{html_path}")
-            page.wait_for_load_state("networkidle")
-            heights = page.evaluate("""() => {
-                return Array.from(document.querySelectorAll(".desktop-only"))
-                    .map(el => ({ tag: el.tagName, height: el.offsetHeight }));
-            }""")
-            browser.close()
+        context = browser.new_context(viewport={"width": 375, "height": 812})
+        page = context.new_page()
+        page.goto(f"file://{html_path}")
+        page.wait_for_load_state("networkidle")
+        heights = page.evaluate("""() => {
+            return Array.from(document.querySelectorAll(".desktop-only"))
+                .map(el => ({ tag: el.tagName, height: el.offsetHeight }));
+        }""")
+        context.close()
 
         assert heights, "Keine .desktop-only-Elemente gefunden — AC-7 muss zuerst grün sein."
         visible = [h for h in heights if h["height"] > 0]
@@ -525,7 +513,7 @@ class TestMobileCompactLayoutPlaywright:
             "CSS '.desktop-only { display:none !important }' fehlt oder greift nicht."
         )
 
-    def test_mobile_compact_visible_at_375px(self, html_path, tmp_path):
+    def test_mobile_compact_visible_at_375px(self, html_path, tmp_path, browser):
         """
         AC-12: .mobile-compact-Elemente müssen bei 375px Viewport sichtbar sein.
 
@@ -533,21 +521,17 @@ class TestMobileCompactLayoutPlaywright:
         WHEN Sichtbarkeit von .mobile-compact geprüft wird
         THEN hat mindestens ein .mobile-compact-Element offsetHeight > 0
         """
-        from playwright.sync_api import sync_playwright
-
         screenshot = tmp_path / "bug305v2_mobile_375px.png"
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(viewport={"width": 375, "height": 812})
-            page = context.new_page()
-            page.goto(f"file://{html_path}")
-            page.wait_for_load_state("networkidle")
-            heights = page.evaluate("""() => {
-                return Array.from(document.querySelectorAll(".mobile-compact"))
-                    .map(el => ({ tag: el.tagName, height: el.offsetHeight }));
-            }""")
-            page.screenshot(path=str(screenshot), full_page=True)
-            browser.close()
+        context = browser.new_context(viewport={"width": 375, "height": 812})
+        page = context.new_page()
+        page.goto(f"file://{html_path}")
+        page.wait_for_load_state("networkidle")
+        heights = page.evaluate("""() => {
+            return Array.from(document.querySelectorAll(".mobile-compact"))
+                .map(el => ({ tag: el.tagName, height: el.offsetHeight }));
+        }""")
+        page.screenshot(path=str(screenshot), full_page=True)
+        context.close()
 
         assert heights, "Keine .mobile-compact-Elemente gefunden — AC-8 muss zuerst grün sein."
         visible = [h for h in heights if h["height"] > 0]
@@ -557,7 +541,7 @@ class TestMobileCompactLayoutPlaywright:
             f"Screenshot: {screenshot}"
         )
 
-    def test_mobile_compact_no_overflow_at_375px(self, html_path):
+    def test_mobile_compact_no_overflow_at_375px(self, html_path, browser):
         """
         AC-13: .mobile-compact-Elemente dürfen bei 375px keinen horizontalen Overflow haben.
 
@@ -565,23 +549,19 @@ class TestMobileCompactLayoutPlaywright:
         WHEN scrollWidth vs. clientWidth geprüft wird
         THEN ist für alle .mobile-compact scrollWidth <= clientWidth
         """
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            context = browser.new_context(viewport={"width": 375, "height": 812})
-            page = context.new_page()
-            page.goto(f"file://{html_path}")
-            page.wait_for_load_state("networkidle")
-            metrics = page.evaluate("""() => {
-                return Array.from(document.querySelectorAll(".mobile-compact"))
-                    .map(el => ({
-                        scrollWidth: el.scrollWidth,
-                        clientWidth: el.clientWidth,
-                        overflow: el.scrollWidth - el.clientWidth,
-                    }));
-            }""")
-            browser.close()
+        context = browser.new_context(viewport={"width": 375, "height": 812})
+        page = context.new_page()
+        page.goto(f"file://{html_path}")
+        page.wait_for_load_state("networkidle")
+        metrics = page.evaluate("""() => {
+            return Array.from(document.querySelectorAll(".mobile-compact"))
+                .map(el => ({
+                    scrollWidth: el.scrollWidth,
+                    clientWidth: el.clientWidth,
+                    overflow: el.scrollWidth - el.clientWidth,
+                }));
+        }""")
+        context.close()
 
         assert metrics, "Keine .mobile-compact-Elemente gefunden"
         for i, el in enumerate(metrics):

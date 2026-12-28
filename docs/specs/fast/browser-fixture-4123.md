@@ -30,7 +30,7 @@ Einzelprozesse mit je einem Start und nicht Teil dieses Auftrags.
 1. **Gemeinsame Fixture** (`tests/helpers/browser_pool.py`, in `tests/conftest.py`
    eingebunden): `browser` (Chromium) und `browser_fuer(name)` liefern je
    Testlauf bzw. xdist-Worker und Browserart genau einen Browser
-   (Session-Scope); `browser_kontext` (je Test) gibt einen frischen Kontext
+   (Modul-Scope, siehe Abweichung); `browser_kontext` (je Test) gibt einen frischen Kontext
    und schließt ihn danach.
 2. **Zähler:** jeder `BrowserType.launch`-Aufruf im Testprozess wird gezählt
    (Wrapper, der unverändert durchreicht) mit Browserart und aufrufender
@@ -42,6 +42,18 @@ Einzelprozesse mit je einem Start und nicht Teil dieses Auftrags.
    `tests/browser_start_ausnahmen.txt`; eine neue Datei außerhalb der Liste
    scheitert, eine Datei auf der Liste ohne Browserstart scheitert ebenfalls
    (Liste kann nur schrumpfen). Ausgangsstand: alle heutigen Dateien.
+
+## Abweichung vom Entwurf (28.12., Befund aus CI bei der Umstellung)
+
+Die Fixtures gelten je **Testdatei** (Modul-Scope), nicht je Lauf: Ein
+gestartetes Sync-Playwright hält im Haupt-Thread eine laufende asyncio-Schleife
+offen. Solange sie lebt, scheitert im selben Prozess jedes `asyncio.run` und
+jedes andere `sync_playwright()` (CI-Lauf mit Session-Scope: 66 Tests rot,
+darunter `test_core_auth_host_header` und alle Validator-Tests aus
+`.claude/hooks`). Mit Modul-Scope endet Playwright mit der Testdatei.
+Folge: je Testdatei ein Browser statt je Test (CI-Zähler vorher 84 Starts).
+
+- **AC-6:** Given eine Testdatei mit `browser` und danach eine Datei mit `asyncio.run` und eigenem `sync_playwright()`, When beide im selben Prozess laufen, Then sind alle grün.
 
 ## Nicht in diesem PR
 
