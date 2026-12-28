@@ -4,6 +4,9 @@
 	"neuigkeiten.version": "Die Version „{version}“ · {datum}",
 	"neuigkeiten.mehrere": "{n} Neuerungen seit deinem letzten Besuch.",
 	"neuigkeiten.standardsatz": "Kleine Verbesserungen und Fehlerbehebungen.",
+	"neuigkeiten.hinweis.titel": "Die Version „{version}“ ist bereit",
+	"neuigkeiten.hinweis.mehr": "Mehr",
+	"neuigkeiten.hinweis.weniger": "Weniger",
 	"neuigkeiten.kanal.app": "APP",
 	"neuigkeiten.kanal.mail": "MAIL",
 	"neuigkeiten.kanal.telegram": "TELEGRAM",
@@ -20,5 +23,10 @@
 	"neuigkeiten.3.datum": "2026-12-28",
 	"neuigkeiten.3.kanaele": "APP",
 	"neuigkeiten.3.satz": "Klarere Meldung, wenn der Dienst gestört ist.",
-	"neuigkeiten.3.punkt.1": "Die App unterscheidet jetzt „Dienst gestört“ von „Kein Netz“, damit du weißt, woran es liegt."
+	"neuigkeiten.3.punkt.1": "Die App unterscheidet jetzt „Dienst gestört“ von „Kein Netz“, damit du weißt, woran es liegt.",
+	"neuigkeiten.4.datum": "2026-12-28",
+	"neuigkeiten.4.kanaele": "APP",
+	"neuigkeiten.4.satz": "Der Hinweis „Neue Version“ nennt jetzt, was neu ist.",
+	"neuigkeiten.4.punkt.1": "Du siehst vor dem Aktualisieren, was die neue Version bringt.",
+	"neuigkeiten.4.punkt.2": "Mit „Mehr“ klappst du alle Neuerungen seit deinem letzten Besuch auf."
 }

@@ -47,7 +47,7 @@ const kern: Handle = async ({ event, resolve: weiter }) => {
 	const resolve = (ev: typeof event) =>
 		weiter(ev, { transformPageChunk: ({ html }) => html.replace('%lang%', ev.locals.lang) });
 
-	const publicPaths = ['/login', '/register', '/logout', '/forgot-password', '/reset-password', '/verify-email', '/magic-link', '/magic-link/verify', '/lang'];
+	const publicPaths = ['/login', '/register', '/logout', '/forgot-password', '/reset-password', '/verify-email', '/magic-link', '/magic-link/verify', '/lang', '/version-notizen'];
 	// Issue #3281: OAuth-Metadaten des MCP-Konnektors (Claude-App ohne Sitzung).
 	if (publicPaths.includes(event.url.pathname) || OAUTH_METADATEN_PFADE.has(event.url.pathname)) {
 		const response = await resolve(event);
