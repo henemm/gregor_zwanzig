@@ -1,0 +1,47 @@
+{
+  "verified_commit": "8230b98af904affd6aaf29e143f696202ad158a1",
+  "findings": [
+    {
+      "ac": "PWA-01",
+      "status": "PASS",
+      "url": "/site.webmanifest",
+      "evidence": "Staging steht auf Merge-Stand 8230b98a; Manifest enth\u00e4lt lang=de, id, name, short_name, start_url, scope, display, Farben, 192/512 und eigenes maskierbares 512-Symbol; tests/tdd/test_favicon_einrichten.py gr\u00fcn, CI 6/6 gr\u00fcn",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T12:12:41.025867+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Manifest-Erg\u00e4nzung lang, rein statische Datei, Staging auf Merge-Stand, Test und CI gr\u00fcn",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Manifest-Erg\u00e4nzung lang, rein statische Datei, Staging auf Merge-Stand, Test und CI gr\u00fcn",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T12:12:41.025867+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
