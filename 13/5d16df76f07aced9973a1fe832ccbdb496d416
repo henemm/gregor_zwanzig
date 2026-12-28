@@ -1,0 +1,61 @@
+{
+  "verified_commit": "135d16df76f07aced9973a1fe832ccbdb496d416",
+  "findings": [
+    {
+      "ac": "AC-1..5",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Staging auf 135d16df7: fix2955-metrik-inhalte DE 5 passed, EN 5 passed",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-6",
+      "status": "PASS",
+      "url": "/trips (Reiter Wetter)",
+      "evidence": "Elementlisten-Abgleich DE Exit 0 (gefunden 1996), EN Exit 0 (gefunden 2070), je 1 passed, keine Pr\u00fcf-Reste",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mail",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "mail-pruefen trip DE Exit 0, EN Exit 0 (Mail-Inhalt unber\u00fchrt)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T00:15:47.918789+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: B2 auf Staging 135d16df7: fix2955 DE/EN, Elementlisten-Abgleich DE/EN, mail-pruefen trip DE/EN gruen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: B2 auf Staging 135d16df7: fix2955 DE/EN, Elementlisten-Abgleich DE/EN, mail-pruefen trip DE/EN gruen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T00:15:47.918789+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
