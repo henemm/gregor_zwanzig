@@ -3,7 +3,7 @@
 //
 // Fassungswechsel wie in pwa-update-erkennung.spec.ts: echter Byte-Wechsel ueber
 // `starteAuslieferung`. Die Notizen der „wartenden“ Version kommen aus einer Antwort auf
-// /version-notizen (page.route; die Seite holt sie per fetch, nicht der Worker), weil beide
+// /version-notizen (Weiterleitung der Auslieferung; page.route faengt Worker-Durchreichungen nicht), weil beide
 // Fassungen im Test denselben Bau teilen. Die echte Route prueft server.test.ts.
 //
 //   cd frontend && npx playwright test e2e/pwa-was-ist-neu-hinweis.spec.ts --project=pwa --reporter=list
@@ -41,15 +41,14 @@ async function eigeneNummer(page: Page, origin: string): Promise<number> {
 
 type Antwort = 'aus' | 'abbruch' | 'gleicheBuild' | { eintraege: object[] };
 
-/** Antwort der Notizen-Route fuer die Seite festlegen (vor dem Fassungswechsel). */
-async function notizenAnbieten(page: Page, antwort: Antwort): Promise<void> {
-	await page.route('**/version-notizen*', async (route) => {
-		if (antwort === 'abbruch') return route.abort();
-		if (antwort === 'aus') return route.fulfill({ status: 503, body: 'x' });
-		const echt = (await (await route.fetch()).json()) as { build: string; lang: string };
-		if (antwort === 'gleicheBuild') return route.fulfill({ json: { ...echt, eintraege: [{ nummer: 99, datum: '2026-12-28', satz: 'Falsche Notiz', punkte: [], kanaele: ['app'] }] } });
-		return route.fulfill({ json: { build: `${echt.build}-neu`, lang: echt.lang, eintraege: antwort.eintraege } });
-	});
+/** Antwort der Notizen-Route festlegen: ueber die Auslieferung, nicht page.route (Worker). */
+function notizenAnbieten(ausl: Auslieferung, antwort: Antwort): void {
+	if (antwort === 'abbruch' || antwort === 'aus') return ausl.stoereSeite('/version-notizen', antwort === 'aus' ? 503 : 502);
+	ausl.antwortUeberschreiben('/version-notizen', (echt: { build: string; lang: string }) =>
+		antwort === 'gleicheBuild'
+			? { ...echt, eintraege: [{ nummer: 99, datum: '2026-12-28', satz: 'Falsche Notiz', punkte: [], kanaele: ['app'] }] }
+			: { build: `${echt.build}-neu`, lang: echt.lang, eintraege: antwort.eintraege }
+	);
 }
 
 const eintrag = (nummer: number, satz: string, punkte: string[] = []) => ({
@@ -80,7 +79,7 @@ test('AC-16 + AC-17: ein neuer Eintrag zeigt Titel und Satz, „Mehr“ klappt d
 			await page.goto(`${ausl.origin}/trips`);
 			return eigeneNummer(page, ausl.origin);
 		})();
-		await notizenAnbieten(page, {
+		notizenAnbieten(ausl, {
 			eintraege: [eintrag(n + 1, 'Neu: Wetter-Karte.', ['Erster Punkt.', 'Zweiter Punkt.'])]
 		});
 		await appLaeuft(page, ausl);
@@ -109,7 +108,7 @@ test('AC-17: zwei uebersprungene Versionen -> „2 Neuerungen seit deinem letzte
 	await mitAuslieferung(async (ausl) => {
 		await page.goto(`${ausl.origin}/trips`);
 		const n = await eigeneNummer(page, ausl.origin);
-		await notizenAnbieten(page, { eintraege: [eintrag(n + 2, 'Satz zwei.'), eintrag(n + 1, 'Satz eins.')] });
+		notizenAnbieten(ausl, { eintraege: [eintrag(n + 2, 'Satz zwei.'), eintrag(n + 1, 'Satz eins.')] });
 		await appLaeuft(page, ausl);
 		await neueFassungMitHinweis(page, ausl);
 
@@ -123,7 +122,7 @@ test('AC-17: zwei uebersprungene Versionen -> „2 Neuerungen seit deinem letzte
 for (const fall of ['aus', 'abbruch', 'gleicheBuild'] as const) {
 	test(`AC-18: Notizen-Route ${fall} -> Standardsatz, „Aktualisieren“ geht trotzdem`, async ({ page }) => {
 		await mitAuslieferung(async (ausl) => {
-			await notizenAnbieten(page, fall);
+			notizenAnbieten(ausl, fall);
 			await appLaeuft(page, ausl);
 			const speicherVorher = await programmSpeicher(page);
 			await neueFassungMitHinweis(page, ausl);
@@ -142,7 +141,7 @@ test('AC-19: Auslieferung ohne neuen Eintrag -> Hinweis wie heute mit Standardsa
 	await mitAuslieferung(async (ausl) => {
 		await page.goto(`${ausl.origin}/trips`);
 		const n = await eigeneNummer(page, ausl.origin);
-		await notizenAnbieten(page, { eintraege: [eintrag(n, 'Schon bekannt.')] });
+		notizenAnbieten(ausl, { eintraege: [eintrag(n, 'Schon bekannt.')] });
 		await appLaeuft(page, ausl);
 		await neueFassungMitHinweis(page, ausl);
 
@@ -155,7 +154,7 @@ test('AC-21: „Später“ blendet aus, nach dem Neuladen meldet sich der Hinwei
 	await mitAuslieferung(async (ausl) => {
 		await page.goto(`${ausl.origin}/trips`);
 		const n = await eigeneNummer(page, ausl.origin);
-		await notizenAnbieten(page, { eintraege: [eintrag(n + 1, 'Neu: etwas.')] });
+		notizenAnbieten(ausl, { eintraege: [eintrag(n + 1, 'Neu: etwas.')] });
 		await appLaeuft(page, ausl);
 		await neueFassungMitHinweis(page, ausl);
 
