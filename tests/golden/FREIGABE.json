@@ -912,18 +912,18 @@
    "beleg": "#1996"
   },
   "f8_layout_korridor/funktionen.de.txt": {
-   "sha256": "46f099c51df0635d1b7534cc6563b58d5cd50d914510b6f34ef13fb0bf23c513",
+   "sha256": "d5db5d47b750d8d9097db847c5671ecebda10833750c7164bcd5766720bfda8b",
    "art": "technisch",
-   "datum": "2026-12-27",
+   "datum": "2026-12-28",
    "beleg": "#4020",
-   "notiz": "B1: CONTENT_MODULE_DESCRIPTIONS-Zeilen entfallen mit toter mailInhaltKonstanten.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
+   "notiz": "C2: ROUTE_METRIC_DEFS-Zeilen entfallen mit dem toten Route-Teil von corridorEditorState.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
   },
   "f8_layout_korridor/funktionen.en.txt": {
-   "sha256": "acc21a718ac7e87cf924ade7c04502821620323998742c68637ea85b06558c80",
+   "sha256": "33ff0cf3fc86fbf27d41b4f31dadb99020fdd680dc03a158992fd52dbdc2f982",
    "art": "technisch",
-   "datum": "2026-12-27",
+   "datum": "2026-12-28",
    "beleg": "#4020",
-   "notiz": "B1: CONTENT_MODULE_DESCRIPTIONS-Zeilen entfallen mit toter mailInhaltKonstanten.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
+   "notiz": "C2: ROUTE_METRIC_DEFS-Zeilen entfallen mit dem toten Route-Teil von corridorEditorState.ts (ohne Produktionsaufrufer); restliche Zeilen byte-gleich"
   },
   "f8_layout_korridor/gpx_gespeichert.de.html": {
    "sha256": "3b2a11a322a5f5866ec2a332106dc7035d4503933aa9aec3c9a69cfa745892c9",

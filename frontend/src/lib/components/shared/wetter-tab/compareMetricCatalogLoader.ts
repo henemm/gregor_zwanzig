@@ -17,12 +17,7 @@ import { metricLabel, type MetricLabelFields } from '../../../i18n/metricLabel.t
 import { de } from '../../../i18n/messages/de/index.ts';
 import type { CompareMetricCatalogEntry, CompareMetricCatalogResponse } from '$lib/types';
 import { getCompareDefaultOrder, setCompareDefaultOrder } from './compareDefaultOrder.ts';
-import {
-	_COMPARE_DEFAULTS,
-	ROUTE_CORRIDOR_CATALOG_IDS,
-	type CompareMetricDef,
-	type RouteMetricDef
-} from './corridorEditorState.ts';
+import { _COMPARE_DEFAULTS, type CompareMetricDef } from './corridorEditorState.ts';
 // Issue #1373 (S2 Scheibe B): dieselbe Antwort liefert auch die Auswahllisten-
 // Form samt Herkunftsfeldern (metric_id/aggregation) — eine Anfrage, zwei
 // Ableitungen, kein zweiter Fetch.
@@ -122,78 +117,6 @@ function fetchCompareMetricCatalogOnce(): Promise<CompareMetricCatalogResponse> 
 
 export function loadCompareMetricCatalog(): Promise<CompareMetricDef[]> {
 	return fetchCompareMetricCatalogOnce().then(buildCompareMetricDefs);
-}
-
-// ════════════════════════════════════════════════════════════════════════
-// Issue #1425 (Schritt 2, Teil 1): derselbe Katalog speist jetzt auch den
-// Trip-Reiter "Wertebereiche" (context="route"). Spec:
-// docs/specs/modules/fix_1425_s2_corridor_pool.md.
-// ════════════════════════════════════════════════════════════════════════
-
-// Die SCHLUESSEL der Namensraum-Bruecke sind exakt die Katalog-IDs, die die
-// fest verdrahteten ROUTE_METRIC_DEFS bereits abdecken (gust, precipitation,
-// temperature, snowfall_limit, freezing_level). Abgeleitet statt dupliziert —
-// sonst driftet die Liste beim naechsten Bruecken-Eintrag.
-// Issue #1425 (S2 Teil 2, Scheibe B): "thunder" ist seither KEIN
-// Bruecken-Schluessel mehr — der Katalog-Eintrag `thunder_level_max` (ordinal,
-// kein/mittel/hoch) laeuft deshalb hier DURCH und ersetzt die alte
-// Trip-eigene Prozent-Definition.
-const _ROUTE_COVERED_METRIC_IDS = new Set(Object.keys(ROUTE_CORRIDOR_CATALOG_IDS));
-
-/**
- * Reiner, testbarer Mapper: Katalog-Eintraege -> die ZUSAETZLICHEN
- * Trip-Wertebereichs-Definitionen (RouteMetricDef), also alles ausser
- *  - was die alten 6 ROUTE_METRIC_DEFS ueber `metric_id` schon abdecken (AC-2/AC-3),
- *  - was als Von/Bis-Bereich nicht darstellbar ist (_COMPARE_RANGE_UNSUPPORTED).
- *
- * Katalog-Reihenfolge bleibt erhalten (keine eigene Sortierung).
- * `defaultMin`/`defaultMax` kommen aus derselben `_COMPARE_DEFAULTS`-Tabelle
- * wie im Ortsvergleich — verhindert strukturell den #1424-Fehler (beidseitig
- * offene Zeile blockt validateCorridorRows direkt nach dem Hinzufuegen).
- */
-export function buildRouteMetricDefsFromCatalog(
-	entries: CompareMetricCatalogEntry[]
-): RouteMetricDef[] {
-	return (entries ?? [])
-		.filter((entry: CompareMetricCatalogEntry) =>
-			!_ROUTE_COVERED_METRIC_IDS.has(entry.metric_id ?? '')
-			&& !_COMPARE_RANGE_UNSUPPORTED.has(entry.key))
-		.map((entry: CompareMetricCatalogEntry) => {
-			const defaults = _COMPARE_DEFAULTS[entry.key] ?? { defaultMin: null, defaultMax: null };
-			// Issue #1425 (S2 Teil 2, Scheibe B): `kind`/`ordinalLabels` werden jetzt
-			// uebernommen und die Skala ordinal-bewusst abgeleitet — identisch zu
-			// buildCompareMetricDefs() oben. Ohne das bekaeme `thunder_level_max`
-			// (kein rangeMin/rangeMax im Katalog) den irrefuehrenden Zahlen-Fallback
-			// [0,100] — wieder die Prozent-Falle.
-			const kind: 'range' | 'ordinal' = entry.kind === 'ordinal' ? 'ordinal' : 'range';
-			const scale: [number, number] = kind === 'ordinal'
-				? [0, (entry.ordinalLabels?.length ?? 1) - 1]
-				: [entry.rangeMin ?? 0, entry.rangeMax ?? 100];
-			return {
-				metric: entry.key,
-				label: entry.label,
-				// Issue #1429: Auswertung als eigenes Element neben dem Namen —
-				// nur wenn die Antwort sie traegt (keine erfundenen undefined-Schluessel).
-				...(entry.aggregation_label !== undefined
-					? { aggregationLabel: entry.aggregation_label }
-					: {}),
-				unit: entry.unit ?? '',
-				scale,
-				step: entry.step ?? 1,
-				kind,
-				ordinalLabels: entry.ordinalLabels,
-				defaultMin: defaults.defaultMin,
-				defaultMax: defaults.defaultMax,
-			};
-		});
-}
-
-/** Katalog laden (geteilter Promise-Cache, kein zweiter Request) und als
- *  Zusatz-Definitionen fuer buildRoutePool(..., extraDefs) abbilden. */
-export function loadRouteExtraMetricDefs(): Promise<RouteMetricDef[]> {
-	return fetchCompareMetricCatalogOnce().then((r) =>
-		buildRouteMetricDefsFromCatalog(r.metrics ?? [])
-	);
 }
 
 /**

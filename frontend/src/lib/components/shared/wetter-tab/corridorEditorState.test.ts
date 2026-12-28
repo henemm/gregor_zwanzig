@@ -8,11 +8,6 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-	ROUTE_METRIC_DEFS,
-	ROUTE_CTX_DEFAULTS,
-	buildRoutePool,
-	buildRoutePrefillRows,
-	addRow,
 	removeRow,
 	patchRow,
 	validateCorridorRows,
@@ -34,7 +29,7 @@ import {
 // src/output/renderers/compare_metric_catalog.py, identisch zur Fixture in
 // __tests__/compareMetricCatalogParity.test.ts). Testet damit gegen den
 // echten Produktionscode statt eine zweite Erwartung zu erfinden.
-import { buildCompareMetricDefs, buildRouteMetricDefsFromCatalog } from './compareMetricCatalogLoader.ts';
+import { buildCompareMetricDefs } from './compareMetricCatalogLoader.ts';
 
 // Endpoint-Antwort-Fixture: 25 Eintraege 1:1 aus
 // src/output/renderers/compare_metric_catalog.py::COMPARE_METRIC_CATALOG,
@@ -73,135 +68,19 @@ const CATALOG_FIXTURE = {
 
 const TEST_DEFS: CompareMetricDef[] = buildCompareMetricDefs(CATALOG_FIXTURE);
 
-// --- AC-3: confidence_pct darf im route-Metrikpool nie auftauchen ---
-describe('ROUTE_METRIC_DEFS — AC-3 confidence_pct-Ausschluss', () => {
-	// Issue #1425 (S2 Teil 2, Scheibe B): 6 -> 5. Gewitter ist keine fest
-	// verdrahtete Route-Groesse mehr, sondern kommt ordinal aus dem zentralen
-	// Katalog (thunder_level_max) — die alte Prozent-Definition markierte
-	// invertiert.
-	test('enthaelt genau die 5 fest verdrahteten Route-Groessen, kein confidence_pct', () => {
-		const ids = ROUTE_METRIC_DEFS.map((m) => m.metric).sort();
-		assert.deepEqual(ids, [
-			'precipitation_sum',
-			'snow_line',
-			'temperature_max',
-			'temperature_min',
-			'wind_gust',
-		]);
-		assert.equal(ids.includes('confidence_pct'), false);
-		assert.equal(ids.includes('thunder_level'), false);
-	});
-});
+// #4020 C2: der tote Route-Teil (fest verdrahtete Trip-Zeilen, Pool-Aufbau und
+// Hinzufuegen) ist geloescht. Die bleibenden Reducer, Pruefung und Speicher-Nutzlast laufen
+// auf Zeilen aus dem Vergleichs-Pool (buildComparePool) mit zwei lokalen Definitionen.
+const ZEILEN_DEFS: CompareMetricDef[] = [
+	{ metric: 'wind_gust', label: 'Böen', unit: 'km/h', scale: [0, 120], step: 5, kind: 'range', defaultMin: null, defaultMax: 70, alarmCapable: true },
+	{ metric: 'snow_line', label: 'Schneefallgrenze', unit: 'm', scale: [500, 3000], step: 100, kind: 'range', defaultMin: 1500, defaultMax: null, alarmCapable: true },
+];
+const zeilen = (corridors: Parameters<typeof buildComparePool>[0]) => ({ rows: buildComparePool(corridors, ZEILEN_DEFS).rows });
 
-// --- buildRoutePool: Zeilen aus trip.corridors[], Rest als poolLeft ---
-describe('buildRoutePool', () => {
-	test('baut Zeile aus vorhandenem Corridor + Metrik-Definition', () => {
-		const { rows, poolLeft } = buildRoutePool([
-			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
-		]);
-		assert.equal(rows.length, 1);
-		assert.equal(rows[0].label, 'Böen');
-		assert.equal(rows[0].unit, 'km/h');
-		assert.equal(rows[0].min, null);
-		assert.equal(rows[0].max, 55);
-		assert.equal(rows[0].notify, true);
-		assert.equal(poolLeft.length, 4);
-		assert.equal(poolLeft.some((m) => m.metric === 'wind_gust'), false);
-	});
-
-	test('leere corridors -> alle 5 Metriken im poolLeft, keine rows', () => {
-		const { rows, poolLeft } = buildRoutePool([]);
-		assert.equal(rows.length, 0);
-		assert.equal(poolLeft.length, 5);
-	});
-});
-
-// --- Issue #1387: Namensraum-Bruecke Katalog-ID -> Korridor-Metrik ---
-// Nutzersicht: im Reiter "Wetter-Metriken" ist NUR "Nullgradgrenze"
-// (freezing_level) angehakt; im Reiter "Wertebereiche" bot "+ Metrik" die
-// Schneefallgrenze (snow_line) trotzdem nicht an. Go
-// (internal/model/trip.go::catalogIDToAlertMetrics) und Python
-// (weather_change_detection.py::catalog_id_to_alert_metrics) bilden BEIDE
-// Katalog-IDs auf snow_line ab — nur diese dritte Schicht war gedriftet.
-describe('buildRoutePool — Katalog-Filter (Issue #1387)', () => {
-	test('nur "Nullgradgrenze" (freezing_level) aktiv -> snow_line steht im poolLeft', () => {
-		const { poolLeft } = buildRoutePool([], [
-			{ metric_id: 'freezing_level', enabled: true },
-		]);
-		assert.equal(
-			poolLeft.some((m) => m.metric === 'snow_line'),
-			true,
-			'Schneefallgrenze fehlt im "+ Metrik"-Pool, obwohl Nullgradgrenze aktiv ist'
-		);
-	});
-
-	// Regressionsschutz: der bereits vorhandene Pfad darf nicht kaputtgehen.
-	test('nur "Schneefallgrenze" (snowfall_limit) aktiv -> snow_line steht weiterhin im poolLeft', () => {
-		const { poolLeft } = buildRoutePool([], [
-			{ metric_id: 'snowfall_limit', enabled: true },
-		]);
-		assert.equal(poolLeft.some((m) => m.metric === 'snow_line'), true);
-	});
-
-	test('beide aktiv -> snow_line erscheint genau EINMAL (keine Dublette)', () => {
-		const { poolLeft } = buildRoutePool([], [
-			{ metric_id: 'freezing_level', enabled: true },
-			{ metric_id: 'snowfall_limit', enabled: true },
-		]);
-		assert.equal(poolLeft.filter((m) => m.metric === 'snow_line').length, 1);
-	});
-
-	test('freezing_level deaktiviert -> snow_line bleibt draussen', () => {
-		const { poolLeft } = buildRoutePool([], [
-			{ metric_id: 'freezing_level', enabled: false },
-		]);
-		assert.equal(poolLeft.some((m) => m.metric === 'snow_line'), false);
-	});
-});
-
-// --- Issue #1429: Min/Max-Unterscheidung bei geteiltem Katalog-Label ---
-// (AC-1/AC-2) buildRouteMetricDefsFromCatalog mappt entry.aggregation_label
-// nach RouteMetricDef.aggregationLabel — exakt wie buildCompareMetricDefs es
-// bereits fuer CompareMetricDef tut.
-describe('buildRouteMetricDefsFromCatalog — Issue #1429 aggregationLabel', () => {
-	test('AC-1: Katalog-Eintrag mit aggregation_label liefert aggregationLabel im RouteMetricDef', () => {
-		const defs = buildRouteMetricDefsFromCatalog(CATALOG_FIXTURE.metrics);
-		const windChillMin = defs.find((d) => d.metric === 'wind_chill_min_c');
-		const windChillMax = defs.find((d) => d.metric === 'wind_chill_max_c');
-		assert.equal(windChillMin?.aggregationLabel, 'Minimum');
-		assert.equal(windChillMax?.aggregationLabel, 'Maximum');
-	});
-
-	test('AC-2: Katalog-Eintrag ohne aggregation_label liefert aggregationLabel===undefined, kein erfundener Key', () => {
-		const defs = buildRouteMetricDefsFromCatalog([
-			{ key: 'wind_max_kmh', label: 'Wind', unit: 'km/h', rangeMin: 0, rangeMax: 100, step: 5 },
-		]);
-		const def = defs.find((d) => d.metric === 'wind_max_kmh');
-		assert.ok(def);
-		assert.equal(def?.aggregationLabel, undefined);
-		assert.equal('aggregationLabel' in (def as object), false);
-	});
-});
-
-// --- addRow / removeRow / patchRow — Reducer ---
-describe('addRow / removeRow / patchRow', () => {
-	// Issue #1425 (S2 Teil 2, Scheibe B): frueher an 'thunder_level' gezeigt —
-	// diese Groesse ist aus ROUTE_METRIC_DEFS ausgezogen; 'wind_gust' belegt
-	// dieselbe Aussage (Default-Range + Kontext-Defaults) unveraendert.
-	test('addRow uebernimmt Default-Range + Kontext-Defaults der Metrik', () => {
-		const { rows, poolLeft } = buildRoutePool([]);
-		const next = addRow(rows, poolLeft, 'wind_gust', ROUTE_CTX_DEFAULTS);
-		assert.equal(next.rows.length, 1);
-		assert.equal(next.rows[0].metric, 'wind_gust');
-		assert.equal(next.rows[0].min, null);
-		assert.equal(next.rows[0].max, 70);
-		assert.equal(next.rows[0].notify, true); // route default
-		assert.equal(next.rows[0].mark, false);
-		assert.equal(next.poolLeft.some((m) => m.metric === 'wind_gust'), false);
-	});
-
+// --- removeRow / patchRow — Reducer ---
+describe('removeRow / patchRow', () => {
 	test('removeRow entfernt die Zeile', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 		]);
 		const next = removeRow(rows, 'wind_gust');
@@ -209,7 +88,7 @@ describe('addRow / removeRow / patchRow', () => {
 	});
 
 	test('patchRow aktualisiert nur die betroffene Zeile', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 			{ metric: 'snow_line', range: [1500, null], notify: true, mark: false },
 		]);
@@ -220,45 +99,10 @@ describe('addRow / removeRow / patchRow', () => {
 	});
 });
 
-// --- Issue #1429 (AC-3/AC-4): aggregationLabel-Durchreichung fuer bereits
-// gespeicherte UND neu hinzugefuegte route-Zeilen (extraDefs aus dem
-// zentralen Katalog, #1425 S2 Teil 1). ---
-describe('buildRoutePool — Issue #1429 aggregationLabel bei gespeicherter Zeile', () => {
-	test('AC-3: gespeicherte wind_chill_min_c-Zeile traegt aggregationLabel aus extraDefs', () => {
-		const extraDefs = buildRouteMetricDefsFromCatalog(CATALOG_FIXTURE.metrics);
-		const { rows } = buildRoutePool(
-			[{ metric: 'wind_chill_min_c', range: [-5, null], notify: false, mark: true }],
-			undefined,
-			extraDefs
-		);
-		const row = rows.find((r) => r.metric === 'wind_chill_min_c');
-		assert.equal(row?.aggregationLabel, 'Minimum');
-	});
-
-	// Nicht-Regression: eine der fest verdrahteten 6 route-Metriken (kein
-	// Katalog-Kollisions-Label) bleibt ohne aggregationLabel.
-	test('Nicht-Regression: wind_gust (fest verdrahtete Route-Metrik) bleibt ohne aggregationLabel', () => {
-		const { rows } = buildRoutePool([
-			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
-		]);
-		assert.equal(rows[0].aggregationLabel, undefined);
-	});
-});
-
-describe('addRow — Issue #1429 aggregationLabel bei neu hinzugefuegter Zeile', () => {
-	test('AC-4: addRow uebernimmt aggregationLabel der aus poolLeft gefundenen Def', () => {
-		const extraDefs = buildRouteMetricDefsFromCatalog(CATALOG_FIXTURE.metrics);
-		const { poolLeft } = buildRoutePool([], undefined, extraDefs);
-		const next = addRow([], poolLeft, 'wind_chill_max_c', ROUTE_CTX_DEFAULTS);
-		const row = next.rows.find((r) => r.metric === 'wind_chill_max_c');
-		assert.equal(row?.aggregationLabel, 'Maximum');
-	});
-});
-
 // --- AC-12: mind. eine Grenze ist Pflicht ---
 describe('validateCorridorRows — AC-12', () => {
 	test('blockt, wenn eine Zeile beidseitig offen ist', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, null], notify: true, mark: false },
 		]);
 		const result = validateCorridorRows(rows);
@@ -269,7 +113,7 @@ describe('validateCorridorRows — AC-12', () => {
 	// Fresh-Eyes-Fund (Lokalisierung): Fehlermeldung muss das deutsche
 	// Metrik-Label zeigen ("Böen"), nicht den internen Bezeichner ("wind_gust").
 	test('Fehlermeldung nennt das deutsche Label, nicht den internen Bezeichner', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, null], notify: true, mark: false },
 		]);
 		const result = validateCorridorRows(rows);
@@ -278,7 +122,7 @@ describe('validateCorridorRows — AC-12', () => {
 	});
 
 	test('gueltig, wenn jede Zeile mind. eine Grenze hat', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 		]);
 		assert.equal(validateCorridorRows(rows).valid, true);
@@ -288,7 +132,7 @@ describe('validateCorridorRows — AC-12', () => {
 // --- AC-11: notify + mark gleichzeitig blockt NICHT ---
 describe('validateCorridorRows — AC-11 keine Blockade bei notify+mark', () => {
 	test('beide Wirkungen aktiv + Grenze gesetzt -> gueltig', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: true },
 		]);
 		assert.equal(validateCorridorRows(rows).valid, true);
@@ -299,7 +143,7 @@ describe('validateCorridorRows — AC-11 keine Blockade bei notify+mark', () => 
 // Pass-Through — der Reiter Wertebereiche setzt keine Alarm-Stufen mehr. ---
 describe('buildCorridorSavePayload — #1371: metric_alert_levels ist reiner Pass-Through', () => {
 	test('baut corridors[] + gibt metric_alert_levels unveraendert zurueck (RMW, kein notify-Einfluss)', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: false, mark: false },
 		]);
 		const original = {
@@ -316,7 +160,7 @@ describe('buildCorridorSavePayload — #1371: metric_alert_levels ist reiner Pas
 	// AC-3 (ex-F002): "✕ entfernen" darf metric_alert_levels seit #1371 nicht
 	// mehr auf "off" setzen — die Empfindlichkeit bleibt exklusiv beim Reiter Alarme.
 	test('AC-3: entfernte Zeile veraendert metric_alert_levels NICHT (kein stilles "off")', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 		]);
 		const afterRemove = removeRow(rows, 'wind_gust');
@@ -327,13 +171,27 @@ describe('buildCorridorSavePayload — #1371: metric_alert_levels ist reiner Pas
 
 	// AC-2: nur die Grenze (min/max) aendern darf die Alarm-Stufe nicht anfassen.
 	test('AC-2: Grenze aendern laesst metric_alert_levels unveraendert (notify=true wirkungslos)', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 		]);
 		const changed = patchRow(rows, 'wind_gust', { max: 80 });
 		const payload = buildCorridorSavePayload(changed, { wind_gust: 'sensibel' });
 		assert.equal(payload.metric_alert_levels.wind_gust, 'sensibel');
 		assert.equal(payload.corridors[0].range[1], 80);
+	});
+
+	// F001 (#1425 S2), aus der geloeschten Route-Testdatei uebernommen (#4020 C2):
+	// unknownCorridors haengen unveraendert an corridors[] an.
+	test('F001: uebergebene unknownCorridors werden unveraendert an corridors[] angehaengt', () => {
+		const { rows } = zeilen([
+			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
+		]);
+		const unbekannt = [{ metric: 'zukunft_metrik_a', range: [1, 2] as [number, number], notify: false, mark: true }];
+		const payload = buildCorridorSavePayload(rows, {}, unbekannt);
+		assert.deepEqual(payload.corridors, [
+			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
+			...unbekannt,
+		]);
 	});
 });
 
@@ -407,14 +265,14 @@ describe('clampDragValue — min darf max nicht kreuzen und umgekehrt', () => {
 // (schedule() vs. setDirty() — Store selbst bleibt unveraendert).
 describe('saveGateDecision — F005', () => {
 	test('gueltige Zeilen -> "schedule"', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, 55], notify: true, mark: false },
 		]);
 		assert.equal(saveGateDecision(rows), 'schedule');
 	});
 
 	test('beidseitig offene Zeile (AC-12) -> "dirty" statt Save', () => {
-		const { rows } = buildRoutePool([
+		const { rows } = zeilen([
 			{ metric: 'wind_gust', range: [null, null], notify: true, mark: false },
 		]);
 		assert.equal(saveGateDecision(rows), 'dirty');
@@ -1083,76 +941,5 @@ describe('Issue #1424 AC-4: alter precip_type_dominant-Korridor bleibt beim Spei
 			savedCorridor,
 			'AC-4 FAIL: der alte precip_type_dominant-Korridor wurde beim Speichern veraendert/verworfen'
 		);
-	});
-});
-
-// Issue #2347 S4 (AC-20): Trip-Pendant zu buildComparePrefillRows — beim
-// frischen Trip-Anlegen sind die Wertebereiche der aktiven Wetter-Metriken
-// vorbelegt (Trip-Anlege-Standard laut metric_catalog.py trip_default_rank:
-// temperature, gust, precipitation, freezing_level, ...).
-describe('buildRoutePrefillRows — Trip-Anlegen belegt Wertebereiche vor (#2347 AC-20)', () => {
-	const extraDefs = buildRouteMetricDefsFromCatalog(CATALOG_FIXTURE.metrics);
-	const TRIP_STANDARD = [
-		{ metric_id: 'temperature', enabled: true },
-		{ metric_id: 'wind', enabled: true },
-		{ metric_id: 'gust', enabled: true },
-		{ metric_id: 'precipitation', enabled: true },
-		{ metric_id: 'freezing_level', enabled: true },
-		{ metric_id: 'snowfall_limit', enabled: false },
-		{ metric_id: 'thunder', enabled: true },
-	] as never;
-
-	test('aktive Metriken ⇒ genau ihre Route-Zeilen mit Startwerten und Kontext-Defaults', () => {
-		const rows = buildRoutePrefillRows(TRIP_STANDARD, extraDefs);
-		assert.deepEqual(
-			rows.map((r) => [r.metric, r.min, r.max, r.notify, r.mark]),
-			[
-				['wind_gust', null, 70, true, false],
-				['precipitation_sum', null, 5, true, false],
-				['temperature_min', -5, null, true, false],
-				['temperature_max', null, 28, true, false],
-				['snow_line', 1500, null, true, false],
-			],
-			'Vorbelegung weicht von den aktiven Metriken bzw. deren defaultMin/defaultMax ab'
-		);
-	});
-
-	test('gleich der Zeile, die "+ Metrik" fuer dieselbe Groesse anlegt (kein Parallelcode)', () => {
-		const rows = buildRoutePrefillRows(TRIP_STANDARD, extraDefs);
-		const pool = buildRoutePool([], TRIP_STANDARD, extraDefs);
-		let hand = { rows: pool.rows, poolLeft: pool.poolLeft };
-		for (const r of rows) hand = addRow(hand.rows, hand.poolLeft, r.metric, ROUTE_CTX_DEFAULTS);
-		assert.deepEqual(rows, hand.rows);
-	});
-
-	test('abgewaehlte Metrik ⇒ keine Zeile; Katalog-Zusatzgroessen ⇒ nie vorbelegt', () => {
-		const rows = buildRoutePrefillRows(
-			[{ metric_id: 'gust', enabled: true }, { metric_id: 'temperature', enabled: false }] as never,
-			extraDefs
-		);
-		assert.deepEqual(rows.map((r) => r.metric), ['wind_gust']);
-		const extraIds = new Set(extraDefs.map((d) => d.metric));
-		assert.ok(extraIds.size > 0, 'Fixture liefert keine Zusatzgroessen — Probe waere leer');
-		assert.ok(
-			buildRoutePrefillRows(TRIP_STANDARD, extraDefs).every((r) => !extraIds.has(r.metric)),
-			'Zusatzgroesse aus dem Katalog wurde vorbelegt'
-		);
-	});
-
-	test('noch keine Metrik-Auswahl gemeldet ⇒ leer (Editor wartet statt leer zu melden)', () => {
-		assert.deepEqual(buildRoutePrefillRows(undefined, extraDefs), []);
-		assert.deepEqual(buildRoutePrefillRows([], extraDefs), []);
-	});
-
-	test('Vorbelegung ist speicherbar: Save-Gate "schedule", Payload traegt genau diese Korridore', () => {
-		const rows = buildRoutePrefillRows(TRIP_STANDARD, extraDefs);
-		assert.equal(saveGateDecision(rows), 'schedule');
-		assert.deepEqual(buildCorridorSavePayload(rows, {}).corridors, [
-			{ metric: 'wind_gust', range: [null, 70], notify: true, mark: false },
-			{ metric: 'precipitation_sum', range: [null, 5], notify: true, mark: false },
-			{ metric: 'temperature_min', range: [-5, null], notify: true, mark: false },
-			{ metric: 'temperature_max', range: [null, 28], notify: true, mark: false },
-			{ metric: 'snow_line', range: [1500, null], notify: true, mark: false },
-		]);
 	});
 });

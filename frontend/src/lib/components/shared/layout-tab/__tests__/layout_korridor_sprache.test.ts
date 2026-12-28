@@ -30,8 +30,6 @@ import {
 	FRONTEND,
 	GOLDEN_DIR,
 	CAP_FAELLE,
-	ROUTE_KORRIDORE,
-	ROUTE_EXTRA,
 	VERGLEICH_DEFS,
 	VERGLEICH_KORRIDORE,
 	locale,
@@ -107,14 +105,7 @@ describe('AC-6: Deutsch byte-gleich zum Ist-Stand vor der Umstellung (Golden gol
 // Die Korridor-Logik bleibt (shared/wetter-tab/corridorEditorState.ts) und spricht weiter
 // die Sprache des Nutzers.
 describe('AC-2: Korridor-Logik je Sprache, Einheiten/Skalen/Standardgrenzen gleich', () => {
-	test('ROUTE_METRIC_DEFS: Beschriftung je Sprache, metric/unit/scale/step/defaultMin/defaultMax identisch', () => {
-		const { de, en } = deDannEn(() => ce.ROUTE_METRIC_DEFS.map((d: Record<string, unknown>) => ({ ...d })));
-		const fest = (l: Record<string, unknown>[]) => l.map(({ metric, unit, scale, step, defaultMin, defaultMax }) => ({ metric, unit, scale, step, defaultMin, defaultMax }));
-		assert.deepEqual(fest(en), fest(de));
-		assert.deepEqual(de.map((d: { label: string }) => d.label), ['Böen', 'Niederschlag', 'Temperatur Min', 'Temperatur Max', 'Schneefallgrenze']);
-		assert.deepEqual(en.map((d: { label: string }) => d.label), ['Wind gusts', 'Precipitation', 'Temperature min', 'Temperature max', 'Snow line']);
-		assert.deepEqual(en.map((d: { note: string }) => d.note), ['Critical on ridges', 'Wet / slip risk', 'Frost limit', 'Heat limit', 'Snow instead of rain']);
-	});
+	// #4020 C2: die fest verdrahtete Trip-Zeilenliste ist samt Route-Teil geloescht.
 	test('PROFILE_METRICS_WITH_SCALES: Beschriftung je Sprache, Schluessel identisch', () => {
 		const lese = () => Object.fromEntries(Object.entries(ce.PROFILE_METRICS_WITH_SCALES as Record<string, { key: string; label: string }[]>).map(([p, l]) => [p, l.map((m) => ({ key: m.key, label: m.label }))]));
 		const { de, en } = deDannEn(lese);
@@ -161,7 +152,7 @@ describe('AC-3: Kappungs- und Abwahl-Hinweis je Sprache (gleiche Zahlen und Kana
 });
 
 describe('AC-4: zwei Nutzer, zwei Sprachen, gleiche Wertebereiche, gleiche Speicher-Nutzlast', () => {
-	const trip = (id: string) => ({ id, name: `Trip ${id}`, stages: [], corridors: ROUTE_KORRIDORE });
+	const trip = (id: string) => ({ id, name: `Trip ${id}`, stages: [], corridors: [] });
 	const preset = (id: string) => ({ id, name: `Vergleich ${id}`, corridors: VERGLEICH_KORRIDORE.slice(0, 2), display_config: { ideal_ranges: { wind_max_kmh: { min: 0, max: 40 } }, active_metrics: ['wind_max_kmh', 'thunder_level_max'] } });
 	const API: Record<string, Record<string, unknown>> = {
 		A: { '/api/auth/profile': { id: 'anna', language: 'en' }, '/api/trips/anna-gr20': trip('anna-gr20'), '/api/compare/presets/anna-v': preset('anna-v') },
@@ -196,18 +187,13 @@ describe('AC-4: zwei Nutzer, zwei Sprachen, gleiche Wertebereiche, gleiche Speic
 			return { lang: layout.lang as 'de' | 'en', t: await holen(sitzung, `/api/trips/${tripId}`), p: await holen(sitzung, `/api/compare/presets/${presetId}`), fremd: await holen(sitzung, `/api/trips/${fremdeId}`) };
 		});
 		locale.set(lang);
-		const route = ce.buildRoutePool(t.corridors, undefined, ROUTE_EXTRA);
+		// #4020 C2: der tote Trip-Route-Pool ist geloescht; geprueft bleibt der Vergleich.
 		const vergleich = ce.buildComparePool(p.corridors, VERGLEICH_DEFS);
-		const zeilen = ce.patchRow(route.rows, 'wind_gust', { max: 60 });
 		const vZeilen = ce.patchRow(vergleich.rows, 'wind_max_kmh', { max: 45 });
 		return {
 			lang,
 			fremd,
 			seite: sichtbar(gpxRendern()), // #3020 R1: zweite lebende Flaeche (GPX-Seite) in der Sprache des Nutzers
-			// #2794 S3a Teil-PR 4a: die Korridor-Ansicht (CorridorEditor) ist entfernt; die
-			// Zeilennamen der Logik folgen weiter der Sprache, die Nutzlast bleibt sprachfrei.
-			zeilenNamen: zeilen.map((z: { label: string }) => z.label),
-			nutzlast: ce.buildCorridorSavePayload(zeilen, {}, route.unknownCorridors),
 			vNutzlast: ce.buildCompareCorridorSavePayload(vZeilen, [], { idealRanges: p.display_config.ideal_ranges, activeMetricKeys: p.display_config.active_metrics, metricAlertLevels: {} }, vergleich.unknownCorridors)
 		};
 	}
@@ -222,14 +208,10 @@ describe('AC-4: zwei Nutzer, zwei Sprachen, gleiche Wertebereiche, gleiche Speic
 		assert.equal(b.fremd, null, 'B liest den Trip von A');
 		hat(a.seite, 'Upload a GPX file to create a stage and a trip from it.');
 		hat(b.seite, 'Lade eine GPX-Datei hoch, um daraus eine Etappe und einen Trip zu erstellen.');
-		assert.ok(a.zeilenNamen.includes('Wind gusts'), `A (en): ${a.zeilenNamen.join(', ')}`);
-		assert.ok(b.zeilenNamen.includes('Böen'), `B (de): ${b.zeilenNamen.join(', ')}`);
-		assert.deepEqual(a.nutzlast, b.nutzlast);
-		assert.equal(JSON.stringify(a.nutzlast), JSON.stringify(b.nutzlast));
 		assert.deepEqual(a.vNutzlast, b.vNutzlast);
-		assert.equal(a.nutzlast.corridors.find((c: { metric: string }) => c.metric === 'wind_gust').range[1], 60, 'geaenderte Grenze gespeichert');
+		assert.equal(JSON.stringify(a.vNutzlast), JSON.stringify(b.vNutzlast));
 		assert.deepEqual(a.vNutzlast.idealRanges.wind_max_kmh, { min: 0, max: 45 });
-		for (const s of [JSON.stringify(a.nutzlast), JSON.stringify(a.vNutzlast)]) {
+		for (const s of [JSON.stringify(a.vNutzlast)]) {
 			for (const wort of ['Wind gusts', 'Böen', 'Critical', 'Grat', 'Snow line', 'Schneefallgrenze', 'label', 'note']) hatNicht(s, wort);
 		}
 	});

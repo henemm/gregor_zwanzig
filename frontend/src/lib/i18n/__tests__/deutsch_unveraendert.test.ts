@@ -185,11 +185,7 @@ const NEU_IN_F8 = [
 	'layout.kappung.spalten_passt.other', 'layout.kappung.spalten_zu_breit.one',
 	'layout.kappung.spalten_zu_breit.other', 'layout.hinweis.kanal_abwahl',
 	// #2794 S3a Teil-PR 4a: layout.korridor.* (Korridor-Editor) mit der Oberflaeche entfernt.
-	'layout.korridor_zeile.wind_gust', 'layout.korridor_zeile.precipitation_sum',
-	'layout.korridor_zeile.temperature_min', 'layout.korridor_zeile.temperature_max',
-	'layout.korridor_zeile.snow_line', 'layout.korridor_hinweis.wind_gust',
-	'layout.korridor_hinweis.precipitation_sum', 'layout.korridor_hinweis.temperature_min',
-	'layout.korridor_hinweis.temperature_max', 'layout.korridor_hinweis.snow_line',
+	// #4020 C2: die Zeilennamen und Hinweise des toten Trip-Korridors entfallen samt Route-Teil.
 	'layout.profil_metrik.snow_depth_cm', 'layout.profil_metrik.snow_new_sum_cm',
 	'layout.profil_metrik.sunny_hours_h', 'layout.profil_metrik.wind_max_kmh',
 	'layout.profil_metrik.cloud_avg_pct', 'layout.profil_metrik.visibility_min_m',

@@ -30,18 +30,8 @@ export const F8_ANKER: [schluessel: string, de: string, en: string][] = [
 		'A channel shows at most what is selected in the base selection. Anything missing there appears in no channel.'
 	],
 	// #2794 S3a Teil-PR 4a (AC-31): die Schluessel des Korridor-Editors (layout.korridor.*)
-	// entfallen mit der Oberflaeche; die Zeilen der Korridor-Logik bleiben.
-	// Zeilen des Trip-Korridors (corridorEditorState.ts::ROUTE_METRIC_DEFS)
-	['layout.korridor_zeile.wind_gust', 'Böen', 'Wind gusts'],
-	['layout.korridor_zeile.precipitation_sum', 'Niederschlag', 'Precipitation'],
-	['layout.korridor_zeile.temperature_min', 'Temperatur Min', 'Temperature min'],
-	['layout.korridor_zeile.temperature_max', 'Temperatur Max', 'Temperature max'],
-	['layout.korridor_zeile.snow_line', 'Schneefallgrenze', 'Snow line'],
-	['layout.korridor_hinweis.wind_gust', 'Grat-kritisch', 'Critical on ridges'],
-	['layout.korridor_hinweis.precipitation_sum', 'Nässe / Rutschgefahr', 'Wet / slip risk'],
-	['layout.korridor_hinweis.temperature_min', 'Frost-Grenze', 'Frost limit'],
-	['layout.korridor_hinweis.temperature_max', 'Hitze-Grenze', 'Heat limit'],
-	['layout.korridor_hinweis.snow_line', 'Schnee statt Regen', 'Snow instead of rain'],
+	// entfallen mit der Oberflaeche. #4020 C2: die Zeilen des toten Trip-Korridors
+	// (Zeilennamen und Hinweise je Groesse) entfallen samt Route-Teil.
 	// Profil-Metriken (corridorEditorState.ts::PROFILE_METRICS_WITH_SCALES)
 	['layout.profil_metrik.snow_depth_cm', 'Schneehöhe', 'Snow depth'],
 	['layout.profil_metrik.snow_new_sum_cm', 'Neuschnee', 'Fresh snow'],

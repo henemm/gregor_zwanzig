@@ -2,93 +2,13 @@
 // CorridorEditor context="route" (Trip-Editor · Alerts-Tab-Ersatz).
 //
 // Spec: docs/specs/modules/issue_1231_korridor_editor.md
-// Metrik-Pool route = die AlertableMetrics (internal/model/trip.go).
-// Labels/Einheiten/Skalen aus der JSX-Referenz (CORRIDOR_SEED/POOL.route),
-// verbindlich per Spec § "CorridorEditor / CorridorEditorMobile". Zwei
-// Metriken haben dort kein Route-Pendant (temperature_max, snow_line) — s.
-// Deviations im Rueckmeldungs-Text des Slice-3-Auftrags.
 //
-// Issue #1425 (S2 Teil 2, Scheibe B): Gewitter ist aus dieser Liste ausgezogen
-// (5 statt 6 fest verdrahtete Groessen) — es kommt jetzt ordinal aus dem
-// zentralen Katalog (`thunder_level_max`, kein/leicht/mittel/hoch). Spec:
-// docs/specs/modules/fix_1425_s2b_gewitter_skala.md.
-//
-// AC-3: confidence_pct (selectable=false) darf hier nie auftauchen — trivial
-// erfuellt, da ROUTE_METRIC_DEFS eine fest verdrahtete Liste ist.
+// #4020 C2: der tote Route-Teil (fest verdrahtete Trip-Zeilenliste, Namensraum-
+// Bruecke, Pool-Aufbau und Gewitter-Umschluesselung) ist geloescht; die
+// Wertebereiche kommen heute aus dem Reiter Wetter ueber die API.
 
-import type { Corridor, SensLevel, WeatherConfigMetric } from '$lib/types';
-import rawAlertMetricMapping from '$lib/generated/alertMetricMapping.generated.json' with { type: 'json' };
+import type { Corridor, SensLevel } from '$lib/types';
 import { tr, type MessageKey } from '$lib/i18n/index';
-
-export interface RouteMetricDef {
-	metric: string;
-	label: string;
-	unit: string;
-	scale: [number, number];
-	step: number;
-	note?: string;
-	defaultMin: number | null;
-	defaultMax: number | null;
-	/** Issue #1429: Auswertung als eigenes Element neben dem Namen, wenn der
-	 *  Katalog-Eintrag sie liefert — analog `CompareMetricDef`/#1401 A1. */
-	aggregationLabel?: string;
-	/** Issue #1425 (S2 Teil 2, Scheibe B): 'ordinal' = 4-Stufen-Band statt
-	 *  Zahlen-Slider — analog `CompareMetricDef`. Fehlt -> wie 'range'. */
-	kind?: 'range' | 'ordinal';
-	ordinalLabels?: string[];
-}
-
-// Issue #2657 (i18n F8, Annahme A2): Name und Hinweis der fest verdrahteten Zeilen
-// kommen aus dem Katalog (layout.korridor_zeile.* / layout.korridor_hinweis.*).
-// Die Zeilen tragen beim Aufbau den Text der dann gueltigen Sprache; die Anzeige
-// loest ueber `zeilenLabel`/`zeilenHinweis` je Render neu auf (Sprachwechsel ohne
-// Neuladen). metric/unit/scale/step/defaultMin/defaultMax bleiben unveraendert.
-const ROUTE_ZEILEN_TEXT: Record<string, { label: MessageKey; note: MessageKey }> = {
-	wind_gust: { label: 'layout.korridor_zeile.wind_gust', note: 'layout.korridor_hinweis.wind_gust' },
-	precipitation_sum: { label: 'layout.korridor_zeile.precipitation_sum', note: 'layout.korridor_hinweis.precipitation_sum' },
-	temperature_min: { label: 'layout.korridor_zeile.temperature_min', note: 'layout.korridor_hinweis.temperature_min' },
-	temperature_max: { label: 'layout.korridor_zeile.temperature_max', note: 'layout.korridor_hinweis.temperature_max' },
-	snow_line: { label: 'layout.korridor_zeile.snow_line', note: 'layout.korridor_hinweis.snow_line' }
-};
-
-/** Anzeigename einer Zeile/Pool-Metrik in der aktuellen Sprache (Katalog-Metriken: API-Name). */
-export function zeilenLabel(row: { metric: string; label: string }): string {
-	const k = ROUTE_ZEILEN_TEXT[row.metric];
-	return k ? tr(k.label) : row.label;
-}
-
-/** Hinweis einer Zeile in der aktuellen Sprache (nur die fest verdrahteten Trip-Zeilen haben einen). */
-export function zeilenHinweis(row: { metric: string; note?: string }): string | undefined {
-	const k = ROUTE_ZEILEN_TEXT[row.metric];
-	return k ? tr(k.note) : row.note;
-}
-
-/** Definition mit `label`/`note` als Lesezugriff je Aufruf (nie beim Modul-Laden eingefroren). */
-function routeDef(def: Omit<RouteMetricDef, 'label' | 'note'>): RouteMetricDef {
-	return Object.defineProperties(def, {
-		label: { get: () => zeilenLabel({ metric: def.metric, label: def.metric }), enumerable: true },
-		note: { get: () => zeilenHinweis({ metric: def.metric }), enumerable: true }
-	}) as RouteMetricDef;
-}
-
-// Reihenfolge = Anzeige-Reihenfolge (deterministisch, C1: nur Anzeige, kein Rang).
-export const ROUTE_METRIC_DEFS: RouteMetricDef[] = [
-	routeDef({ metric: 'wind_gust', unit: 'km/h', scale: [0, 120], step: 5, defaultMin: null, defaultMax: 70 }),
-	routeDef({ metric: 'precipitation_sum', unit: 'mm/h', scale: [0, 20], step: 1, defaultMin: null, defaultMax: 5 }),
-	routeDef({ metric: 'temperature_min', unit: '°C', scale: [-20, 20], step: 1, defaultMin: -5, defaultMax: null }),
-	routeDef({ metric: 'temperature_max', unit: '°C', scale: [-20, 30], step: 1, defaultMin: null, defaultMax: 28 }),
-	// Issue #1425 (S2 Teil 2, Scheibe B): der Gewitter-Eintrag stand hier als
-	// Prozent 0-100 ("bis 40"). Der Stundenwert ist aber immer ein Ordinal
-	// 0/1/2 — jeder Prozent-Bereich schloss damit JEDEN Gewittergrad ein und
-	// markierte gerade dann, wenn Gewitter herrschte (Umkehrung). Gewitter
-	// kommt jetzt als ordinaler Katalog-Eintrag `thunder_level_max` aus
-	// compareMetricCatalogLoader.ts::buildRouteMetricDefsFromCatalog.
-	routeDef({ metric: 'snow_line', unit: 'm', scale: [500, 3000], step: 100, defaultMin: 1500, defaultMax: null }),
-];
-
-const ROUTE_METRIC_DEF_BY_ID = new Map(ROUTE_METRIC_DEFS.map((m) => [m.metric, m]));
-
-export const ROUTE_CTX_DEFAULTS = { notify: true, mark: false };
 
 export interface CorridorRowState {
 	metric: string;
@@ -114,185 +34,6 @@ export interface CorridorRowState {
 	// uv_index_max) sind "nur Markieren" — notify bleibt fuer sie wirkungslos.
 	// Fehlt (route-Zeilen) -> als capable (true) behandelt.
 	alarmCapable?: boolean;
-}
-
-// Issue #1311 (C1, #1293-Wurzelfix): Namensraum-Bruecke Katalog-Metrik-ID
-// (GET /api/metrics, z.B. "gust","precipitation","temperature","thunder",
-// "snowfall_limit") -> ROUTE_METRIC_DEFS.metric (AlertMetric-Werte, z.B.
-// "wind_gust"). NICHT identisch mit CATALOG_TO_ALERT_METRICS aus alertMetricTable.ts
-// (gelöscht, #3969; dessen Ausgabe war auf die 13 Delta-Alarm-Metriken gefiltert und fuehrte
-// "snow_line" seit #959 nicht mehr) — eine eigene, kleine Mapping-Konstante
-// verhindert, dass der Korridor "Schneefallgrenze" nach diesem Fix nie mehr
-// im Pool erscheinen kann.
-//
-// Fix #1435 Etappe E5: Es gibt keine dritte Handkopie mehr. Diese Konstante
-// wird aus der generierten Datei `$lib/generated/alertMetricMapping.generated.json`
-// abgeleitet — derselbe eingecheckte Artefakt-Stand, den auch Go per
-// `go:embed` einbindet (`internal/model/trip.go::catalogIDToAlertMetrics`)
-// und den `scripts/generate_alert_metric_mapping.py` aus der alleinigen
-// Python-Quelle (`weather_change_detection.py::catalog_id_to_alert_metrics`)
-// erzeugt. Zwei benannte, bewachte Filter ziehen zwei Katalog-IDs aus der
-// vollstaendigen, ungefilterten Rohdatei heraus (die Rohdatei enthaelt beide
-// weiterhin, s. AC-7):
-//   - "temperature_cold" (selectable=false im Katalog, im Wetter-Metriken-Tab
-//     nie aktivierbar) — bewacht von test_frontend_exception_is_still_justified.
-//   - "thunder" (Issue #1425 S2 Teil 2, Scheibe B: die Wertebereiche-Zeile fuer
-//     Gewitter zieht auf den ordinalen Katalog-Eintrag `thunder_level_max` um;
-//     die ALARM-Seite fuehrt Gewitter unveraendert unter `thunder_level`) —
-//     bewacht von test_thunder_exception_is_still_justified.
-// Drift zwischen Python-Quelle, generierter Datei und dieser Ableitung faengt
-// der Ratchet-Test tests/tdd/test_alert_metric_mapping_parity.py.
-const FRONTEND_EXCLUDED_CATALOG_IDS = new Set(['temperature_cold', 'thunder']);
-
-export const ROUTE_CORRIDOR_CATALOG_IDS: Record<string, string[]> = Object.fromEntries(
-	Object.entries(rawAlertMetricMapping as Record<string, string[]>).filter(
-		([catalogId]) => !FRONTEND_EXCLUDED_CATALOG_IDS.has(catalogId)
-	)
-);
-
-/**
- * Issue #1425 (S2 Teil 2, Scheibe B), korrigiert durch #2012: eine Grenze
- * des alten Prozent-Gewitter-Korridors auf die Ordinalskala umrechnen. Beide
- * Grenzen unabhaengig voneinander (Spec § Implementation Details Punkt 1).
- * Jede Zahl wird als Prozent gedeutet — der alte "schon ordinal"-Sonderzweig
- * (`v === 0 || v === 1 || v === 2`) entfaellt, weil der Alt-Schluessel
- * `thunder_level` ausschliesslich Prozentwerte trug (Spec Punkt 3):
- *   null -> null · 0-33 -> ORDINAL_ENUM.indexOf('NONE') (kein) ·
- *   34-66 -> ORDINAL_ENUM.indexOf('MED') (mittel) ·
- *   67-100 -> ORDINAL_ENUM.indexOf('HIGH') (hoch).
- * Stufe "leicht" ist ueber die Migration nie erreichbar (Spec Punkt 4).
- */
-function percentBoundToOrdinal(v: number | null): number | null {
-	if (v == null) return null;
-	if (v <= 33) return ORDINAL_ENUM.indexOf('NONE');
-	if (v <= 66) return ORDINAL_ENUM.indexOf('MED');
-	return ORDINAL_ENUM.indexOf('HIGH');
-}
-
-/**
- * Schluesselt gespeicherte Gewitter-Korridore vom Trip-eigenen Prozent-Key
- * `thunder_level` auf den ordinalen Katalog-Key `thunder_level_max` um —
- * verlustfrei (notify/mark bleiben) und idempotent (bereits migrierte Zeilen
- * tragen den neuen Key und werden nicht angefasst). Sicherheitsnetz fuer
- * Bestandsdaten; alle uebrigen Korridore bleiben unveraendert.
- */
-function migrateLegacyThunderCorridors(corridors: Corridor[]): Corridor[] {
-	return corridors.map((c) =>
-		c.metric === 'thunder_level'
-			? {
-					...c,
-					metric: 'thunder_level_max',
-					range: [percentBoundToOrdinal(c.range[0]), percentBoundToOrdinal(c.range[1])] as [
-						number | null,
-						number | null
-					],
-				}
-			: c
-	);
-}
-
-/**
- * Baut Zeilen aus trip.corridors[] (route-Namensraum) + verbleibenden Pool fuer "+ Metrik".
- *
- * Issue #1311 (C1, #1293-Wurzelfix): `activeCatalogMetrics` (optional) filtert
- * `poolLeft` auf die Metriken, die im geteilten Wetter-Metriken-Tab aktiv
- * sind — ohne Parameter bleibt das Alt-Verhalten (alle 6) fuer etwaige
- * weitere Aufrufer erhalten. `rows` (bereits als Korridor gespeicherte
- * Zeilen) werden NIE gefiltert (AC-9: kein stiller Datenverlust bei
- * De-Selektion einer bereits konfigurierten Metrik).
- *
- * Issue #1425 (S2 Teil 1): `extraDefs` haengt die uebrigen Groessen des
- * zentralen Katalogs an (compareMetricCatalogLoader.ts::
- * buildRouteMetricDefsFromCatalog). Ohne den Parameter bleibt das bisherige
- * 6er-Verhalten unveraendert. Fuer `extraDefs` gilt das
- * `activeCatalogMetrics`-Gating NICHT — diese Groessen haben (noch) keinen
- * Eintrag in der Namensraum-Bruecke ROUTE_CORRIDOR_CATALOG_IDS, ein Gating
- * wuerde sie deshalb pauschal aussperren.
- *
- * F001-Fix (Adversary HIGH, #1425 S2; Spec § Implementation Details Punkt 4):
- * gespeicherte Korridore mit einer Metrik-ID AUSSERHALB von
- * `ROUTE_METRIC_DEFS ∪ extraDefs` werden NICHT verworfen, sondern in
- * `unknownCorridors` gesammelt — reiner Pass-Through, keine UI-Zeile, aber
- * `buildCorridorSavePayload` haengt sie unveraendert an `corridors[]` an.
- * Exakt dasselbe Muster wie `buildComparePool` (kein stiller Datenverlust,
- * BUG-DATALOSS-Klasse).
- *
- * Issue #1425 (S2 Teil 2, Scheibe B): gespeicherte Gewitter-Korridore mit dem
- * alten Prozent-Schluessel werden VOR dem Pool-Aufbau umgeschluesselt (s.
- * `migrateLegacyThunderCorridors`).
- */
-export function buildRoutePool(
-	corridors: Corridor[],
-	activeCatalogMetrics?: WeatherConfigMetric[],
-	extraDefs: RouteMetricDef[] = []
-): {
-	rows: CorridorRowState[];
-	poolLeft: RouteMetricDef[];
-	unknownCorridors: Corridor[];
-} {
-	// MUSS vor der present-Map stehen: sonst gilt der alte Prozent-Schluessel
-	// als unbekannte Metrik, landet im unknownCorridors-Pass-Through und wuerde
-	// beim naechsten Speichern ZUSAETZLICH zur neuen Zeile persistiert.
-	const present = new Map(
-		migrateLegacyThunderCorridors(corridors).map((c) => [c.metric, c])
-	);
-	const allowed = activeCatalogMetrics
-		? new Set(
-				activeCatalogMetrics
-					.filter((m) => m.enabled)
-					.flatMap((m) => ROUTE_CORRIDOR_CATALOG_IDS[m.metric_id] ?? [])
-			)
-		: null;
-	const rows: CorridorRowState[] = [];
-	const poolLeft: RouteMetricDef[] = [];
-	const seen = new Set<string>();
-	for (const def of [...ROUTE_METRIC_DEFS, ...extraDefs]) {
-		// Duplikat-Schutz (AC-2): jede Metrik-ID erscheint hoechstens einmal —
-		// auch wenn ein Aufrufer eine bereits fest verdrahtete ID nachreicht.
-		if (seen.has(def.metric)) continue;
-		seen.add(def.metric);
-		const gated = ROUTE_METRIC_DEF_BY_ID.has(def.metric);
-		const c = present.get(def.metric);
-		if (c) {
-			rows.push({
-				metric: def.metric, label: def.label, unit: def.unit, scale: def.scale, step: def.step, note: def.note,
-				min: c.range[0], max: c.range[1], notify: c.notify, mark: c.mark,
-				kind: def.kind, ordinalLabels: def.ordinalLabels,
-				aggregationLabel: def.aggregationLabel,
-			});
-			// gematcht -> keine "unbekannte" Metrik mehr (F001).
-			present.delete(def.metric);
-		} else if (!gated || allowed === null || allowed.has(def.metric)) {
-			poolLeft.push(def);
-		}
-	}
-	return { rows, poolLeft, unknownCorridors: [...present.values()] };
-}
-
-/**
- * Fuegt eine Zeile aus dem Pool hinzu, mit Kontext-Defaults fuer notify/mark.
- *
- * Issue #1425 (S2 Teil 1): die Definition wird zuerst im uebergebenen
- * `poolLeft` gesucht — dort stehen seit der Katalog-Erweiterung auch die
- * Zusatz-Metriken, die ROUTE_METRIC_DEF_BY_ID (die fest verdrahteten 6) nicht
- * kennt. Ohne diesen Zweig waere jeder Klick auf eine neue Metrik ein
- * lautloser Nulleffekt.
- */
-export function addRow(
-	rows: CorridorRowState[],
-	poolLeft: RouteMetricDef[],
-	metric: string,
-	ctxDefaults: { notify: boolean; mark: boolean } = ROUTE_CTX_DEFAULTS
-): { rows: CorridorRowState[]; poolLeft: RouteMetricDef[] } {
-	const def = poolLeft.find((m) => m.metric === metric) ?? ROUTE_METRIC_DEF_BY_ID.get(metric);
-	if (!def) return { rows, poolLeft };
-	const newRow: CorridorRowState = {
-		metric: def.metric, label: def.label, unit: def.unit, scale: def.scale, step: def.step, note: def.note,
-		min: def.defaultMin, max: def.defaultMax, notify: ctxDefaults.notify, mark: ctxDefaults.mark,
-		kind: def.kind, ordinalLabels: def.ordinalLabels,
-		aggregationLabel: def.aggregationLabel,
-	};
-	return { rows: [...rows, newRow], poolLeft: poolLeft.filter((m) => m.metric !== metric) };
 }
 
 /**
@@ -365,8 +106,7 @@ export function patchRow(
  * (z.B. "Böen" / "Wind gusts"), nicht den internen Bezeichner.
  */
 export function validateCorridorRows(rows: CorridorRowState[]): { valid: boolean; errors: string[] } {
-	// Issue #2657 (i18n F8): Anzeigename in der aktuellen Sprache (zeilenLabel).
-	const errors = rows.filter((r) => r.min == null && r.max == null).map((r) => zeilenLabel(r));
+	const errors = rows.filter((r) => r.min == null && r.max == null).map((r) => r.label);
 	return { valid: errors.length === 0, errors };
 }
 
@@ -378,8 +118,7 @@ export function validateCorridorRows(rows: CorridorRowState[]): { valid: boolean
  * die der Reiter *Alarme* bereits vollwertig anbietet. Ein Speichern hier
  * laesst die dort gesetzte Empfindlichkeit exakt unveraendert (AC-2/AC-3).
  *
- * F001-Fix (Adversary HIGH, #1425 S2): `unknownCorridors` (aus
- * `buildRoutePool`) werden unveraendert an `corridors[]` angehaengt — analog
+ * F001-Fix (Adversary HIGH, #1425 S2): `unknownCorridors` werden unveraendert an `corridors[]` angehaengt — analog
  * `buildCompareCorridorSavePayload`. Ohne Parameter (Alt-Aufrufer) bleibt das
  * Verhalten unveraendert.
  */
@@ -451,7 +190,7 @@ function enumToOrdinal(s: string): number | null {
 }
 
 // Issue #1350 Teil 3 (D1 Hybrid, Spec Punkt 3): dünne FE-UX-Tabelle bleibt
-// bewusst FE-seitig (Praezedenz: Trip/ROUTE_METRIC_DEFS haelt Startwerte
+// bewusst FE-seitig (Praezedenz: die Trip-Wertebereiche hielten Startwerte
 // ebenfalls FE-seitig) — Default-Von/Bis je Metrik beim "+ Metrik
 // hinzufuegen": aus IDEAL_DEFAULTS uebernommen, wo vorhanden; Metriken ohne
 // Profil-Default (die 4 seit #1191 alarmfaehigen
@@ -558,7 +297,7 @@ export const VERGLEICH_CTX_DEFAULTS = { notify: false, mark: true };
 
 /**
  * Baut Zeilen aus preset.corridors[] (vergleich-Namensraum) + Rest als Pool.
- * Analog buildRoutePool. Issue #1350 Teil 3: `defs` kommt jetzt vom Aufrufer
+ * Issue #1350 Teil 3: `defs` kommt jetzt vom Aufrufer
  * (async aus GET /api/compare/metrics geladen) statt aus einer Modul-Konstante.
  *
  * F003-Fix (Adversary CRITICAL): Corridor-Eintraege mit einer Metrik-ID
@@ -594,7 +333,7 @@ export function buildComparePool(corridors: Corridor[], defs: CompareMetricDef[]
 }
 
 /**
- * Fuegt eine Zeile aus dem vergleich-Pool hinzu. Analog addRow, andere Def-Quelle.
+ * Fuegt eine Zeile aus dem vergleich-Pool hinzu.
  * Issue #1350 Teil 3: `defs` kommt jetzt vom Aufrufer statt aus einer Modul-Konstante.
  *
  * F002-Fix (Adversary CRITICAL): `wasActive` = war die Metrik beim Mount
@@ -818,29 +557,4 @@ export function openBoundValue(
  */
 export function saveGateDecision(rows: CorridorRowState[]): 'schedule' | 'dirty' {
 	return validateCorridorRows(rows).valid ? 'schedule' : 'dirty';
-}
-
-/**
- * Issue #2347 S4 (AC-20, Trip-Pendant zu `buildComparePrefillRows`): beim
- * frischen Trip-Anlegen startet der Reiter Wertebereiche nicht leer, sondern
- * mit den fest verdrahteten Route-Groessen der AKTIVEN Wetter-Metriken
- * (Namensraum-Bruecke ROUTE_CORRIDOR_CATALOG_IDS) und deren defaultMin/defaultMax
- * — exakt die Zeile, die "+ Metrik" fuer dieselbe Groesse anlegen wuerde
- * (gebaut ueber buildRoutePool + addRow, kein Parallelcode).
- * Nicht vorbelegt werden: Katalog-Zusatzgroessen (`extraDefs`, ungegated) und
- * Groessen ohne jeden Startwert (beidseitig offen -> validateCorridorRows blockt).
- */
-export function buildRoutePrefillRows(
-	activeCatalogMetrics: WeatherConfigMetric[] | undefined,
-	extraDefs: RouteMetricDef[] = []
-): CorridorRowState[] {
-	if (!activeCatalogMetrics || activeCatalogMetrics.length === 0) return [];
-	const pool = buildRoutePool([], activeCatalogMetrics, extraDefs);
-	let state = { rows: pool.rows, poolLeft: pool.poolLeft };
-	for (const def of pool.poolLeft) {
-		if (!ROUTE_METRIC_DEF_BY_ID.has(def.metric)) continue;
-		if (def.defaultMin == null && def.defaultMax == null) continue;
-		state = addRow(state.rows, state.poolLeft, def.metric, ROUTE_CTX_DEFAULTS);
-	}
-	return state.rows;
 }

@@ -188,7 +188,12 @@ const ALT_ANZAHL_3419 = ALT_ANZAHL - 24 + 46 + 2 - 8 + 32 + 8;
 // auf die Schlüssel der Karte wetter.wsw.bloecke.etappen/vortag/grosswetterlage; bei den 4 „Großwetterlage“-Zeilen
 // EN „Weather pattern“ → „General weather situation“ (Wortlaut der Karte, Alternativen entfallen). Keine ID neu oder
 // entfallen, Reihenfolge, Lücken (44) und Mockup-Hash gleich (Diff je ID geprüft).
-const ALT_SHA = '697d49f58e9a7ef88bc39ee79d5d5324de466851d5ecae2e57ace90645cfa214';
+// #4020 C2 (28.12.; vorher 697d49f5…45cfa214): die 10 Zeilen-Schlüssel des Trip-Korridors (Name/Hinweis)
+// entfallen mit dem toten Route-Teil von corridorEditorState.ts; Liste browserfrei mit baueElemente neu aufgebaut.
+// 20 Zeilen (metriken/was-steht-wo, trip/orte × normal/luecken) ändern nur i18n_key: 8 „Niederschlag“ auf
+// layout.profil_metrik.precip_sum_mm, 8 „Böen“ und 4 „Schneefallgrenze“ ohne Schlüssel (EN unverändert aus dem
+// Metriknamen-Schnappschuss). text_en, Lücken, IDs, Reihenfolge und Mockup-Hash gleich (Diff je ID geprüft).
+const ALT_SHA = '3453dd1e594823da06221139bced9ed0974fd1ef40df636c15fe6ec3b7405862';
 // #3030 B5: Mockup-Pin nach Handyfassung der Kanal-Tabelle nachgezogen (Elemente unverändert, nur CSS).
 // #3720: Mockup-Text Mindest-Ruhezeit 15 Minuten (PO 2026-12-02; vorher 3e7346b3…111093cfb), Beispielwert 10 → 15.
 // #3642: vier Metrikzeilen ohne „(Gehzeit)“ (vorher 74379dab…d502dceb).

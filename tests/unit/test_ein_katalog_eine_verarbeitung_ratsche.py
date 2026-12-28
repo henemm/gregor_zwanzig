@@ -66,6 +66,18 @@ def ausnahmen() -> dict:
     return lade_ausnahmen()
 
 
+#: #4020 C2: seit die Ausnahmeliste leer ist, pruefen die Regel-Tests (a, b, c, e)
+#: ihre Mechanik an einem kuenstlichen, gelisteten Bestand statt am echten (leeren).
+_KUENSTLICH = "frontend/src/lib/kuenstlich.ts"
+
+
+@pytest.fixture
+def gelistet() -> tuple[list[Fund], dict]:
+    funde = [Fund(_KUENSTLICH, 3, FRONTEND_LISTE, 'const A = ["wind", "gust"];'),
+             Fund(_KUENSTLICH, 7, FRONTEND_LISTE, 'const B = ["rain", "snow"];')]
+    return funde, {"hoechststand": 2, "eintraege": {_KUENSTLICH: {FRONTEND_LISTE: 2}}}
+
+
 def _schreibe(wurzel: Path, rel: str, text: str) -> Path:
     pfad = wurzel / rel
     pfad.parent.mkdir(parents=True, exist_ok=True)
@@ -162,12 +174,11 @@ def test_neuer_verstoss_im_renderer_macht_die_ratsche_rot(tmp_path, bestand, aus
     assert f"{R}:2 [{SCHWELLE}] return wind_kmh > 40" in befunde[0]
 
 
-def test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen(bestand, ausnahmen):
+def test_zusaetzlicher_fund_in_gelisteter_datei_nennt_alle_stellen(gelistet):
     """Regel a: die Meldung listet JEDE Fundstelle dieser Datei/Art."""
-    vorlage = next(f for f in bestand if f.art == FRONTEND_LISTE)
-    gleich = [f for f in bestand if f.datei == vorlage.datei and f.art == FRONTEND_LISTE]
-    extra = Fund(vorlage.datei, 99999, FRONTEND_LISTE, 'const ZWEITE = ["wind", "gust"];')
-    befunde = vergleiche(bestand + [extra], ausnahmen, HOECHSTSTAND)
+    gleich, liste = gelistet
+    extra = Fund(_KUENSTLICH, 99999, FRONTEND_LISTE, 'const ZWEITE = ["wind", "gust"];')
+    befunde = vergleiche(gleich + [extra], liste, liste["hoechststand"])
     assert len(befunde) == 1
     for fund in [*gleich, extra]:
         assert f"{fund.datei}:{fund.zeile} [{FRONTEND_LISTE}]" in befunde[0]
@@ -271,21 +282,23 @@ def test_erlaubte_orte_werden_nicht_gescannt(tmp_path):
 
 # ------------------------------------------------------------------ AC-5
 
-def test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot(bestand, ausnahmen):
+def test_abgebaute_stelle_ohne_verkleinerte_liste_macht_rot(gelistet):
     """AC-5 / Regel b: weniger Funde als gelistet verlangt das Verkleinern."""
-    weg = bestand[0]
-    befunde = vergleiche(bestand[1:], ausnahmen, HOECHSTSTAND)
+    funde, liste = gelistet
+    weg = funde[0]
+    befunde = vergleiche(funde[1:], liste, liste["hoechststand"])
     assert len(befunde) == 1 and befunde[0].startswith("(b)")
     assert weg.datei in befunde[0] and "verkleinern" in befunde[0]
 
 
-def test_erhoehte_anzahl_in_der_liste_macht_rot(bestand, ausnahmen):
+def test_erhoehte_anzahl_in_der_liste_macht_rot(gelistet):
     """AC-5 / Regeln b und c: eine Anzahl hochsetzen ist kein Ausweg."""
-    erhoeht = copy.deepcopy(ausnahmen)
+    funde, liste = gelistet
+    erhoeht = copy.deepcopy(liste)
     datei = next(iter(erhoeht["eintraege"]))
     art = next(iter(erhoeht["eintraege"][datei]))
     erhoeht["eintraege"][datei][art] += 1
-    befunde = vergleiche(bestand, erhoeht, HOECHSTSTAND)
+    befunde = vergleiche(funde, erhoeht, liste["hoechststand"])
     assert any(b.startswith("(b)") and datei in b for b in befunde)
     assert any(b.startswith("(c)") for b in befunde)
 
@@ -357,12 +370,13 @@ def test_regel_e_hoechststand_ueber_main_macht_rot(ausnahmen):
     assert len(befunde) == 1 and befunde[0].startswith("(e) hoechststand")
 
 
-def test_regel_e_hoehere_anzahl_als_main_macht_rot(ausnahmen):
-    datei = next(iter(ausnahmen["eintraege"]))
-    art = next(iter(ausnahmen["eintraege"][datei]))
-    erhoeht = copy.deepcopy(ausnahmen)
+def test_regel_e_hoehere_anzahl_als_main_macht_rot(gelistet):
+    _, liste = gelistet
+    datei = next(iter(liste["eintraege"]))
+    art = next(iter(liste["eintraege"][datei]))
+    erhoeht = copy.deepcopy(liste)
     erhoeht["eintraege"][datei][art] += 1
-    geladen, _ = lade_main_ausnahmen(_main_liste(ausnahmen), _BASIS)
+    geladen, _ = lade_main_ausnahmen(_main_liste(liste), _BASIS)
     befunde = vergleiche_mit_main(erhoeht, geladen)
     assert len(befunde) == 1 and befunde[0].startswith(f"(e) {datei} [{art}]")
 
