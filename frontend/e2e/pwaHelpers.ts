@@ -207,6 +207,14 @@ export interface Auslieferung {
 	marke: () => number;
 	/** Pfade aller Abrufe, die seit `marke` beim Server angekommen sind. */
 	abrufeSeit: (marke: number) => string[];
+	/**
+	 * #4128: Abrufe genau auf `pfad` (pathname-Gleichheit) beantwortet die
+	 * Weiterleitung selbst mit `status` und Body „Bad Gateway“, ohne
+	 * weiterzuleiten. `context.route` faengt Abrufe des Service Workers nicht ab.
+	 */
+	stoereSeite: (pfad: string, status: number) => void;
+	/** Hebt alle Stoerungen wieder auf. */
+	entstoeren: () => void;
 	schliessen: () => Promise<void>;
 }
 
@@ -217,10 +225,17 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 	const zielUrl = new URL(ziel);
 	const abrufe: string[] = [];
 	let fassungB: { alt: string; neu: string } | null = null;
+	const gestoert = new Map<string, number>();
 
 	const server = http.createServer((req, res) => {
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
 		abrufe.push(pfad);
+		const stoerStatus = gestoert.get(pfad);
+		if (stoerStatus !== undefined) {
+			res.writeHead(stoerStatus, { 'content-type': 'text/plain' });
+			res.end('Bad Gateway');
+			return;
+		}
 		const headers = { ...req.headers };
 		if (pfad === WORKER_SKRIPT) {
 			// Immer den vollen Bytestrom holen, damit Fassung B ihn veraendern kann.
@@ -272,6 +287,8 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 			const neu = version.replace(/\d/g, (z) => String((Number(z) + 1) % 10));
 			fassungB = { alt: version, neu: neu === version ? `${version}b` : neu };
 		},
+		stoereSeite: (pfad, status) => void gestoert.set(pfad, status),
+		entstoeren: () => gestoert.clear(),
 		marke: () => abrufe.length,
 		abrufeSeit: (marke) => abrufe.slice(marke),
 		schliessen: () =>

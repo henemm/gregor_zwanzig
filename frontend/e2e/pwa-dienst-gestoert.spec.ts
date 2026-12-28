@@ -4,7 +4,7 @@
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-dienst-gestoert.spec.ts
 import { test, expect } from '@playwright/test';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
-import { activateServiceWorker } from './pwaHelpers.ts';
+import { activateServiceWorker, starteAuslieferung } from './pwaHelpers.ts';
 
 test.use({ serviceWorkers: 'allow' });
 test.beforeEach(({ baseURL }) => assertNotProdBaseURL(baseURL ?? ''));
@@ -19,8 +19,8 @@ test('AC-2/AC-4: Störungsseite fragt Health ab, zeigt Statuszeile, online-Ereig
 	await expect(page.getByRole('heading', { name: /Dienst gestört|Service unavailable/ })).toBeVisible();
 	await expect.poll(() => health).toBeGreaterThan(0);
 	await expect(page.locator('[data-gz-status]')).toContainText(/\d{2}:\d{2}/);
-	await page.getByRole('button', { name: /Jetzt erneut versuchen|Try again now/ }).click();
 	const vorher = health;
+	await page.getByRole('button', { name: /Jetzt erneut versuchen|Try again now/ }).click();
 	await expect.poll(() => health).toBeGreaterThan(vorher);
 	await page.evaluate(() => window.dispatchEvent(new Event('online')));
 	await expect(page.getByRole('heading', { name: /Dienst gestört|Service unavailable/ })).toBeVisible();
@@ -56,14 +56,21 @@ test('AC-8: ohne Netz erscheint „Kein Netz“, nie „Dienst gestört“', asy
 	}
 });
 
-test('AC-1/AC-7: Server liefert 502 für eine Seite → Störungsseite mit Status 503', async ({ page, context }) => {
-	await activateServiceWorker(page, '/');
-	await context.route('**/archiv', (r) =>
-		r.request().isNavigationRequest() ? r.fulfill({ status: 502, body: 'Bad Gateway' }) : r.continue()
-	);
-	const antwort = await page.goto('/archiv');
-	expect(antwort?.status()).toBe(503);
-	await expect(page.getByRole('heading', { name: /Dienst gestört|Service unavailable/ })).toBeVisible();
+test('AC-1/AC-7: Server liefert 502 für eine Seite → Störungsseite mit Status 503', async ({ page }) => {
+	// `context.route` fängt Abrufe des Service Workers nicht ab (gemessen, siehe
+	// pwa-update-erkennung.spec.ts) — die Störung kommt darum vom ausliefernden Weg.
+	const ausl = await starteAuslieferung();
+	try {
+		// `/archiv` vorher NICHT besuchen: ein abgelegter Stand hätte Vorrang.
+		await activateServiceWorker(page, `${ausl.origin}/`);
+		ausl.stoereSeite('/archiv', 502);
+		const antwort = await page.goto(`${ausl.origin}/archiv`);
+		expect(antwort?.status()).toBe(503);
+		await expect(page.getByRole('heading', { name: /Dienst gestört|Service unavailable/ })).toBeVisible();
+	} finally {
+		ausl.entstoeren();
+		await ausl.schliessen();
+	}
 });
 
 test('AC-5: 404-Seite kommt unverändert an, ohne Störungsbild', async ({ page }) => {
