@@ -3,7 +3,7 @@ entity_id: pwa_dienst_gestoert
 type: module
 created: 2026-12-28
 updated: 2026-12-28
-status: draft
+status: implemented
 supersedes: []
 version: "1.0"
 tags: [pwa, frontend, service-worker, offline, i18n, issue-4128, epic-4125, pwa-07]
