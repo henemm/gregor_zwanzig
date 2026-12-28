@@ -1,0 +1,82 @@
+{
+  "verified_commit": "097bb08bc521bc80d03d5fadd8118201329cac5c",
+  "findings": [
+    {
+      "ac": "AC-7",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "Staging spec-run de+en: St\u00f6rungsseite und Skript liegen im Precache des Service Workers (Stand 097bb08bc)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-1",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "St\u00f6rungsseite wird ausgeliefert, de-DE und en-US, Statuszeile nach Health-Abfrage",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "St\u00f6rungsseite zweisprachig (de-DE/en-US) gepr\u00fcft",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-8",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "Ohne Netz erscheint 'Kein Netz' bzw. 'No connection', nie 'Dienst gest\u00f6rt'",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-5",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/gibt-es-nicht",
+      "evidence": "404 kommt unver\u00e4ndert an, ohne St\u00f6rungsbild",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-9",
+      "status": "pass",
+      "url": "https://staging.gregor20.henemm.com/",
+      "evidence": "5xx-Weg des Service Workers in CI-E2E pwa-dienst-gestoert.spec.ts gr\u00fcn, Rendertest +error.svelte gr\u00fcn (auf Staging nicht erzwingbar)",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-28T17:11:10.241487+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: PWA-07 Staging-Abnahme 7/7 gr\u00fcn in de und en auf 097bb08bc; 5xx-Weg per CI belegt",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: PWA-07 Staging-Abnahme 7/7 gr\u00fcn in de und en auf 097bb08bc; 5xx-Weg per CI belegt",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-28T17:11:10.241487+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
