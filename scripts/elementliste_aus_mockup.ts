@@ -92,7 +92,9 @@ export function pruefeHashAktuell(mockupPfad: string, jsonPfad: string): { ok: b
 
 function ladeSprache(dir: string): Record<string, string> {
 	const out: Record<string, string> = {};
-	for (const f of readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+	// #4148: neuigkeiten.json („Was ist neu“) wächst je Version mit freiem Text und kommt in den Reitern des
+	// Mockups nie vor — ohne den Ausschluss nähme es deren Texten (z. B. „SMS“) den Schlüssel weg.
+	for (const f of readdirSync(dir).filter((n) => n.endsWith('.json') && n !== 'neuigkeiten.json').sort()) {
 		const daten = JSON.parse(readFileSync(join(dir, f), 'utf8')) as Record<string, unknown>;
 		for (const [k, v] of Object.entries(daten)) if (typeof v === 'string') out[k] = v;
 	}

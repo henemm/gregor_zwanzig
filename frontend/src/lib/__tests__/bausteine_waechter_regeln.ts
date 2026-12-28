@@ -522,7 +522,9 @@ const SEITEN_SCOPE: string[] = [
 	// #4133: Datenschutzseite als duenne Seite, Aufbau im Organismus organisms/datenschutz/.
 	'routes/datenschutz/+page.svelte',
 	// #4128 (PWA-07): App-interne Fehlerseite „Dienst gestört“ nur aus Card und AlertRow.
-	'routes/+error.svelte'
+	'routes/+error.svelte',
+	// #4148: „Was ist neu“ als duenne Seite, Aufbau im Organismus organisms/neuigkeiten/.
+	'routes/neuigkeiten/+page.svelte'
 ];
 
 /** Freigegebene Kompositionen außerhalb der Baustein-Ordner (Import-Ausnahme für Regel (a)). */

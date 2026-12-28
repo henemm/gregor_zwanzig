@@ -15,6 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { FRONTEND, ROUTES, HERE, render, ohneKommentare } from './onboardingSsr.ts';
+import { aktuelleVersion, versionText } from '../../lib/neuigkeiten/neuigkeiten.ts';
 
 const base = pathToFileURL(FRONTEND + '/').href;
 register(pathToFileURL(path.join(FRONTEND, 'test-app-environment-stub-hooks.mjs')).href, base);
@@ -198,7 +199,8 @@ export const cookiesFuer = (sitzung: string) => ({ get: (n: string) => (n === 'g
 export const FAELLE: Record<string, (lang: 'de' | 'en') => string> = {
 	konto: () => kontoRendern(kontoDaten()),
 	admin: () => adminRendern(adminDaten()),
-	navigation: (lang) => navRendern(layoutDaten(lang))
+	// #4148: die Version im Menüfuß wächst mit jeder Neuerung — im Golden steht nur ihr Platz.
+	navigation: (lang) => navRendern(layoutDaten(lang)).replace(versionText(aktuelleVersion()!, lang), 'VERSION')
 };
 
 /** Schreibt die Golden-Dateien einer Sprache. */
