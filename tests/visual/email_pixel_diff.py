@@ -27,6 +27,7 @@ def screenshot_html(
     out_path: Path,
     viewport: tuple[int, int] = (700, 1000),
     clip: Optional[dict] = None,
+    browser=None,
 ) -> None:
     """Rendere einen HTML-String headless und screenshotte ihn.
 
@@ -35,6 +36,7 @@ def screenshot_html(
         out_path: Zielpfad für den Screenshot-PNG.
         viewport: (Breite, Höhe) des Browser-Viewports.
         clip: optionaler Bildausschnitt {"x","y","width","height"}.
+        browser: gemeinsamer Browser aus der Fixture `browser` (#4123).
     """
     out_path.parent.mkdir(parents=True, exist_ok=True)
     context = browser.new_context(
