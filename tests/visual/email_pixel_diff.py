@@ -22,11 +22,11 @@ from typing import Optional
 
 
 def screenshot_html(
+    browser,
     html: str,
     out_path: Path,
     viewport: tuple[int, int] = (700, 1000),
     clip: Optional[dict] = None,
-    browser=None,
 ) -> None:
     """Rendere einen HTML-String headless und screenshotte ihn.
 

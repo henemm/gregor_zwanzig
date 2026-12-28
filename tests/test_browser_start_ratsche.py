@@ -8,8 +8,9 @@ stehen; eine gelistete Datei ohne direkten Start ist ebenfalls ein Fehler,
 so kann die Liste nur schrumpfen. Neue Tests nutzen die Fixtures aus
 ``tests/helpers/browser_pool.py``.
 
-Nicht gezaehlt werden die Dateien des Mechanismus selbst (``EIGENE``): der
-Pool startet den gemeinsamen Browser, diese Ratsche und die Pool-Tests
+Nicht gezaehlt werden die Dateien des Mechanismus selbst und Dateien, die
+den Start nur als Skripttext fuer einen Kindprozess enthalten (``EIGENE``):
+der Pool startet den gemeinsamen Browser, diese Ratsche und die Pool-Tests
 enthalten die Muster nur als Text bzw. in Unterprozess-Testdateien.
 """
 from __future__ import annotations
@@ -24,6 +25,9 @@ EIGENE = frozenset({
     "tests/helpers/browser_pool.py",
     "tests/test_browser_pool.py",
     "tests/test_browser_start_ratsche.py",
+    # Der Browserstart steht nur als Text eines Kindprozess-Skripts: der Test
+    # prueft, dass Treiber und Browser eines Kindes nach der Frist weg sind.
+    "tests/test_validator_server.py",
 })
 
 
@@ -69,7 +73,6 @@ def test_ausgangsstand_ist_gruen_und_liste_vollstaendig():
     """AC-5: die Liste enthaelt genau die heutigen Dateien mit direktem Start."""
     assert verstoesse(ROOT) == []
     assert lies_ausnahmen(ROOT) == dateien_mit_browserstart(ROOT)
-    assert len(lies_ausnahmen(ROOT)) > 0
 
 
 def test_neue_datei_mit_launch_ausserhalb_der_liste_scheitert(tmp_path):

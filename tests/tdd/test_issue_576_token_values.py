@@ -24,26 +24,22 @@ PASS = os.environ.get("GZ_VALIDATOR_PASS", "")
 
 
 @pytest.fixture(scope="module")
-def page():
+def page(browser):
     pytest.importorskip("playwright.sync_api")
-    from playwright.sync_api import sync_playwright
-
     if not USER or not PASS:
         pytest.skip("GZ_VALIDATOR_USER/PASS nicht gesetzt")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        ctx = browser.new_context(viewport={"width": 1024, "height": 680})
-        page = ctx.new_page()
-        page.goto(f"{STAGING}/login", timeout=20000)
-        page.fill("input[name='username']", USER)
-        page.fill("input[name='password']", PASS)
-        page.click("button[type='submit']")
-        page.wait_for_url(lambda u: "/login" not in u, timeout=15000)
-        page.goto(f"{STAGING}/archiv", timeout=20000)
-        page.wait_for_load_state("networkidle", timeout=15000)
-        yield page
-        browser.close()
+    ctx = browser.new_context(viewport={"width": 1024, "height": 680})
+    page = ctx.new_page()
+    page.goto(f"{STAGING}/login", timeout=20000)
+    page.fill("input[name='username']", USER)
+    page.fill("input[name='password']", PASS)
+    page.click("button[type='submit']")
+    page.wait_for_url(lambda u: "/login" not in u, timeout=15000)
+    page.goto(f"{STAGING}/archiv", timeout=20000)
+    page.wait_for_load_state("networkidle", timeout=15000)
+    yield page
+    ctx.close()
 
 
 def _computed(page, var_name: str, css_property: str) -> str:
