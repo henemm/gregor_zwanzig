@@ -5,7 +5,7 @@
 //
 // TDD RED (Issue #370): Diese Tests MÜSSEN FEHLSCHLAGEN, bis #370 die
 // Brand-Bibliothek liefert. Das neue Soll:
-//   - Caption ist UPPERCASE "V0.20 · WETTER-BRIEFING" (text-transform:uppercase
+//   - Caption ist UPPERCASE "WETTER-BRIEFING" (text-transform:uppercase
 //     in BrandWordmark) statt lowercase "v0.20 · wetter-briefing".
 //   - In Desktop-Sidebar UND auf der Login-Seite ist der Berg+Blitz-Glyph
 //     `data-testid="brand-icon"` (ein <svg>) sichtbar (Issue #279).
@@ -31,7 +31,7 @@ test.describe('Issue #293: Wordmark "gregor.zwanzig"', () => {
 		 * THEN:  Sidebar enthält Link mit aria-label "Gregor Zwanzig — Home",
 		 *        sichtbaren Berg+Blitz-Glyph (data-testid="brand-icon"),
 		 *        Text "gregor" + "zwanzig"
-		 *        und UPPERCASE-Untertitel "V0.20 · WETTER-BRIEFING".
+		 *        und UPPERCASE-Untertitel "WETTER-BRIEFING".
 		 */
 		await page.setViewportSize(DESKTOP_VIEWPORT);
 		await page.goto('/');
@@ -42,7 +42,7 @@ test.describe('Issue #293: Wordmark "gregor.zwanzig"', () => {
 		await expect(wordmark).toContainText('gregor');
 		await expect(wordmark).toContainText('zwanzig');
 		// Caption ist nun UPPERCASE (text-transform:uppercase in BrandWordmark).
-		await expect(wordmark).toContainText('V0.20 · WETTER-BRIEFING');
+		await expect(wordmark).toContainText('WETTER-BRIEFING');
 
 		// Issue #279: Berg+Blitz-Glyph ist als <svg> in der Sidebar-Wordmark sichtbar.
 		const glyph = wordmark.getByTestId('brand-icon');
@@ -74,7 +74,7 @@ test.describe('Issue #293: Wordmark "gregor.zwanzig"', () => {
 		// Guard auf die tatsaechlich gerenderte UPPERCASE-Caption (#370): die
 		// frueher gepruefte lowercase-Form existiert nie mehr → Assertion waere
 		// trivial wahr und wuerde eine sm-Caption-Regression nicht erkennen.
-		const subtitle = wordmark.locator('text=V0.20 · WETTER-BRIEFING');
+		const subtitle = wordmark.locator('text=WETTER-BRIEFING');
 		await expect(subtitle).toHaveCount(0);
 	});
 

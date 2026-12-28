@@ -12,5 +12,13 @@
 	"neuigkeiten.1.kanaele": "APP",
 	"neuigkeiten.1.satz": "New in the account menu: “What’s new”.",
 	"neuigkeiten.1.punkt.1": "From now on, every change is listed here, including email, Telegram and SMS.",
-	"neuigkeiten.1.punkt.2": "At the bottom of the account menu you can see which version you are using."
+	"neuigkeiten.1.punkt.2": "At the bottom of the account menu you can see which version you are using.",
+	"neuigkeiten.2.datum": "2026-12-28",
+	"neuigkeiten.2.kanaele": "APP",
+	"neuigkeiten.2.satz": "New “Privacy” page in the app.",
+	"neuigkeiten.2.punkt.1": "It explains which data Gregor stores and why.",
+	"neuigkeiten.3.datum": "2026-12-28",
+	"neuigkeiten.3.kanaele": "APP",
+	"neuigkeiten.3.satz": "Clearer message when the service is down.",
+	"neuigkeiten.3.punkt.1": "The app now tells “Service unavailable” apart from “No connection”, so you know what is wrong."
 }
