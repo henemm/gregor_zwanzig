@@ -31,7 +31,7 @@ Bleibt eine App auf dem Gerät eines Nutzers hängen oder wirft Fehler, merkt de
 
 1. Recorder schreibt Zeilen `{s, t, k, d?}` (laufende Nummer, Zeit ms, Art ≤ 32 Zeichen, kleine Daten) in `localStorage` (synchron, hängt nie), höchstens 3000 Zeilen und 7 Tage.
 2. Arten: `start`, `online`, `offline`, `shown`, `hidden`, `error`, `rejection`, `req` (Pfad, ms, Ausgang), `stuck` (Anfrage > 5 s offen, mit offenen Anfragen; nochmals bei 30 s und 2 min), `unstuck`.
-3. Senden: beim Start, bei `online`/`shown` und alle 60 s, nur Ungesendetes, in Paketen ≤ 500 über `POST /api/device-log` (`{device, lines}`), Gerätekennung zufällig, einmal erzeugt. Ein vom Dienst abgelehntes Paket (400/413) wird verworfen, sonst später erneut. Das Senden selbst erzeugt keine `req`-Zeilen.
+3. Senden: beim Start und bei `online` (nicht nach der Uhr, nicht beim Sichtbarwerden: das stört die Nachweise zu Update-Erkennung und Offline-Sperre), nur Ungesendetes, in Paketen ≤ 500 über `POST /api/device-log` (`{device, lines}`), Gerätekennung zufällig, einmal erzeugt. Ein vom Dienst abgelehntes Paket (400/413) wird verworfen, sonst später erneut. Das Senden selbst erzeugt keine `req`-Zeilen.
 4. Server: nur angemeldet (sonst 401); Nutzer aus dem Auth-Kontext, nie `default`; Ablage `data/users/<user_id>/device_log.jsonl`; Schema streng (Gerät 8–64 Zeichen `[A-Za-z0-9-]`, 1–500 Zeilen, Art `[a-z_]{1,32}`, Daten höchstens 2000 Bytes, Body höchstens 512 KB); doppelte `(device, s)` werden ignoriert; Zeilen älter als 60 Tage und über 20000 Zeilen fallen weg. Konto löschen entfernt die Datei mit dem Nutzerordner.
 
 ## Acceptance Criteria

@@ -262,6 +262,8 @@ export function starteGeraetelog(): void {
 	setInterval(() => {
 		if (document.visibilityState === 'visible') offeneAnfragenWachhund.pruefe(Date.now());
 	}, 1000);
-	setInterval(() => void senden(), 60_000);
+	// Gesendet wird beim Start und wenn das Netz wiederkommt, nicht nach der Uhr:
+	// Hintergrund-Abrufe stoeren die Nachweise zu Update-Erkennung (AC-14) und
+	// Offline-Sperre (AC-10/11).
 	void senden();
 }
