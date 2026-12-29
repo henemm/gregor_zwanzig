@@ -32,6 +32,8 @@
 	import { createSaveStatus } from '$lib/stores/saveStatusStore.svelte';
 	import { sichereAusstehendeSpeicherung } from '$lib/stores/ausstehendeSpeicherungSichern';
 	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand, istKonflikt } from '$lib/etagRegistry';
+	import { uebernehmeSobaldFrei } from '$lib/stores/fremdeFassung';
+	import { eingabeOffen } from '$lib/pwa/frischeDaten';
 	import { api, getMitFassung } from '$lib/api';
 	import { getContext, onMount, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, type SpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
@@ -75,21 +77,18 @@
 			ersterSeitenstand = false;
 			return;
 		}
-		untrack(() => { if (istFremderStand(id, etag)) void uebernehmeFrischenTrip(id); });
+		if (!untrack(() => istFremderStand(id, etag))) return;
+		return uebernehmeSobaldFrei<Trip>({
+			id,
+			path: `/api/trips/${encodeURIComponent(id)}`,
+			belegt: () => tripSaveCtl.hasPending || tripSaveCtl.state !== 'idle' || eingabeOffen(document),
+			uebernehmen: (stand, neuAufbauen) => {
+				if (!neuAufbauen) return;
+				trip = stand;
+				uebernommeneFassung += 1;
+			}
+		});
 	});
-
-	async function uebernehmeFrischenTrip(id: string): Promise<void> {
-		const eingabeOffen = () => tripSaveCtl.hasPending || tripSaveCtl.state !== 'idle';
-		if (eingabeOffen()) return;
-		try {
-			const frisch = await getMitFassung<Trip>(`/api/trips/${encodeURIComponent(id)}`);
-			if (!frisch.inRegistry || eingabeOffen()) return;
-			trip = frisch.daten;
-			uebernommeneFassung += 1;
-		} catch {
-			/* kein Neuaufbau: beim naechsten Stand erneut */
-		}
-	}
 
 	// Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).
 	const tripSaveCtl = createSaveStatus({ typ: 'trip', id: trip.id });

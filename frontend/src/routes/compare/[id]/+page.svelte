@@ -39,6 +39,8 @@
 		starteNachladenNachEntladen,
 		vergleichNachladeQuelle
 	} from '$lib/stores/nachEntladenNachladen';
+	import { uebernehmeSobaldFrei } from '$lib/stores/fremdeFassung';
+	import { eingabeOffen } from '$lib/pwa/frischeDaten';
 	import { api, getMitFassung } from '$lib/api';
 	import { baueSpeicherung, speichereKopfFeld } from '$lib/components/shared/tripSpeicherung';
 	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand } from '$lib/etagRegistry';
@@ -71,20 +73,31 @@
 	$effect(() => {
 		if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
 	});
-	$effect(() => {
-		currentPreset = data.preset;
-	});
-	// #4127: fremde Aenderung (Rueckkehr in die App) → Vergleich samt Stempel frisch holen.
+	// #4127: bei Rueckkehr in die App neu geladene Daten. Eigener Stand wird wie bisher
+	// uebernommen (nie waehrend einer Eingabe); eine fremde Aenderung kommt samt
+	// Stempel frisch vom Server.
 	let ersterSeitenstand = true;
 	$effect(() => {
-		const { etag } = data;
-		const id = data.preset.id;
-		if (ersterSeitenstand) {
+		const preset = data.preset;
+		const etag = data.etag;
+		if (ersterSeitenstand || preset.id !== untrack(() => currentPreset.id)) {
 			ersterSeitenstand = false;
+			currentPreset = preset;
 			return;
 		}
-		untrack(() => {
-			if (istFremderStand(id, etag) && !hubSaveCtl.hasPending && hubSaveCtl.state === 'idle') void uebernehmeFrischenVergleich();
+		if (!untrack(() => istFremderStand(preset.id, etag))) {
+			if (!untrack(() => eingabeOffen(document) || hubSaveCtl.hasPending)) currentPreset = preset;
+			return;
+		}
+		return uebernehmeSobaldFrei<ComparePreset>({
+			id: preset.id,
+			path: `/api/compare/presets/${encodeURIComponent(preset.id)}`,
+			belegt: () => hubSaveCtl.hasPending || hubSaveCtl.state !== 'idle' || eingabeOffen(document),
+			uebernehmen: (stand, neuAufbauen) => {
+				tabNachUebernahme = new URL(window.location.href).searchParams.get('tab');
+				currentPreset = stand;
+				if (neuAufbauen) uebernommeneFassung += 1;
+			}
 		});
 	});
 
