@@ -30,9 +30,11 @@
 		isAdmin?: boolean;
 		darkMode: boolean;
 		ontoggleDark: () => void;
+		/** #4151: sofortige Pruefung auf eine neue Version. */
+		onVersionSuchen: () => Promise<'neu' | 'keine' | 'fehler'>;
 	}
 
-	let { open, onClose, initials, displayName, userId, isAdmin = false, darkMode, ontoggleDark }: Props = $props();
+	let { open, onClose, initials, displayName, userId, isAdmin = false, darkMode, ontoggleDark, onVersionSuchen }: Props = $props();
 
 	// Anzeigename hat Vorrang (#642); die Login-Kennung steht darunter, wenn sie
 	// etwas anderes sagt.
@@ -40,6 +42,17 @@
 	const sub = $derived(userId && userId !== name ? userId : null);
 
 	const version = aktuelleVersion();
+
+	// #4151 (BED-09): „Nach neuer Version suchen“ — sofortige Pruefung, Ergebnis als kurzer Satz.
+	// i18n-dynamic: neuigkeiten.suchen.
+	let suchStatus = $state<'ruhig' | 'sucht' | 'keine' | 'fehler'>('ruhig');
+	async function versionSuchen(): Promise<void> {
+		if (suchStatus === 'sucht') return;
+		suchStatus = 'sucht';
+		const ergebnis = await onVersionSuchen();
+		suchStatus = ergebnis === 'neu' ? 'ruhig' : ergebnis;
+		if (ergebnis === 'neu') onClose();
+	}
 
 	const links = $derived([
 		{ href: '/account#kanaele', label: $t('nav.konto_sheet.kanaele_empfaenger'), icon: MessageSquare, testid: 'konto-sheet-kanaele' },
@@ -96,7 +109,13 @@
 		</div>
 
 		<div class="konto__fuss">
-			<span data-testid="konto-sheet-version" class="konto__version">{version ? versionText(version, $locale) : ''}</span>
+			<div>
+				<span data-testid="konto-sheet-version" class="konto__version">{version ? versionText(version, $locale) : ''}</span>
+				<button type="button" data-testid="version-suchen" class="konto__suchen" disabled={suchStatus === 'sucht'} onclick={versionSuchen}>
+					{$t('neuigkeiten.suchen.knopf')}
+				</button>
+				<div data-testid="version-suchen-status" role="status" class="konto__suchstatus">{suchStatus !== 'ruhig' ? $t(`neuigkeiten.suchen.${suchStatus}`) : ''}</div>
+			</div>
 			<form method="POST" action="/logout">
 				<button type="submit" data-testid="konto-sheet-logout" class="konto__logout">
 					<LogOut class="size-[18px]" />
@@ -197,7 +216,7 @@
 	}
 	.konto__fuss {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		justify-content: space-between;
 		gap: 12px;
 		padding: 2px 4px 0;
@@ -205,6 +224,27 @@
 	.konto__version {
 		font-size: 11px;
 		color: var(--g-ink-3);
+	}
+	.konto__suchen {
+		display: block;
+		min-height: 44px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		font-size: 12px;
+		color: var(--g-ink-2);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.konto__suchen:disabled {
+		opacity: 0.6;
+	}
+	.konto__suchstatus {
+		font-size: 11px;
+		color: var(--g-ink-3);
+	}
+	.konto__suchstatus:empty {
+		display: none;
 	}
 	.konto__logout {
 		display: inline-flex;

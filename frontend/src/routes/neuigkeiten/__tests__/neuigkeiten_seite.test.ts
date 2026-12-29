@@ -100,7 +100,9 @@ describe('AC-3/AC-7: Menuepunkt und Versionszeile', () => {
 				const s = sichtbar(sb);
 				const abmelden = lang === 'de' ? 'Abmelden' : 'Sign out';
 				assert.ok(s.indexOf(titel) < s.indexOf(abmelden), s);
-				assert.ok(s.endsWith(version()), s);
+				// #4151: unter der Version steht nur noch der Knopf „Nach neuer Version suchen“.
+				const suchen = lang === 'de' ? 'Nach neuer Version suchen' : 'Check for a new version';
+				assert.ok(s.endsWith(`${version()} ${suchen}`), s);
 			} finally {
 				g.__gzSidebarMenueOffen = false;
 			}
