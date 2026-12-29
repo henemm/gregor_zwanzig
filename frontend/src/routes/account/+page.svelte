@@ -22,6 +22,7 @@
 	import { lastRunDot } from './schedulerLastRun';
 	import PremiumSmsLinkCard from '$lib/components/account/PremiumSmsLinkCard.svelte';
 	import SpracheAuswahl from '$lib/components/account/SpracheAuswahl.svelte';
+	import ClaudeVerbindenCard from '$lib/components/account/ClaudeVerbindenCard.svelte';
 	import {
 		shouldShowPremiumSmsLinkCard,
 		resolveGenerateClick,
@@ -1375,6 +1376,9 @@
 			{/if}
 		</Card.Content>
 	</Card.Root>
+
+	<!-- Issue #4132 (PWA-19): Claude verbinden; zeigt sich nur mit Freigabe. -->
+	<ClaudeVerbindenCard />
 
 	<!--
 		Issue #2270: eigene Karte, bewusst VOR und nicht IN der Gefahrenzone —

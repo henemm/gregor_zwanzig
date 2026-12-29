@@ -215,6 +215,12 @@ export interface Auslieferung {
 	stoereSeite: (pfad: string, status: number) => void;
 	/** Hebt alle Stoerungen wieder auf. */
 	entstoeren: () => void;
+	/**
+	 * #4150: Abrufe genau auf `pfad` (pathname-Gleichheit) beantwortet die Weiterleitung mit dem
+	 * JSON, das `erzeuge` aus der echten Antwort macht. Noetig, weil `page.route` Abrufe, die ein
+	 * Service Worker durchreicht, nicht faengt.
+	 */
+	antwortUeberschreiben: (pfad: string, erzeuge: (echt: any) => unknown) => void;
 	schliessen: () => Promise<void>;
 }
 
@@ -226,6 +232,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 	const abrufe: string[] = [];
 	let fassungB: { alt: string; neu: string } | null = null;
 	const gestoert = new Map<string, number>();
+	const ueberschrieben = new Map<string, (echt: any) => unknown>();
 
 	const server = http.createServer((req, res) => {
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
@@ -234,6 +241,20 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		if (stoerStatus !== undefined) {
 			res.writeHead(stoerStatus, { 'content-type': 'text/plain' });
 			res.end('Bad Gateway');
+			return;
+		}
+		const umschreiber = ueberschrieben.get(pfad);
+		if (umschreiber) {
+			fetch(`${ziel}${req.url}`)
+				.then((r) => r.json())
+				.then((echt) => {
+					res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+					res.end(JSON.stringify(umschreiber(echt)));
+				})
+				.catch(() => {
+					res.writeHead(502);
+					res.end();
+				});
 			return;
 		}
 		const headers = { ...req.headers };
@@ -289,6 +310,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		},
 		stoereSeite: (pfad, status) => void gestoert.set(pfad, status),
 		entstoeren: () => gestoert.clear(),
+		antwortUeberschreiben: (pfad, erzeuge) => void ueberschrieben.set(pfad, erzeuge),
 		marke: () => abrufe.length,
 		abrufeSeit: (marke) => abrufe.slice(marke),
 		schliessen: () =>

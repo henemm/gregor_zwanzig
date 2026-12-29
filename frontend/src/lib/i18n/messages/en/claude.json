@@ -1,0 +1,20 @@
+{
+	"claude.verbinden.titel": "Connect Claude",
+	"claude.verbinden.einleitung": "Connect Claude to Gregor and you can ask Claude about the weather, e.g. “Will it rain soon in Chamonix?”. Claude can only fetch weather for a place, which means read-only: it never sees your trips, locations, comparisons or recipients.",
+	"claude.verbinden.schritte_titel": "How to connect Claude",
+	"claude.verbinden.schritt1": "Open Claude and go to Settings → Connectors.",
+	"claude.verbinden.schritt2": "Choose “Add custom connector” and enter the name “Gregor Wetter” and this address:",
+	"claude.verbinden.schritt3": "Confirm with “Add” and sign in to Gregor if Claude asks you to.",
+	"claude.verbinden.schritt4": "Review the consent page and allow access. The connection then appears here.",
+	"claude.verbinden.kopieren": "Copy address",
+	"claude.verbinden.kopiert": "Address copied",
+	"claude.verbinden.nur_lesen": "All tools are read-only: search places, fetch weather, rain in the next hours. Nothing is changed or sent.",
+	"claude.verbinden.verbindungen_titel": "Active connections",
+	"claude.verbinden.keine": "No connection is active right now.",
+	"claude.verbinden.erneuert": "last renewed on {datum}",
+	"claude.verbinden.trennen": "Disconnect",
+	"claude.verbinden.alle_trennen": "Disconnect all",
+	"claude.verbinden.getrennt": "Connection disconnected. Claude no longer has access.",
+	"claude.verbinden.fehler_laden": "The connections could not be loaded.",
+	"claude.verbinden.fehler_trennen": "Disconnecting failed. Please try again."
+}

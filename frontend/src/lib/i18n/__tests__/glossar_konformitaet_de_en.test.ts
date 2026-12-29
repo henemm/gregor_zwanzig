@@ -83,8 +83,9 @@ describe('AC-3: Produktbegriffe erscheinen im Englischen in der Glossar-Form', (
 	// Issue #3440: Bereich `test_schicken` (Menü „Test schicken ▾“) kommt hinzu -> 21.
 	// Issue #4133: Bereich `datenschutz` (oeffentliche Datenschutzseite) kommt hinzu -> 22.
 	// Issue #4148: Bereich `neuigkeiten` („Was ist neu“) kommt hinzu -> 23.
-	test('Messaufbau: alle 23 Bereiche, je de und en', () => {
-		assert.equal(BEREICHE.length, 23, BEREICHE.join(', '));
+	// Issue #4132: Bereich `claude` (Karte „Mit Claude verbinden“) kommt hinzu -> 24.
+	test('Messaufbau: alle 24 Bereiche, je de und en', () => {
+		assert.equal(BEREICHE.length, 24, BEREICHE.join(', '));
 	});
 	test('jeder Katalogschluessel mit Produktbegriff im Deutschen traegt die Glossar-Form im Englischen', () => {
 		const alle: string[] = [];

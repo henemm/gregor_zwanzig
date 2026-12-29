@@ -281,6 +281,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/mcp/oauth/authorize` | GET (Zustimmungsseite, ohne Sitzung 302 auf `/login?redirect=…`), POST (Formular, nur eigene Herkunft) — #3281 |
 | `/api/mcp/oauth/register` | POST — Dynamic Client Registration, öffentlich, 20/h je IP (#3281) |
 | `/api/mcp/oauth/token` | POST (`application/x-www-form-urlencoded`) — öffentlich (#3281) |
+| `/api/mcp/verbindungen` | GET → `{freigegeben, adresse, verbindungen:[{id,name,erneuert,ablauf}]}` (nur eigene, leer ohne Freigabe); DELETE `[?id=<Verbindung>]` trennt eine oder alle Verbindungen des Nutzers (Access- und Refresh-Token sofort ungültig) — mit Sitzung, Konto-Karte „Mit Claude verbinden“ (#4132, PWA-19) |
 | `/api/metric-presets` | GET, POST |
 | `/api/metric-presets/{id}` | DELETE, PATCH |
 | `/api/metrics` | GET | (Issue #2662: je Größe zusätzlich `label_de`, `label_en`, `alert_label`, `alert_label_en`; je Auswertung `label_en`; `label` bleibt deutsch. Issue #2946: je Größe `threshold_unit` = Einheit der Ampel-Grenzwerte, z. B. Sichtweite `m`. Issue #3947: je Größe `threshold_relative` = Grenzen gelten relativ zur Höhe) |

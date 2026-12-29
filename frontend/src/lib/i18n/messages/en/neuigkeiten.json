@@ -4,6 +4,9 @@
 	"neuigkeiten.version": "The version “{version}” · {datum}",
 	"neuigkeiten.mehrere": "{n} new things since your last visit.",
 	"neuigkeiten.standardsatz": "Small improvements and bug fixes.",
+	"neuigkeiten.hinweis.titel": "The version “{version}” is ready",
+	"neuigkeiten.hinweis.mehr": "More",
+	"neuigkeiten.hinweis.weniger": "Less",
 	"neuigkeiten.kanal.app": "APP",
 	"neuigkeiten.kanal.mail": "EMAIL",
 	"neuigkeiten.kanal.telegram": "TELEGRAM",
@@ -23,6 +26,11 @@
 	"neuigkeiten.3.punkt.1": "The app now tells “Service unavailable” apart from “No connection”, so you know what is wrong.",
 	"neuigkeiten.4.datum": "2026-12-28",
 	"neuigkeiten.4.kanaele": "APP",
-	"neuigkeiten.4.satz": "New data appears on its own when you return to the app.",
-	"neuigkeiten.4.punkt.1": "No need to reload the page. While you type, the view waits until you are done."
+	"neuigkeiten.4.satz": "The “New version” notice now tells you what is new.",
+	"neuigkeiten.4.punkt.1": "Before you update, you see what the new version brings.",
+	"neuigkeiten.4.punkt.2": "“More” shows everything new since your last visit.",
+	"neuigkeiten.5.datum": "2026-12-28",
+	"neuigkeiten.5.kanaele": "APP",
+	"neuigkeiten.5.satz": "New data appears on its own when you return to the app.",
+	"neuigkeiten.5.punkt.1": "No need to reload the page. While you type, the view waits until you are done."
 }
