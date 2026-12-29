@@ -1,0 +1,61 @@
+{
+  "verified_commit": "173324f8f92583debd6919e6f68a24b808c93e78",
+  "findings": [
+    {
+      "ac": "#4129 Speichern bei Tastatur",
+      "status": "PASS",
+      "url": "/trips/new, /compare/new",
+      "evidence": "Staging, Playwright Chromium 390x664, ersetzter visualViewport (300px Tastatur), DE+EN: Fuss-Unterkante 364px <= 364px. Zusaetzlich Simulator-Abnahme am Issue (Leitstand).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#4127 GET /api/stand",
+      "status": "PASS",
+      "url": "/api/stand",
+      "evidence": "200 mit Stand fuer zwei Nutzer (verschiedene Werte), ohne Anmeldung 401. NICHT abgedeckt: Aktualisierung von Trip-Liste, Vergleichs-Liste, Trip-Detail (bekannt offen, PR 4185, kein Rueckschritt).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mailweg Trip und Vergleich",
+      "status": "PASS",
+      "url": "staging_mail_pruefen.py --typ beide",
+      "evidence": "DE und EN zugestellt, beide Validatoren Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T04:23:31.577446+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 173324f8f, #4129 und Mailweg DE/EN gemessen; Listen/Detail-Aktualisierung aus #4127 nicht abgenommen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 173324f8f, #4129 und Mailweg DE/EN gemessen; Listen/Detail-Aktualisierung aus #4127 nicht abgenommen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T04:23:31.577446+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
