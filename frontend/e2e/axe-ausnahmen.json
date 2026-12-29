@@ -1,0 +1,224 @@
+{
+  "/ @desktop": {
+    "color-contrast": {
+      "max": 4,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/ @mobil": {
+    "color-contrast": {
+      "max": 3,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/account @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "select-name": {
+      "max": 1,
+      "issue": "#4178"
+    }
+  },
+  "/account @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "select-name": {
+      "max": 1,
+      "issue": "#4178"
+    }
+  },
+  "/compare @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "landmark-main-is-top-level": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-no-duplicate-main": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-unique": {
+      "max": 1,
+      "issue": "#4179"
+    }
+  },
+  "/compare @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "landmark-main-is-top-level": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-no-duplicate-main": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-unique": {
+      "max": 1,
+      "issue": "#4179"
+    }
+  },
+  "/compare/new @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/funktionen @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/funktionen @mobil": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/hilfe @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/hilfe @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/locations @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/locations @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/neuigkeiten @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/neuigkeiten @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    }
+  },
+  "/trips @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "nested-interactive": {
+      "max": 1,
+      "issue": "#4180"
+    }
+  },
+  "/trips @mobil": {
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "nested-interactive": {
+      "max": 1,
+      "issue": "#4180"
+    }
+  },
+  "/trips/new @desktop": {
+    "color-contrast": {
+      "max": 1,
+      "issue": "#4176"
+    },
+    "label-content-name-mismatch": {
+      "max": 1,
+      "issue": "#4177"
+    },
+    "landmark-main-is-top-level": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-no-duplicate-main": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-unique": {
+      "max": 1,
+      "issue": "#4179"
+    }
+  },
+  "/trips/new @mobil": {
+    "landmark-main-is-top-level": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-no-duplicate-main": {
+      "max": 1,
+      "issue": "#4179"
+    },
+    "landmark-unique": {
+      "max": 1,
+      "issue": "#4179"
+    }
+  }
+}

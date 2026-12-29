@@ -580,6 +580,10 @@ rot (Folgearbeit als eigenes Issue). Aufnahme weiterer Dateien = Liste `WEBKIT_M
 Schwelle neu messen (`GZ_WEBKIT=1 npx playwright test --list --project=webkit`). Lokal wird nichts
 gestartet (henemm-infra#1019); Nachweis allein über die CI.
 
+### Barrierefreiheit im Browser-Test (axe, #4136, PWA-26)
+
+`frontend/e2e/axe-hauptansichten.spec.ts` prüft zehn Hauptansichten (Desktop und Handybreite) mit dem vollen axe-Regelsatz (kein Tag-Filter). Bestehende Verstöße stehen in `frontend/e2e/axe-ausnahmen.json` (Ansicht + Breite + Regel → höchste erlaubte Knotenzahl und das ruhende Issue unter #4125, das sie behebt). **Ratsche in beide Richtungen:** ein neuer oder größerer Verstoß macht den Test rot; ein behobener Eintrag muss gelöscht werden, die Liste wird nur kürzer. Neu messen: `AXE_MESSEN=1 npx playwright test e2e/axe-hauptansichten.spec.ts` (schreibt die Liste; Issue-Nummern danach nachtragen). Eine weitere Ansicht = in `ANSICHTEN` ergänzen, Liste messen, Schwellen `E2E_MIN_EXECUTED_HAUPT` anpassen.
+
 ## Thunder-Scale-Wächter (#1480, seit 2026-08-20)
 
 Zwei Tests blockieren jede **neue** lokale Kopie der Gewitter-Stufenskala (`NONE`/`LOW`/`MED`/
