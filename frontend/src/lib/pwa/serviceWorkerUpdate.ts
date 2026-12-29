@@ -68,6 +68,12 @@ export interface ServiceWorkerUpdateSteuerung {
 	applyUpdate: () => void | Promise<void>;
 	/** #2316 — Hinweis bis zum naechsten Kaltstart ausblenden. */
 	spaeter: () => void;
+	/**
+	 * #4151 „Nach neuer Version suchen“ — prueft SOFORT (ohne 60-s-Drossel) und sagt, was
+	 * herauskam: 'neu' (Update-Hinweis erscheint, auch nach „Später“), 'keine' oder 'fehler'
+	 * (Pruefung nicht moeglich, z. B. offline).
+	 */
+	jetztPruefen: () => Promise<'neu' | 'keine' | 'fehler'>;
 }
 
 export function initServiceWorkerUpdate({
@@ -216,6 +222,38 @@ export function initServiceWorkerUpdate({
 		if (wartend && timer) beobachteAktivierung(wartend);
 	}
 
+	/** #4151: wartet, bis ein gerade installierender Worker fertig (`installed`) oder verworfen ist. */
+	function installationAbwarten(worker: ServiceWorker): Promise<boolean> {
+		return new Promise((fertig) => {
+			const pruefe = () => {
+				if (worker.state === 'installed') fertig(true);
+				else if (worker.state === 'redundant') fertig(false);
+				else return;
+				worker.removeEventListener('statechange', pruefe);
+			};
+			worker.addEventListener('statechange', pruefe);
+			pruefe();
+		});
+	}
+
+	async function jetztPruefen(): Promise<'neu' | 'keine' | 'fehler'> {
+		// Eine ausdrueckliche Suche hebt ein frueheres „Später“ auf: der Nutzer will es wissen.
+		spaeterAktiv = false;
+		if (registration.waiting && container.controller) {
+			onUpdateReady();
+			return 'neu';
+		}
+		try {
+			await registration.update();
+		} catch {
+			return 'fehler';
+		}
+		// `beobachte` meldet den installierten Worker selbst; hier nur das Ergebnis.
+		const kandidat = registration.installing ?? registration.waiting;
+		if (!kandidat || !container.controller) return 'keine';
+		return (await installationAbwarten(kandidat)) ? 'neu' : 'keine';
+	}
+
 	/** #2317: laufendes Warten — ein zweites Antippen haengt sich daran, statt
 	 *  mit leerer Warteschlange sofort SKIP_WAITING zu schicken. */
 	let laufendesWarten: Promise<void> | null = null;
@@ -239,6 +277,7 @@ export function initServiceWorkerUpdate({
 		},
 		spaeter() {
 			spaeterAktiv = true;
-		}
+		},
+		jetztPruefen
 	};
 }
