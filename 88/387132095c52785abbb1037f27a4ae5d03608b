@@ -1,0 +1,70 @@
+{
+  "verified_commit": "88387132095c52785abbb1037f27a4ae5d03608b",
+  "findings": [
+    {
+      "id": "AC-22",
+      "status": "PASS",
+      "evidence": "Staging 883871320: Karte 'Aktualisiert' einmalig nach Kaltstart, nach OK und Neuladen weg; Erstbesuch zeigt nichts (Playwright mobil)",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-23",
+      "status": "PASS",
+      "evidence": "Staging: erst 'Aktualisiert', nach OK das iOS-Installationsangebot, nie beide",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-24",
+      "status": "PASS",
+      "evidence": "Staging mobil und Desktop: 'Nach neuer Version suchen' zeigt Update-Hinweis; Desktop beim ersten Lauf Timing (Hinweis schon vor dem Tipp), 2 Wiederholungen gr\u00fcn",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-25",
+      "status": "PASS",
+      "evidence": "Staging DE mobil und EN Desktop: R\u00fcckmeldung 'neueste Version', kein Hinweis",
+      "workflow": "unknown"
+    },
+    {
+      "id": "AC-28",
+      "status": "PASS",
+      "evidence": "Staging DE/EN: 'Die Version \u201e5\u201c' bzw. 'The version \u201c5\u201d' in Karte, Men\u00fcfu\u00df, Liste",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T02:48:17.358238+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4151 S4 Staging-Abnahme AC-22/23/24/25/28 mobil und Desktop, DE und EN",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4151 S4 Staging-Abnahme AC-22/23/24/25/28 mobil und Desktop, DE und EN",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T02:48:17.358238+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
