@@ -1,0 +1,75 @@
+{
+  "verified_commit": "4726d0e3bdd50d9f1853834c6138567fd6099b99",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/device-log",
+      "evidence": "Staging 4726d0e3b: Pr\u00fcfkonto und Nutzer en je 200, Zeile in der eigenen device_log.jsonl",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/device-log",
+      "evidence": "Keine Zeile im jeweils anderen Nutzer; anonym 401, nichts geschrieben",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/device-log",
+      "evidence": "leer, Pfadzeichen, Grossbuchstaben, fremdes Feld je 400, nichts geschrieben",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-4",
+      "status": "PASS",
+      "url": "/api/device-log",
+      "evidence": "Wiederholtes Paket: weiter genau 1 Zeile",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-7",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Chromium, de und en: App sendet nach Anmeldung (200), Arten start/req/error/hidden; kein Abfrageparameter, Pfade auf zwei Segmente",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T00:59:04.074710+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: device-log auf Staging abgenommen (#4135)",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: device-log auf Staging abgenommen (#4135)",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T00:59:04.074710+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
