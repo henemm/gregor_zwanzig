@@ -29,6 +29,7 @@
 	// Issue #4135 (PWA-25): Fehler und Haenger vom Geraet an den eigenen Dienst melden.
 	import { starteGeraetelog } from '$lib/pwa/geraetelog';
 	import { initServiceWorkerUpdate } from '$lib/pwa/serviceWorkerUpdate';
+	import { starteTastaturMessung } from '$lib/pwa/tastatur';
 	import { sichtbarerSystemhinweis } from '$lib/pwa/systemhinweisRang';
 	import { setContext, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, erzeugeSpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
@@ -69,6 +70,9 @@
 	$effect(() => {
 		document.documentElement.lang = $locale;
 	});
+
+	// #4129 (PWA-09): bei offener Bildschirmtastatur bleibt der Fuss (Speichern/Weiter) sichtbar.
+	$effect(() => starteTastaturMessung(window, document));
 
 	let updateBereit = $state(false);
 	let updateFehlgeschlagen = $state(false);

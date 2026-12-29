@@ -10,7 +10,8 @@ import {
 	rekorderZuruecksetzen,
 	senden,
 	offeneAnfragenWachhund,
-	zeilen
+	zeilen,
+	PAKET
 } from './geraetelog.ts';
 
 beforeEach(() => rekorderZuruecksetzen());
@@ -77,4 +78,49 @@ test('abgelehntes Paket (400) wird verworfen, Netzfehler bleibt zum Wiederholen'
 	}) as unknown as typeof fetch);
 	await senden((async () => (aufrufe++, antwort(200))) as unknown as typeof fetch);
 	assert.equal(aufrufe, 1);
+});
+
+// Issue #4183 — ein Sendelauf schickt nur, was bei seinem Beginn ungesendet war.
+// Vorher jagte er neuen Zeilen nach: jede waehrend des Sendens beendete Anfrage
+// schrieb eine 'req'-Zeile und loeste die naechste Runde aus — POSTs bis in den
+// Netzausfall hinein (E2E AC-11 rot, AC-10/11 verlangen: kein Schreibversuch).
+test('#4183: Zeilen, die waehrend des Sendens entstehen, loesen keine weitere Runde aus', async () => {
+	notiere('start');
+	let aufrufe = 0;
+	await senden((async () => {
+		aufrufe++;
+		notiere('req', { p: '/api/trips', ms: 5, r: '200' });
+		return antwort(200);
+	}) as unknown as typeof fetch);
+	assert.equal(aufrufe, 1, 'der Sendelauf jagt nachgeschriebenen Zeilen hinterher');
+	// Die nachgeschriebene Zeile bleibt fuers naechste Mal liegen, geht nicht verloren.
+	const naechstes: { lines: { k: string }[] }[] = [];
+	await senden((async (_u: string, init: RequestInit) => {
+		naechstes.push(JSON.parse(String(init.body)));
+		return antwort(200);
+	}) as unknown as typeof fetch);
+	assert.deepEqual(naechstes.flatMap((b) => b.lines.map((z) => z.k)), ['req']);
+});
+
+test('#4183: ein Rueckstand ueber ein Paket geht weiter in mehreren Paketen', async () => {
+	for (let i = 0; i < PAKET + 10; i++) notiere('x');
+	let aufrufe = 0;
+	await senden((async () => (aufrufe++, antwort(200))) as unknown as typeof fetch);
+	assert.equal(aufrufe, 2);
+});
+
+test('#4183: ohne Netz wird gar nicht erst gesendet', async () => {
+	notiere('error', { m: 'a' });
+	const vorher = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+	Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
+	let aufrufe = 0;
+	try {
+		await senden((async () => (aufrufe++, antwort(200))) as unknown as typeof fetch);
+	} finally {
+		if (vorher) Object.defineProperty(globalThis, 'navigator', vorher);
+		else delete (globalThis as { navigator?: unknown }).navigator;
+	}
+	assert.equal(aufrufe, 0, 'ohne Netz ging trotzdem ein POST hinaus');
+	await senden((async () => (aufrufe++, antwort(200))) as unknown as typeof fetch);
+	assert.equal(aufrufe, 1, 'die Zeile muss beim naechsten Netz noch gesendet werden');
 });

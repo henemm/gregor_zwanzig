@@ -139,12 +139,19 @@ function geraeteKennung(): string {
 
 let sendet: Promise<void> | undefined;
 
-/** Ungesendetes in Paketen an den Dienst. Netzfehler: spaeter nochmal; 400/413: Paket verwerfen. */
+/**
+ * Ungesendetes in Paketen an den Dienst. Netzfehler: spaeter nochmal; 400/413: Paket verwerfen.
+ * Ein Lauf schickt nur, was bei seinem Beginn ungesendet war (#4183): Zeilen, die
+ * waehrend des Sendens entstehen (jede beendete Anfrage schreibt eine), warten auf
+ * den naechsten Anlass, sonst liefen POSTs bis in einen Netzausfall hinein.
+ */
 export function senden(holen: typeof fetch = fetch.bind(globalThis)): Promise<void> {
+	if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
 	sendet ??= (async () => {
 		const l = laden();
+		const bis = nummer;
 		for (let runde = 0; runde < 10; runde++) {
-			const paket = unsent(l, gesendetLokal);
+			const paket = unsent(l, gesendetLokal).filter((z) => z.s <= bis);
 			if (paket.length === 0) return;
 			const antwort = await holen('/api/device-log', {
 				method: 'POST',
