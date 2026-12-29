@@ -666,105 +666,95 @@ test('AC-24: scheitert das Raeumen, bleibt der Merker fuer den naechsten Versuch
 // "alles leer"-Zusicherung bleibt unveraendert scharf — sie deckt jetzt aber
 // tatsaechlich zwei Speicher statt einem.
 
-test('AC-11: Abmelden ueber die Seitenleiste raeumt Speicher und Worker', async ({ page }) => {
-	await activateServiceWorker(page);
-
-	const trip = await createTestTrip(page.request, {});
-	await page.goto(`/trips/${trip.id}`);
-	await page.waitForLoadState('networkidle');
-	await expect
-		.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${trip.id}`)).length, {
-			timeout: 15_000
-		})
-		.toBeGreaterThan(0);
-
-	const namenVorAbmeldung = await cacheNames(page);
-	expect(
-		namenVorAbmeldung.length,
-		'Aufbau soll Programm-Cache plus hoechstens einen Daten-Cache anlegen — ' +
-			`erhalten: ${JSON.stringify(namenVorAbmeldung)}`
-	).toBeLessThanOrEqual(2);
-	expect((await readCacheEntries(page)).length).toBeGreaterThan(0);
-
-	const sidebar = page.getByTestId('desktop-sidebar');
-	await sidebar.locator('button').last().click(); // Nutzer-Menue aufklappen
-	await sidebar.locator('form[action="/logout"] button[type="submit"]').click();
-	await page.waitForURL(/\/login/);
-
-	await expect
-		.poll(() => storageAndRegistrationCount(page), { timeout: 20_000 })
-		.toEqual({ caches: 0, registrations: 0 });
-});
-
-test('AC-11: "Auf allen Geraeten abmelden" raeumt Speicher und Worker', async ({ page }) => {
-	// Frische Anmeldung: der vorangehende Nachweis hat die geteilte Sitzung
-	// bereits real abgemeldet (echter Aufruf von /api/auth/logout). Die
-	// anschliessende Trip-Anlage geht direkt gegen die API — anders als eine
-	// SvelteKit-Seitenlast (die Fehler beim Nachladen der Kontoseite stumm
-	// schluckt) scheitert ein direkter API-Aufruf mit der verbrauchten Sitzung
-	// sofort mit 401. Dieselbe Anmeldung wie in global.setup.ts/afterAll unten.
-	await page.goto('/login');
-	await page.fill('input[name="username"]', process.env.E2E_USER ?? 'admin');
-	await page.fill('input[name="password"]', process.env.E2E_PASS ?? 'test1234');
-	await page.click('form[action="?/login"] button[type="submit"]');
-	// Issue #2248: die Anmeldung haengt einen Marker an die Zieladresse
-	// (`/?passkey_angebot=1`); der Pfad bleibt `/`.
-	await page.waitForURL((url) => url.pathname === '/');
-
-	await activateServiceWorker(page, '/account');
-
-	const trip = await createTestTrip(page.request, {});
-	await page.goto(`/trips/${trip.id}`);
-	await page.waitForLoadState('networkidle');
-	await expect
-		.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${trip.id}`)).length, {
-			timeout: 15_000
-		})
-		.toBeGreaterThan(0);
-
-	const namenVorAbmeldung = await cacheNames(page);
-	expect(
-		namenVorAbmeldung.length,
-		'Aufbau soll Programm-Cache plus hoechstens einen Daten-Cache anlegen — ' +
-			`erhalten: ${JSON.stringify(namenVorAbmeldung)}`
-	).toBeLessThanOrEqual(2);
-
-	// Zurueck auf die Konto-Seite, wo der Abmelde-Dialog liegt.
-	await page.goto('/account');
-	expect((await readCacheEntries(page)).length).toBeGreaterThan(0);
-
-	await page.getByRole('button', { name: 'Auf allen Geräten abmelden' }).click();
-	await page.getByRole('dialog').getByRole('button', { name: 'Abmelden', exact: true }).click();
-	await page.waitForURL(/\/login/);
-
-	await expect
-		.poll(() => storageAndRegistrationCount(page), { timeout: 20_000 })
-		.toEqual({ caches: 0, registrations: 0 });
-});
-
-// "Auf allen Geraeten abmelden" beendet AUCH die Anmeldung, die
-// global.setup.ts in playwright/.auth/admin.json abgelegt hat. Ohne
-// Reparatur liefen alle spaeter startenden Specs in den Auth-Guard.
-// `baseURL` ist test-scoped und in afterAll nicht verfuegbar -- darum hier
-// derselbe lokale Vorschau-Port wie in playwright.config.ts.
+// `baseURL` ist test-scoped; fuer die eigene Anmeldung unten gilt derselbe
+// lokale Vorschau-Port wie in playwright.config.ts.
 const LOKALE_BASIS = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:4173';
 
-test.afterAll(async ({ browser }) => {
-	if (!fs.existsSync(AUTH_STATE)) return;
-	assertNotProdBaseURL(LOKALE_BASIS);
-	const context = await browser.newContext({ baseURL: LOKALE_BASIS, serviceWorkers: 'block' });
-	try {
-		const page = await context.newPage();
-		await page.goto('/login');
-		await page.fill('input[name="username"]', process.env.E2E_USER ?? 'admin');
-		await page.fill('input[name="password"]', process.env.E2E_PASS ?? 'test1234');
-		await page.click('form[action="?/login"] button[type="submit"]');
-		// Issue #2248: Marker an der Zieladresse, der Pfad bleibt `/`.
-		await page.waitForURL((url) => url.pathname === '/');
-		await context.storageState({ path: AUTH_STATE });
-	} finally {
-		await context.close();
-	}
+test.describe('AC-11: wirkliches Abmelden', () => {
+	// Beide Nachweise beenden AUCH die Anmeldung, die global.setup.ts in
+	// playwright/.auth/admin.json abgelegt hat. Sie wird nach JEDEM von ihnen
+	// erneuert, nicht erst am Dateiende (#4186): sonst starten die folgenden
+	// Nachweise dieser Datei mit einer toten Sitzung, und die Umleitung auf die
+	// Anmeldeseite (401 auf `/api/stand`) trifft sie mitten in einer Messung.
+	test.afterEach(async ({ browser }) => {
+		if (!fs.existsSync(AUTH_STATE)) return;
+		assertNotProdBaseURL(LOKALE_BASIS);
+		const context = await browser.newContext({ baseURL: LOKALE_BASIS, serviceWorkers: 'block' });
+		try {
+			const page = await context.newPage();
+			await page.goto('/login');
+			await page.fill('input[name="username"]', process.env.E2E_USER ?? 'admin');
+			await page.fill('input[name="password"]', process.env.E2E_PASS ?? 'test1234');
+			await page.click('form[action="?/login"] button[type="submit"]');
+			// Issue #2248: Marker an der Zieladresse, der Pfad bleibt `/`.
+			await page.waitForURL((url) => url.pathname === '/');
+			await context.storageState({ path: AUTH_STATE });
+		} finally {
+			await context.close();
+		}
+	});
+
+	test('AC-11: Abmelden ueber die Seitenleiste raeumt Speicher und Worker', async ({ page }) => {
+		await activateServiceWorker(page);
+
+		const trip = await createTestTrip(page.request, {});
+		await page.goto(`/trips/${trip.id}`);
+		await page.waitForLoadState('networkidle');
+		await expect
+			.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${trip.id}`)).length, {
+				timeout: 15_000
+			})
+			.toBeGreaterThan(0);
+
+		const namenVorAbmeldung = await cacheNames(page);
+		expect(
+			namenVorAbmeldung.length,
+			'Aufbau soll Programm-Cache plus hoechstens einen Daten-Cache anlegen — ' +
+				`erhalten: ${JSON.stringify(namenVorAbmeldung)}`
+		).toBeLessThanOrEqual(2);
+		expect((await readCacheEntries(page)).length).toBeGreaterThan(0);
+
+		const sidebar = page.getByTestId('desktop-sidebar');
+		await sidebar.locator('button').last().click(); // Nutzer-Menue aufklappen
+		await sidebar.locator('form[action="/logout"] button[type="submit"]').click();
+		await page.waitForURL(/\/login/);
+
+		await expect
+			.poll(() => storageAndRegistrationCount(page), { timeout: 20_000 })
+			.toEqual({ caches: 0, registrations: 0 });
+	});
+
+	test('AC-11: "Auf allen Geraeten abmelden" raeumt Speicher und Worker', async ({ page }) => {
+		await activateServiceWorker(page, '/account');
+
+		const trip = await createTestTrip(page.request, {});
+		await page.goto(`/trips/${trip.id}`);
+		await page.waitForLoadState('networkidle');
+		await expect
+			.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${trip.id}`)).length, {
+				timeout: 15_000
+			})
+			.toBeGreaterThan(0);
+
+		const namenVorAbmeldung = await cacheNames(page);
+		expect(
+			namenVorAbmeldung.length,
+			'Aufbau soll Programm-Cache plus hoechstens einen Daten-Cache anlegen — ' +
+				`erhalten: ${JSON.stringify(namenVorAbmeldung)}`
+		).toBeLessThanOrEqual(2);
+
+		// Zurueck auf die Konto-Seite, wo der Abmelde-Dialog liegt.
+		await page.goto('/account');
+		expect((await readCacheEntries(page)).length).toBeGreaterThan(0);
+
+		await page.getByRole('button', { name: 'Auf allen Geräten abmelden' }).click();
+		await page.getByRole('dialog').getByRole('button', { name: 'Abmelden', exact: true }).click();
+		await page.waitForURL(/\/login/);
+
+		await expect
+			.poll(() => storageAndRegistrationCount(page), { timeout: 20_000 })
+			.toEqual({ caches: 0, registrations: 0 });
+	});
 });
 
 // ===========================================================================
@@ -774,6 +764,14 @@ test.afterAll(async ({ browser }) => {
 test('AC-12: Anmeldeseite ohne vorheriges Abmelden laesst Speicher und Worker unangetastet', async ({
 	page
 }) => {
+	// Vorbedingung (#4186): die Anmeldung lebt. Mit einer toten Sitzung
+	// antwortet der erste Datenabruf der Startseite (`/api/stand`) mit 401 und
+	// $lib/api leitet mitten im Aufbau auf die Anmeldeseite um.
+	expect(
+		(await page.request.get('/api/stand')).status(),
+		'die abgelegte Anmeldung ist tot — ein vorheriger Nachweis hat sie abgemeldet'
+	).toBe(200);
+
 	await activateServiceWorker(page);
 	const vorher = (await readCacheEntries(page)).map((e) => e.url).sort();
 	expect(vorher.length).toBeGreaterThan(0);
