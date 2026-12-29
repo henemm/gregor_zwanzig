@@ -1,0 +1,2 @@
+e2e/pwa-dienst-gestoert.spec.ts
+e2e/pwa-grundausstattung.spec.ts

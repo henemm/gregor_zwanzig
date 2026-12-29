@@ -1,0 +1,60 @@
+name: WebKit-PWA-Diagnose (#4174, voruebergehend)
+on:
+  push:
+    branches: [worktree-humble-frolicking-twilight]
+    paths: ['.github/webkit-diag-args.txt', '.github/workflows/webkit-pwa-diag.yml', 'frontend/e2e/**', 'frontend/src/**', 'frontend/playwright.config.ts']
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: go.mod
+      - run: go build -o /tmp/gregor-server ./cmd/server
+      - uses: astral-sh/setup-uv@38f3f104447c67c051c4a08e39b64a148898af3a # v4.2.0
+        with:
+          version: "0.11.32"
+      - run: |
+          uv python install 3.12
+          uv sync
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps webkit
+      - run: bash frontend/e2e/ci-stack.sh start
+      - name: WebKit-PWA je Datei
+        working-directory: frontend
+        env:
+          CI: "1"
+          GZ_WEBKIT: "1"
+        run: |
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            echo "=== $f"
+            npx playwright test --project=webkit-pwa "$f" --reporter=json > rep.json || true
+            python3 - <<'PY'
+          import json,re
+          r=json.load(open('rep.json'))
+          print(r['stats'])
+          ansi=re.compile(r'\x1b\[[0-9;]*m')
+          def walk(s):
+              for sp in s.get('specs',[]):
+                  for t in sp['tests']:
+                      for res in t['results']:
+                          if res['status'] not in ('passed','skipped'):
+                              m=ansi.sub('',(res.get('error') or {}).get('message',''))
+                              print('ROT', sp['title'], '|', ' '.join(m.split())[:700]); break
+              for c in s.get('suites',[]): walk(c)
+          for s in r['suites']: walk(s)
+          PY
+          done < ../.github/webkit-diag-args.txt
+      - if: always()
+        run: bash frontend/e2e/ci-stack.sh stop
