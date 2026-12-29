@@ -330,7 +330,7 @@ jobs:
       # gueltiger playwright/.auth/admin.json). Das war falsch und hat die
       # Ampel rot gemacht: die PWA-Strecke widerruft in "AC-11: Auf allen
       # Geraeten abmelden" ABSICHTLICH alle Sitzungen -- also auch die in
-      # admin.json -- und stellt sie im datei-eigenen `test.afterAll`
+      # admin.json -- und stellt sie im datei-eigenen `test.afterEach`
       # (pwa-update-und-abmelden.spec.ts) mit GENAU EINEM echten Login wieder
       # her, damit spaetere Aufrufe nicht in den Auth-Guard laufen. Lief
       # bug-703 davor, war das IP-Kontingent (30/Stunde,
@@ -484,7 +484,7 @@ jobs:
         # Die frueher hier stehende Begruendung ("global.setup.ts loggt sich
         # bei gueltiger admin.json gar nicht ein, kann also nicht in 429
         # laufen") war falsch: sie beschreibt nur global.setup und uebersieht
-        # den datei-eigenen `test.afterAll` in
+        # den datei-eigenen `test.afterEach` in
         # pwa-update-und-abmelden.spec.ts. Der Nachweis "AC-11: Auf allen
         # Geraeten abmelden" widerruft ABSICHTLICH alle Sitzungen -- also
         # auch die in playwright/.auth/admin.json --, und der Hook stellt sie
