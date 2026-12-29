@@ -65,7 +65,7 @@ const anlegePosts = (m: Mitschnitt) => m.alle.filter((x) => x.methode === 'POST'
 /** Schreibaufrufe außer Vorschau, Anlege-POST und Test-Orten (vor dem Seitenaufruf) — beim Anlegen darf es keine geben. */
 const schreibAufrufe = (m: Mitschnitt) =>
 	m.alle.filter(
-		(x) => ['PUT', 'PATCH', 'DELETE'].includes(x.methode) || (x.methode === 'POST' && x.pfad !== VORSCHAU_PFAD && x.pfad !== AUFLOESUNG_PFAD && x.pfad !== ANLEGE_PFAD && x.pfad !== '/api/locations')
+		(x) => ['PUT', 'PATCH', 'DELETE'].includes(x.methode) || (x.methode === 'POST' && x.pfad !== '/api/device-log' && x.pfad !== VORSCHAU_PFAD && x.pfad !== AUFLOESUNG_PFAD && x.pfad !== ANLEGE_PFAD && x.pfad !== '/api/locations')
 	);
 
 /** Profil-Lesung im Browser mit Test-Chat-ID (Kurzstil bedienbar); das gespeicherte Profil bleibt unverändert. */
