@@ -41,7 +41,7 @@
 	} from '$lib/stores/nachEntladenNachladen';
 	import { api, getMitFassung } from '$lib/api';
 	import { baueSpeicherung, speichereKopfFeld } from '$lib/components/shared/tripSpeicherung';
-	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad } from '$lib/etagRegistry';
+	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand } from '$lib/etagRegistry';
 	import type { ComparePreset } from '$lib/types';
 	import HubKopf from '$lib/components/shared/hub-kopf/HubKopf.svelte';
 	import type { TripStatus } from '$lib/utils/tripStatus';
@@ -73,6 +73,19 @@
 	});
 	$effect(() => {
 		currentPreset = data.preset;
+	});
+	// #4127: fremde Aenderung (Rueckkehr in die App) → Vergleich samt Stempel frisch holen.
+	let ersterSeitenstand = true;
+	$effect(() => {
+		const { etag } = data;
+		const id = data.preset.id;
+		if (ersterSeitenstand) {
+			ersterSeitenstand = false;
+			return;
+		}
+		untrack(() => {
+			if (istFremderStand(id, etag) && !hubSaveCtl.hasPending && hubSaveCtl.state === 'idle') void uebernehmeFrischenVergleich();
+		});
 	});
 
 	// Epic #1273 S1: SaveStatus-Controller fuer den Hub — eine Instanz pro

@@ -68,6 +68,10 @@
 
 	// Issue #344 — Wetter-Profile (User-MetricPresets)
 	let presets = $state<MetricPreset[]>(data.metricPresets ?? []);
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App) uebernehmen.
+	$effect(() => {
+		presets = data.metricPresets ?? [];
+	});
 	let editingId = $state<string | null>(null);
 	let editName = $state('');
 	let presetError = $state<string | null>(null);

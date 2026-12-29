@@ -31,9 +31,9 @@
 	import type { Trip } from '$lib/types';
 	import { createSaveStatus } from '$lib/stores/saveStatusStore.svelte';
 	import { sichereAusstehendeSpeicherung } from '$lib/stores/ausstehendeSpeicherungSichern';
-	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istKonflikt } from '$lib/etagRegistry';
+	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand, istKonflikt } from '$lib/etagRegistry';
 	import { api, getMitFassung } from '$lib/api';
-	import { getContext, onMount } from 'svelte';
+	import { getContext, onMount, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, type SpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
 	import { starteNachladenNachEntladen, tripNachladeQuelle } from '$lib/stores/nachEntladenNachladen';
 	import { wendeNutzlastAn } from '$lib/stores/nutzlastStand';
@@ -64,6 +64,32 @@
 	$effect(() => {
 		if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
 	});
+
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App). Bei fremder Aenderung
+	// Trip samt Stempel frisch holen und die Reiter neu aufbauen.
+	let ersterSeitenstand = true;
+	$effect(() => {
+		const { etag } = data;
+		const id = data.trip.id;
+		if (ersterSeitenstand) {
+			ersterSeitenstand = false;
+			return;
+		}
+		untrack(() => { if (istFremderStand(id, etag)) void uebernehmeFrischenTrip(id); });
+	});
+
+	async function uebernehmeFrischenTrip(id: string): Promise<void> {
+		const eingabeOffen = () => tripSaveCtl.hasPending || tripSaveCtl.state !== 'idle';
+		if (eingabeOffen()) return;
+		try {
+			const frisch = await getMitFassung<Trip>(`/api/trips/${encodeURIComponent(id)}`);
+			if (!frisch.inRegistry || eingabeOffen()) return;
+			trip = frisch.daten;
+			uebernommeneFassung += 1;
+		} catch {
+			/* kein Neuaufbau: beim naechsten Stand erneut */
+		}
+	}
 
 	// Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).
 	const tripSaveCtl = createSaveStatus({ typ: 'trip', id: trip.id });
