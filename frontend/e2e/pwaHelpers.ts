@@ -221,6 +221,10 @@ export interface Auslieferung {
 	 * Service Worker durchreicht, nicht faengt.
 	 */
 	antwortUeberschreiben: (pfad: string, erzeuge: (echt: any) => unknown) => void;
+	/** #4174: kappt jede Verbindung (Netz weg); neue Anfragen werden sofort getrennt. */
+	trenne: () => void;
+	/** #4174: stellt die Verbindung wieder her. */
+	verbinde: () => void;
 	schliessen: () => Promise<void>;
 }
 
@@ -234,7 +238,12 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 	const gestoert = new Map<string, number>();
 	const ueberschrieben = new Map<string, (echt: any) => unknown>();
 
+	let getrennt = false;
 	const server = http.createServer((req, res) => {
+		if (getrennt) {
+			req.socket.destroy();
+			return;
+		}
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
 		abrufe.push(pfad);
 		const stoerStatus = gestoert.get(pfad);
@@ -307,6 +316,13 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 			// Gleich lange, sicher andere Kennung: jede Ziffer um eins weiter.
 			const neu = version.replace(/\d/g, (z) => String((Number(z) + 1) % 10));
 			fassungB = { alt: version, neu: neu === version ? `${version}b` : neu };
+		},
+		trenne: () => {
+			getrennt = true;
+			server.closeAllConnections();
+		},
+		verbinde: () => {
+			getrennt = false;
 		},
 		stoereSeite: (pfad, status) => void gestoert.set(pfad, status),
 		entstoeren: () => gestoert.clear(),

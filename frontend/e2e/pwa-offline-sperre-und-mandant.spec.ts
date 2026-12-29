@@ -17,7 +17,6 @@
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-offline-sperre-und-mandant.spec.ts
 
 import {
-	test,
 	expect,
 	request as apiSitzung,
 	type APIResponse,
@@ -26,6 +25,7 @@ import {
 	type Page,
 	type Route
 } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import * as fs from 'node:fs';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {

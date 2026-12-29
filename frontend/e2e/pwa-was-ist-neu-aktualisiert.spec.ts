@@ -5,7 +5,8 @@
 // Ausfuehrung (eine Datei, ein Lauf):
 //   cd frontend && npx playwright test e2e/pwa-was-ist-neu-aktualisiert.spec.ts --project=pwa --reporter=list
 
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { AUTH_STATE, activateServiceWorker, starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
 

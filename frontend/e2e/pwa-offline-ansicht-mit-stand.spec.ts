@@ -11,7 +11,8 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-offline-ansicht-mit-stand.spec.ts
 
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {
 	abgelegteAnsichten,

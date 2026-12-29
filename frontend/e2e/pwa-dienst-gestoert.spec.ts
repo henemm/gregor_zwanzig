@@ -2,7 +2,8 @@
 // Abgedeckt: AC-2, AC-3, AC-4, AC-8, AC-10 (Seite direkt) und AC-1, AC-5 (Service Worker).
 // Läuft in CI/Staging, nie auf dem MacBook (henemm-infra#1019).
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-dienst-gestoert.spec.ts
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { activateServiceWorker, starteAuslieferung } from './pwaHelpers.ts';
 

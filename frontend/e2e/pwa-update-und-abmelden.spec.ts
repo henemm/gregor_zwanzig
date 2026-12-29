@@ -10,7 +10,8 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test e2e/pwa-update-und-abmelden.spec.ts
 
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import * as fs from 'node:fs';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { createTestTrip } from './helpers.ts';

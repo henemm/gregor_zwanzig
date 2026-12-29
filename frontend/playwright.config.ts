@@ -109,7 +109,7 @@ export default defineConfig({
 						testIgnore: /\.staging\.spec\.ts/,
 						dependencies: ['setup'],
 						use: {
-							...devices['iPhone 14'],
+							...devices['Desktop Safari'],
 							locale: 'de-DE',
 							storageState: 'playwright/.auth/admin.json',
 							serviceWorkers: 'allow' as const

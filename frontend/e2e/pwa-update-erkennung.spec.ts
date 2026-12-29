@@ -26,7 +26,8 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test e2e/pwa-update-erkennung.spec.ts --project=pwa --reporter=list
 
-import { test, expect, type Page, type BrowserContext } from '@playwright/test';
+import { expect, type Page, type BrowserContext } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { E2E_TEST_PREFIX, cleanupTracked, registerForCleanup } from './helpers.ts';
 import {

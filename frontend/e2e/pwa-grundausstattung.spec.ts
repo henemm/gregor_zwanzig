@@ -9,7 +9,8 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test e2e/pwa-grundausstattung.spec.ts
 
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {
 	AUTH_STATE,
@@ -398,6 +399,10 @@ test('AC-13: der Speicher einer vorherigen Version wird beim Aktivieren entfernt
 		const reg = await navigator.serviceWorker.getRegistration();
 		await reg?.unregister();
 	});
+	// WebKit haelt die abgemeldete Registrierung, solange ein Fenster sie noch nutzt
+	// (`getRegistration` liefert sie weiter): ohne Verlassen der Seite liefe nie ein
+	// neues install/activate. Chromium raeumt sie sofort -- das Verlassen schadet dort nicht.
+	await page.goto('about:blank');
 	await activateServiceWorker(page);
 
 	const nachher = (await cacheNames(page)).sort();
@@ -413,7 +418,8 @@ test('AC-13: der Speicher einer vorherigen Version wird beim Aktivieren entfernt
 // ===========================================================================
 
 test('AC-14: nach geleertem Gerätespeicher startet die App normal und fuellt neu', async ({
-	page
+	page,
+	browserName
 }) => {
 	const seitenfehler: string[] = [];
 	page.on('pageerror', (e) => seitenfehler.push(e.message));
@@ -435,8 +441,12 @@ test('AC-14: nach geleertem Gerätespeicher startet die App normal und fuellt ne
 		for (const name of await caches.keys()) await caches.delete(name);
 	});
 	expect(await cacheNames(page)).toEqual([]);
-	const cdp = await page.context().newCDPSession(page);
-	await cdp.send('Network.clearBrowserCache');
+	// Den HTTP-Speicher raeumt nur Chromium per CDP; WebKit hat keinen solchen Zugang
+	// (und holt Programmdateien nach geleerter CacheStorage ueber den Worker neu).
+	if (browserName === 'chromium') {
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Network.clearBrowserCache');
+	}
 
 	await page.reload();
 	await expect(page.getByTestId('desktop-sidebar')).toBeVisible();
