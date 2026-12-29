@@ -1,0 +1,68 @@
+{
+  "verified_commit": "383d6d982cc0af50b67f783b8035102cf9bdb178",
+  "findings": [
+    {
+      "ac": "AC-16/17",
+      "status": "PASS",
+      "url": "/trips",
+      "evidence": "Staging-Frontend 383d6d9, angemeldet, DE+EN, 393px und Desktop: Titel die Version N, Satz, Mehr/Weniger; bei zwei Versionen Sammelsatz",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-18/19",
+      "status": "PASS",
+      "url": "/trips",
+      "evidence": "ohne neuen Eintrag Standardsatz DE+EN, Aktualisieren funktioniert (Route-nicht-erreichbar deckt die CI-E2E ab)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-20",
+      "status": "PASS",
+      "url": "/version-notizen",
+      "evidence": "https Staging ohne Anmeldung: 200, cache-control no-store, DE und EN",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-21/28",
+      "status": "PASS",
+      "url": "/trips",
+      "evidence": "Spaeter, Neuladen, Hinweis wieder da; Versionsname immer als die Version in Anfuehrungszeichen",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T00:05:08.805206+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4150 Update-Hinweis mit Inhalt auf Staging abgenommen (DE/EN, mobil und Desktop)",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4150 Update-Hinweis mit Inhalt auf Staging abgenommen (DE/EN, mobil und Desktop)",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T00:05:08.805206+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
