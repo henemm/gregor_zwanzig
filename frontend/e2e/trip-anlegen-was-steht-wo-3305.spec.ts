@@ -60,7 +60,7 @@ const schreibAufrufe = (m: Mitschnitt) =>
 	m.alle.filter(
 		(x) =>
 			['PUT', 'PATCH', 'DELETE'].includes(x.methode) ||
-			(x.methode === 'POST' && x.pfad !== VORSCHAU_PFAD && x.pfad !== AUFLOESUNG_PFAD && x.pfad !== '/api/trips' && !x.pfad.startsWith('/api/gpx/') && !x.pfad.startsWith('/api/locations/resolve'))
+			(x.methode === 'POST' && x.pfad !== '/api/device-log' && x.pfad !== VORSCHAU_PFAD && x.pfad !== AUFLOESUNG_PFAD && x.pfad !== '/api/trips' && !x.pfad.startsWith('/api/gpx/') && !x.pfad.startsWith('/api/locations/resolve'))
 	);
 
 /** Stabilitätsfenster statt festem Schlaf. */

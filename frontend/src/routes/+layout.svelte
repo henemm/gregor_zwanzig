@@ -17,6 +17,8 @@
 	// Issue #2128/#2316 — die app-weiten Systemhinweise der PWA. Sie haengen
 	// BEWUSST ausserhalb des Chrome-Blocks: der Update-Hinweis gehoert auch auf
 	// die Anmeldeseite, die ohne Sidebar/BottomNav rendert.
+	// Issue #4135 (PWA-25): Fehler und Haenger vom Geraet an den eigenen Dienst melden.
+	import { starteGeraetelog } from '$lib/pwa/geraetelog';
 	import { initServiceWorkerUpdate } from '$lib/pwa/serviceWorkerUpdate';
 	import { sichtbarerSystemhinweis } from '$lib/pwa/systemhinweisRang';
 	import { setContext, untrack } from 'svelte';
@@ -165,6 +167,7 @@
 
 		iosHinweisSichtbar = iosHinweisFaellig();
 		erstbesuchMerken(); // #4148: ein neues Geraet gilt als auf aktuellem Stand
+		if (data.userId) starteGeraetelog(); // #4135: nur angemeldet; ohne Inhalte
 
 		// Issue #2248: der Marker steht in der Adresse des gerade geladenen
 		// Dokuments — genau dann, wenn die Passwort-Anmeldung eben hierher
