@@ -2,7 +2,7 @@
 
 SPEC: docs/specs/fast/browser-fixture-4123.md
 
-Jede Python-Datei unter ``tests/`` mit direktem Browserstart (``.launch(``
+Jede Python-Datei unter ``tests/`` und ``.claude/hooks/`` (#4167) mit direktem Browserstart (``.launch(``
 oder ``sync_playwright``) muss in ``tests/browser_start_ausnahmen.txt``
 stehen; eine gelistete Datei ohne direkten Start ist ebenfalls ein Fehler,
 so kann die Liste nur schrumpfen. Neue Tests nutzen die Fixtures aus
@@ -28,13 +28,18 @@ EIGENE = frozenset({
     # Der Browserstart steht nur als Text eines Kindprozess-Skripts: der Test
     # prueft, dass Treiber und Browser eines Kindes nach der Frist weg sind.
     "tests/test_validator_server.py",
+    # #4167: startet den einen gemeinsamen Browser der Mail-Validatoren.
+    ".claude/hooks/_browser_geteilt.py",
 })
 
 
 def dateien_mit_browserstart(root: Path) -> set[str]:
-    """Repo-relative Pfade aller ``tests/**/*.py`` mit direktem Start."""
+    """Repo-relative Pfade aller ``tests/**/*.py`` und ``.claude/hooks/*.py``
+    mit direktem Start."""
     treffer = set()
-    for pfad in sorted((root / "tests").rglob("*.py")):
+    dateien = [*(root / "tests").rglob("*.py"),
+               *(root / ".claude" / "hooks").rglob("*.py")]
+    for pfad in sorted(dateien):
         rel = pfad.relative_to(root).as_posix()
         if rel in EIGENE:
             continue
@@ -64,6 +69,7 @@ def _baum(tmp_path: Path, dateien: dict[str, str], liste: list[str]) -> Path:
         ziel = tmp_path / rel
         ziel.parent.mkdir(parents=True, exist_ok=True)
         ziel.write_text(inhalt, encoding="utf-8")
+    (tmp_path / LISTE).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / LISTE).write_text("# Kopf\n" + "\n".join(liste) + "\n",
                                   encoding="utf-8")
     return tmp_path
@@ -84,6 +90,16 @@ def test_neue_datei_mit_launch_ausserhalb_der_liste_scheitert(tmp_path):
     fehler = verstoesse(root)
     assert len(fehler) == 1
     assert fehler[0].startswith("tests/tdd/test_neu.py: direkter Browserstart")
+
+
+def test_neuer_validator_mit_eigenem_browser_scheitert(tmp_path):
+    """#4167: ein Hook mit eigenem Browserstart -> Fehler mit Dateiname."""
+    root = _baum(tmp_path, {
+        ".claude/hooks/neuer_mail_validator.py": "b = p.chromium.launch()\n",
+    }, [])
+    fehler = verstoesse(root)
+    assert len(fehler) == 1
+    assert fehler[0].startswith(".claude/hooks/neuer_mail_validator.py: direkter")
 
 
 def test_gelistete_datei_ohne_start_scheitert(tmp_path):

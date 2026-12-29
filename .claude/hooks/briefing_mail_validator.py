@@ -529,10 +529,12 @@ def _check_rendered(html: str, daten_erwartet: bool = True,
     Fehlt Playwright/Browser → RenderUnavailable (Exit 2), NICHT Exit 1.
     """
     try:
-        from playwright.sync_api import sync_playwright
+        import playwright.sync_api  # noqa: F401
     except ImportError as e:
         raise RenderUnavailable(f"Playwright nicht installiert: {e}")
     import tempfile
+
+    import _browser_geteilt
 
     errors: list[str] = []
     tmp = tempfile.NamedTemporaryFile(suffix=".html", delete=False, mode="w")
@@ -540,47 +542,47 @@ def _check_rendered(html: str, daten_erwartet: bool = True,
         tmp.write(html)
         tmp.close()
         url = f"file://{tmp.name}"
-        ctx = None
         try:
-            ctx = sync_playwright().start()
-            browser = ctx.chromium.launch(headless=True)
-        except Exception as e:
-            # Gestarteten Treiber wieder stoppen, sonst blockiert seine Ereignis-
-            # schleife jeden spaeteren sync_playwright()-Aufruf im selben Prozess.
-            if ctx is not None:
-                ctx.stop()
+            _browser_geteilt.ausfuehren(lambda browser: _pruefe_viewports(
+                browser, url, daten_erwartet, ausblick_tag, errors))
+        except _browser_geteilt.BrowserStartFehler as e:
             raise RenderUnavailable(f"Browser-Launch fehlgeschlagen: {e}")
-        try:
-            wrong = {390: ".desktop-only", 1000: ".mobile-compact"}
-            for w, lbl in ((390, "390px (mobil)"), (1000, "1000px (Desktop)")):
-                # #2961: Mail-HTML ist fremder Inhalt -- kein JavaScript, kein Netz.
-                page = browser.new_page(
-                    viewport={"width": w, "height": 844}, java_script_enabled=False,
-                )
-                page.route("**/*", _nur_lokal)
-                page.goto(url, timeout=10000, wait_until="load")
-                if daten_erwartet and not _data_visible(page):
-                    errors.append(
-                        f"FULL: bei {lbl} ist keine Wetterdaten-Tabelle sichtbar "
-                        f"(Viewport leer — responsiver Block ohne Gegenstueck?)"
-                    )
-                if ausblick_tag and not _ausblick_visible(page, ausblick_tag):
-                    errors.append(f"SOLL: FULL: bei {lbl} ist keine Ausblick-Tabelle sichtbar")
-                exists, visible = _selector_present_and_visible(page, wrong[w])
-                if exists and visible:
-                    errors.append(
-                        f"FULL: bei {lbl} ist '{wrong[w]}' sichtbar — muss bei "
-                        f"dieser Breite versteckt sein (Dual-Render, #794)"
-                    )
-        finally:
-            browser.close()
-            ctx.stop()
     finally:
         try:
             os.unlink(tmp.name)
         except OSError:
             pass
     return errors
+
+
+def _pruefe_viewports(browser, url: str, daten_erwartet: bool,
+                      ausblick_tag: str | None, errors: list[str]) -> None:
+    """Rendert ``url`` je Breite in einem frischen Kontext des geteilten Browsers."""
+    wrong = {390: ".desktop-only", 1000: ".mobile-compact"}
+    for w, lbl in ((390, "390px (mobil)"), (1000, "1000px (Desktop)")):
+        # #2961: Mail-HTML ist fremder Inhalt -- kein JavaScript, kein Netz.
+        kontext = browser.new_context(
+            viewport={"width": w, "height": 844}, java_script_enabled=False,
+        )
+        try:
+            page = kontext.new_page()
+            page.route("**/*", _nur_lokal)
+            page.goto(url, timeout=10000, wait_until="load")
+            if daten_erwartet and not _data_visible(page):
+                errors.append(
+                    f"FULL: bei {lbl} ist keine Wetterdaten-Tabelle sichtbar "
+                    f"(Viewport leer — responsiver Block ohne Gegenstueck?)"
+                )
+            if ausblick_tag and not _ausblick_visible(page, ausblick_tag):
+                errors.append(f"SOLL: FULL: bei {lbl} ist keine Ausblick-Tabelle sichtbar")
+            exists, visible = _selector_present_and_visible(page, wrong[w])
+            if exists and visible:
+                errors.append(
+                    f"FULL: bei {lbl} ist '{wrong[w]}' sichtbar — muss bei "
+                    f"dieser Breite versteckt sein (Dual-Render, #794)"
+                )
+        finally:
+            kontext.close()
 
 
 # --------------------------------------------------------------------------- #

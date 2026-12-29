@@ -73,6 +73,9 @@ Der Abweichungs-Alarm (`deviation-alert`) hat einen eigenen Weg mit `--typ devia
 - **Render ohne Skript und Netz (#2961):** `briefing_mail_validator.py` rendert das Mail-HTML in
   Headless-Chromium mit abgeschaltetem JavaScript; jede Anfrage außer `file:`/`data:` wird
   abgebrochen, gewartet wird auf `load` statt `networkidle`.
+- **Ein Browser je Prozess (#4167):** Validatoren starten Chromium nie selbst, sondern über
+  `.claude/hooks/_browser_geteilt.py` (eigener Thread, je Prüfung ein frischer Kontext); die
+  Ratsche `tests/test_browser_start_ratsche.py` zählt auch die Dateien unter `.claude/hooks/`.
 
 | Pfad | `X-GZ-Mail-Type` | Validator | Pflicht-Argumente |
 |---|---|---|---|
