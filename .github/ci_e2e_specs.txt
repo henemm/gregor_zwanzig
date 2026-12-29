@@ -797,3 +797,8 @@ e2e/orte-anlegen-zustellung-3333.spec.ts
 # Menuefuss, Englisch, Merker im Geraet. Fallzahl: 5. Keine Wartezeiten, keine Aufnahmen, die
 # Sprache wird nach dem englischen Fall zurueckgesetzt.
 e2e/was-ist-neu.spec.ts
+# Aufnahme 2026-12-29 (#4136, Epic #4125, PWA-26):
+# axe-hauptansichten.spec.ts -- Barrierefreiheit (axe, voller Regelsatz) von 10 Hauptansichten in
+# Desktop- und Handybreite; bestehende Verstoesse in e2e/axe-ausnahmen.json mit Ratsche in beide
+# Richtungen. Fallzahl: 21 (20 Ansichten + Ausnahmeliste-Fall). Keine Wartezeiten, keine Aufnahmen.
+e2e/axe-hauptansichten.spec.ts
