@@ -774,6 +774,14 @@ test.afterAll(async ({ browser }) => {
 test('AC-12: Anmeldeseite ohne vorheriges Abmelden laesst Speicher und Worker unangetastet', async ({
 	page
 }) => {
+	// Vorbedingung (#4186): die Anmeldung lebt. Mit einer toten Sitzung
+	// antwortet der erste Datenabruf der Startseite (`/api/stand`) mit 401 und
+	// $lib/api leitet mitten im Aufbau auf die Anmeldeseite um.
+	expect(
+		(await page.request.get('/api/stand')).status(),
+		'die abgelegte Anmeldung ist tot — ein vorheriger Nachweis hat sie abgemeldet'
+	).toBe(200);
+
 	await activateServiceWorker(page);
 	const vorher = (await readCacheEntries(page)).map((e) => e.url).sort();
 	expect(vorher.length).toBeGreaterThan(0);
