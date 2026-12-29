@@ -12,7 +12,7 @@
 // auf sichtbare Folgen), Daten tragen das Praefix E2E-GZ- und werden geraeumt.
 
 import { test, expect, type Page } from '@playwright/test';
-import { cleanupTracked, createTestLocation } from './helpers';
+import { cleanupTracked, createTestComparePreset, createTestLocation, createTestTrip } from './helpers';
 
 test.afterEach(async ({ page }) => {
 	await cleanupTracked(page.request);
@@ -33,9 +33,9 @@ async function rueckkehr(page: Page) {
 	});
 }
 
-async function seiteOeffnen(page: Page) {
+async function seiteOeffnen(page: Page, pfad = '/locations') {
 	const ersterStand = standAntwort(page);
-	await page.goto('/locations');
+	await page.goto(pfad);
 	await ersterStand; // Ausgangsstand ist geholt, der Baustein laeuft
 	// Marke: ueberlebt nur, solange die Seite nicht neu geladen wird.
 	await page.evaluate(() => {
@@ -86,4 +86,33 @@ test('AC-3: ohne Aenderung wird nichts neu geladen', async ({ page }) => {
 	await antwort;
 	// Ein Nachweis durch Gegenprobe: eine echte Aenderung danach loest genau dann Laden aus.
 	expect(datenAbrufe).toBe(0);
+});
+
+test('AC-4: auch Trip-Liste und Trip-Detail ziehen bei Rueckkehr nach', async ({ page }) => {
+	await seiteOeffnen(page, '/trips');
+	const trip = await createTestTrip(page.request);
+	await rueckkehr(page);
+	await expect(page.getByText(trip.name).filter({ visible: true }).first()).toBeVisible();
+
+	await seiteOeffnen(page, `/trips/${trip.id}`);
+	const antwort = await page.request.get(`/api/trips/${trip.id}`);
+	const neuerName = `${trip.name}-neu`;
+	const etag = antwort.headers()['etag'];
+	const geaendert = await page.request.put(`/api/trips/${trip.id}`, {
+		data: { ...(await antwort.json()), name: neuerName },
+		headers: etag ? { 'If-Match': etag } : {}
+	});
+	expect(geaendert.ok()).toBe(true);
+	await rueckkehr(page);
+	await expect(page.getByText(neuerName).filter({ visible: true }).first()).toBeVisible();
+	expect(await page.evaluate(() => (window as unknown as { __ohneNeuladen?: boolean }).__ohneNeuladen)).toBe(true);
+});
+
+test('AC-5: auch die Vergleichs-Liste zieht bei Rueckkehr nach', async ({ page }) => {
+	const ort1 = await createTestLocation(page.request);
+	const ort2 = await createTestLocation(page.request);
+	await seiteOeffnen(page, '/compare');
+	const vergleich = await createTestComparePreset(page.request, { locationIds: [ort1.id, ort2.id] });
+	await rueckkehr(page);
+	await expect(page.getByText(vergleich.name).filter({ visible: true }).first()).toBeVisible();
 });

@@ -24,6 +24,10 @@
 	let { data } = $props();
 
 	let trips: Trip[] = $state(data.trips);
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App) uebernehmen.
+	$effect(() => {
+		trips = data.trips;
+	});
 	let refetching = $state(false);
 	// Issue #2278 AC-11: die Liste blendet Archiviertes aus (wie der Loader).
 	async function refetchTrips() {

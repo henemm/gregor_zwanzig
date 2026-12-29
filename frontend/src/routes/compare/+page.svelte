@@ -32,6 +32,10 @@
 
 	let { data } = $props();
 	let presets: ComparePreset[] = $state(data.presets ?? []);
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App) uebernehmen.
+	$effect(() => {
+		presets = data.presets ?? [];
+	});
 
 	// Issue #1277 — Desktop-Übersicht über das geteilte ListTable-Organism.
 	// Aktions-Logik aus dem gelöschten Kachel-Grid hierher übernommen

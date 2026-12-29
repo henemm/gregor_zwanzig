@@ -39,9 +39,11 @@
 		starteNachladenNachEntladen,
 		vergleichNachladeQuelle
 	} from '$lib/stores/nachEntladenNachladen';
+	import { uebernehmeSobaldFrei } from '$lib/stores/fremdeFassung';
+	import { eingabeOffen } from '$lib/pwa/frischeDaten';
 	import { api, getMitFassung } from '$lib/api';
 	import { baueSpeicherung, speichereKopfFeld } from '$lib/components/shared/tripSpeicherung';
-	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad } from '$lib/etagRegistry';
+	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand } from '$lib/etagRegistry';
 	import type { ComparePreset } from '$lib/types';
 	import HubKopf from '$lib/components/shared/hub-kopf/HubKopf.svelte';
 	import type { TripStatus } from '$lib/utils/tripStatus';
@@ -71,8 +73,32 @@
 	$effect(() => {
 		if (data.etag) adoptEtagFromPageLoad(data.preset.id, data.etag);
 	});
+	// #4127: bei Rueckkehr in die App neu geladene Daten. Eigener Stand wird wie bisher
+	// uebernommen (nie waehrend einer Eingabe); eine fremde Aenderung kommt samt
+	// Stempel frisch vom Server.
+	let ersterSeitenstand = true;
 	$effect(() => {
-		currentPreset = data.preset;
+		const preset = data.preset;
+		const etag = data.etag;
+		if (ersterSeitenstand || preset.id !== untrack(() => currentPreset.id)) {
+			ersterSeitenstand = false;
+			currentPreset = preset;
+			return;
+		}
+		if (!untrack(() => istFremderStand(preset.id, etag))) {
+			if (!untrack(() => eingabeOffen(document) || hubSaveCtl.hasPending || hubSaveCtl.state !== 'idle')) currentPreset = preset;
+			return;
+		}
+		return untrack(() => uebernehmeSobaldFrei<ComparePreset>({
+			id: preset.id,
+			path: `/api/compare/presets/${encodeURIComponent(preset.id)}`,
+			belegt: () => hubSaveCtl.hasPending || hubSaveCtl.state !== 'idle' || eingabeOffen(document),
+			uebernehmen: (stand, neuAufbauen) => {
+				tabNachUebernahme = new URL(window.location.href).searchParams.get('tab');
+				currentPreset = stand;
+				if (neuAufbauen) uebernommeneFassung += 1;
+			}
+		}));
 	});
 
 	// Epic #1273 S1: SaveStatus-Controller fuer den Hub — eine Instanz pro

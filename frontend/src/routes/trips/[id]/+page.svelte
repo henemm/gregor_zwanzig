@@ -31,9 +31,11 @@
 	import type { Trip } from '$lib/types';
 	import { createSaveStatus } from '$lib/stores/saveStatusStore.svelte';
 	import { sichereAusstehendeSpeicherung } from '$lib/stores/ausstehendeSpeicherungSichern';
-	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istKonflikt } from '$lib/etagRegistry';
+	import { adoptEtagBeiSeitenaufbau, adoptEtagFromPageLoad, istFremderStand, istKonflikt } from '$lib/etagRegistry';
+	import { uebernehmeSobaldFrei } from '$lib/stores/fremdeFassung';
+	import { eingabeOffen } from '$lib/pwa/frischeDaten';
 	import { api, getMitFassung } from '$lib/api';
-	import { getContext, onMount } from 'svelte';
+	import { getContext, onMount, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, type SpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
 	import { starteNachladenNachEntladen, tripNachladeQuelle } from '$lib/stores/nachEntladenNachladen';
 	import { wendeNutzlastAn } from '$lib/stores/nutzlastStand';
@@ -63,6 +65,29 @@
 	const seitenaufbauStempelUebernommen = browser && data.etag ? adoptEtagBeiSeitenaufbau(data.trip.id, data.etag) : false;
 	$effect(() => {
 		if (data.etag) adoptEtagFromPageLoad(data.trip.id, data.etag);
+	});
+
+	// #4127: neu geladene Seitendaten (Rueckkehr in die App). Bei fremder Aenderung
+	// Trip samt Stempel frisch holen und die Reiter neu aufbauen.
+	let ersterSeitenstand = true;
+	$effect(() => {
+		const { etag } = data;
+		const id = data.trip.id;
+		if (ersterSeitenstand) {
+			ersterSeitenstand = false;
+			return;
+		}
+		if (!untrack(() => istFremderStand(id, etag))) return;
+		return untrack(() => uebernehmeSobaldFrei<Trip>({
+			id,
+			path: `/api/trips/${encodeURIComponent(id)}`,
+			belegt: () => tripSaveCtl.hasPending || tripSaveCtl.state !== 'idle' || eingabeOffen(document),
+			uebernehmen: (stand, neuAufbauen) => {
+				if (!neuAufbauen) return;
+				trip = stand;
+				uebernommeneFassung += 1;
+			}
+		}));
 	});
 
 	// Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).

@@ -142,6 +142,18 @@ export function adoptEtagFromPageLoad(tripId: string, etag: string): boolean {
 }
 
 /**
+ * #4127: Traegt ein NEU geladener Seitenstand einen anderen Stempel als den
+ * bekannten? Dann wurden die Daten woanders geaendert und die Seite muss sie
+ * samt Stempel neu uebernehmen. Waehrend eigener Schreibvorgaenge: nein (der
+ * geladene Stand kann aelter sein). `W/` ignorieren (komprimierte Antworten).
+ */
+export function istFremderStand(tripId: string, etag: string | undefined): boolean {
+	if (!etag || hatOffeneSchreibvorgaenge(tripId)) return false;
+	const stark = (wert: string | undefined) => wert?.replace(/^W\//, '');
+	return stark(getKnownEtag(tripId)) !== stark(etag);
+}
+
+/**
  * Fix-Loop 1 (#1433, F003): Stempel beim AUFBAU einer frischen Seiteninstanz
  * (SvelteKit-Navigation weg und zurueck, Neuladen). Trip und Stempel kommen dort
  * gemeinsam vom Server und ersetzen den lokalen Stand — ein offener Konflikt dieser
