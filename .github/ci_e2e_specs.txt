@@ -804,3 +804,7 @@ e2e/was-ist-neu.spec.ts
 e2e/axe-hauptansichten.spec.ts
 # #4127 (PWA-05): frische Daten bei Rueckkehr. Fallzahl: 3 (AC-1 bis AC-3), keine Wartezeiten.
 e2e/frische-daten-4127.spec.ts
+# Aufnahme 2026-12-29 (#4129, PWA-09, Epic #4125):
+# tastatur-speichern-sichtbar.spec.ts -- Fuss (Weiter/Speichern) der Anlege-Seite bleibt bei offener
+# Bildschirmtastatur ueber ihr; laeuft auch im WebKit-Lauf. Fallzahl: 2. Keine Wartezeiten.
+e2e/tastatur-speichern-sichtbar.spec.ts

@@ -28,6 +28,7 @@ const WEBKIT_AN = process.env.GZ_WEBKIT === '1';
 const WEBKIT_MOBIL = [
 	/mobile-bottom-nav-floating\.spec\.ts/,
 	/mobile-konto-sheet\.spec\.ts/,
+	/tastatur-speichern-sichtbar\.spec\.ts/,
 	/was-ist-neu\.spec\.ts/
 ];
 
