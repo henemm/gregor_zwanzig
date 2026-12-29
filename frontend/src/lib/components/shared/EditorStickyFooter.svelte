@@ -25,7 +25,9 @@
 <style>
 	.editor-sticky-footer {
 		position: sticky;
-		bottom: 0;
+		/* #4129 (PWA-09): bei offener Bildschirmtastatur ueber ihr; --tastatur setzt
+		   $lib/pwa/tastatur.ts (0 ohne Tastatur). */
+		bottom: var(--tastatur, 0px);
 		z-index: 5;
 		flex-shrink: 0;
 		padding: 12px 16px;

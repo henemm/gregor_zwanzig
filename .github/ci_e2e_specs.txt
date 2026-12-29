@@ -797,3 +797,7 @@ e2e/orte-anlegen-zustellung-3333.spec.ts
 # Menuefuss, Englisch, Merker im Geraet. Fallzahl: 5. Keine Wartezeiten, keine Aufnahmen, die
 # Sprache wird nach dem englischen Fall zurueckgesetzt.
 e2e/was-ist-neu.spec.ts
+# Aufnahme 2026-12-29 (#4129, PWA-09, Epic #4125):
+# tastatur-speichern-sichtbar.spec.ts -- Fuss (Weiter/Speichern) der Anlege-Seite bleibt bei offener
+# Bildschirmtastatur ueber ihr; laeuft auch im WebKit-Lauf. Fallzahl: 2. Keine Wartezeiten.
+e2e/tastatur-speichern-sichtbar.spec.ts

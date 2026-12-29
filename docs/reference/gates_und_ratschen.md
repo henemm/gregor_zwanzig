@@ -569,7 +569,7 @@ läuft deshalb zuletzt. Details und Begründung ausführlich kommentiert in
 ### Vierter Playwright-Lauf: WebKit (`--project=webkit`, ab #4131, PWA-15)
 
 Die iPhone-Technik ist WebKit; bis #4131 lief alles nur in Chromium. Das Projekt `webkit` (Handy-
-Nachweise `mobile-bottom-nav-floating`, `mobile-konto-sheet`, `was-ist-neu`; Service Worker gesperrt
+Nachweise `mobile-bottom-nav-floating`, `mobile-konto-sheet`, `was-ist-neu`, `tastatur-speichern-sichtbar`; Service Worker gesperrt
 wie im Projekt `tests`) nutzt das Gerät „iPhone 14“ (390 × 664, Touch) und **existiert nur mit
 `GZ_WEBKIT=1`** in `frontend/playwright.config.ts`: Ohne die Bedingung liefe es bei jedem
 Dateiaufruf der Chromium-Läufe mit und verdoppelte deren Zählschwellen. Eigener CI-Schritt
@@ -579,6 +579,12 @@ Chromium gebaut (CDP, Offline- und Service-Worker-Simulation); der Probelauf zei
 rot (Folgearbeit als eigenes Issue). Aufnahme weiterer Dateien = Liste `WEBKIT_MOBIL` ergänzen und
 Schwelle neu messen (`GZ_WEBKIT=1 npx playwright test --list --project=webkit`). Lokal wird nichts
 gestartet (henemm-infra#1019); Nachweis allein über die CI.
+
+**Bildschirmtastatur (#4129, PWA-09):** `frontend/src/lib/pwa/tastatur.ts` misst den von der Tastatur
+verdeckten Streifen (`visualViewport`, Vorbild Paula `tastaturMessen`) und setzt `--tastatur` an `<html>`;
+`EditorStickyFooter` (Trip- und Vergleichs-Anlegen) rückt mit `bottom: var(--tastatur)` darüber.
+Playwright kennt keine echte Tastatur: `tastatur-speichern-sichtbar.spec.ts` ersetzt `window.visualViewport`
+durch ein Objekt mit den iOS-Werten und prüft am gerenderten Fuß (Chromium und WebKit).
 
 ## Thunder-Scale-Wächter (#1480, seit 2026-08-20)
 
