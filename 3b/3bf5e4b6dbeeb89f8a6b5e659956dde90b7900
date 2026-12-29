@@ -1,0 +1,54 @@
+{
+  "verified_commit": "3b3bf5e4b6dbeeb89f8a6b5e659956dde90b7900",
+  "findings": [
+    {
+      "ac": "#4127 Frische Daten bei Rueckkehr",
+      "status": "PASS",
+      "url": "/locations, /trips, /compare, /trips/{id}, /compare/{id}, /",
+      "evidence": "Staging 3b3bf5e4, Playwright Chromium Desktop 1280 und Pixel 7, DE- und EN-Konto: Aenderung von aussen erscheint nach focus/visibilitychange ohne Neuladen (16/16 je Konto); offene Eingabe auf /locations bleibt, Nachziehen nach Verlassen.",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#4127 GET /api/stand",
+      "status": "PASS",
+      "url": "/api/stand",
+      "evidence": "Stand-Abruf bei jeder Rueckkehr beobachtet.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T04:36:57.643841+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4127 auf Staging 3b3bf5e4 im Browser mobil und Desktop belegt",
+  "scope": "frontend-only",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4127 auf Staging 3b3bf5e4 im Browser mobil und Desktop belegt",
+      "scope": "frontend-only",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T04:36:57.643841+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
