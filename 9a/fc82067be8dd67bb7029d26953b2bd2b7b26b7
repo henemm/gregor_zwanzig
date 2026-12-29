@@ -1,0 +1,61 @@
+{
+  "verified_commit": "9afc82067be8dd67bb7029d26953b2bd2b7b26b7",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "axe color-contrast auf Staging (9afc82067), 10 Hauptansichten, 1280x800 und 390x844, hell, DE (Pr\u00fcfkonto) und EN (Nutzer en): 0 Verst\u00f6\u00dfe",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/funktionen",
+      "evidence": "Wortmarke zwanzig rgb(140,62,26) = accent-deep, im Browser gemessen; Screenshots gesichtet",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/_design-system",
+      "evidence": "geplant in der echten Zeilenkomponente rgb(107,103,92) = ink-3; App-Code-Diff nur diese zwei Farbwerte",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-29T14:49:17.148190+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Textkontrast auf Staging ohne Befund, DE und EN, Desktop und mobil",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Textkontrast auf Staging ohne Befund, DE und EN, Desktop und mobil",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-29T14:49:17.148190+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
