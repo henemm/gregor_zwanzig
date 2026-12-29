@@ -200,3 +200,57 @@ def test_fixture_ueber_tests_conftest_eingebunden(tmp_path):
     assert lauf.returncode == 0, lauf.stdout[-3000:] + lauf.stderr[-2000:]
     assert "1 passed" in lauf.stdout
     assert _starts(lauf.stdout) == {"chromium": 1}
+
+
+# --------------------------------------------------------------------------
+# #4167: die Mail-Validatoren teilen sich einen Browser je Prozess
+# --------------------------------------------------------------------------
+
+_VALIDATOR_SKRIPT = r'''
+import asyncio, importlib.util, sys
+sys.path.insert(0, ".")
+from tests.helpers import browser_pool
+browser_pool.installiere_zaehler()
+
+def lade(name):
+    spec = importlib.util.spec_from_file_location(
+        name, ".claude/hooks/briefing_mail_validator.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+ok = ('<html><body><table data-table="resp"><tr><td>08:00</td></tr>'
+      '</table></body></html>')
+for mod in (lade("bmv_a"), lade("bmv_b")):
+    for _ in range(2):
+        assert mod._check_rendered(ok) == []
+    assert any("keine Wetterdaten-Tabelle" in f
+               for f in mod._check_rendered("<html><body>leer</body></html>"))
+print("STARTS", browser_pool.starts_je_art())
+
+# Haupt-Thread bleibt frei von der Playwright-Ereignisschleife.
+asyncio.run(asyncio.sleep(0))
+from playwright.sync_api import sync_playwright
+with sync_playwright():
+    pass
+print("HAUPTTHREAD frei")
+
+# Abgestuerzter Browser wird beim naechsten Aufruf ersetzt.
+import _browser_geteilt
+_browser_geteilt.ausfuehren(lambda browser: browser.close())
+assert lade("bmv_c")._check_rendered(ok) == []
+print("NEUSTART", browser_pool.starts_je_art())
+'''
+
+
+def test_validator_startet_einen_browser_je_prozess():
+    """#4167: viele Pruefungen, auch ueber mehrere Modul-Instanzen, teilen
+    sich einen Browser; der Prozess endet danach von selbst."""
+    res = subprocess.run(
+        [sys.executable, "-c", _VALIDATOR_SKRIPT], cwd=ROOT,
+        capture_output=True, text=True, timeout=120,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "STARTS {'chromium': 1}" in res.stdout
+    assert "HAUPTTHREAD frei" in res.stdout
+    assert "NEUSTART {'chromium': 2}" in res.stdout

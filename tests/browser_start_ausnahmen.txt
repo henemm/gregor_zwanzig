@@ -1,3 +1,7 @@
-# Issue #4123: Testdateien mit direktem Browserstart (.launch( / sync_playwright).
+# Issue #4123/#4167: Testdateien und Hooks mit direktem Browserstart (.launch( / sync_playwright).
 # Liste kann nur schrumpfen: umgestellte Dateien hier streichen
 # (Ratsche: tests/test_browser_start_ratsche.py).
+# #4167: Werkzeuge ausserhalb der Mail-Validatoren, je Aufruf ein Start.
+.claude/hooks/design_fidelity_diff.py
+.claude/hooks/e2e_browser_test.py
+.claude/hooks/e2e_frontend_browser_gate.py
