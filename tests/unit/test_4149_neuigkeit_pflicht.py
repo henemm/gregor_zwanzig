@@ -71,7 +71,7 @@ def test_hart_ab_wochenfrist():
 
 
 def test_erste_eintraege_katalog_de_en():
-    """AC-15: Eintrag 1 = Was ist neu, hoechstens vier Eintraege, DE und EN gleich, lueckenlos."""
+    """AC-15: Eintrag 1 = Was ist neu, DE und EN gleich, lueckenlos. (Die Obergrenze von vier galt nur fuer die erste Auslieferung; jede weitere Neuerung fuegt einen Eintrag hinzu, #4151.)"""
     karten = {}
     for lang in ("de", "en"):
         karten[lang] = json.loads((ROOT / f"frontend/src/lib/i18n/messages/{lang}/neuigkeiten.json").read_text())
@@ -80,6 +80,6 @@ def test_erste_eintraege_katalog_de_en():
         for lang, k_ in karten.items()
     }
     assert nummern["de"] == nummern["en"] == list(range(1, len(nummern["de"]) + 1))
-    assert 1 <= len(nummern["de"]) <= 4
+    assert len(nummern["de"]) >= 1
     assert "Was ist neu" in karten["de"]["neuigkeiten.1.satz"]
     assert "What’s new" in karten["en"]["neuigkeiten.1.satz"] or "What's new" in karten["en"]["neuigkeiten.1.satz"]

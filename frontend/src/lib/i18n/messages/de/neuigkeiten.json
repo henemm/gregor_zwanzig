@@ -7,6 +7,12 @@
 	"neuigkeiten.hinweis.titel": "Die Version „{version}“ ist bereit",
 	"neuigkeiten.hinweis.mehr": "Mehr",
 	"neuigkeiten.hinweis.weniger": "Weniger",
+	"neuigkeiten.aktualisiert.titel": "Aktualisiert auf die Version „{version}“ – das ist neu",
+	"neuigkeiten.aktualisiert.ok": "OK",
+	"neuigkeiten.suchen.knopf": "Nach neuer Version suchen",
+	"neuigkeiten.suchen.sucht": "Suche läuft …",
+	"neuigkeiten.suchen.keine": "Du hast schon die neueste Version.",
+	"neuigkeiten.suchen.fehler": "Die Suche hat nicht geklappt. Prüfe deine Verbindung.",
 	"neuigkeiten.kanal.app": "APP",
 	"neuigkeiten.kanal.mail": "MAIL",
 	"neuigkeiten.kanal.telegram": "TELEGRAM",
@@ -28,5 +34,13 @@
 	"neuigkeiten.4.kanaele": "APP",
 	"neuigkeiten.4.satz": "Der Hinweis „Neue Version“ nennt jetzt, was neu ist.",
 	"neuigkeiten.4.punkt.1": "Du siehst vor dem Aktualisieren, was die neue Version bringt.",
-	"neuigkeiten.4.punkt.2": "Mit „Mehr“ klappst du alle Neuerungen seit deinem letzten Besuch auf."
+	"neuigkeiten.4.punkt.2": "Mit „Mehr“ klappst du alle Neuerungen seit deinem letzten Besuch auf.",
+	"neuigkeiten.5.datum": "2026-12-29",
+	"neuigkeiten.5.kanaele": "APP",
+	"neuigkeiten.5.satz": "Im Konto-Menü kannst du jetzt selbst nach einer neuen Version suchen.",
+	"neuigkeiten.5.punkt.1": "Hat die App sich ohne Hinweis aktualisiert, zeigt sie dir einmal, was neu ist.",
+	"neuigkeiten.6.datum": "2026-12-29",
+	"neuigkeiten.6.kanaele": "APP",
+	"neuigkeiten.6.satz": "Neue Daten erscheinen von selbst, wenn du in die App zurückkehrst.",
+	"neuigkeiten.6.punkt.1": "Du musst die Seite nicht mehr neu laden. Beim Tippen wartet die Anzeige, bis du fertig bist."
 }

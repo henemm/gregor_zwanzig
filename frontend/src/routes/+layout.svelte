@@ -9,7 +9,16 @@
 	// Konto-Kreis neben der Tabbar oeffnet (docs/design-requests/
 	// mobile_shell_ohne_topbar.md).
 	import KontoSheet from '$lib/components/ui/sidebar/KontoSheet.svelte';
-	import { aktuelleVersion, erstbesuchMerken } from '$lib/neuigkeiten/neuigkeiten';
+	import {
+		aktuelleVersion,
+		eintraege,
+		erstbesuchMerken,
+		gesehenMerken,
+		gesehenVersion,
+		seit,
+		zusammenfassung,
+		type Neuigkeit
+	} from '$lib/neuigkeiten/neuigkeiten';
 	import { holeNotizen, hinweisInhalt, type Notizen } from '$lib/pwa/versionNotizen';
 	// Namensraum statt benanntem Import: die SSR-Test-Stubs von `$app/environment` kennen `version` nicht.
 	import * as appUmgebung from '$app/environment';
@@ -25,7 +34,9 @@
 	import { setContext, untrack } from 'svelte';
 	import { AKTIVE_SPEICHERUNG, erzeugeSpeicherAnmeldestelle } from '$lib/stores/aktiveSpeicherung';
 	// Issue #2131 — Offline-Ansicht mit Stand-Kennzeichnung.
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
+	// Issue #4127 (PWA-05) — frische Daten bei Rueckkehr in die App.
+	import { starteFrischeDaten } from '$lib/pwa/frischeDaten';
 	import { initOfflineStand, standAnwenden } from '$lib/pwa/offlineStand';
 	import { applyDarkMode } from '$lib/darkMode';
 	import OfflineSperre from '$lib/components/shared/OfflineSperre.svelte';
@@ -71,6 +82,12 @@
 	let mehrOffen = $state(false);
 	const hinweisText = $derived(hinweisInhalt(notizen, aktuelleVersion()?.nummer ?? 0, $locale));
 	let updateUebernehmen: (() => void | Promise<void>) | null = null;
+	// Issue #4151: „Aktualisiert“ nach einem Update ohne Hinweis (Kaltstart) und „Nach neuer Version suchen“.
+	let aktualisiertNeue = $state<Neuigkeit[]>([]);
+	let updatePruefen: (() => Promise<'neu' | 'keine' | 'fehler'>) | null = null;
+	const versionSuchen = async () => (await updatePruefen?.()) ?? 'fehler';
+	/** Hat der Nutzer „Aktualisieren“ getippt? Dann kennt er die Neuerungen: nach dem Neuladen nur den Merker setzen. */
+	const ANGETIPPT = 'gz-update-angetippt';
 
 	// Issue #2317 Baustein 2: die Detailseiten melden hier ihren SaveStatus an;
 	// „Aktualisieren" schliesst eine ausstehende Speicherung vorher regulaer ab.
@@ -165,12 +182,35 @@
 		kontoOpen = false;
 	});
 
+
+	// #4127: einmal je Seite, nur fuer angemeldete Nutzer (der Stand ist nutzerbezogen).
+	let frischeDatenGestartet = false;
+	$effect(() => {
+		if (!browser || !data.userId || frischeDatenGestartet) return;
+		frischeDatenGestartet = true;
+		starteFrischeDaten({
+			standHolen: () => api.get<{ stand: number }>('/api/stand'),
+			neuLaden: () => invalidateAll(),
+			speicherungOffen: () => speicherAnmeldestelle.speicherungOffen()
+		});
+	});
+
 	if (browser) {
 		darkMode = localStorage.getItem('gz-dark') === '1';
 		if (darkMode) applyDarkMode(document, true);
 
 		iosHinweisSichtbar = iosHinweisFaellig();
 		erstbesuchMerken(); // #4148: ein neues Geraet gilt als auf aktuellem Stand
+		try {
+			if (sessionStorage.getItem(ANGETIPPT)) {
+				sessionStorage.removeItem(ANGETIPPT);
+				gesehenMerken();
+			}
+		} catch {
+			// gesperrter Speicher: dann lieber einmal zu viel „Aktualisiert“ als ein Fehler
+		}
+		const aktuell = aktuelleVersion();
+		if (aktuell) aktualisiertNeue = seit(gesehenVersion(), aktuell.nummer, eintraege($locale));
 		if (data.userId) starteGeraetelog(); // #4135: nur angemeldet; ohne Inhalte
 
 		// Issue #2248: der Marker steht in der Adresse des gerade geladenen
@@ -217,6 +257,7 @@
 					});
 					updateUebernehmen = steuerung.applyUpdate;
 					updateSpaeter = steuerung.spaeter;
+					updatePruefen = steuerung.jetztPruefen;
 				})
 				.catch(() => {});
 		}
@@ -256,14 +297,25 @@
 	const systemhinweis = $derived(
 		sichtbarerSystemhinweis({
 			updateBereit,
+			aktualisiertFaellig: aktualisiertNeue.length > 0,
 			iosFaellig: iosHinweisSichtbar,
 			passkeyFaellig: passkeyAngebotSichtbar,
 			anlegeSeite: istAnlegeSeite
 		})
 	);
 
+	function aktualisiertBestaetigen(): void {
+		gesehenMerken();
+		aktualisiertNeue = [];
+	}
+
 	function updateAnwenden(): void {
 		updateFehlgeschlagen = false;
+		try {
+			sessionStorage.setItem(ANGETIPPT, '1');
+		} catch {
+			// siehe oben
+		}
 		// #2317: bei gescheiterter Speicherung bleibt der Hinweis stehen und die
 		// Konflikt-/Fehleranzeige des Reiters sichtbar — erneut antippbar.
 		void Promise.resolve(updateUebernehmen?.()).catch(() => {});
@@ -296,6 +348,7 @@
 			currentPath={page.url.pathname}
 			{darkMode}
 			ontoggleDark={toggleDark}
+			onVersionSuchen={versionSuchen}
 		/>
 		<main
 			class="mobile-scroll-pad flex-1 overflow-auto px-4 desktop:p-6 desktop:pt-6"
@@ -319,6 +372,7 @@
 			isAdmin={data.isAdmin === true}
 			{darkMode}
 			ontoggleDark={toggleDark}
+			onVersionSuchen={versionSuchen}
 		/>
 	{/if}
 {/if}
@@ -385,6 +439,37 @@
 				       letter-spacing: 0.06em; font-family: var(--g-font-data); cursor: pointer;
 				       min-height: 44px; padding: 0 16px; border-radius: var(--g-radius-md, 0.5rem);"
 			>{$t('bausteine.hinweis.aktualisieren')}</button>
+		</div>
+	</div>
+{/if}
+
+<!-- Issue #4151 — einmaliges „Aktualisiert“ nach einem Update ohne Hinweis (Rang 2 nach BED-02). -->
+{#if systemhinweis === 'aktualisiert' && hinweiseErlaubt}
+	<div
+		data-testid="aktualisiert-hinweis"
+		role="status"
+		style="position: fixed; left: 16px; right: 16px; bottom: calc(var(--g-nav-clearance) + var(--g-s-3)); z-index: 59;
+		       display: flex; flex-direction: column; gap: 10px; padding: 12px 16px;
+		       border-radius: var(--g-radius-lg); background: var(--g-ink);
+		       color: var(--g-paper); box-shadow: var(--g-elev-3);
+		       font-size: 14px; line-height: 1.4;"
+	>
+		<div>
+			<strong data-testid="aktualisiert-titel" style="display: block;"
+				>{$t('neuigkeiten.aktualisiert.titel', { version: aktuelleVersion()?.nummer ?? 0 })}</strong
+			>
+			<span data-testid="aktualisiert-satz" style="display: block;">{zusammenfassung(aktualisiertNeue, $locale)}</span>
+		</div>
+		<div style="display: flex; align-items: center; gap: 16px; justify-content: flex-end;">
+			<button
+				type="button"
+				data-testid="aktualisiert-ok"
+				onclick={aktualisiertBestaetigen}
+				style="background: var(--g-paper); border: none; color: var(--g-ink);
+				       font-size: 13px; font-weight: 600; text-transform: uppercase;
+				       letter-spacing: 0.06em; font-family: var(--g-font-data); cursor: pointer;
+				       min-height: 44px; padding: 0 16px; border-radius: var(--g-radius-md);"
+			>{$t('neuigkeiten.aktualisiert.ok')}</button>
 		</div>
 	</div>
 {/if}

@@ -21,6 +21,8 @@ export interface SpeicherAnmeldestelle {
 	 * darf uebernehmen; false = Konflikt/Fehler, die Anzeige des Reiters bleibt.
 	 */
 	wartenAufAusstehendeSpeicherung(): Promise<boolean>;
+	/** #4127 (PWA-05): wahr, solange irgendeine Speicherung aussteht oder laeuft. */
+	speicherungOffen(): boolean;
 }
 
 export function erzeugeSpeicherAnmeldestelle(): SpeicherAnmeldestelle {
@@ -31,6 +33,12 @@ export function erzeugeSpeicherAnmeldestelle(): SpeicherAnmeldestelle {
 			return () => {
 				angemeldet.delete(ctl);
 			};
+		},
+		speicherungOffen() {
+			for (const ctl of angemeldet) {
+				if (ctl.hasPending || ctl.laufendeSpeicherung) return true;
+			}
+			return false;
 		},
 		async wartenAufAusstehendeSpeicherung() {
 			let ok = true;

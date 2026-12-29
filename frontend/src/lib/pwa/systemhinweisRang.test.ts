@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sichtbarerSystemhinweis } from './systemhinweisRang.ts';
 
-const nichts = { updateBereit: false, iosFaellig: false, passkeyFaellig: false, anlegeSeite: false };
+const nichts = { updateBereit: false, aktualisiertFaellig: false, iosFaellig: false, passkeyFaellig: false, anlegeSeite: false };
 
 test('AC-1: Update bereit und iOS-Installationshinweis fällig → nur der Update-Hinweis', () => {
 	assert.equal(sichtbarerSystemhinweis({ ...nichts, updateBereit: true, iosFaellig: true }), 'update');

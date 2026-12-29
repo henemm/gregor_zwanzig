@@ -886,18 +886,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/navigation.de.html": {
-   "sha256": "16c6bd96cc2fc10c38fdbef3c44b7bea4604fe8f402ee3b1c0f6f4f957fa06b7",
+   "sha256": "208fa6af3a4c9ed679256f0072d9b93ddf7a579e400a0b8ca2b139fa1ab8516c",
    "art": "fachlich",
-   "datum": "2026-12-28",
-   "beleg": "#4149",
-   "notiz": "PO-Festlegung am #4120: fester Text V0.20 unter dem Logo entfällt, es bleibt Wetter-Briefing"
+   "datum": "2026-12-29",
+   "beleg": "#4151",
+   "notiz": "Epic #4120 (PO-freigegeben): Konto-Menü mit „Nach neuer Version suchen“, Version 5"
   },
   "f4_konto_admin_nav/navigation.en.html": {
-   "sha256": "f59a3f2dd1176a9e516e7e143faae70357a4d059275543c4a971b2f1cd366eda",
+   "sha256": "540fc1e38e16257a3f4668c52cc3eb43f2b051f1ff7257aeec9543a021857a61",
    "art": "fachlich",
-   "datum": "2026-12-28",
-   "beleg": "#4149",
-   "notiz": "PO-Festlegung am #4120: fester Text V0.20 unter dem Logo entfällt, es bleibt Wetter-Briefing"
+   "datum": "2026-12-29",
+   "beleg": "#4151",
+   "notiz": "Epic #4120 (PO-freigegeben): Konto-Menü mit „Nach neuer Version suchen“, Version 5"
   },
   "f6_versand_tab/funktionen.de.txt": {
    "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",
