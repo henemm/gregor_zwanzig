@@ -21,15 +21,28 @@
 		currentPath: string;
 		darkMode: boolean;
 		ontoggleDark: () => void;
+		/** #4151: sofortige Pruefung auf eine neue Version. */
+		onVersionSuchen: () => Promise<'neu' | 'keine' | 'fehler'>;
 	}
 
-	let { userId, displayName, isAdmin = false, currentPath, darkMode, ontoggleDark }: SidebarProps = $props();
+	let { userId, displayName, isAdmin = false, currentPath, darkMode, ontoggleDark, onVersionSuchen }: SidebarProps = $props();
 
 	// Issue #642 — Anzeigename hat Vorrang vor dem Login-Namen.
 	const shownName = $derived((displayName && displayName.trim()) || userId || '');
 
 	let userMenuOpen = $state(false);
 	const version = aktuelleVersion();
+
+	// #4151 (BED-09): „Nach neuer Version suchen“ — sofortige Pruefung, Ergebnis als kurzer Satz.
+	// i18n-dynamic: neuigkeiten.suchen.
+	let suchStatus = $state<'ruhig' | 'sucht' | 'keine' | 'fehler'>('ruhig');
+	async function versionSuchen(): Promise<void> {
+		if (suchStatus === 'sucht') return;
+		suchStatus = 'sucht';
+		const ergebnis = await onVersionSuchen();
+		suchStatus = ergebnis === 'neu' ? 'ruhig' : ergebnis;
+		if (ergebnis === 'neu') closeUserMenu();
+	}
 
 	// Nav-Items fest nach JSX BRAND_NAV_ITEMS (brand-kit.jsx Zeile 259–264).
 	const baseNavItems = $derived([
@@ -225,6 +238,16 @@
 				</form>
 				{#if version}
 					<div data-testid="benutzermenue-version" class="px-2 py-1.5 text-xs text-[var(--g-ink-3)]">{versionText(version, $locale)}</div>
+				{/if}
+				<button
+					type="button"
+					data-testid="version-suchen"
+					disabled={suchStatus === 'sucht'}
+					onclick={versionSuchen}
+					class="mx-2 min-h-11 text-left text-xs text-[var(--g-ink-2)] underline disabled:opacity-60"
+				>{$t('neuigkeiten.suchen.knopf')}</button>
+				{#if suchStatus !== 'ruhig'}
+					<div data-testid="version-suchen-status" role="status" class="px-2 pb-1.5 text-xs text-[var(--g-ink-3)]">{$t(`neuigkeiten.suchen.${suchStatus}`)}</div>
 				{/if}
 			</div>
 		{/if}

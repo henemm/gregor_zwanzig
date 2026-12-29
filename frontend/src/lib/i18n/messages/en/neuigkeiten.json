@@ -7,6 +7,12 @@
 	"neuigkeiten.hinweis.titel": "The version “{version}” is ready",
 	"neuigkeiten.hinweis.mehr": "More",
 	"neuigkeiten.hinweis.weniger": "Less",
+	"neuigkeiten.aktualisiert.titel": "Updated to the version “{version}” – here’s what’s new",
+	"neuigkeiten.aktualisiert.ok": "OK",
+	"neuigkeiten.suchen.knopf": "Check for a new version",
+	"neuigkeiten.suchen.sucht": "Checking …",
+	"neuigkeiten.suchen.keine": "You already have the latest version.",
+	"neuigkeiten.suchen.fehler": "The check didn’t work. Please check your connection.",
 	"neuigkeiten.kanal.app": "APP",
 	"neuigkeiten.kanal.mail": "EMAIL",
 	"neuigkeiten.kanal.telegram": "TELEGRAM",
@@ -28,5 +34,9 @@
 	"neuigkeiten.4.kanaele": "APP",
 	"neuigkeiten.4.satz": "The “New version” notice now tells you what is new.",
 	"neuigkeiten.4.punkt.1": "Before you update, you see what the new version brings.",
-	"neuigkeiten.4.punkt.2": "“More” shows everything new since your last visit."
+	"neuigkeiten.4.punkt.2": "“More” shows everything new since your last visit.",
+	"neuigkeiten.5.datum": "2026-12-29",
+	"neuigkeiten.5.kanaele": "APP",
+	"neuigkeiten.5.satz": "In the account menu you can now check for a new version yourself.",
+	"neuigkeiten.5.punkt.1": "If the app updated without a notice, it shows you once what is new."
 }
