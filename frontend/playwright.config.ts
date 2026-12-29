@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 // Issue #1284 Fix-Loop 5: der Default MUSS im selben Prozess gesetzt werden,
 // der auch den webServer-Kindprozess (unten, `bash e2e/start-preview.sh`)
@@ -10,6 +10,26 @@ import { defineConfig } from '@playwright/test';
 // behält denselben Default redundant für den Fall eines direkten Aufrufs
 // ohne Playwright.
 process.env.GZ_API_BASE ??= 'http://localhost:8091';
+
+// #4131 (PWA-15): zusaetzlich in WebKit, der Technik des iPhones, in Handygroesse
+// (iPhone 14: 390 x 664, Touch, mobile Safari-Kennung). Das Projekt `webkit`
+// gibt es NUR mit GZ_WEBKIT=1 -- sonst wuerden sie bei jedem
+// `npx playwright test <Dateien>` der Chromium-Laeufe (Positivliste, Zaehl-
+// Schwellen E2E_MIN_EXECUTED_*) mitlaufen und deren Zahlen verdoppeln. Die CI
+// ruft es in einem eigenen Schritt (ci.yml, "WebKit-Lauf") mit eigener Schwelle.
+const WEBKIT_AN = process.env.GZ_WEBKIT === '1';
+// Handy-Nachweise der Bestandsstrecke, die in WebKit mitlaufen (Auswahl, nicht
+// die ganze Positivliste: Ziel ist die Engine-Abdeckung der Handy-Oberflaeche).
+// Die PWA-Strecke (pwa-*.spec.ts) laeuft bewusst NICHT in WebKit: sie ist auf
+// Chromium gebaut (CDP-Sitzung, Offline-Simulation und Service-Worker-Zustand;
+// im CI-Lauf 36 von 70 Faellen rot, u. a. "WebKit encountered an internal error"
+// beim Offline-Laden, "CDP session is only available in Chromium"). Folgearbeit
+// ist als eigenes Issue erfasst.
+const WEBKIT_MOBIL = [
+	/mobile-bottom-nav-floating\.spec\.ts/,
+	/mobile-konto-sheet\.spec\.ts/,
+	/was-ist-neu\.spec\.ts/
+];
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -68,6 +88,21 @@ export default defineConfig({
 				serviceWorkers: 'allow',
 			},
 		},
+		...(WEBKIT_AN
+			? [
+					{
+						name: 'webkit',
+						testMatch: WEBKIT_MOBIL,
+						dependencies: ['setup'],
+						use: {
+							...devices['iPhone 14'],
+							locale: 'de-DE',
+							storageState: 'playwright/.auth/admin.json',
+							serviceWorkers: 'block' as const
+						}
+					}
+				]
+			: [])
 	],
 	webServer: {
 		command: 'bash e2e/start-preview.sh',
