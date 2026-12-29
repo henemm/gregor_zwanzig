@@ -101,6 +101,19 @@ export default defineConfig({
 							storageState: 'playwright/.auth/admin.json',
 							serviceWorkers: 'block' as const
 						}
+					},
+					{
+						// #4174: PWA-Nachweise in WebKit (Service Worker aktiv wie im Projekt `pwa`)
+						name: 'webkit-pwa',
+						testMatch: /pwa-.*\.spec\.ts/,
+						testIgnore: /\.staging\.spec\.ts/,
+						dependencies: ['setup'],
+						use: {
+							...devices['iPhone 14'],
+							locale: 'de-DE',
+							storageState: 'playwright/.auth/admin.json',
+							serviceWorkers: 'allow' as const
+						}
 					}
 				]
 			: [])

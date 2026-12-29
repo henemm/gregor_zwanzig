@@ -521,6 +521,28 @@ jobs:
           CI: "1"
           GZ_WEBKIT: "1"
         run: npx playwright test --project=webkit --reporter=json > /tmp/e2e-report-webkit.json || true
+      - name: WebKit-PWA-Diagnose (#4174, voruebergehend, nicht gaten)
+        if: steps.specs.outputs.mode == 'positivliste'
+        working-directory: frontend
+        env:
+          CI: "1"
+          GZ_WEBKIT: "1"
+        run: |
+          npx playwright test --project=webkit-pwa --reporter=json > /tmp/e2e-report-webkit-pwa.json || true
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/e2e-report-webkit-pwa.json'))
+          print(r['stats'])
+          def walk(s,f):
+              for sp in s.get('specs',[]):
+                  for t in sp['tests']:
+                      for res in t['results']:
+                          if res['status'] not in ('passed','skipped'):
+                              m=(res.get('error') or {}).get('message','').split('\n')
+                              print('ROT', f, '|', sp['title'], '|', ' '.join(x.strip() for x in m[:4])[:300]); break
+              for c in s.get('suites',[]): walk(c,f)
+          for s in r['suites']: walk(s,s['title'])
+          PY
       - name: E2E-Gate auswerten (WebKit-Lauf)
         if: steps.specs.outputs.mode == 'positivliste'
         run: E2E_MIN_EXECUTED="$E2E_MIN_EXECUTED_WEBKIT" python3 .github/scripts/e2e_gate.py /tmp/e2e-report-webkit.json
