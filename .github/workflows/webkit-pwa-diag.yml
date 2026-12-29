@@ -28,7 +28,7 @@ jobs:
       - working-directory: frontend
         run: |
           npm ci
-          npx playwright install --with-deps webkit
+          npx playwright install --with-deps chromium webkit
       - run: bash frontend/e2e/ci-stack.sh start
       - name: WebKit-PWA je Datei
         working-directory: frontend
