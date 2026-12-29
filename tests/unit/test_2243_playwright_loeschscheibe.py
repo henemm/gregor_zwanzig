@@ -253,7 +253,7 @@ def test_ac7_positivliste_eintraege_und_alle_existieren():
 def test_ac7_ratschen_unveraendert():
     text = CI_YML.read_text("utf-8")
     assert re.search(r"^\s*E2E_MIN_SPECS: 93\b", text, re.M)
-    assert re.search(r"^\s*E2E_MIN_EXECUTED_HAUPT: 821\b", text, re.M)  # 716 + 1 (#2961 F003) + 4 (#2953) + 4 (#3007) + 13 (#3122 B3a) + 18 (#3122 B3b) + 5 (#3154: WS-13/WS-14/WS-16 je Trip/Orte, WS-15, minus kurzform S3/S4) + 5 (#3013: AX-1 bis AX-5) - 6 (#3196: Aktivitaet verlaesst den Trip-Kopf) - 3 (#3384) - 5 (#3458: WS-16 x2, WS-neu-5, Zeitbudget- und Richtlinien-Fall der Alarm-Vorschau) + 14 (#3516: AC-1 bis AC-8, F001 bis F005 mit F002 zweifach) + 13 (#2916: btn-feature-parity 8, theme-bridge 5) + 4 (#3672: versandzeit-stundenwahl AC-1 bis AC-4) + 4 (#3970) + 1 (#3976: AN-neu-3) + 2 (#4034: F-1, F-2) + 5 (#4148: was-ist-neu) + 21 (#4136: axe-hauptansichten) + 3 (#4127) + 2 (#4129: tastatur-speichern-sichtbar)
+    assert re.search(r"^\s*E2E_MIN_EXECUTED_HAUPT: 820\b", text, re.M)  # 716 + 1 (#2961 F003) + 4 (#2953) + 4 (#3007) + 13 (#3122 B3a) + 18 (#3122 B3b) + 5 (#3154: WS-13/WS-14/WS-16 je Trip/Orte, WS-15, minus kurzform S3/S4) + 5 (#3013: AX-1 bis AX-5) - 6 (#3196: Aktivitaet verlaesst den Trip-Kopf) - 3 (#3384) - 5 (#3458: WS-16 x2, WS-neu-5, Zeitbudget- und Richtlinien-Fall der Alarm-Vorschau) + 14 (#3516: AC-1 bis AC-8, F001 bis F005 mit F002 zweifach) + 13 (#2916: btn-feature-parity 8, theme-bridge 5) + 4 (#3672: versandzeit-stundenwahl AC-1 bis AC-4) + 4 (#3970) + 1 (#3976: AN-neu-3) + 2 (#4034: F-1, F-2) + 5 (#4148: was-ist-neu) + 21 (#4136: axe-hauptansichten) + 3 (#4127) + 2 (#4129: tastatur-speichern-sichtbar) - 1 (#4176: axe-Ausnahmelisten-Fall entfaellt)
 
 
 def test_ac7_positivlisten_kopf_nennt_geloeschte_specs_nicht_mehr():

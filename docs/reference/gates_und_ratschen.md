@@ -586,9 +586,10 @@ verdeckten Streifen (`visualViewport`, Vorbild Paula `tastaturMessen`) und setzt
 Playwright kennt keine echte Tastatur: `tastatur-speichern-sichtbar.spec.ts` ersetzt `window.visualViewport`
 durch ein Objekt mit den iOS-Werten und prüft am gerenderten Fuß (Chromium und WebKit).
 
-### Barrierefreiheit im Browser-Test (axe, #4136, PWA-26)
+### Textkontrast im Browser-Test (axe color-contrast, #4136, #4176, PWA-26)
 
-`frontend/e2e/axe-hauptansichten.spec.ts` prüft zehn Hauptansichten (Desktop und Handybreite) mit dem vollen axe-Regelsatz (kein Tag-Filter). Bestehende Verstöße stehen in `frontend/e2e/axe-ausnahmen.json` (Ansicht + Breite + Regel → höchste erlaubte Knotenzahl und das ruhende Issue unter #4125, das sie behebt). **Ratsche in beide Richtungen:** ein neuer oder größerer Verstoß macht den Test rot; ein behobener Eintrag muss gelöscht werden, die Liste wird nur kürzer. Neu messen: `AXE_MESSEN=1 npx playwright test e2e/axe-hauptansichten.spec.ts` (schreibt die Liste; Issue-Nummern danach nachtragen). Eine weitere Ansicht = in `ANSICHTEN` ergänzen, Liste messen, Schwellen `E2E_MIN_EXECUTED_HAUPT` anpassen.
+`frontend/e2e/axe-hauptansichten.spec.ts` prüft zehn Hauptansichten (Desktop und Handybreite) mit der axe-Regel `color-contrast` (WCAG-AA 4,5:1; PO-Regel „Hoher Kontrast = Lesbarkeit“). Es gibt keine Ausnahmeliste: jede Fundstelle macht den Test rot, die Meldung nennt Selektor, Messwert und das HTML des Elements. Die übrigen axe-Regeln werden bewusst nicht geprüft (PO 2026-12-29, #4177–#4180 not planned). Eine weitere Ansicht = in `ANSICHTEN` ergänzen und die Schwelle `E2E_MIN_EXECUTED_HAUPT` anpassen. Lesetext nie in `--g-ink-4`, Akzent als Text in `--g-accent-deep` (siehe design_system.md).
+
 ## Thunder-Scale-Wächter (#1480, seit 2026-08-20)
 
 Zwei Tests blockieren jede **neue** lokale Kopie der Gewitter-Stufenskala (`NONE`/`LOW`/`MED`/
