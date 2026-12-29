@@ -267,6 +267,7 @@ Fehlerantworten der Go-API, die über `handler.WriteError`/`WriteErrorWith` lauf
 | `/api/debug/trigger-radar-alert` | POST | — nur `GZ_ENV=staging`, nur Admin (401 ohne Sitzung, 403 Nicht-Admin, #2155 S2); Trip mit `radar_alert_enabled=false` → `{"status":"disabled"}` ohne Versand (#2800)
 | `/api/forecast` | GET |
 | `/api/gpx/parse` | POST |
+| `/api/device-log` | POST | — nur angemeldet (401 sonst); Flugschreiber-Zeilen des Geräts ohne Inhalte, Body `{device, lines[1..500]}` je Zeile `{s,t,k,d?}`, Ablage je Nutzer, 400 bei Schemaverstoß (#4135, PWA-25)
 | `/api/groups` | GET, POST |
 | `/api/groups/{id}` | DELETE, PATCH |
 | `/api/stand` | GET | — angemeldet: `{"stand": <int>}`, Mikrosekunden der jüngsten Änderung der Nutzerdaten (Briefings/Trips, Orte, Gruppen, Metrik-Vorlagen) des Nutzers aus dem Auth-Kontext, steigt mit jeder Änderung, fällt nie zurück; ohne Anmeldung 401; die App fragt es bei Rückkehr und alle 30 s und lädt nur bei gestiegenem Stand neu (#4127, PWA-05) |
