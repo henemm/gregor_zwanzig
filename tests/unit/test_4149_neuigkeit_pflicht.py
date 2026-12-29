@@ -80,6 +80,6 @@ def test_erste_eintraege_katalog_de_en():
         for lang, k_ in karten.items()
     }
     assert nummern["de"] == nummern["en"] == list(range(1, len(nummern["de"]) + 1))
-    assert 1 <= len(nummern["de"]) <= 4
+    assert len(nummern["de"]) >= 1  # waechst mit jeder Neuerung
     assert "Was ist neu" in karten["de"]["neuigkeiten.1.satz"]
     assert "What’s new" in karten["en"]["neuigkeiten.1.satz"] or "What's new" in karten["en"]["neuigkeiten.1.satz"]
