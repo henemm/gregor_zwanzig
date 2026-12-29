@@ -716,15 +716,25 @@ test('AC-14: bei unveraenderter Fassung erzeugen die Pruef-Ausloeser nur Worker-
 			.toBeGreaterThanOrEqual(1);
 		await page.waitForTimeout(2_000);
 
+		// #4127: der Stand-Abruf (frische Daten bei Rueckkehr) ist ein eigener Anlass und kein Teil der
+		// Update-Pruefung; hier zaehlt nur, dass die Pruefung selbst nichts ausser dem Worker-Skript abruft.
+		// Mit vorgestellter Seitenuhr bricht das Zeitlimit den Stand-Abruf ab, die Verbindungs-Probe
+		// (/api/health) folgt daraus; beides gehoert zu den frischen Daten, nicht zur Update-Pruefung.
 		expect(
-			[...new Set(ausl.abrufeSeit(marke))],
+			[...new Set(ausl.abrufeSeit(marke))].filter((p) => p !== '/api/stand' && p !== '/api/health'),
 			'AC-14: beim Server kam ausser dem Worker-Skript noch etwas anderes an'
 		).toEqual(['/service-worker.js']);
 
 		const origin = new URL(ausl.origin).origin;
 		const weitere = imBrowser
 			.map((u) => new URL(u))
-			.filter((u) => u.origin === origin && (u.pathname.startsWith('/api/') || programmpfade.has(u.pathname)))
+			.filter(
+				(u) =>
+					u.origin === origin &&
+					u.pathname !== '/api/stand' && // #4127, s. o.
+					u.pathname !== '/api/health' &&
+					(u.pathname.startsWith('/api/') || programmpfade.has(u.pathname))
+			)
 			.map((u) => u.pathname);
 		expect(weitere, 'AC-14: die Pruefung hat im Browser weitere Anfragen ausgeloest').toEqual([]);
 		expect(await wartenderWorker(page), 'AC-14: ohne neue Fassung darf nichts warten').toBe(false);

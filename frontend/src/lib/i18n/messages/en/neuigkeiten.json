@@ -38,5 +38,9 @@
 	"neuigkeiten.5.datum": "2026-12-29",
 	"neuigkeiten.5.kanaele": "APP",
 	"neuigkeiten.5.satz": "In the account menu you can now check for a new version yourself.",
-	"neuigkeiten.5.punkt.1": "If the app updated without a notice, it shows you once what is new."
+	"neuigkeiten.5.punkt.1": "If the app updated without a notice, it shows you once what is new.",
+	"neuigkeiten.6.datum": "2026-12-29",
+	"neuigkeiten.6.kanaele": "APP",
+	"neuigkeiten.6.satz": "New data appears on its own when you return to the app.",
+	"neuigkeiten.6.punkt.1": "No need to reload the page. While you type, the view waits until you are done."
 }
