@@ -86,10 +86,10 @@
 			return;
 		}
 		if (!untrack(() => istFremderStand(preset.id, etag))) {
-			if (!untrack(() => eingabeOffen(document) || hubSaveCtl.hasPending)) currentPreset = preset;
+			if (!untrack(() => eingabeOffen(document) || hubSaveCtl.hasPending || hubSaveCtl.state !== 'idle')) currentPreset = preset;
 			return;
 		}
-		return uebernehmeSobaldFrei<ComparePreset>({
+		return untrack(() => uebernehmeSobaldFrei<ComparePreset>({
 			id: preset.id,
 			path: `/api/compare/presets/${encodeURIComponent(preset.id)}`,
 			belegt: () => hubSaveCtl.hasPending || hubSaveCtl.state !== 'idle' || eingabeOffen(document),
@@ -98,7 +98,7 @@
 				currentPreset = stand;
 				if (neuAufbauen) uebernommeneFassung += 1;
 			}
-		});
+		}));
 	});
 
 	// Epic #1273 S1: SaveStatus-Controller fuer den Hub — eine Instanz pro

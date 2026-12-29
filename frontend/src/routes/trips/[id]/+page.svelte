@@ -78,7 +78,7 @@
 			return;
 		}
 		if (!untrack(() => istFremderStand(id, etag))) return;
-		return uebernehmeSobaldFrei<Trip>({
+		return untrack(() => uebernehmeSobaldFrei<Trip>({
 			id,
 			path: `/api/trips/${encodeURIComponent(id)}`,
 			belegt: () => tripSaveCtl.hasPending || tripSaveCtl.state !== 'idle' || eingabeOffen(document),
@@ -87,7 +87,7 @@
 				trip = stand;
 				uebernommeneFassung += 1;
 			}
-		});
+		}));
 	});
 
 	// Issue #758: SaveStatus-Controller — eine Instanz pro Trip-Seite (kein Singleton!).

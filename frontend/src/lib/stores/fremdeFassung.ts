@@ -38,6 +38,8 @@ export function uebernehmeSobaldFrei<T>(f: FremdeFassung<T>): () => void {
 			}
 			f.uebernehmen(frisch.daten, frisch.etag !== vorher);
 		} catch {
+			// Abgebrochene Antwort: `send` kann den Stempel schon uebernommen haben.
+			legeStempelZurueck(f.id, vorher);
 			spaeter();
 		}
 	}

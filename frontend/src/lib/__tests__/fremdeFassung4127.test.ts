@@ -60,3 +60,17 @@ test('liefert der Server den bekannten Stand, wird nichts neu aufgebaut', async 
 	await warte();
 	assert.deepEqual(lauf.uebernommen, [[{ name: 'fremd' }, false]]);
 });
+
+test('bricht die Antwort nach den Kopfzeilen ab, bleibt der alte Stempel und es wird nachgeholt', async () => {
+	setKnownEtag('t1', '"alt"');
+	const gut = globalThis.fetch;
+	let anfrage = 0;
+	globalThis.fetch = (async (...args: Parameters<typeof fetch>) =>
+		anfrage++ === 0
+			? new Response('{"na', { status: 200, headers: { 'Content-Type': 'application/json', ETag: '"neu"' } })
+			: gut(...args)) as typeof fetch;
+	const lauf = starte(() => false);
+	await warte();
+	lauf.stopp();
+	assert.deepEqual(lauf.uebernommen, [[{ name: 'fremd' }, true]]);
+});
