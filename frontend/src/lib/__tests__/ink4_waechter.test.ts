@@ -53,7 +53,6 @@ const AUSNAHMEN: Record<string, number> = {
 	'lib/components/shared/hub-uebersicht/HubUebersicht.svelte': 1,
 	'lib/components/mobile/StageCardM.svelte': 1,
 	'lib/components/mobile/Sheet.svelte': 1,
-	'lib/components/molecules/BriefingTimelineRow.svelte': 1
 	// #3969: shared/AlertChannelPicker (1) mit der Datei geloescht.
 	// #3020 R2: organisms/MetricOffShelf (2) und organisms/PresetRail (1) mit den Dateien geloescht.
 };

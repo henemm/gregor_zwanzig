@@ -105,8 +105,8 @@ test.describe('Issue #293: Wordmark "gregor.zwanzig"', () => {
 		const zwanzig = wordmark.getByText('zwanzig', { exact: true });
 		await expect(zwanzig).toBeVisible();
 		const zwanzigColor = await zwanzig.evaluate((el) => window.getComputedStyle(el).color);
-		// --g-accent = #c45a2a = rgb(196, 90, 42)
-		expect(zwanzigColor).toBe('rgb(196, 90, 42)');
+		// --g-accent-deep = #8c3e1a = rgb(140, 62, 26) (WCAG-AA, #4176)
+		expect(zwanzigColor).toBe('rgb(140, 62, 26)');
 	});
 
 	// ─── AC-4: Klick auf Wordmark navigiert zur Startseite ───────────────────

@@ -778,46 +778,46 @@
    "notiz": "Bereichsname Orte in Menü, Liste, Archiv, Startseite, Anlegen; PO-Freigabe 2026-12-01 („golden ok“, Vorher/Nachher-Bild)"
   },
   "f3_home_listen/cockpit_planung.de.html": {
-   "sha256": "42b015d643c0123b3f84d58bd933a2e43b5f5730177d2b1b6518e4d767dbb5d8",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "248601d5bb740d421846e2f9a9d022315b282f4624d402decff1486f107f324d",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "Wortmarke zwanzig --g-accent-deep, nur Farbe fuer WCAG-AA, kein Inhalt"
   },
   "f3_home_listen/cockpit_planung.en.html": {
-   "sha256": "0ee1dcdd9477f0863d04e2b2dd93d099d840ea164fdd545b73e014a993fb65ee",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "5249f130f205c7cf7371fbf4544573df73189ea063f594152c10eab42aae36c1",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "Wortmarke zwanzig --g-accent-deep, nur Farbe fuer WCAG-AA, kein Inhalt"
   },
   "f3_home_listen/cockpit_trip.de.html": {
-   "sha256": "193a906347f80adad3c895c77b151112306dec8e480fc6672fe46d95c31be73f",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "e357c97dde247431117eb101e74901c017dd563fda1df135ebfd7c44dd8644c4",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "nur Farbe fuer WCAG-AA (geplant ink-3, Wortmarke accent-deep), kein Inhalt"
   },
   "f3_home_listen/cockpit_trip.en.html": {
-   "sha256": "5bd833dd63a8bea2215f6abed53faacc1eb822e02b6f05099197f7167aa36835",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "7cdabe5a627b1d1588c875881b2749b3b560e75d0a9498b61136d2aa71430fad",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "nur Farbe fuer WCAG-AA (geplant ink-3, Wortmarke accent-deep), kein Inhalt"
   },
   "f3_home_listen/cockpit_vergleich.de.html": {
-   "sha256": "1c3e8ca55a54d1e0b7193833caa8e43ca0462a5d54693b3807563357b87b654c",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "9d28827cef13e53633b25a509fbff6330e4a1901c91b73e5668d0eaa0c627e98",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "nur Farbe fuer WCAG-AA (geplant ink-3, Wortmarke accent-deep), kein Inhalt"
   },
   "f3_home_listen/cockpit_vergleich.en.html": {
-   "sha256": "9c18353676a4d7171637247ec9de1d76c9a13b38b361d08c46f02e79f2ce39a0",
-   "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3734",
-   "notiz": "Wortlaut Orte/Orte-Abo laut PO-Entscheidung ADR-0124 Nr. 10 und Ticket #3734; nur diese Textstellen geändert"
+   "sha256": "cbaef743c348a838785b5f92908196c074b1f9fb52b15f80f6c53c04359d5dce",
+   "art": "technisch",
+   "datum": "2026-12-29",
+   "beleg": "#4176",
+   "notiz": "nur Farbe fuer WCAG-AA (geplant ink-3, Wortmarke accent-deep), kein Inhalt"
   },
   "f3_home_listen/compare_liste_leer.de.html": {
    "sha256": "38eab3450484abfb49bc66e0f9499932d9a80ff55b4e41657490b00005b3f1b0",
@@ -886,18 +886,18 @@
    "beleg": "#1996"
   },
   "f4_konto_admin_nav/navigation.de.html": {
-   "sha256": "208fa6af3a4c9ed679256f0072d9b93ddf7a579e400a0b8ca2b139fa1ab8516c",
-   "art": "fachlich",
+   "sha256": "e31fefa66babf853c87111e76243537de6cf1b46bc7815282bf839b737995f1e",
+   "art": "technisch",
    "datum": "2026-12-29",
-   "beleg": "#4151",
-   "notiz": "Epic #4120 (PO-freigegeben): Konto-Menü mit „Nach neuer Version suchen“, Version 5"
+   "beleg": "#4176",
+   "notiz": "Wortmarke zwanzig --g-accent-deep, nur Farbe fuer WCAG-AA, kein Inhalt"
   },
   "f4_konto_admin_nav/navigation.en.html": {
-   "sha256": "540fc1e38e16257a3f4668c52cc3eb43f2b051f1ff7257aeec9543a021857a61",
-   "art": "fachlich",
+   "sha256": "a2c41cd865a0ef968df6e227d07ed198ae26767e56c968e4771a75ab4fc21be0",
+   "art": "technisch",
    "datum": "2026-12-29",
-   "beleg": "#4151",
-   "notiz": "Epic #4120 (PO-freigegeben): Konto-Menü mit „Nach neuer Version suchen“, Version 5"
+   "beleg": "#4176",
+   "notiz": "Wortmarke zwanzig --g-accent-deep, nur Farbe fuer WCAG-AA, kein Inhalt"
   },
   "f6_versand_tab/funktionen.de.txt": {
    "sha256": "bc9b120983f6048410d1b3e0db9273f3fb86902a0c0892b2738b1573a4caedf4",

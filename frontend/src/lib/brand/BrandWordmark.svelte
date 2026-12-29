@@ -57,7 +57,7 @@
 				class="typo-row"
 				style="font-family:var(--g-font-mono);font-size:{s.row}px;font-weight:500;letter-spacing:0.04em;color:{inkPrimary};display:flex;align-items:baseline;line-height:1"
 			>
-				<span>{$t('bausteine.marke.gregor')}</span><span style:color={inkDot}>.</span><span style:color="var(--g-accent)">{$t('bausteine.marke.zwanzig')}</span>
+				<span>{$t('bausteine.marke.gregor')}</span><span style:color={inkDot}>.</span><span style:color="var(--g-accent-deep)">{$t('bausteine.marke.zwanzig')}</span>
 			</span>
 			{#if hasCaption}
 				<span
@@ -76,7 +76,7 @@
 				class="typo-row"
 				style="font-family:var(--g-font-mono);font-size:{s.row}px;font-weight:500;letter-spacing:0.04em;color:{inkPrimary};display:flex;align-items:baseline;line-height:1"
 			>
-				<span>{$t('bausteine.marke.gregor')}</span><span style:color={inkDot}>.</span><span style:color="var(--g-accent)">{$t('bausteine.marke.zwanzig')}</span>
+				<span>{$t('bausteine.marke.gregor')}</span><span style:color={inkDot}>.</span><span style:color="var(--g-accent-deep)">{$t('bausteine.marke.zwanzig')}</span>
 			</span>
 		</span>
 		{#if hasCaption}

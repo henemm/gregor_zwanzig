@@ -159,28 +159,17 @@ describe('AC-2/3: SetupResumeCard — accent-Leiste + Shadow + Chip-Layout + Foo
 	});
 });
 
-describe('AC-4: BriefingTimelineRow — "geplant"-Farbe --g-ink-4', () => {
+describe('AC-4: BriefingTimelineRow — "geplant"-Farbe --g-ink-3 (#4176: WCAG-AA statt --g-ink-4)', () => {
 	test('BriefingTimelineRow.svelte existiert', () => {
 		assert.ok(hasMol('BriefingTimelineRow.svelte'), 'molecules/BriefingTimelineRow.svelte fehlt');
 	});
-	test('BriefingTimelineRow nutzt --g-ink-4 für "geplant" (nicht --g-ink-3)', () => {
+	test('BriefingTimelineRow nutzt --g-ink-3 für "geplant" (--g-ink-4 verfehlt 4,5:1)', () => {
 		const src = readMol('BriefingTimelineRow.svelte');
-		// JSX: color: isSent ? "var(--g-good)" : "var(--g-ink-4)"
 		assert.ok(
-			/g-ink-4/.test(src),
-			'BriefingTimelineRow: --g-ink-4 für geplant-Status fehlt (IST: --g-ink-3)'
+			/isSent \? 'var\(--g-good\)' : 'var\(--g-ink-3\)'/.test(src),
+			'BriefingTimelineRow: Status-Span muss --g-ink-3 für geplant nutzen'
 		);
-		// Sicherstellen dass --g-ink-3 nicht fälschlicherweise für den Status-Span genutzt wird
-		// (suche explizit den Status-Span-Kontext)
-		const lines = src.split('\n');
-		const statusLine = lines.findIndex(l => /geplant/.test(l));
-		if (statusLine >= 0) {
-			const ctx = lines.slice(Math.max(0, statusLine - 5), statusLine + 5).join('\n');
-			assert.ok(
-				!/g-ink-3/.test(ctx),
-				'BriefingTimelineRow: Status-Span nutzt noch --g-ink-3 statt --g-ink-4'
-			);
-		}
+		assert.ok(!/g-ink-4/.test(src), 'BriefingTimelineRow: --g-ink-4 darf nicht mehr vorkommen');
 	});
 });
 
