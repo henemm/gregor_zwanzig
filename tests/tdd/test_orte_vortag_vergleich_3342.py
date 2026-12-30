@@ -259,7 +259,7 @@ def test_ac7_schreibt_auch_bei_schalter_aus_und_block_erscheint_danach(monkeypat
     uid, m1, _, _ = _senden(monkeypatch, _preset(schalter=False), uid="u-3342-schreiben")
     assert _dateien(uid, "orte-vortag") == sorted(f"orte-vortag__{lid}__vortag_{ZIELTAG}.json" for lid in ORTE)
     p = next(iter((__import__("app.loader", fromlist=["x"]).get_data_dir(uid) / "compare_weather_snapshots").glob("*__vortag_*")))
-    assert "hourly" not in json.loads(p.read_text()), "keine Stundenwerte"
+    assert json.loads(p.read_text())["hourly"], "Stundenwerte liegen dabei (#4194)"
     assert TITEL_DE not in m1["plain_text_body"].upper()
 
 
