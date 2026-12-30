@@ -1,0 +1,45 @@
+{
+  "verified_commit": "9ca81257fea17030fc45bb2986d59a1ad2625449",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Planm\u00e4\u00dfiger Orte-Versand (compare-presets-daily) je Testnutzer auf Staging: 1 versendet, Vortag-Datei mit 16 Stundenwerten; Folgetag-Schl\u00fcssel l\u00e4dt 16 Stunden",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Zwei Testnutzer getrennt: fremder Nutzer l\u00e4dt None; 24 echte Altdateien ohne hourly mit neuem Code lesbar (Tageswerte ja, Stunden None)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Orts-Vergleich-Mail DE und EN zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-30T09:01:50.467253+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4194 Stundenwerte planm\u00e4\u00dfig gespeichert und ladbar, Mail DE/EN ok",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4194 Stundenwerte planm\u00e4\u00dfig gespeichert und ladbar, Mail DE/EN ok",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-30T09:01:50.467253+00:00"
+    }
+  }
+}
