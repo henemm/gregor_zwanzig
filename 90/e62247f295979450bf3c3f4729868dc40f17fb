@@ -1,0 +1,38 @@
+{
+  "verified_commit": "90e62247f295979450bf3c3f4729868dc40f17fb",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "#4198: Vortag-Zeile gerundet, Einheit mit Leerzeichen, Dezimalzeichen je Sprache, 0 entf\u00e4llt. Belegt durch tests/tdd/test_4198 und Golden-Telegram-Briefing DE/EN auf dem ausgelieferten Code; die Zeile selbst wurde auf Staging nicht beobachtet (braucht einen Vortag-Stand).",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf 90e62247, health 200 (Wurzel 401 = Zugangsschutz); Telegram-Live 10 passed, 0 skipped; Trip-Mail DE und EN zugestellt, Validator Exit 0.",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-30T11:11:35.914005+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging 90e62247: Telegram-Live 10/10, Trip-Mail de/en Exit 0, Vortag-Zeile per Test und Golden belegt",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging 90e62247: Telegram-Live 10/10, Trip-Mail de/en Exit 0, Vortag-Zeile per Test und Golden belegt",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-30T11:11:35.914005+00:00"
+    }
+  }
+}
