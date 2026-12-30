@@ -26,6 +26,8 @@ Der PO (Notiz 2026-11-03): „Aktivität hat grundsätzlich zwei Ursprünge: 1. 
 5. Bestehende Trips behalten ihr Tempo: Die Migration überträgt die alte Aktivität per Read-Modify-Write mit Merge (ADR-0101) in Fortbewegung und Tempo. Das alte `profil` wird auf eine Vorlage abgebildet.
    > **Ergänzung 2026-11-20 (Issue #3196):** Die Migration erhält Fortbewegung und Grundtempo, nicht die Gehzeiten (`fahrrad_15/20/25` → Rad 15/20/25 km/h, alles andere → zu Fuß 4 km/h, nie MTB oder Ski). Das Altfeld `activity` bleibt auf der Platte stehen; fehlt `tempo`, wird es beim Lesen daraus abgeleitet.
 
+> **Ergänzung 2026-12-30 (Issue #4197):** Die **Fortbewegung** (ohne Grundtempo) gibt es auch beim Ortsvergleich, im Reiter Wetter bei der Vorlage, mit derselben Auswahl und denselben Werten wie beim Trip. Sie ändert weder Vorlage noch Metriken oder Grenzen; ohne Angabe gilt „allgemein“. Grundtempo und Gehzeit bleiben Trip-Sache. Trip und Ortsvergleich liefern sie über eine Stelle (`core.naismith.fortbewegung_von`).
+
 ## Verworfene Alternativen
 
 - **Nur im Reiter Wetter, kein Tempo-Feld:** Das Tempo würde wieder aus der Vorlage abgeleitet, und „Radtour“ kann 15 oder 25 km/h bedeuten.
