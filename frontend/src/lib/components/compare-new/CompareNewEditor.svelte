@@ -147,6 +147,7 @@
 	}
 	const wetterAbo = $derived({
 		location_ids: wiz.pickedIds,
+		fortbewegung: wiz.fortbewegung,
 		hourly_enabled: wiz.hourlyEnabled,
 		display_config: {
 			telegram_style: wiz.telegramStyle,
@@ -515,7 +516,7 @@
 		{#if !isMobileViewport}
 			<!-- Issue #2794 S3a Teil-PR 3 (AC-38): Schritt Wetter = WetterTab (createMode, ohne
 			     PUT — gespeichert wird erst per „Briefing aktivieren", ein POST). -->
-			<WetterTab context="vergleich" preset={wetterAbo} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
+			<WetterTab context="vergleich" preset={wetterAbo} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} onAnlegeFortbewegung={(f) => (wiz.fortbewegung = f)} />
 		{/if}
 		<div class="ce-cta-foot" style:max-width="1100px">
 			<div class="ce-cta-row">
@@ -566,7 +567,7 @@
 			<Step2Orte bind:pickedIds={wiz.pickedIds} {locations} groups={ceGroups} dense onOpenLibrary={() => { mobileLibraryOpen = true; }} />
 		{:else if activeTab === 'wetter'}
 			{#if isMobileViewport}
-				<WetterTab context="vergleich" preset={wetterAbo} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} />
+				<WetterTab context="vergleich" preset={wetterAbo} createMode={true} onAnlegeStand={handleWetterAnlegeStand} karteStart={karteStand} onAnlegeKarte={handleKarteStand} onAnlegeFortbewegung={(f) => (wiz.fortbewegung = f)} />
 			{/if}
 		{:else if activeTab === 'zustellung'}
 			{#if isMobileViewport}

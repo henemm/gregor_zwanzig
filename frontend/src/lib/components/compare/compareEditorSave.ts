@@ -7,7 +7,7 @@
 //
 // Kein Browser-/SvelteKit-Import — lauffaehig unter node --experimental-strip-types.
 
-import type { ComparePreset, ActivityProfile, Corridor } from '../../types.ts';
+import type { ComparePreset, ActivityProfile, Corridor, Fortbewegung } from '../../types.ts';
 import type { IdealRange } from '../shared/wetter-tab/corridorEditorState.ts';
 import { toHHMMSS } from '../../utils/time.ts';
 import { pickEigenfelder } from '../shared/pickEigenfelder.ts';
@@ -472,6 +472,8 @@ export interface CompareFeldsatz {
 	activityProfile: ActivityProfile | null;
 	// Issue #3198 (S4b-3): Vorlage der Neuanlage (Quelle der Abo-Sicht des Reiters Wetter).
 	vorlageId: string;
+	/** #4197: nie gewaehlt = fehlt (Vortagsvergleich rechnet „allgemein“). */
+	fortbewegung?: Fortbewegung;
 	pickedIds: string[];
 	isEditMode: boolean;
 	// Issue #441: Idealwerte pro Metrik; leer = nicht in display_config.
@@ -613,6 +615,7 @@ export function baueVergleichAnlegeRumpf(
 			...(wetter.auswahl ? { active_metrics: wetter.auswahl } : {})
 		};
 	if (wetter.karte) mitKarte(payload, wetter.karte);
+	if (wiz.fortbewegung) payload.fortbewegung = wiz.fortbewegung; // #4197
 	return payload;
 }
 
