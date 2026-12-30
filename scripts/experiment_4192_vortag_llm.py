@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
 """EXPERIMENT #4192 (Epic #4191): Vortagsvergleich eines Ortes per ``claude -p``.
 
-Einmaliger Handlauf, KEIN Teil des Dienstes (nichts importiert dieses Skript).
-Drei Schritte, weil die Nutzerdaten dem Dienstnutzer gehoeren, das Claude-Abo
-aber dem aufrufenden Nutzer:
+Handlauf, KEIN Teil des Dienstes. Dieselben Daten laufen durch drei Stufen:
+  A  rohe Stundenwerte, einfacher Prompt
+  B  dazu Kontext: Unternehmungsart, Wohlfuehlbereich, Spuerbarkeitsschwellen, Beispiel
+  C  Werte, Differenzen, Urteil je Bereich und bestes/schlechtestes Fenster rechnet
+     der Code; das Modell formuliert nur; danach strenge Zahlenpruefung
 
-  daten   (als claude-gregor)  Vortag-Stand + frische Vorhersage -> JSON, ohne Namen
-  text    (als Aufrufer)       JSON -> ``claude -p`` -> Text, jede Zahl geprueft
-  senden  (als claude-gregor)  Text -> Telegram-Chat aus dem Profil DIESES Nutzers
+  daten  (als claude-gregor, mit den ausgelieferten Modulen aus PROD) -> JSON ohne Namen
+  text   (als Aufrufer, dem das Claude-Abo gehoert)                   -> Ausgaben je Stufe
 
-``daten`` und ``senden`` benutzen die ausgelieferten Module der Produktion
-(PROD), nicht den Code des Arbeitsordners. ``senden`` verlangt ``--wirklich``.
-Kennungen kommen nur als Argumente herein (keine Namen im Repo).
+Das Skript sendet nichts. Kennungen kommen nur als Argumente herein.
 """
 from __future__ import annotations
 
@@ -22,280 +21,378 @@ import re
 import subprocess
 import sys
 import tempfile
-from datetime import date, datetime, timedelta, timezone
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 PROD = Path("/home/hem/gregor_zwanzig")
 MODELL = "claude-sonnet-5-6"
-VERSUCHE = 3
+FENSTER = 3  # Stunden je bestem/schlechtestem Fenster
 
-# Feld -> (Attribut im Tagesaggregat, Einheit, Nachkommastellen)
-FELDER = {
-    "hoechsttemperatur": ("temp_max_c", "°C", 0),
-    "gefuehlt_tiefstwert": ("wind_chill_min_c", "°C", 0),
-    "gefuehlt_hoechstwert": ("wind_chill_max_c", "°C", 0),
-    "wind_max": ("wind_max_kmh", "km/h", 0),
-    "boeen_max": ("gust_max_kmh", "km/h", 0),
-    "regenmenge": ("precip_sum_mm", "mm", 1),
-    "regenwahrscheinlichkeit_max": ("pop_max_pct", "%", 0),
-    "sonnenstunden": ("sunny_hours", "Stunden", 0),
-    "bewoelkung_mittel": ("cloud_avg_pct", "%", 0),
-    "sicht_min": ("visibility_min_m", "m", 0),
-    "uv_max": ("uv_index_max", "UV", 0),
-}
-# Wohlfuehlbereich des Nutzers (display_config.ideal_ranges) -> Feld oben
-BEREICHE = {
-    "temp_max_c": "hoechsttemperatur", "wind_chill_min_c": "gefuehlt_tiefstwert",
-    "wind_chill_max_c": "gefuehlt_hoechstwert", "wind_max_kmh": "wind_max",
-    "gust_max_kmh": "boeen_max", "precip_sum_mm": "regenmenge",
-    "pop_max_pct": "regenwahrscheinlichkeit_max", "sunny_hours_h": "sonnenstunden",
-    "cloud_avg_pct": "bewoelkung_mittel", "visibility_min_m": "sicht_min",
-}
-
-SYSTEM = """Du schreibst für einen Wetterdienst den Vergleich zum Vortag: zwei, höchstens drei kurze Sätze auf Deutsch, wie ein ortskundiger Mensch es sagen würde.
-
-Du bekommst als JSON die Vorhersage für gestern und für heute am selben Ort, die Unternehmungsart, den persönlichen Wohlfühlbereich und den Verlauf von heute.
-
-Regeln:
-1. Sag nur, was sich gegenüber gestern so geändert hat, dass man es bei dieser Unternehmung merkt. Das Wichtigste zuerst, höchstens drei Dinge.
-2. Was gleich geblieben ist, erwähnst du nicht. Hat sich nichts Spürbares geändert, lautet der ganze Text: „Keine wesentliche Änderung gegenüber gestern.“
-3. Messe „spürbar“ am Wohlfühlbereich: Wichtig ist vor allem, was seine Grenze überschreitet, wieder unterschreitet oder jenseits der Grenze deutlich stärker wird. Nenne die Grenzen selbst nicht.
-4. Schreibe Zahlen immer als Ziffern mit Einheit und genau so, wie sie in den Daten stehen. Rechne nichts aus: keine Differenzen, keine Verhältnisse („doppelt so viel“), keine Zahlwörter. Sparsam: höchstens vier Zahlen im ganzen Text.
-5. Uhrzeiten nur für heute und nur aus „verlauf_heute“, Form „10 Uhr“. Für gestern gibt es keinen Verlauf; behaupte dazu nichts.
-6. Nur Daten, keine Ratschläge, keine Empfehlung, keine Ausrüstung. Keine Anrede, keine Gedankenstriche, keine Überschrift, kein Ortsname.
-7. In „zahlen“ führst du jede Zahl aus deinem Text einmal auf: Wert, Feldname und Tag (bei Uhrzeiten Feldname aus „verlauf_heute“, Tag heute)."""
-
-SCHEMA = {
-    "type": "object", "additionalProperties": False, "required": ["text", "zahlen"],
-    "properties": {
-        "text": {"type": "string"},
-        "zahlen": {"type": "array", "items": {
-            "type": "object", "additionalProperties": False,
-            "required": ["wert", "feld", "tag"],
-            "properties": {"wert": {"type": "number"}, "feld": {"type": "string"},
-                           "tag": {"enum": ["gestern", "heute"]}}}},
-    },
+STUNDENFELDER = {  # Ausgabe -> Attribut des ForecastDataPoint
+    "temp_c": "t2m_c", "gefuehlt_c": "wind_chill_c", "regen_mm": "precip_1h_mm",
+    "regenrisiko_pct": "pop_pct", "wind_kmh": "wind10m_kmh", "boeen_kmh": "gust_kmh",
+    "wolken_pct": "cloud_total_pct", "tageslicht": "is_day",
 }
 
 
 # --------------------------------------------------------------------- daten
-def _prod_module() -> None:
+def daten(args) -> None:
     os.chdir(PROD)  # Settings liest .env relativ
     sys.path.insert(0, str(PROD / "src"))
-
-
-def _werte(summary) -> dict:
-    out: dict = {}
-    for name, (attr, einheit, stellen) in FELDER.items():
-        roh = getattr(summary, attr, None)
-        if roh is None:
-            continue
-        # Regen unter 10 mm mit einer Stelle, sonst ganze Zahlen (Lesbarkeit)
-        wert = round(float(roh), stellen if abs(float(roh)) < 10 else 0)
-        out[name] = {"wert": int(wert) if wert == int(wert) else wert, "einheit": einheit}
-    stufe = getattr(summary, "thunder_level_max", None)
-    if stufe is not None:
-        stufe = getattr(stufe, "value", stufe)
-        out["gewitter"] = {"NONE": "keins"}.get(str(stufe), str(stufe).lower())
-    return out
-
-
-def _verlauf(punkte: list, zone) -> dict:
-    """Regenphasen (>= 0,3 mm/h, Luecken bis 1 h geschlossen) und Boeenspitze heute."""
-    stunden = [(p.ts.replace(tzinfo=p.ts.tzinfo or timezone.utc).astimezone(zone).hour, p)
-               for p in punkte]
-    phasen: list[dict] = []
-    for h, p in stunden:
-        mm = p.precip_1h_mm or 0.0
-        if mm < 0.3:
-            continue
-        if phasen and h - phasen[-1]["bis_uhr"] <= 2:
-            phasen[-1]["bis_uhr"] = h
-        else:
-            phasen.append({"von_uhr": h, "bis_uhr": h})
-    if stunden and phasen == [{"von_uhr": stunden[0][0], "bis_uhr": stunden[-1][0]}]:
-        phasen = []  # Fenstergrenzen sind kein Regenbeginn/-ende
-        out: dict = {"regen": "den ganzen Tag über"}
-    else:
-        out = {"regenphasen": phasen}
-    nass = max(stunden, key=lambda s: s[1].precip_1h_mm or 0.0, default=None)
-    if nass and (nass[1].precip_1h_mm or 0.0) >= 0.3:
-        out["staerkster_regen_uhr"] = nass[0]
-    boe = max(stunden, key=lambda s: s[1].gust_kmh or 0.0, default=None)
-    if boe and boe[0] != stunden[0][0]:  # erste Stunde = Fensterrand, keine echte Spitze
-        out["staerkste_boeen_uhr"] = boe[0]
-    return out
-
-
-def daten(args) -> None:
-    _prod_module()
+    from app.config import Location
     from app.loader import (
-        compare_preset_to_dict, get_data_root, load_all_locations, load_compare_presets,
+        compare_preset_to_dict,
+        get_data_root,
+        load_all_locations,
+        load_compare_presets,
     )
-    from output.renderers.narrow import _tg_vortag_line
+    from providers.base import get_provider
     from services import compare_briefing_aufbau as aufbau
     from services.compare_weather_snapshot import CompareWeatherSnapshotService
-    from services.day_comparison import DayComparisonService, summarize_orte_vortag
     from services.weather_metrics import summarize_points
     from utils.timezone import first_resolvable_tz
 
     preset = next(compare_preset_to_dict(p) for p in load_compare_presets(
         user_id=args.user, data_root=get_data_root()) if p.id == args.abo)
     ort = next(o for o in load_all_locations(args.user) if o.id == args.ort)
-    store = CompareWeatherSnapshotService(user_id=args.user)
     zone = first_resolvable_tz([ort], context_label="Experiment 4192")
-    verlauf = regen = None
-    if args.tag:  # Rueckblick nur aus gespeicherten Staenden, ohne Abruf
-        tag = date.fromisoformat(args.tag)
-        heute = store.load_vortag(args.abo, args.ort, tag)
-        stand = "gespeichert"
-        opts = None
-    else:
-        tag = aufbau.compare_zieltag_bestimmen(
-            [ort], datetime.now(timezone.utc), context_label="Experiment 4192")
-        kontext = aufbau.compare_wetter_laden(preset, [ort], tag, args.user, report_type="morning")
-        lr = kontext["result"].locations[0]
-        if lr.error or not lr.hourly_data:
-            sys.exit(f"keine aktuelle Vorhersage: {lr.error}")
-        heute, verlauf, opts = summarize_points(lr.hourly_data), _verlauf(lr.hourly_data, zone), kontext["opts"]
-        regen = [p.precip_1h_mm for p in lr.hourly_data]
-        stand = datetime.now(zone).strftime("%d.%m.%Y %H:%M %Z")
-    gestern = store.load_vortag(args.abo, args.ort, tag - timedelta(days=1))
-    if gestern is None or heute is None:
-        sys.exit("Vortag-Stand fehlt")
-    vergleich = DayComparisonService().compare_ort(heute, gestern)
-    g, h = _werte(gestern), _werte(heute)
-    gemeinsam = [k for k in g if k in h]
-    ideal = (preset.get("display_config") or {}).get("ideal_ranges") or {}
-    eingabe = {
-        "unternehmungsart": preset.get("profil") or "allgemein",
-        "wohlfuehlbereich": {BEREICHE[k]: v for k, v in ideal.items()
-                             if BEREICHE.get(k) in gemeinsam},
-        "gestern": {k: g[k] for k in gemeinsam},
-        "heute": {k: h[k] for k in gemeinsam},
-    }
-    if verlauf is not None:
-        eingabe["verlauf_heute"] = verlauf
+    jetzt = datetime.now(timezone.utc)
+    heute = aufbau.compare_zieltag_bestimmen([ort], jetzt, context_label="Experiment 4192")
+
+    lr = aufbau.compare_wetter_laden(
+        preset, [ort], heute, args.user, report_type="morning")["result"].locations[0]
+    if lr.error or not lr.hourly_data:
+        sys.exit(f"keine Stundenwerte fuer heute: {lr.error}")
+
+    def ortszeit(p) -> datetime:
+        return p.ts.replace(tzinfo=p.ts.tzinfo or timezone.utc).astimezone(zone)
+
+    def zeilen(punkte) -> list[dict]:
+        return [{"uhr": ortszeit(p).hour} | {k: getattr(p, a, None) for k, a in STUNDENFELDER.items()}
+                for p in punkte]
+
+    # Gestern: Gregor speichert nur Tageswerte. Stundenwerte kommen nachtraeglich vom
+    # selben Wettermodell (Modellwerte fuer gestern, NICHT die gestrige Vorhersage).
+    gestern = heute - timedelta(days=1)
+    start = datetime.combine(gestern, datetime.min.time(), tzinfo=zone).astimezone(timezone.utc)
+    stunden = {ortszeit(p).hour for p in lr.hourly_data}
+    p_gestern = [p for p in get_provider("openmeteo").fetch_forecast(
+        Location(latitude=ort.lat, longitude=ort.lon), start=start, end=start + timedelta(days=1),
+        enrich_ensemble=False, enrich_snow=False).data
+        if ortszeit(p).date() == gestern and ortszeit(p).hour in stunden]
+    std_heute, tw_heute = zeilen(lr.hourly_data), _tageswerte(summarize_points(lr.hourly_data))
+    std_gestern, tw_gestern = zeilen(p_gestern), _tageswerte(summarize_points(p_gestern))
+    gespeichert = CompareWeatherSnapshotService(user_id=args.user).load_vortag(
+        args.abo, args.ort, heute - timedelta(days=1))
     print(json.dumps({
-        "zieltag": tag.isoformat(), "stand_heute": stand, "eingabe": eingabe,
-        "beleg_regen_je_stunde": regen,
-        "regel_telegram": _tg_vortag_line(vergleich, "morning"),
-        "regel_mail": summarize_orte_vortag(vergleich, list(opts.email_metric_ids)) if opts else None,
-    }, ensure_ascii=False, indent=1))
+        "zieltag": heute.isoformat(), "jetzt": jetzt.astimezone(zone).strftime("%H:%M"),
+        "unternehmungsart": preset.get("profil") or "allgemein",
+        "wohlfuehlbereich": (preset.get("display_config") or {}).get("ideal_ranges") or {},
+        "gestern_gespeichert": _tageswerte(gespeichert) if gespeichert else None,
+        "tag": {"gestern": tw_gestern, "heute": tw_heute},
+        "stunden": {"gestern": std_gestern, "heute": std_heute},
+    }, ensure_ascii=False))
 
 
-# ---------------------------------------------------------------------- text
-_ZAHL = re.compile(r"\d+(?:[.,]\d+)?")
-_ZAHLWORT = re.compile(
-    r"\b(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|zwanzig|dreißig|vierzig|"
-    r"fünfzig|hundert|halb|hälfte|doppelt\w*|dreifach\w*|\w+mal so)\b", re.IGNORECASE)
+def _tageswerte(s) -> dict:
+    stufe = getattr(s.thunder_level_max, "value", s.thunder_level_max)
+    return {"temp_min": s.temp_min_c, "temp_max": s.temp_max_c, "gefuehlt_min": s.wind_chill_min_c,
+            "gefuehlt_max": s.wind_chill_max_c, "regen_mm": s.precip_sum_mm,
+            "wind_max": s.wind_max_kmh, "boeen_max": s.gust_max_kmh, "sonne_h": s.sunny_hours,
+            "wolken_pct": s.cloud_avg_pct, "gewitter": stufe}
 
 
-def _uhren(eingabe: dict) -> set[float]:
-    v = eingabe.get("verlauf_heute") or {}
-    uhren = {float(x) for p in v.get("regenphasen", []) for x in p.values()}
-    return uhren | {float(v[k]) for k in ("staerkster_regen_uhr", "staerkste_boeen_uhr") if k in v}
+# ------------------------------------------------------------------ Stufen A/B
+FRAGE = """Vergleiche das Wetter heute mit gestern am selben Ort und schreibe auf Deutsch:
+1. Je Wetterbereich (Temperatur, Regen, Wind, Sonne/Wolken, Gewitter/Glätte), ob es eine spürbare Änderung zu gestern gibt. Bereiche ohne spürbare Änderung lässt du weg oder schreibst „wie gestern“.
+2. Was das Wetter heute ausmacht, in ein, zwei Sätzen.
+3. Wann es heute voraussichtlich am schlechtesten und wann am besten ist, mit Uhrzeit und Grund. Betrachte nur die Stunden ab jetzt bis 22 Uhr.
+Reiner Text ohne Markdown, insgesamt höchstens 90 Wörter."""
+
+KONTEXT = """Du schreibst für Menschen, die draußen unterwegs sind, wie ein ortskundiger Mensch.
+Regeln: Nur Daten, keine Ratschläge. Zahlen als Ziffern mit Einheit, nur solche, die in den Daten stehen. Sparsam mit Zahlen. Keine Gedankenstriche.
+Spürbar ist eine Änderung erst ab: Temperatur oder gefühlte Temperatur 3 °C, Böen 10 km/h, Sonne 3 Stunden, Regen beim Wechsel zwischen trocken (unter 0,5 mm am Tag), etwas Regen (bis 5 mm), nass (bis 15 mm) und sehr nass.
+
+Beispiel (andere Daten):
+Temperatur: gefühlt deutlich kälter, höchstens 2 °C statt 9 °C.
+Regen: wie gestern trocken.
+Wind: deutlich ruhiger, Böen bis 20 km/h statt 45 km/h.
+Heute ist ein kalter, ruhiger Tag mit viel Sonne.
+Am schlechtesten von 19 bis 21 Uhr, dann ist es am kältesten. Am besten von 13 bis 15 Uhr mit Sonne und kaum Wind.
+
+"""
 
 
-def pruefe(antwort: dict, eingabe: dict) -> list[str]:
-    """Leere Liste = jede Zahl im Text ist belegt (Wert, Einheit, Tag)."""
-    text, fehler = antwort["text"], []
-    if m := _ZAHLWORT.search(text):
-        fehler.append(f"Zahlwort oder Verhältnis „{m.group(0)}“ ist nicht erlaubt")
-    belegt = []
-    for z in antwort["zahlen"]:
-        wert = float(z["wert"])
-        eintrag = eingabe[z["tag"]].get(z["feld"])
-        if isinstance(eintrag, dict):
-            if float(eintrag["wert"]) != wert:
-                fehler.append(f"{z['feld']} {z['tag']} ist {eintrag['wert']}, nicht {wert:g}")
-            belegt.append((wert, eintrag["einheit"]))
-        elif z["tag"] == "heute" and wert in _uhren(eingabe):
-            belegt.append((wert, "Uhr"))
-        else:
-            fehler.append(f"{wert:g} ({z['feld']}, {z['tag']}) steht nicht in den Daten")
-    muster = {"°C": r"\s*(°|Grad)", "km/h": r"\s*(km/h|Kilometer)", "mm": r"\s*(mm|Millimeter)",
-              "%": r"\s*(%|Prozent)", "Stunden": r"\s*(Stunde|h\b)", "Uhr": r"\s*Uhr",
-              "m": r"\s*(m\b|Meter)", "UV": r""}
-    spanne = r"(?:\s*(?:°C?|km/h|mm|%)?\s*(?:auf|bis|und|statt|–|-)\s*\d+(?:[.,]\d+)?)?"
-    for m in _ZAHL.finditer(text):
-        wert = float(m.group(0).replace(",", "."))
+def _tabelle(d: dict) -> str:
+    kopf = ["uhr", *STUNDENFELDER]
+    return "\n\n".join(
+        f"{tag.upper()}\n" + ";".join(kopf) + "\n"
+        + "\n".join(";".join(str(z[k]) for k in kopf) for z in d["stunden"][tag])
+        for tag in ("gestern", "heute"))
+
+
+def prompt_a(d: dict) -> tuple[str, str]:
+    return FRAGE, f"Jetzt ist es {d['jetzt']} Uhr.\n\n{_tabelle(d)}"
+
+
+def prompt_b(d: dict) -> tuple[str, str]:
+    return KONTEXT + FRAGE, (
+        f"Jetzt ist es {d['jetzt']} Uhr. Unternehmungsart: {d['unternehmungsart']}. "
+        f"Persönlicher Wohlfühlbereich: {json.dumps(d['wohlfuehlbereich'])}\n\n{_tabelle(d)}")
+
+
+# --------------------------------------------------------------------- Stufe C
+def _r(x, stellen: int = 0):
+    x = round(float(x), stellen if abs(float(x)) < 10 else 0)
+    return int(x) if x == int(x) else x
+
+
+def _regenklasse(mm: float) -> str:
+    return next(n for g, n in ((0.5, "trocken"), (5, "etwas Regen"), (15, "nass"),
+                               (1e9, "sehr nass")) if mm < g)
+
+
+def bewerte_stunde(z: dict) -> float:
+    """Unannehmlichkeit 0..20: Regen zaehlt am meisten, dann Boeen, Kaelte, Dunkelheit."""
+    def anteil(x):
+        return min(1.0, max(0.0, x))
+    return (10 * anteil((z["regen_mm"] or 0) / 2.5) + 5 * anteil(((z["boeen_kmh"] or 0) - 25) / 40)
+            + 4 * anteil((10 - (z["gefuehlt_c"] or 10)) / 20) + (0 if z["tageslicht"] else 1))
+
+
+def rechne(d: dict) -> dict:
+    """Alles, was der Code sicher weiss: Urteil je Bereich, bestes/schlechtestes Fenster."""
+    g, h = d["tag"]["gestern"], d["tag"]["heute"]
+
+    def paar(feld, einheit, stellen=0):
+        a, b = _r(g[feld], stellen), _r(h[feld], stellen)
+        return {"gestern": a, "heute": b, "differenz": _r(b - a, stellen), "einheit": einheit}
+    temp, gef = paar("temp_max", "°C"), paar("gefuehlt_max", "°C")
+    regen, boe, sonne = paar("regen_mm", "mm", 1), paar("boeen_max", "km/h"), paar("sonne_h", "Stunden")
+    kg, kh = _regenklasse(g["regen_mm"]), _regenklasse(h["regen_mm"])
+    waerme = max((temp, gef), key=lambda w: abs(w["differenz"]))
+    glatt = {t: any((z["temp_c"] or 9) <= 1 and (z["regen_mm"] or 0) > 0 for z in d["stunden"][t])
+             for t in ("gestern", "heute")}
+
+    def urteil(spuerbar, hoch, runter, diff):
+        return "wie gestern" if not spuerbar else (hoch if diff > 0 else runter)
+    bereiche = {
+        "Temperatur": {"urteil": urteil(abs(waerme["differenz"]) >= 3, "spürbar milder",
+                                        "spürbar kälter", waerme["differenz"]),
+                       "hoechstwert": temp, "gefuehlt_hoechstens": gef},
+        "Regen": {"urteil": urteil(kg != kh, "spürbar nasser", "spürbar trockener",
+                                   regen["differenz"]),
+                  "gestern_war": kg, "heute_ist": kh, "menge": regen},
+        "Wind": {"urteil": urteil(abs(boe["differenz"]) >= 10, "spürbar windiger",
+                                  "spürbar ruhiger", boe["differenz"]), "boeen_bis": boe},
+        "Sonne/Wolken": {"urteil": urteil(abs(sonne["differenz"]) >= 3, "spürbar sonniger",
+                                          "spürbar trüber", sonne["differenz"]),
+                         "heute_bewoelkt_prozent": _r(h["wolken_pct"])},
+        "Gewitter/Glätte": {"urteil": "wie gestern" if (g["gewitter"], glatt["gestern"]) ==
+                            (h["gewitter"], glatt["heute"]) else "geändert",
+                            "gewitter_heute": "keins" if h["gewitter"] == "NONE" else h["gewitter"],
+                            "glaette_heute": glatt["heute"]},
+    }
+    ab = int(d["jetzt"][:2]) + 1
+    rest = [z for z in d["stunden"]["heute"] if ab <= z["uhr"] <= 22]
+    fenster = []
+    for i in range(len(rest) - FENSTER + 1):
+        f = rest[i:i + FENSTER]
+        fenster.append({"von_uhr": f[0]["uhr"], "bis_uhr": f[-1]["uhr"],
+                        "note": sum(map(bewerte_stunde, f)),
+                        "regen_mm": _r(sum(z["regen_mm"] or 0 for z in f), 1),
+                        "boeen_bis_kmh": _r(max(z["boeen_kmh"] for z in f)),
+                        "gefuehlt_c": _r(sum(z["gefuehlt_c"] for z in f) / FENSTER)})
+    out = {}
+    for name, f in (("am_besten", min(fenster, key=lambda f: f["note"])),
+                    ("am_schlechtesten", max(fenster, key=lambda f: f["note"]))):
+        gruende = []
+        for feld, wort in (("regen_mm", "Regen"), ("boeen_bis_kmh", "Böen")):
+            rang = sorted(x[feld] for x in fenster)
+            if f[feld] == rang[0]:
+                gruende.append(f"{wort}: niedrigster Wert der Zeit ab jetzt")
+            elif f[feld] == rang[-1]:
+                gruende.append(f"{wort}: höchster Wert der Zeit ab jetzt")
+        out[name] = {k: v for k, v in f.items() if k != "note"} | {"einordnung": gruende}
+    # Flaut der Wind ab? Erste Stunde, ab der die Boeen dauerhaft unter 60 % der Tagesspitze liegen
+    grenze = 0.6 * h["boeen_max"]
+    ruhig = next((i for i in range(len(rest)) if all(z["boeen_kmh"] <= grenze for z in rest[i:])), None)
+    verlauf = {"wind": "bleibt den Tag über ähnlich böig"} if ruhig is None else {
+        "wind": "lässt deutlich nach", "ab_uhr": rest[ruhig]["uhr"],
+        "boeen_dann_bis_kmh": _r(max(z["boeen_kmh"] for z in rest[ruhig:]))}
+    nasse = [z["uhr"] for z in rest if (z["regen_mm"] or 0) >= 0.2]
+    return {"jetzt": d["jetzt"], "unternehmungsart": d["unternehmungsart"], "bereiche": bereiche,
+            "regen_ab_jetzt": "durchgehend" if len(nasse) == len(rest) else {"stunden": nasse},
+            "windverlauf_ab_jetzt": verlauf, **out}
+
+
+SYSTEM_C = """Du formulierst einen Wetterbericht aus fertig gerechneten Ergebnissen, auf Deutsch, wie ein ortskundiger Mensch, für jemanden, der draußen unterwegs ist. Alle Urteile stehen fest; du gewichtest und formulierst nur.
+- bereiche: nur Bereiche, deren „urteil“ nicht „wie gestern“ lautet, das Wichtigste zuerst, je ein kurzer Satz ohne den Bereichsnamen zu wiederholen. Ändern sich Höchstwert und gefühlter Wert verschieden stark, nimm den stärkeren und sag, dass er gefühlt ist.
+- wie_gestern: Namen der übrigen Bereiche, die heute eine Rolle spielen (Wind mit Böen über 40 km/h ja, fehlendes Gewitter nein).
+- heute: ein, zwei Sätze, was den heutigen Tag ausmacht. Nutze „regen_ab_jetzt“ und „windverlauf_ab_jetzt“. Wiederhole keine Zahl aus „bereiche“.
+- schlechteste_zeit und beste_zeit: je ein Satz mit Uhrzeit („von 13 bis 15 Uhr“) und Grund aus den Werten des Fensters. Ist auch die beste Zeit nicht gut, sag das offen. Davor steht schon „Am schlechtesten:“ bzw. „Am besten:“, beginne also direkt mit „von … bis … Uhr“. „einordnung“ gilt nur für die Zeit ab jetzt, nicht für den ganzen Tag.
+Zahlen nur aus den Daten, als Ziffern mit Einheit; nichts selbst rechnen, keine Zahlwörter, keine Verhältnisse. Keine Ratschläge, keine Gedankenstriche, kein Ortsname."""
+
+_TEXT = {"type": "string"}
+SCHEMA_C = {
+    "type": "object", "additionalProperties": False,
+    "required": ["bereiche", "wie_gestern", "heute", "schlechteste_zeit", "beste_zeit"],
+    "properties": {
+        "bereiche": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["name", "text"],
+            "properties": {"name": _TEXT, "text": _TEXT}}},
+        "wie_gestern": {"type": "array", "items": _TEXT},
+        "heute": _TEXT, "schlechteste_zeit": _TEXT, "beste_zeit": _TEXT}}
+
+
+def setze_zusammen(a: dict) -> str:
+    zeilen = [f"{b['name']}: {b['text']}" for b in a["bereiche"]]
+    if a["wie_gestern"]:
+        zeilen.append("Wie gestern: " + ", ".join(a["wie_gestern"]) + ".")
+    text_ = "\n".join([*zeilen, "", "Heute: " + a["heute"], "",
+                      "Am schlechtesten: " + a["schlechteste_zeit"],
+                      "Am besten: " + a["beste_zeit"]]).strip()
+    return re.sub(r"(\d)\.(\d)", r"\1,\2", text_)
+
+
+# -------------------------------------------------------------------- Pruefung
+_EINHEIT = (("°C", r"\s*(?:°|Grad)"), ("km/h", r"\s*(?:km/h|Kilometer)"), ("mm", r"\s*(?:mm|Milli|Liter)"),
+            ("%", r"\s*(?:%|Prozent)"), ("Stunden", r"\s*(?:Stunde|h\b)"), ("Uhr", r"\s*(?::\d\d)?\s*Uhr"))
+_SPANNE = r"(?:\s*(?:°C?|km/h|mm|%|Uhr)?\s*(?:auf|bis|und|statt|–|-)\s*(?:etwa |rund )?\d+(?:[.,]\d+)?)?"
+_ZAHLWORT = re.compile(r"\b(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|halb\w*|hälfte|doppelt\w*|"
+                       r"dreifach\w*|\w+mal so)\b", re.IGNORECASE)
+_GEGENTEIL = {"spürbar milder": r"kälter|kühler", "spürbar kälter": r"milder|wärmer",
+              "spürbar nasser": r"trockener", "spürbar trockener": r"nasser",
+              "spürbar windiger": r"ruhiger|schwächer", "spürbar ruhiger": r"windiger|stärker"}
+
+
+def zahlen_im_text(text: str) -> list[tuple[float, str]]:
+    funde = []
+    for m in re.finditer(r"(?<![\d:])[-−]?\d+(?:[.,]\d+)?", text):
         rest = text[m.end():]
-        if not any(w == wert and re.match(spanne + muster[e], rest) for w, e in belegt):
-            fehler.append(f"Zahl {m.group(0)} im Text ist nicht mit passender Einheit belegt")
-    if len(re.findall(r"[.!?](?:\s|$)", text)) > 3:
-        fehler.append("mehr als drei Sätze")
+        einheit = next((e for e, r in _EINHEIT if re.match(r, rest)), None) or next(
+            (e for e, r in _EINHEIT if re.match(_SPANNE + r, rest)), "?")
+        funde.append((float(m.group(0).replace(",", ".").replace("−", "-")), einheit))
+    return funde
+
+
+def vorrat_roh(d: dict) -> set[tuple[float, str]]:
+    """Alles, was in den Stundenwerten oder Tageswerten steht (gerundet erlaubt)."""
+    einheiten = {"temp": "°C", "gefuehlt": "°C", "regen_mm": "mm", "regenrisiko": "%", "wind": "km/h",
+                 "boeen": "km/h", "wolken": "%", "sonne": "Stunden"}
+    saetze = [*d["stunden"]["gestern"], *d["stunden"]["heute"], *d["tag"].values()]
+    out = {(float(u), "Uhr") for u in range(25)}
+    for satz in saetze:
+        for k, v in satz.items():
+            einheit = next((e for p, e in einheiten.items() if k.startswith(p)), None)
+            if einheit and isinstance(v, (int, float)):
+                out |= {(round(float(v), n), einheit) for n in (0, 1, 2)}
+    return out
+
+
+def vorrat_c(e: dict) -> set[tuple[float, str]]:
+    out: set[tuple[float, str]] = set()
+    for b in e["bereiche"].values():
+        for v in b.values():
+            if isinstance(v, dict):
+                out |= {(float(abs(v[k]) if k == "differenz" else v[k]), v["einheit"])
+                        for k in ("gestern", "heute", "differenz")}
+    out.add((float(e["bereiche"]["Sonne/Wolken"]["heute_bewoelkt_prozent"]), "%"))
+    if "ab_uhr" in (w := e["windverlauf_ab_jetzt"]):
+        out |= {(float(w["ab_uhr"]), "Uhr"), (float(w["boeen_dann_bis_kmh"]), "km/h")}
+    for f in (e["am_besten"], e["am_schlechtesten"]):
+        out |= {(float(f["von_uhr"]), "Uhr"), (float(f["bis_uhr"]), "Uhr"), (float(f["regen_mm"]), "mm"),
+                (float(f["boeen_bis_kmh"]), "km/h"), (float(f["gefuehlt_c"]), "°C")}
+    return out
+
+
+def pruefe(text: str, vorrat: set[tuple[float, str]]) -> list[str]:
+    fehler = [f"{w:g} {e} steht nicht in den Daten" for w, e in zahlen_im_text(text)
+              if (w, e) not in vorrat]
+    return fehler + [f"Zahlwort oder Verhältnis „{m}“" for m in _ZAHLWORT.findall(text)]
+
+
+def pruefe_c(a: dict, e: dict) -> list[str]:
+    """Streng: Zahlenvorrat nur aus ``rechne``; Urteile und Fenster duerfen nicht kippen."""
+    fehler = pruefe(setze_zusammen(a), vorrat_c(e))
+    geaendert = {n for n, b in e["bereiche"].items() if b["urteil"] != "wie gestern"}
+    if {b["name"] for b in a["bereiche"]} != geaendert:
+        fehler.append(f"Bereiche müssen genau {sorted(geaendert)} sein")
+    fehler += [f"{n} hat sich geändert" for n in a["wie_gestern"] if n in geaendert]
+    for b in a["bereiche"]:
+        wort = _GEGENTEIL.get(e["bereiche"].get(b["name"], {}).get("urteil", ""))
+        if wort and re.search(wort, b["text"]):
+            fehler.append(f"{b['name']}: Richtung widerspricht den Daten")
+    for feld, name in (("schlechteste_zeit", "am_schlechtesten"), ("beste_zeit", "am_besten")):
+        uhren = {w for w, e_ in zahlen_im_text(a[feld]) if e_ == "Uhr"}
+        if uhren != {float(e[name]["von_uhr"]), float(e[name]["bis_uhr"])}:
+            fehler.append(f"{feld} muss von {e[name]['von_uhr']} bis {e[name]['bis_uhr']} Uhr nennen")
     return fehler
 
 
-def frage_claude(eingabe: dict, hinweis: str = "") -> dict:
-    auftrag = json.dumps(eingabe, ensure_ascii=False, indent=1) + hinweis
+# ---------------------------------------------------------------------- Lauf
+def frage_claude(system: str, eingabe: str, schema: dict | None = None) -> tuple:
+    befehl = ["claude", "-p", "--model", MODELL, "--safe-mode", "--tools", "",
+              "--no-session-persistence", "--system-prompt", system, "--output-format", "json"]
+    if schema:
+        befehl += ["--json-schema", json.dumps(schema)]
+    start = time.monotonic()
     with tempfile.TemporaryDirectory() as leer:  # keine CLAUDE.md, keine Projektdateien
-        lauf = subprocess.run(
-            ["claude", "-p", "--model", MODELL, "--safe-mode", "--tools", "",
-             "--no-session-persistence", "--system-prompt", SYSTEM,
-             "--json-schema", json.dumps(SCHEMA), "--output-format", "json"],
-            input=auftrag, capture_output=True, text=True, timeout=180, cwd=leer, check=False)
+        lauf = subprocess.run(befehl, input=eingabe, capture_output=True, text=True,
+                              timeout=180, cwd=leer, check=False)
     if lauf.returncode != 0:
-        sys.exit(f"claude -p: {lauf.stdout[-500:]} {lauf.stderr[-500:]}")
-    huelle = json.loads(lauf.stdout)
-    return {**huelle["structured_output"], "_ms": huelle.get("duration_ms")}
+        raise RuntimeError(f"claude -p: {lauf.stdout[-400:]} {lauf.stderr[-400:]}")
+    h = json.loads(lauf.stdout)
+    return (h["structured_output"] if schema else h["result"].strip()), time.monotonic() - start
+
+
+def lauf_ab(d: dict, bauen) -> dict:
+    text_, dauer = frage_claude(*bauen(d))
+    return {"text": text_, "fehler": [pruefe(text_, vorrat_roh(d))], "dauer_s": round(dauer, 1)}
+
+
+def lauf_c(d: dict, versuche: int = 3) -> dict:
+    e = rechne(d)
+    basis = json.dumps(e, ensure_ascii=False, indent=1)
+    eingabe, protokoll, gesamt = basis, [], 0.0
+    for _ in range(versuche):
+        a, dauer = frage_claude(SYSTEM_C, eingabe, SCHEMA_C)
+        gesamt += dauer
+        protokoll.append(pruefe_c(a, e))
+        if not protokoll[-1]:
+            break
+        eingabe = (f"{basis}\n\nDein letzter Text:\n{setze_zusammen(a)}\nAbgelehnt: "
+                   + "; ".join(protokoll[-1]) + ". Schreibe ihn neu.")
+    return {"text": setze_zusammen(a), "fehler": protokoll, "dauer_s": round(gesamt, 1)}
 
 
 def text(args) -> None:
-    satz = json.loads(Path(args.datei).read_text())
-    hinweis, verlauf = "", []
-    for _ in range(VERSUCHE):
-        antwort = frage_claude(satz["eingabe"], hinweis)
-        fehler = pruefe(antwort, satz["eingabe"])
-        verlauf.append({"antwort": antwort, "fehler": fehler})
-        if not fehler:
-            break
-        hinweis = (f"\n\nDein letzter Text: „{antwort['text']}“\nDie automatische Prüfung "
-                   "lehnt ihn ab: " + "; ".join(fehler) + ". Schreibe ihn neu.")
-    satz.update(modell=MODELL, versuche=verlauf, bestanden=not fehler, text=antwort["text"])
-    Path(args.datei).write_text(json.dumps(satz, ensure_ascii=False, indent=1))
-    print(json.dumps({k: satz[k] for k in ("zieltag", "bestanden", "text", "regel_telegram")}
-                     | {"versuche": len(verlauf)}, ensure_ascii=False, indent=1))
-
-
-# -------------------------------------------------------------------- senden
-def senden(args) -> None:
-    nachricht = (sys.stdin.read() if args.datei == "-" else Path(args.datei).read_text()).strip()
-    if not args.wirklich:
-        print(nachricht)
-        return
-    _prod_module()
-    from app.config import Settings
-    from output.channels.recipient import TelegramRecipient
-    from output.channels.telegram import TelegramOutput
-
-    settings = Settings().with_user_profile(args.user)
-    ausgang = TelegramOutput(settings, recipient=TelegramRecipient.for_user(args.user, settings))
-    mid = ausgang.send("Experiment", nachricht, suppress_subject_line=True)
-    print("zugestellt, Nachricht", mid) if mid else sys.exit("nicht zugestellt")
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    sub = ap.add_subparsers(required=True)
-    p = sub.add_parser("daten")
-    p.add_argument("--user", required=True)
-    p.add_argument("--abo", required=True)
-    p.add_argument("--ort", required=True)
-    p.add_argument("--tag", help="JJJJ-MM-TT: Rueckblick aus gespeicherten Staenden")
-    p.set_defaults(f=daten)
-    p = sub.add_parser("text")
-    p.add_argument("datei")
-    p.set_defaults(f=text)
-    p = sub.add_parser("senden")
-    p.add_argument("datei")
-    p.add_argument("--user", required=True)
-    p.add_argument("--wirklich", action="store_true")
-    p.set_defaults(f=senden)
-    args = ap.parse_args()
-    args.f(args)
+    d = json.loads(Path(args.datei).read_text())
+    laeufe = {"A": lambda: lauf_ab(d, prompt_a), "B": lambda: lauf_ab(d, prompt_b),
+              "C": lambda: lauf_c(d)}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [(s, pool.submit(laeufe[s])) for s in args.stufen for _ in range(args.mal)]
+        ergebnis = [{"stufe": s, **j.result()} for s, j in jobs]
+    Path(args.aus).write_text(json.dumps(
+        {"modell": MODELL, "eingabe_c": rechne(d), "laeufe": ergebnis}, ensure_ascii=False, indent=1))
+    for x in ergebnis:
+        print(f"=== {x['stufe']} · {x['dauer_s']} s · Prüfung je Versuch: {x['fehler']}\n{x['text']}\n")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("daten")
+    for n in ("--user", "--abo", "--ort"):
+        p.add_argument(n, required=True)
+    p.set_defaults(f=daten)
+    p = sub.add_parser("text")
+    p.add_argument("datei")
+    p.add_argument("aus")
+    p.add_argument("--stufen", default="ABC")
+    p.add_argument("--mal", type=int, default=1)
+    p.set_defaults(f=text)
+    args = ap.parse_args()
+    args.f(args)
