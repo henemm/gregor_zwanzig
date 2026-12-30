@@ -6,9 +6,10 @@
 	// `onchange` meldet den neuen Stand, der Aufrufer speichert (Autosave/ETag-Pfad).
 	// Spec: docs/specs/modules/feat_3196_trip_tempo_etappen.md (AC-1, AC-4, AC-7, AC-9).
 	import type { Fortbewegung, Tempo } from '$lib/types';
-	import { FORTBEWEGUNGEN, wechsleFortbewegung } from '$lib/utils/naismith';
+	import { wechsleFortbewegung } from '$lib/utils/naismith';
+	import FortbewegungWahl from './FortbewegungWahl.svelte';
 	import { formatGrundtempo, grundtempoEingabe } from '$lib/components/organisms/tempo-karte/grundtempoEingabe';
-	import { t, locale, type MessageKey } from '$lib/i18n';
+	import { t, locale } from '$lib/i18n';
 
 	// Issue #3197: `nurGrundtempo` = Karte „Tempo ändern" einer Etappe — ohne Fortbewegung (bleibt
 	// trip-weit, ADR-0108), mit der Aktion „Trip-Tempo verwenden" (`ontriptempo`).
@@ -19,13 +20,6 @@
 		ontriptempo?: () => void;
 	}
 	let { tempo, onchange, nurGrundtempo = false, ontriptempo }: Props = $props();
-
-	const NAME: Record<Fortbewegung, MessageKey> = {
-		fuss: 'trip.tempo.fuss',
-		rad: 'trip.tempo.rad',
-		mtb: 'trip.tempo.mtb',
-		ski: 'trip.tempo.ski'
-	};
 
 	function waehle(f: Fortbewegung): void {
 		if (f === tempo.fortbewegung) return;
@@ -41,21 +35,7 @@
 </script>
 
 <div class="tempo-karte" data-testid="tempo-karte">
-	{#if !nurGrundtempo}<div class="tempo-feld">
-		<span class="tempo-label">{$t('trip.tempo.fortbewegung')}</span>
-		<div data-slot="segmented" data-variant="kompakt" role="group" aria-label={$t('trip.tempo.fortbewegung')}>
-			{#each FORTBEWEGUNGEN as f (f)}
-				<button
-					type="button"
-					data-slot="segmented-item"
-					data-active={tempo.fortbewegung === f ? 'true' : 'false'}
-					aria-pressed={tempo.fortbewegung === f}
-					data-testid="tempo-fortbewegung-{f}"
-					onclick={() => waehle(f)}>{$t(NAME[f])}</button
-				>
-			{/each}
-		</div>
-	</div>{/if}
+	{#if !nurGrundtempo}<FortbewegungWahl wert={tempo.fortbewegung} onwahl={waehle} />{/if}
 	<label class="tempo-feld">
 		<span class="tempo-label">{$t('trip.tempo.grundtempo')}</span>
 		<span class="tempo-eingabe">
@@ -172,14 +152,6 @@
 		.tempo-hinweis,
 		.tempo-trip-verwenden {
 			grid-column: 1 / -1;
-		}
-		/* Vier Segmente in EINER Reihe (sonst bricht die Gruppe auf 375 px um). */
-		.tempo-karte [data-slot='segmented'] {
-			flex-wrap: nowrap;
-		}
-		.tempo-karte [data-slot='segmented-item'] {
-			padding: var(--g-s-1) var(--g-size-6px);
-			white-space: nowrap;
 		}
 		.tempo-label {
 			white-space: nowrap;
