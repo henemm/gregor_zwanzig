@@ -1,0 +1,68 @@
+{
+  "verified_commit": "22220cd7dc6486d5d643395535fc4b018225ff78",
+  "findings": [
+    {
+      "ac": "Fortbewegung-Auswahl Ortsvergleich",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Browser auf Staging: DE/EN x mobil/Desktop, Auswahl speichert, nach Rad und Neuladen Daten identisch",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Auswahl Trip",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Gleich gestaltet, speichert; bei 5 s Wartezeit 4/4 OK",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mandantentrennung",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Zweiter Nutzer bekommt 404 auf Daten des ersten",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Mails",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "staging_mail_pruefen --typ beide, DE und EN, Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-30T10:24:10.918624+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Browser-Abnahme DE/EN mobil/Desktop, zwei Nutzer, Mails DE/EN gruen",
+  "scope": "full-stack",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "frontend_pages_checked": [
+    "/",
+    "/trips",
+    "/trips/new",
+    "/compare",
+    "/compare/new",
+    "/locations"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Browser-Abnahme DE/EN mobil/Desktop, zwei Nutzer, Mails DE/EN gruen",
+      "scope": "full-stack",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-30T10:24:10.918624+00:00",
+      "frontend_pages_checked": [
+        "/",
+        "/trips",
+        "/trips/new",
+        "/compare",
+        "/compare/new",
+        "/locations"
+      ]
+    }
+  }
+}
