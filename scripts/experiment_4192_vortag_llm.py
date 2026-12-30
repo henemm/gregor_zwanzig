@@ -289,7 +289,7 @@ def setze_zusammen(a: dict) -> str:
 # -------------------------------------------------------------------- Pruefung
 _EINHEIT = (("°C", r"\s*(?:°|Grad)"), ("km/h", r"\s*(?:km/h|Kilometer)"), ("mm", r"\s*(?:mm|Milli|Liter)"),
             ("%", r"\s*(?:%|Prozent)"), ("Stunden", r"\s*(?:Stunde|h\b)"), ("Uhr", r"\s*(?::\d\d)?\s*Uhr"))
-_SPANNE = r"(?:\s*(?:°C?|km/h|mm|%|Uhr)?\s*(?:auf|bis|und|statt|–|-)\s*(?:etwa |rund )?\d+(?:[.,]\d+)?)?"
+_SPANNE = r"(?:\s*(?:°C?|km/h|mm|%|Uhr)?\s*(?:auf|bis|und|statt|,|–|-)\s*(?:etwa |rund )?\d+(?:[.,]\d+)?){0,4}"
 _ZAHLWORT = re.compile(r"\b(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|halb\w*|hälfte|doppelt\w*|"
                        r"dreifach\w*|\w+mal so)\b", re.IGNORECASE)
 _GEGENTEIL = {"spürbar milder": r"kälter|kühler", "spürbar kälter": r"milder|wärmer",

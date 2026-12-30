@@ -74,7 +74,7 @@ def test_gegen_die_daten_gerichtetes_urteil_faellt_durch():
 
 
 def test_stunden_mit_regen_sind_belegt():
-    antwort = copy.deepcopy(GUT) | {"heute": "Regen fällt um 15 Uhr."}
+    antwort = copy.deepcopy(GUT) | {"heute": "Regen fällt um 14, 15 und 16 Uhr."}
     assert pruefe_c(antwort, ERGEBNIS) == []
 
 
