@@ -16,7 +16,7 @@ Morning briefing · 29 Oct 2026
 🏔️ Freezing level 2800 m
 <blockquote expandable><b>Notes on the data</b>
 Air mass light · Visibility good · Freezing level 2800 m
-vs. yesterday: Gusts +12.0km/h, Rain +3.5mm, Thunderstorm +1.0
+vs. yesterday: Gusts +12 km/h, Rain +3.5 mm, Thunderstorm +1
 MeteoAlarm</blockquote>
 ---
 Segment 1 · 0.0–8.4 km · ↑850 m ↓250 m

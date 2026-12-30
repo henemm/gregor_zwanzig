@@ -16,7 +16,7 @@ Morgen-Briefing · 29.10.2026
 🏔️ Nullgradgrenze 2800 m
 <blockquote expandable><b>Hinweise zu den Daten</b>
 Luftmasse leicht · Sicht gut · 0°C-Grenze 2800 m
-Ggü. Vortag: Böen +12.0km/h, Regen +3.5mm, Gewitter +1.0
+Ggü. Vortag: Böen +12 km/h, Regen +3,5 mm, Gewitter +1
 MeteoAlarm</blockquote>
 ---
 Segment 1 · 0.0–8.4 km · ↑850 m ↓250 m

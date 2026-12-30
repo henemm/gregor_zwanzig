@@ -57,7 +57,7 @@ from output.renderers.day_window import (
 from app.thunder_scale import mit_luecke, thunder_label
 from output.metric_format import (
     NO_VALUE, ausblick_wert, fmt_val, gewitter_stufenwort, in_windzelle, ist_stufenwert,
-    max_thunder, mit_einheit, tagesfenster_gewitter, tagesfenster_hagel, tagesfenster_luecke,
+    format_value, max_thunder, mit_einheit, tagesfenster_gewitter, tagesfenster_hagel, tagesfenster_luecke,
     tg_tagesfuss, thunder_ordinal, tiefst_quelle,
 )
 from output.renderers.compare_outlook_metric_ids import outlook_columns
@@ -258,48 +258,41 @@ def _tg_vortag_line(
     if day_comparison is None or not day_comparison.entries:
         return None
 
-    # Klassifikation Issue #1214 Scheibe 5, Kategorie b: KEINE Migration auf
-    # metric_format.format_value. _LABELS ist ein bewusst kurzes Telegram-
-    # Delta-Vokabular fuer die "Ggue. Vortag"-Zeile — Labels weichen echt vom
-    # Katalog ab ("Regen" != "Niederschlag", "Temp max"/"Temp min" teilen
-    # sich einen Katalog-Eintrag "Temperatur"). Zudem werden Delta-Werte roh
-    # und ungerundet ausgegeben (f"{delta}{unit}", Einheit ohne Leerzeichen);
-    # format_value wuerde runden und ein Leerzeichen einfuegen.
-    # (Label, MetricDelta) pro Metrik je Segment einsammeln.
+    # Zahl und Einheit nach der Metrik-Regel (#4198); Labels sind bewusst das
+    # kurze Telegram-Vokabular ("Regen" statt "Niederschlag", "Temp max/min").
+    # (DayComparisonEntry-Feld, Katalog-Kennung, Label).
     _LABELS = [
-        ("precip_sum", t("telegram.vortag.label_regen", lang), "mm"),
-        ("wind_max", "Wind", "km/h"),
-        ("gust_max", t("telegram.vortag.label_boeen", lang), "km/h"),
-        ("temp_max", "Temp max", "°C"),
-        ("temp_min", "Temp min", "°C"),
-        ("thunder", t("telegram.vortag.label_gewitter", lang), ""),
+        ("precip_sum", "precipitation", t("telegram.vortag.label_regen", lang)),
+        ("wind_max", "wind", "Wind"),
+        ("gust_max", "gust", t("telegram.vortag.label_boeen", lang)),
+        ("temp_max", "temperature", "Temp max"),
+        ("temp_min", "temperature", "Temp min"),
+        ("thunder", "thunder", t("telegram.vortag.label_gewitter", lang)),
     ]
     if report_type == "morning":
         _LABELS = [entry for entry in _LABELS if entry[0] != "temp_min"]
 
-    collected: list[tuple[float, str, str, float]] = []  # (|delta|, label, unit, delta)
+    collected: list[tuple[float, str]] = []  # (|delta|, "Label +Wert Einheit")
     for entry in day_comparison.entries:
-        for attr, label, unit in _LABELS:
+        for attr, metric_id, label in _LABELS:
             md = getattr(entry, attr)
             if md.direction == ComparisonDirection.MISSING or md.delta is None:
                 continue
-            if abs(md.delta) <= 0:
+            zahl = format_value(metric_id, md.delta, style="bare").removesuffix(".0")
+            if zahl == "0":
                 continue
-            collected.append((abs(md.delta), label, unit, md.delta))
+            if md.delta > 0:
+                zahl = f"+{zahl}"
+            if lang != "en":  # Dezimalpunkt nur englisch (ADR-0104 Nr. 6)
+                zahl = zahl.replace(".", ",")
+            wert = mit_einheit(zahl, get_metric(metric_id).unit)
+            collected.append((abs(md.delta), f"{label} {wert}"))
 
     if not collected:
         return None
 
     collected.sort(key=lambda c: c[0], reverse=True)
-    top = collected[:3]
-
-    parts = []
-    for _absd, label, unit, delta in top:
-        sign = "+" if delta > 0 else ""
-        if unit:
-            parts.append(f"{label} {sign}{delta}{unit}")
-        else:
-            parts.append(f"{label} {sign}{delta}")
+    parts = [text for _absd, text in collected[:3]]
     return t("telegram.vortag.zeile", lang, liste=", ".join(parts))
 
 

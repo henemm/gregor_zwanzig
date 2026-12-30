@@ -1388,16 +1388,18 @@
    "beleg": "#1996"
   },
   "telegram_briefing/briefing_normalstil.de.txt": {
-   "sha256": "a469793a1224b1c7ff83cd3329e59b23cdfb7f62024a9d30640dddf9a159f81b",
+   "sha256": "865918fe282c32489ffd7139e82d0ee11ceeffb00614f564f9d3bf7428817909",
    "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3784"
+   "datum": "2026-12-30",
+   "beleg": "#4198",
+   "notiz": "PO-Ja am Issue zur Behebung der krummen Zahlen (30.12.); ohne eigene Vorschauseite, Vorher/Nachher im Issue"
   },
   "telegram_briefing/briefing_normalstil.en.txt": {
-   "sha256": "79f318ae63cde95fe8adcd46b6306bb591839e95be48f010a5ad816590918a15",
+   "sha256": "6fe144b5cbf857d166f9c77f8e0d6551ef6cae490423ebae127364b7193de393",
    "art": "fachlich",
-   "datum": "2026-12-25",
-   "beleg": "#3784"
+   "datum": "2026-12-30",
+   "beleg": "#4198",
+   "notiz": "PO-Ja am Issue zur Behebung der krummen Zahlen (30.12.); ohne eigene Vorschauseite, Vorher/Nachher im Issue"
   },
   "telegram_schmalform_4081/soll.json": {
    "sha256": "0ab0086776b7ee7ac73431aa29d89981e3c802bb431c9d7dcf8af43fca4b0edc",

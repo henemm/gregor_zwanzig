@@ -80,11 +80,11 @@ def test_ac1_englische_ueberschriften_fusszeile_vortag_und_praefix():
     assert fuss == "Air mass light · Visibility good · Freezing level 2800 m"
     assert fuss in ueber
     vortag = t("telegram.vortag.zeile", "en", liste=", ".join([
-        f"{t('telegram.vortag.label_boeen', 'en')} +12.0km/h",
-        f"{t('telegram.vortag.label_regen', 'en')} +3.5mm",
-        f"{t('telegram.vortag.label_gewitter', 'en')} +1.0",
+        f"{t('telegram.vortag.label_boeen', 'en')} +12 km/h",
+        f"{t('telegram.vortag.label_regen', 'en')} +3.5 mm",
+        f"{t('telegram.vortag.label_gewitter', 'en')} +1",
     ]))
-    assert vortag == "vs. yesterday: Gusts +12.0km/h, Rain +3.5mm, Thunderstorm +1.0"
+    assert vortag == "vs. yesterday: Gusts +12 km/h, Rain +3.5 mm, Thunderstorm +1"
     assert vortag in ueber
     assert _warnung(texts).startswith(f"🟠 <b>{t('warnung.gefahr.thunderstorm', 'en')}</b> · ")
     assert t("telegram.segment.ziel", "en") + " · 8.4–14.2 km" in "\n".join(texts)
