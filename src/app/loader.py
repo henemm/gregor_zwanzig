@@ -303,6 +303,7 @@ def compare_preset_from_dict(data: Dict[str, Any]) -> ComparePreset:
         schedule=data.get("schedule", ""),
         previous_schedule=data.get("previous_schedule", ""),
         profil=data.get("profil", ""),
+        fortbewegung=data.get("fortbewegung"),
         hour_from=data.get("hour_from", 0),
         hour_to=data.get("hour_to", 0),
         forecast_hours=data.get("forecast_hours", 0),
