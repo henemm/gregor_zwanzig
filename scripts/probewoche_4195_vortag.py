@@ -5,6 +5,7 @@ Zeitplan (Crontab hem, UTC) ruft ``lauf`` auf. Aufbau wie Stufe C aus #4192: Der
 ``claude -p`` (Abo) formuliert, danach strenge Prüfung. Endet nach sieben Texten von selbst,
 spätestens an ENDE. Fällt etwas aus: keine Nachricht, Vermerk im Issue ohne Namen und Kennungen.
 
+  lauf --abend      „morgen gegen heute“ über den ganzen morgigen Tag, eigene Zählung ab ABEND_START
   lauf [--trocken]  als hem; Kennungen nur als Argumente, nie im Repo. --trocken: nur ausgeben
   daten / senden    ruft ``lauf`` als claude-gregor mit den Modulen aus PROD auf
 
@@ -42,9 +43,11 @@ from experiment_4192_vortag_llm import (  # noqa: E402
 )
 
 START, ENDE, TEXTE = date(2026, 12, 31), date(2027, 1, 13), 7
+ABEND_START = date(2026, 12, 30)  # nachgeholter erster Abendtext (PO, 30.12.2026)
 ISSUE, REPO = "4195", "henemm/gregor_zwanzig"
 ABLAGE = Path.home() / ".local/state/gregor-probewoche-4195"
 GRUENDE = ("Regen", "Böen", "Kälte", "Dunkelheit")  # Reihenfolge der Gewichte
+REGEN_UEBER_MM = 5  # auch innerhalb einer Regenstufe spürbar (wie TREND_NOTIZ_UEBER der App)
 FAST_GLEICH = 0.03  # Anteil an der höchsten Note je Stunde
 
 
@@ -128,6 +131,10 @@ def _windverlauf(rest: list[dict]) -> dict:
 def rechne_probe(d: dict, taetigkeit: str) -> dict:
     bereiche = rechne(d, taetigkeit)["bereiche"]
     g, h = d["tag"]["gestern"], d["tag"]["heute"]
+    mehr = h["regen_mm"] - g["regen_mm"]
+    if bereiche["Regen"]["urteil"] == "wie gestern" and round(abs(mehr), 1) > REGEN_UEBER_MM:
+        bereiche["Regen"]["urteil"] = "spürbar nasser" if mehr > 0 else "spürbar trockener"
+        del bereiche["Regen"]["gestern_war"]  # sonst schreibt das Modell „bleibt nass“
     seiten = [{"seite": wort, "gestern": _r(g[feld]), "heute": _r(h[feld]), "einheit": "°C"}
               for wort, feld in (("höchstens", "gefuehlt_max"), ("mindestens", "gefuehlt_min"))]
     staerker = max(seiten, key=lambda s: abs(s["heute"] - s["gestern"]))
@@ -169,7 +176,21 @@ def _schema(e: dict) -> dict:
     return {"type": "object", "additionalProperties": False, "required": list(felder), "properties": felder}
 
 
-def setze_probe(a: dict, e: dict) -> str:
+# Abends wird wie morgens gerechnet, formuliert und geprüft; erst der fertige Text rückt einen Tag weiter.
+_ZEITWORT = re.compile(r"\b([Hh]eute (?:früh|Morgen)\b|[Hh]eute\b|[Hh]eutig|[Gg]estern\b|[Gg]estrig)")
+_ABEND = {"heute früh": "morgen früh", "heute morgen": "morgen früh", "heute": "morgen",
+          "heutig": "morgig", "gestern": "heute", "gestrig": "heutig"}
+_FALSCH_ABENDS = re.compile(r"\b(jetzt|gerade|derzeit|momentan|aktuell|morgen|morgig\w*)\b")
+
+
+def abendsprache(text: str) -> str:
+    def neu(m):
+        wort = _ABEND[m[0].lower()]
+        return wort[0].upper() + wort[1:] if m[0][0].isupper() else wort
+    return _ZEITWORT.sub(neu, text)
+
+
+def setze_probe(a: dict, e: dict, abend: bool = False) -> str:
     b = e["bereiche"]
     wolken = b["Sonne/Wolken"]["heute_bewoelkt_prozent"]
     gleich = {"Temperatur": "gefühlte Temperatur", "Regen": b["Regen"]["heute_ist"],
@@ -182,7 +203,8 @@ def setze_probe(a: dict, e: dict) -> str:
         zeilen.append("Wie gestern: " + ", ".join(gleich) + ".")
     zeilen += ["", "Heute: " + a["heute"], ""]
     zeilen += ["Am schlechtesten: " + a["schlechteste_zeit"], "Am besten: " + a["beste_zeit"]] if e["am_besten"] else [GLEICH]
-    return re.sub(r"(\d)\.(\d)", r"\1,\2", "\n".join(zeilen))
+    text = re.sub(r"(\d)\.(\d)", r"\1,\2", "\n".join(zeilen))
+    return abendsprache(text) if abend else text
 
 
 def _vorrat(x) -> set[tuple[float, str]]:
@@ -199,8 +221,11 @@ def _vorrat(x) -> set[tuple[float, str]]:
     return out
 
 
-def pruefe_probe(a: dict, e: dict) -> list[str]:
+def pruefe_probe(a: dict, e: dict, abend: bool = False) -> list[str]:
     fehler = []
+    if abend:
+        texte = [b["text"] for b in a["bereiche"]] + [v for v in a.values() if isinstance(v, str)]
+        fehler += [f"Zeitbezug „{m}“ nicht verwenden" for t in texte for m in _FALSCH_ABENDS.findall(t)]
 
     def pruefe(name, text, vorrat, saetze=1, woerter=25, zahlen=2):
         gefunden = zahlen_im_text(text)
@@ -233,7 +258,7 @@ def pruefe_probe(a: dict, e: dict) -> list[str]:
     return fehler
 
 
-def formuliere(d: dict, taetigkeit: str) -> dict:
+def formuliere(d: dict, taetigkeit: str, abend: bool = False) -> dict:
     e, protokoll, pause = rechne_probe(d, taetigkeit), [], 0
     basis = eingabe = json.dumps(e, ensure_ascii=False, indent=1)
     for _ in range(4):
@@ -245,8 +270,8 @@ def formuliere(d: dict, taetigkeit: str) -> dict:
             pause = 60
             continue
         text, pause = setze_probe(a, e), 0
-        if not (fehler := pruefe_probe(a, e)):
-            return {"text": text, "ergebnis": e, "abgelehnt": protokoll}
+        if not (fehler := pruefe_probe(a, e, abend)):
+            return {"text": abendsprache(text) if abend else text, "ergebnis": e, "abgelehnt": protokoll}
         protokoll.append({"text": text, "fehler": fehler})
         eingabe = f"{basis}\n\nDein letzter Text:\n{text}\nAbgelehnt: {'; '.join(fehler)}. Schreibe ihn neu."
     grund = "Modell nicht erreichbar" if isinstance(protokoll[-1], str) else (
@@ -255,9 +280,11 @@ def formuliere(d: dict, taetigkeit: str) -> dict:
 
 
 # ----------------------------------------------------------------- Tageslauf
-def tageslauf(tag: date, ordner: Path, text: Callable, sende: Callable, vermerke: Callable) -> None:
+def tageslauf(tag: date, ordner: Path, text: Callable, sende: Callable, vermerke: Callable,
+              abend: bool = False) -> None:
     """Höchstens ein Versuch und ein Text je Tag, insgesamt TEXTE."""
-    if not START <= tag <= ENDE:
+    start, titel = (ABEND_START, "Probewoche (Abend)") if abend else (START, "Probewoche")
+    if not start <= tag <= ENDE:
         return
     ordner.mkdir(parents=True, exist_ok=True)
     tage = {p.stem: json.loads(p.read_text() or "{}") for p in sorted(ordner.glob("????-??-??.json"))}
@@ -270,8 +297,8 @@ def tageslauf(tag: date, ordner: Path, text: Callable, sende: Callable, vermerke
     except FileExistsError:
         return
     gestern = tag - timedelta(days=1)
-    if gestern >= START and str(gestern) not in tage:
-        vermerke(f"Probewoche: Am {gestern} ist der Lauf ausgefallen, keine Nachricht.")
+    if gestern >= start and str(gestern) not in tage:
+        vermerke(f"{titel}: Am {gestern} ist der Lauf ausgefallen, keine Nachricht.")
     try:
         eintrag = text(tag)
         datei.write_text(json.dumps(eintrag, ensure_ascii=False, indent=1))
@@ -279,12 +306,12 @@ def tageslauf(tag: date, ordner: Path, text: Callable, sende: Callable, vermerke
     except Exception as exc:  # jeder Ausfall wird vermerkt, Einzelheiten nur auf dem Server
         grund = exc.args[0] if isinstance(exc, Ausfall) else f"unerwarteter Fehler ({type(exc).__name__})"
         datei.write_text(json.dumps({"ausfall": grund, "einzelheiten": repr(exc)}, ensure_ascii=False, indent=1))
-        vermerke(f"Probewoche {tag}: keine Nachricht. Grund: {grund}.")
+        vermerke(f"{titel} {tag}: keine Nachricht. Grund: {grund}.")
         return
     datei.write_text(json.dumps(eintrag, ensure_ascii=False, indent=1))
     if len(texte) + 1 == TEXTE:
         alle = "\n\n".join(f"**{n}.**\n```text\n{t}\n```" for n, t in enumerate([*texte, eintrag["text"]], 1))
-        vermerke("Probewoche beendet, alle sieben Texte sind zugestellt. Offen: Urteil des PO, Empfehlung zum "
+        vermerke(f"{titel} beendet, alle sieben Texte sind zugestellt. Offen: Urteil des PO, Empfehlung zum "
                  f"Einbau, Zeitplan-Zeilen und Skript entfernen.\n\n{alle}")
 
 
@@ -302,22 +329,22 @@ def _als_dienst(*argumente: str, eingabe: str = "") -> str:
 def lauf(args) -> None:
     os.environ["PATH"] = f"{Path.home()}/.local/bin:{os.environ['PATH']}"
     os.environ.pop("ANTHROPIC_API_KEY", None)  # nur Abo
-    ziel = ["--user", args.user, "--ort", args.ort]
+    ziel = ["--user", args.user, "--ort", args.ort] + ["--abend"] * args.abend
 
     def text(tag: date) -> dict:
         d = json.loads(_als_dienst("daten", *ziel, "--abo", args.abo))
         if d["zieltag"] != str(tag):
             raise Ausfall("Wetterdaten gehören zum falschen Tag", d["zieltag"])
         t = taetigkeit_von(d["fortbewegung"])
-        return {"quelle": d["quelle"], "taetigkeit": t, **formuliere(d, t)}
+        return {"quelle": d["quelle"], "taetigkeit": t, **formuliere(d, t, args.abend)}
 
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     if args.trocken:
         print(json.dumps(e := text(heute), ensure_ascii=False, indent=1), "\n\n" + e["text"])
         return
-    tageslauf(heute, ABLAGE, text, lambda t, n: _als_dienst("senden", *ziel, "--nummer", str(n), eingabe=t).strip(),
+    tageslauf(heute, ABLAGE / "abend" if args.abend else ABLAGE, text, lambda t, n: _als_dienst("senden", *ziel, "--nummer", str(n), eingabe=t).strip(),
               lambda t: subprocess.run(["gh", "issue", "comment", ISSUE, "--repo", REPO, "--body-file", "-"],
-                                       input=t, text=True, check=True))
+                                       input=t, text=True, check=True), args.abend)
 
 
 # ------------------------------------------------------- als Dienst (PROD)
@@ -335,21 +362,24 @@ def daten(args) -> None:
     ort = _ort(args)
     zone, jetzt = first_resolvable_tz([ort], context_label="Probewoche"), datetime.now(timezone.utc)
     heute = jetzt.astimezone(zone).date()
+    # Abends: „heute“ der Rechnung ist der morgige Tag (ganz), „gestern“ der heutige.
+    ziel = heute + timedelta(days=int(args.abend))
     ablage, quelle, out = CompareWeatherSnapshotService(user_id=args.user), {}, {"tag": {}, "stunden": {}}
 
     def ortszeit(p):
         return p.ts.replace(tzinfo=p.ts.tzinfo or timezone.utc).astimezone(zone)
 
     def ersatz(tag):
-        if tag == heute:
-            lr = aufbau.compare_wetter_laden(preset, [ort], tag, args.user, report_type="morning")["result"].locations[0]
+        if tag == ziel:
+            lr = aufbau.compare_wetter_laden(preset, [ort], tag, args.user,
+                                             report_type="evening" if args.abend else "morning")["result"].locations[0]
             return lr.hourly_data
         start = datetime.combine(tag, datetime.min.time(), tzinfo=zone).astimezone(timezone.utc)
         return get_provider("openmeteo").fetch_forecast(
             Location(latitude=ort.lat, longitude=ort.lon), start=start, end=start + timedelta(days=1),
             enrich_ensemble=False, enrich_snow=False).data
 
-    for name, tag in (("heute", heute), ("gestern", heute - timedelta(days=1))):
+    for name, tag in (("heute", ziel), ("gestern", ziel - timedelta(days=1))):
         pfad = ablage._vortag_path(args.abo, args.ort, tag)
         # Der Stand muss vom Morgenbericht des Tages selbst sein, nicht vom Abend davor.
         frisch = pfad.is_file() and datetime.fromtimestamp(pfad.stat().st_mtime, zone).date() == tag
@@ -359,7 +389,8 @@ def daten(args) -> None:
         out["tag"][name] = _tageswerte(summarize_points(punkte))
         out["stunden"][name] = [{"uhr": ortszeit(p).hour} | {k: getattr(p, a, None) for k, a in STUNDENFELDER.items()}
                                 for p in punkte]
-    print(json.dumps(out | {"zieltag": str(heute), "jetzt": jetzt.astimezone(zone).strftime("%H:%M"),
+    print(json.dumps(out | {"zieltag": str(heute), # „ab jetzt“ rechnet abends den ganzen Tag ab 6 Uhr
+                            "jetzt": "05:00" if args.abend else jetzt.astimezone(zone).strftime("%H:%M"),
                             "fortbewegung": preset.get("fortbewegung"), "quelle": quelle}))
 
 
@@ -374,7 +405,8 @@ def senden(args) -> None:
     from output.channels.telegram import TelegramOutput
 
     settings = Settings().with_user_profile(args.user)
-    kopf = f"{_ort(args).name}: heute gegen gestern (Probe {args.nummer} von {TEXTE})"
+    vergleich = abendsprache("heute gegen gestern") if args.abend else "heute gegen gestern"
+    kopf = f"{_ort(args).name}: {vergleich} (Probe {args.nummer} von {TEXTE}{', abends' if args.abend else ''})"
     nummer = TelegramOutput(settings, recipient=TelegramRecipient.for_user(args.user, settings)).send(
         "Probewoche", f"{kopf}\n\n{sys.stdin.read().strip()}", suppress_subject_line=True)
     print(nummer) if nummer else sys.exit("nicht zugestellt")
@@ -389,6 +421,7 @@ if __name__ == "__main__":
         p = sub.add_parser(name_)
         for feld_ in felder_:
             p.add_argument(feld_, required=True)
+        p.add_argument("--abend", action="store_true")
         p.set_defaults(f=f)
         if f is lauf:
             p.add_argument("--trocken", action="store_true")

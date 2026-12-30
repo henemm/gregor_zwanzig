@@ -215,3 +215,47 @@ def test_uebersprungener_tag_wird_am_naechsten_vermerkt(tmp_path):
     w.lauf(START)
     w.lauf(START + timedelta(days=2))
     assert len(w.gesendet) == 2 and len(w.vermerke) == 1 and "2027-01-01" in w.vermerke[0]
+
+
+# ---------------------------------------------------------------- Abendfassung
+def test_abendtext_spricht_von_morgen_und_heute():
+    text = setze_probe(GUT | {"heute": "Heute ist es nass, anders als gestern."}, ERGEBNIS, abend=True)
+    assert "\nMorgen: Morgen ist es nass, anders als heute." in text
+    assert "gestern" not in text.lower() and "Heute:" not in text
+    ruhig = rechne_probe(_daten([_stunde(u) for u in range(6, 24)]), "rad")
+    leer = setze_probe({"bereiche": [], "heute": "Ruhig."}, ruhig, abend=True)
+    assert "Keine spürbare Änderung zu heute." in leer and "gestern" not in leer
+    assert "Wie heute:" in setze_probe(GUT | {"bereiche": GUT["bereiche"][:1]}, ruhig | {
+        "bereiche": ruhig["bereiche"] | {"Wind": ERGEBNIS["bereiche"]["Wind"]}}, abend=True)
+
+
+@pytest.mark.parametrize("wort", ["ab jetzt", "morgen", "derzeit"])
+def test_abendpruefung_weist_falschen_zeitbezug_ab(wort):
+    antwort = GUT | {"heute": f"Es ist {wort} nass und böig."}
+    assert pruefe_probe(antwort, ERGEBNIS, abend=True)
+    assert pruefe_probe(GUT, ERGEBNIS, abend=True) == []
+
+
+def test_abend_zaehlt_getrennt_und_beginnt_einen_tag_frueher(tmp_path):
+    morgens, abends = Welt(tmp_path), Welt(tmp_path / "abend")
+    for i in range(-1, 9):
+        morgens.lauf(START + timedelta(days=i))
+        tageslauf(START + timedelta(days=i), abends.ordner, abends.text, abends.sende,
+                  abends.vermerke.append, abend=True)
+    assert [n for n, _ in morgens.gesendet] == [n for n, _ in abends.gesendet] == list(range(1, 8))
+    assert abends.gesendet[0][1] == f"Text {START - timedelta(days=1)}"
+    assert morgens.gesendet[0][1] == f"Text {START}"
+    assert "Abend" in abends.vermerke[0]
+
+
+@pytest.mark.parametrize("gestern, heute, urteil", [
+    (14.6, 6.6, "spürbar trockener"),   # beide „nass“, weniger als die Hälfte
+    (17.1, 6.6, "spürbar trockener"),
+    (6.6, 14.6, "spürbar nasser"),
+    (30.0, 20.0, "spürbar trockener"),  # beide „sehr nass“
+    (13.0, 8.0, "wie gestern"),         # genau 5 mm: noch nicht spürbar
+])
+def test_grosse_regenmenge_zaehlt_auch_innerhalb_einer_stufe(gestern, heute, urteil):
+    d = _daten([_stunde(u) for u in range(6, 24)])
+    d["tag"]["gestern"]["regen_mm"], d["tag"]["heute"]["regen_mm"] = gestern, heute
+    assert rechne_probe(d, "rad")["bereiche"]["Regen"]["urteil"] == urteil
