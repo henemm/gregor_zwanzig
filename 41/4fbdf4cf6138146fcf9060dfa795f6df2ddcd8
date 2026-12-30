@@ -1,0 +1,45 @@
+{
+  "verified_commit": "414fbdf4cf6138146fcf9060dfa795f6df2ddcd8",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/",
+      "evidence": "Dienst unver\u00e4ndert (nur scripts/ und Test): Staging auf diesem Stand gesund, Startseite DE und EN HTTP 200 in der jeweiligen Sprache",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Orts-Vergleich-Mail auf Staging DE und EN zugestellt, Validator Exit 0 (keine Regression im Bericht, auf dessen Ablage das Skript aufsetzt)",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-3",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Skript selbst nicht auf Staging lauff\u00e4hig (liest PROD-Module): Trockenlauf ohne Versand in cron-\u00e4hnlicher Umgebung, Text im ersten Versuch durch die Pr\u00fcfung",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-30T09:49:52.952797+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: #4195 nur befristetes Skript, Staging ohne Regression DE/EN, Trockenlauf bestanden",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: #4195 nur befristetes Skript, Staging ohne Regression DE/EN, Trockenlauf bestanden",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-30T09:49:52.952797+00:00"
+    }
+  }
+}
