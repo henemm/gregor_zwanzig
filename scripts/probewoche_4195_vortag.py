@@ -134,6 +134,7 @@ def rechne_probe(d: dict, taetigkeit: str) -> dict:
     mehr = h["regen_mm"] - g["regen_mm"]
     if bereiche["Regen"]["urteil"] == "wie gestern" and round(abs(mehr), 1) > REGEN_UEBER_MM:
         bereiche["Regen"]["urteil"] = "spürbar nasser" if mehr > 0 else "spürbar trockener"
+        del bereiche["Regen"]["gestern_war"]  # sonst schreibt das Modell „bleibt nass“
     seiten = [{"seite": wort, "gestern": _r(g[feld]), "heute": _r(h[feld]), "einheit": "°C"}
               for wort, feld in (("höchstens", "gefuehlt_max"), ("mindestens", "gefuehlt_min"))]
     staerker = max(seiten, key=lambda s: abs(s["heute"] - s["gestern"]))
