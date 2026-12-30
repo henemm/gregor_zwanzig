@@ -74,6 +74,7 @@ export function feldsatzAusVorlage(
 		// Issue #3399 S2 (AC-5): Vorlage der Quelle kommt aufgeloest vom Server; null ⇒ Feld
 		// fehlt und der Standard (STANDARD_VORLAGE) greift. Das Profil steuert nichts (ADR-0108).
 		...(vorlageId !== null ? { vorlageId } : {}),
+		fortbewegung: preset.fortbewegung, // #4197
 		activityProfile: null,
 		pickedIds: (preset.location_ids ?? []).filter((id) => locations.some((l) => l.id === id)),
 		schedule: preset.schedule === 'weekly' ? 'weekly' : 'daily_morning',

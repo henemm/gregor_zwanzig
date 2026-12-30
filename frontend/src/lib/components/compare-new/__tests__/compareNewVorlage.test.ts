@@ -129,6 +129,10 @@ test('AC-5 (#3198) ampel.template der Quelle hat Vorrang vor dem Profil', () => 
 test('AC-5 (#3198) Quelle ohne Vorlage und Profil ⇒ „allgemein“', () => {
 	assert.equal((mitServerVorlage(vorlage({ profil: undefined } as never)) as Record<string, unknown>).vorlageId, 'allgemein');
 });
+test('#4197 Fortbewegung der Quelle wird uebernommen, fehlt sie, bleibt sie leer', () => {
+	assert.equal(belegt(vorlage({ fortbewegung: 'rad' })).fortbewegung, 'rad');
+	assert.equal(belegt(vorlage()).fortbewegung, undefined);
+});
 test('AC-1 Orte (pickedIds) werden uebernommen', () => {
 	assert.deepEqual(belegt(vorlage()).pickedIds, ['a', 'b', 'c']);
 });

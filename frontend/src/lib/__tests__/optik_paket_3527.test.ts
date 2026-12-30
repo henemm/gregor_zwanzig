@@ -260,7 +260,8 @@ describe('#3527 AC-3 Handy: Fortbewegung und Grundtempo nebeneinander (Adversary
 	});
 	test('AC-3: Beschriftungen über dem Feld (Feld-Spalte column), Segmente und Label brechen nicht um', () => {
 		assert.equal(aufl(wirksam(css(), endetMit('.tempo-feld'), HANDY)['flex-direction']), 'column', 'Label nicht über dem Feld');
-		assert.equal(aufl(wirksam(css(), (t) => /\.tempo-karte \[data-slot='segmented'\]$/.test(t), HANDY)['flex-wrap']), 'nowrap', 'Segmente brechen um');
+		// #4197: die Auswahl liegt in FortbewegungWahl (auch vom Ortsvergleich benutzt).
+		assert.equal(aufl(wirksam(cssVon(k('organisms/tempo-karte/FortbewegungWahl.svelte')), (t) => /\.tempo-feld \[data-slot='segmented'\]$/.test(t), HANDY)['flex-wrap']), 'nowrap', 'Segmente brechen um');
 		assert.equal(aufl(wirksam(css(), endetMit('.tempo-label'), HANDY)['white-space']), 'nowrap', 'Label bricht um');
 	});
 	test('AC-3: Grundtempo-Feld am Handy Touch-Ziel ≥ 44px, 16px Schrift (kein iOS-Zoom)', () => {

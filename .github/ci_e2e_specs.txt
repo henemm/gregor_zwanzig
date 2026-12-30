@@ -808,3 +808,7 @@ e2e/frische-daten-4127.spec.ts
 # tastatur-speichern-sichtbar.spec.ts -- Fuss (Weiter/Speichern) der Anlege-Seite bleibt bei offener
 # Bildschirmtastatur ueber ihr; laeuft auch im WebKit-Lauf. Fallzahl: 2. Keine Wartezeiten.
 e2e/tastatur-speichern-sichtbar.spec.ts
+# Aufnahme 2026-12-30 (#4197, Epic #4191):
+# hub-fortbewegung-orte.spec.ts -- Fortbewegung am Ortsvergleich waehlen, nach dem Neuladen noch da,
+# sonst nichts veraendert. Fallzahl: 1. Keine Wartezeiten.
+e2e/hub-fortbewegung-orte.spec.ts

@@ -1229,6 +1229,8 @@ class ComparePreset:
     schedule: str = ""
     previous_schedule: str = ""
     profil: str = ""
+    # Issue #4197: fuss|rad|mtb|ski; None = allgemein. Lesen: core.naismith.fortbewegung_von
+    fortbewegung: Optional[str] = None
     hour_from: int = 0
     hour_to: int = 0
     forecast_hours: int = 0

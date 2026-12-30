@@ -15,6 +15,7 @@
 // Kein Browser-/SvelteKit-Import, lauffaehig unter node --experimental-strip-types.
 
 import { getKnownEtag, legeStempelZurueck } from '../../../etagRegistry.ts';
+import type { Fortbewegung } from '../../../types.ts';
 import type { SaveFn, SaveStatus } from '../../../stores/saveStatusStore.svelte.ts';
 import { baueWetterMetrikenSpeicherung, mitKonfliktSchluessel } from '../tripSpeicherung.ts';
 import { eintragAusAbo, loeseAmpelnAuf, type Aufgeloest, type AufloesungClient } from './ampelAufloesung.ts';
@@ -161,7 +162,7 @@ async function nachKonfliktLaden(o: SpeicherOptionen, pfad: string, id: string, 
 }
 
 /** Ein Vergleichs-PUT in der Hub-Schlange; bei 412 neu laden, dann den Konflikt melden. */
-function vergleichSaveFn(o: SpeicherOptionen): SaveFn {
+function vergleichSaveFn(o: SpeicherOptionen, rumpf: () => object = () => vergleichNutzlast(o), owner = WETTER_OWNER): SaveFn {
 	// Bezug beim ersten Lauf ist die eigene Meldung: jede spaetere hat einen eigenen, noch wartenden Vorgang
 	// (auch wenn dieser PUT ihre Eingabe schon traegt). „Nochmal speichern" misst ab dem Senden.
 	let gemeldet: number | undefined = meldungenVon(String(o.abo().id));
@@ -173,8 +174,8 @@ function vergleichSaveFn(o: SpeicherOptionen): SaveFn {
 			const bezug = gemeldet ?? meldungenVon(id);
 			gemeldet = undefined;
 			try {
-				const nutzlast = vergleichNutzlast(o);
-				const gesendet = (nutzlast.display_config as { placements?: unknown }).placements;
+				const nutzlast = rumpf() as { display_config?: { placements?: unknown } };
+				const gesendet = nutzlast.display_config?.placements;
 				o.uebernehmen?.(await o.client.put<unknown>(pfad, nutzlast, init), gesendet);
 			} catch (e) {
 				if ((e as { status?: number })?.status === 412) await nachKonfliktLaden(o, pfad, id, bezug);
@@ -182,7 +183,16 @@ function vergleichSaveFn(o: SpeicherOptionen): SaveFn {
 			}
 		});
 	};
-	return mitKonfliktSchluessel(fn, WETTER_OWNER);
+	return mitKonfliktSchluessel(fn, owner);
+}
+
+/** #4197: Fortbewegung am Orts-Briefing — eigener Teil-PUT mit eigenem Besitzer: ein wartendes
+ *  Ampel-Speichern wird dadurch vorher gesendet, nicht ersetzt. */
+export function fortbewegungMelden(o: SpeicherOptionen, fortbewegung: Fortbewegung): void {
+	const id = String(o.abo().id);
+	meldungen.set(id, meldungenVon(id) + 1);
+	const owner = 'wetter-fortbewegung';
+	o.saveController?.schedule(vergleichSaveFn(o, () => ({ fortbewegung }), owner), 700, owner);
 }
 
 function vergleichSpeicherer(o: SpeicherOptionen): Speicherer {
