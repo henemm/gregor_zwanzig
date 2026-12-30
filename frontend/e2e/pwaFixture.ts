@@ -13,7 +13,7 @@
 // "Verbindung der Weiterleitung kappen" um. Fuer den Worker und die Seite ist das ein
 // echter Netzfehler (TypeError im fetch), genau wie ohne Empfang -- nur eben unterhalb
 // des Browsers statt in dessen Fehlerbehandlung.
-import { test as basis } from '@playwright/test';
+import { test as basis, type BrowserContext } from '@playwright/test';
 import { starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
 
 type Rahmen = { netz: Auslieferung | null };
@@ -39,12 +39,77 @@ export const test = basis.extend<Rahmen>({
 		await use(netz ? netz.origin : baseURL);
 	},
 	context: async ({ context, netz }, use) => {
-		if (netz) {
-			context.setOffline = async (offline: boolean) => {
-				if (offline) netz.trenne();
-				else netz.verbinde();
-			};
-		}
+		if (netz) await stelleGeraetNach(context, netz);
 		await use(context);
 	}
 });
+
+/**
+ * `setOffline` fuer WebKit: Verbindung kappen UND dem Programm dasselbe melden wie ein
+ * Geraet ohne Empfang (`navigator.onLine` false, Ereignis `offline`). Ohne die Meldung
+ * reagierte die App nicht, weil die gekappte Weiterleitung fuer den Browser kein
+ * Netzwechsel ist. Der Merker liegt im Cookie, damit er auch neue Dokumente erreicht.
+ */
+async function stelleGeraetNach(context: BrowserContext, netz: Auslieferung): Promise<void> {
+	await context.addInitScript(() => {
+		Object.defineProperty(navigator, 'onLine', {
+			configurable: true,
+			get: () => !document.cookie.includes('gz_e2e_offline=1')
+		});
+	});
+	context.setOffline = async (offline: boolean) => {
+		if (offline) {
+			await context.addCookies([{ name: 'gz_e2e_offline', value: '1', url: netz.origin }]);
+			netz.trenne();
+		} else {
+			netz.verbinde();
+			await context.clearCookies({ name: 'gz_e2e_offline' });
+		}
+		const ereignis = offline ? 'offline' : 'online';
+		for (const seite of context.pages()) {
+			// Seiten mitten im Laden nehmen das Ereignis nicht an -- sie lesen den Merker selbst.
+			await seite.evaluate((t) => window.dispatchEvent(new Event(t)), ereignis).catch(() => {});
+		}
+	};
+}
+
+/**
+ * Kein Netz fuer JEDEN Abruf, auch fuer den Worker. Chromium: `route`/`abort` (laesst den
+ * HTTP-Zwischenspeicher nicht antworten). WebKit: `route` sieht Abrufe des Workers nicht,
+ * darum wird die Weiterleitung gekappt. Rueckgabe stellt das Netz wieder her.
+ */
+export async function netzWeg(
+	context: BrowserContext,
+	netz: Auslieferung | null
+): Promise<() => Promise<void>> {
+	if (netz) {
+		netz.trenne();
+		return async () => netz.verbinde();
+	}
+	await context.route('**/*', (route) => route.abort());
+	return () => context.unroute('**/*');
+}
+
+/**
+ * Stoert genau den Endpunkt `pfad`: mit Antwort (`status`, `body`) oder mit Netzfehler
+ * (`status` 0). Gleicher Grund wie bei `netzWeg`, warum WebKit die Weiterleitung nutzt.
+ */
+export async function stoereEndpunkt(
+	context: BrowserContext,
+	netz: Auslieferung | null,
+	pfad: string,
+	status: number,
+	body?: string
+): Promise<() => Promise<void>> {
+	if (netz) {
+		netz.stoereSeite(pfad, status, body);
+		return async () => netz.entstoeren();
+	}
+	const muster = `**${pfad}`;
+	await context.route(muster, (route) =>
+		status === 0
+			? route.abort('failed')
+			: route.fulfill({ status, contentType: 'application/json', body })
+	);
+	return () => context.unroute(muster);
+}

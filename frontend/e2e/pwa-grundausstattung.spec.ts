@@ -17,8 +17,7 @@ import {
 	activateServiceWorker,
 	cacheNamenMitEintrag,
 	cacheNames,
-	readCacheEntries
-} from './pwaHelpers.ts';
+	readCacheEntries, controllingScriptUrl, triggerServiceWorkerUpdate } from './pwaHelpers.ts';
 import { createTestTrip } from './helpers.ts';
 
 // Die Bestandsstrecke bekommt den Worker abgeschaltet (AC-16). Diese Datei ist
@@ -393,17 +392,18 @@ test('AC-13: der Speicher einer vorherigen Version wird beim Aktivieren entfernt
 	});
 	expect(await cacheNames(page)).toContain('gz-0.0.0-alte-version');
 
-	// Worker abmelden und neu registrieren lassen: install + activate laufen
-	// erneut, activate muss dabei jeden fremden Speichernamen entfernen.
-	await page.evaluate(async () => {
-		const reg = await navigator.serviceWorker.getRegistration();
-		await reg?.unregister();
-	});
-	// WebKit haelt die abgemeldete Registrierung, solange ein Fenster sie noch nutzt
-	// (`getRegistration` liefert sie weiter): ohne Verlassen der Seite liefe nie ein
-	// neues install/activate. Chromium raeumt sie sofort -- das Verlassen schadet dort nicht.
-	await page.goto('about:blank');
-	await activateServiceWorker(page);
+	// Eine neue Fassung des Workers installieren und annehmen: ihr activate muss jeden
+	// fremden Speichernamen entfernen. (Abmelden + Neuregistrieren taugt nicht: WebKit
+	// belebt die abgemeldete Registrierung wieder, dann laeuft kein activate.)
+	const alteSkriptUrl = await controllingScriptUrl(page);
+	await triggerServiceWorkerUpdate(page);
+	await page.getByTestId('update-hinweis').getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+	await page.waitForFunction(
+		(alt) => navigator.serviceWorker.controller?.scriptURL !== alt,
+		alteSkriptUrl,
+		{ timeout: 30_000 }
+	);
+	await expect.poll(async () => await cacheNames(page)).not.toContain('gz-0.0.0-alte-version');
 
 	const nachher = (await cacheNames(page)).sort();
 	expect(

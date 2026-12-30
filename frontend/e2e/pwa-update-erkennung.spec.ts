@@ -27,7 +27,7 @@
 //   cd frontend && npx playwright test e2e/pwa-update-erkennung.spec.ts --project=pwa --reporter=list
 
 import { expect, type Page, type BrowserContext } from '@playwright/test';
-import { test } from './pwaFixture.ts';
+import { test, netzWeg } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { E2E_TEST_PREFIX, cleanupTracked, registerForCleanup } from './helpers.ts';
 import {
@@ -208,7 +208,8 @@ test('AC-2: Pruefen ueber sichtbar/pageshow/Intervall/Navigation uebertraegt kei
 
 test('AC-3: nach Pruefen + Schliessen aller Fenster startet die App offline nie mit der Browser-Fehlerseite', async ({
 	browser,
-	baseURL
+	baseURL,
+	browserName
 }) => {
 	await mitAuslieferung(async (ausl) => {
 		const context: BrowserContext = await browser.newContext({
@@ -226,7 +227,7 @@ test('AC-3: nach Pruefen + Schliessen aller Fenster startet die App offline nie 
 
 			const zweite = await context.newPage();
 			await zweite.waitForTimeout(2_000); // about:blank ist kein Client im Geltungsbereich
-			await context.route('**/*', (route) => route.abort());
+			const netzZurueck = await netzWeg(context, browserName === 'webkit' ? ausl : null);
 			try {
 				let fehlerseite: string | null = null;
 				await zweite.goto(`${ausl.origin}/trips`).catch((e: Error) => {
@@ -238,7 +239,7 @@ test('AC-3: nach Pruefen + Schliessen aller Fenster startet die App offline nie 
 					'AC-3: weder lauffaehige Fassung noch eigene Offline-Uebersicht'
 				).toBeVisible({ timeout: 15_000 });
 			} finally {
-				await context.unroute('**/*');
+				await netzZurueck();
 			}
 		} finally {
 			await context.close();
@@ -654,7 +655,8 @@ test('#2317 AC-6: ausstehende Eingabe + „Aktualisieren" → PUT regulaer abges
 
 test('AC-11: scheitert der Download nach „Aktualisieren", Meldung statt Neuladen — und erneut antippbar', async ({
 	page,
-	context
+	context,
+	browserName
 }) => {
 	await mitAuslieferung(async (ausl) => {
 		const ladungen = await zaehleLadungen(page);
@@ -665,7 +667,7 @@ test('AC-11: scheitert der Download nach „Aktualisieren", Meldung statt Neulad
 
 		// Wie #2128 AC-17: `route`/`abort` statt `setOffline` — die Downloads des
 		// Workers laufen sonst aus dem HTTP-Zwischenspeicher.
-		await context.route('**/*', (route) => route.abort());
+		const netzZurueck = await netzWeg(context, browserName === 'webkit' ? ausl : null);
 		try {
 			await aktualisieren(page).click();
 			await expect(hinweis(page), 'AC-11: keine verstaendliche Fehlschlag-Meldung').toContainText(/fehlgeschlagen/i, {
@@ -676,7 +678,7 @@ test('AC-11: scheitert der Download nach „Aktualisieren", Meldung statt Neulad
 			expect(await fassungsKennung(page), 'AC-11: die alte Fassung ist nicht mehr aktiv').toBe(alteFassung);
 			await expect(aktualisieren(page), 'AC-11: „Aktualisieren" ist nicht erneut antippbar').toBeEnabled();
 		} finally {
-			await context.unroute('**/*');
+			await netzZurueck();
 		}
 
 		await aktualisieren(page).click();

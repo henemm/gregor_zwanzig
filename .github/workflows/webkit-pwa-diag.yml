@@ -51,7 +51,7 @@ jobs:
                       for res in t['results']:
                           if res['status'] not in ('passed','skipped'):
                               m=ansi.sub('',(res.get('error') or {}).get('message',''))
-                              print('ROT', sp['title'], '|', ' '.join(m.split())[:700]); break
+                              print('ROT', sp['title'], '|', ' '.join(m.split())[:2500]); break
               for c in s.get('suites',[]): walk(c)
           for s in r['suites']: walk(s)
           PY

@@ -11,7 +11,7 @@
 //   cd frontend && npx playwright test e2e/pwa-update-und-abmelden.spec.ts
 
 import { expect, type Page } from '@playwright/test';
-import { test } from './pwaFixture.ts';
+import { test, netzWeg, stoereEndpunkt } from './pwaFixture.ts';
 import * as fs from 'node:fs';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import { createTestTrip } from './helpers.ts';
@@ -181,7 +181,8 @@ test('AC-10: ohne Antippen bleibt die installierte Version aktiv und es wird nic
 
 test('AC-17: scheitert die Uebertragung, bleibt die installierte Fassung aktiv und lauffaehig', async ({
 	page,
-	context
+	context,
+	netz
 }) => {
 	await activateServiceWorker(page);
 	const alteSkriptUrl = await controllingScriptUrl(page);
@@ -202,7 +203,7 @@ test('AC-17: scheitert die Uebertragung, bleibt die installierte Fassung aktiv u
 	// Route umgeht den Zwischenspeicher und laesst wirklich nichts durch —
 	// genau die Lage bei einer echten neuen Fassung, deren Dateien der Browser
 	// noch nie gesehen hat.
-	await context.route('**/*', (route) => route.abort());
+	const netzZurueck = await netzWeg(context, netz);
 	try {
 		// Issue #2316: Knopf heisst jetzt "Aktualisieren" (Zweiknopf-Hinweis).
 		await page.getByTestId('update-hinweis').getByRole('button', { name: 'Aktualisieren', exact: true }).click();
@@ -229,7 +230,7 @@ test('AC-17: scheitert die Uebertragung, bleibt die installierte Fassung aktiv u
 		await page.goto('/trips');
 		await expect(page.getByText('Keine Verbindung')).toBeVisible();
 	} finally {
-		await context.unroute('**/*');
+		await netzZurueck();
 	}
 
 	// Mit Netz laeuft die App normal weiter — weiterhin unter der alten Fassung.
@@ -247,7 +248,8 @@ test('AC-17: scheitert die Uebertragung, bleibt die installierte Fassung aktiv u
 
 test('AC-18: uebernimmt der wartende Worker von selbst, bleibt die Offline-Seite erreichbar', async ({
 	browser,
-	baseURL
+	baseURL,
+	netz
 }) => {
 	// Eigener Kontext: der Nachweis schliesst ALLE Fenster: das ist der Ausloeser,
 	// den es misst. Mit der geteilten `page` ginge das nicht.
@@ -327,13 +329,13 @@ test('AC-18: uebernimmt der wartende Worker von selbst, bleibt die Offline-Seite
 		// Vorkehrung 2: ohne Netz wird sie ueber ALLE Staende gefunden.
 		// `route`/`abort` statt `setOffline`: die Programmdateien tragen
 		// `cache-control: immutable` und lagen sonst im HTTP-Zwischenspeicher.
-		await context.route('**/*', (route) => route.abort());
+		const netzZurueck = await netzWeg(context, netz);
 		try {
 			await zweite.goto('/trips');
 			await expect(zweite.getByText('Keine Verbindung')).toBeVisible();
 			await expect(zweite.getByRole('button', { name: 'Erneut versuchen' })).toBeVisible();
 		} finally {
-			await context.unroute('**/*');
+			await netzZurueck();
 		}
 	} finally {
 		await context.close();
@@ -357,21 +359,23 @@ test('AC-18: uebernimmt der wartende Worker von selbst, bleibt die Offline-Seite
 async function abmeldeVersuchScheitertUndRaeumtNichtNach(
 	page: Page,
 	context: import('@playwright/test').BrowserContext,
-	stoerung: (route: import('@playwright/test').Route) => Promise<void> | void,
-	fehlertext: string
+	netz: import('./pwaHelpers.ts').Auslieferung | null,
+	status: number,
+	fehlertext: string,
+	body?: string
 ): Promise<void> {
 	await activateServiceWorker(page, '/account');
 	const vorher = (await readCacheEntries(page)).map((e) => e.url).sort();
 	expect(vorher.length, 'kein Bestand im Gerätespeicher — nichts zu verlieren').toBeGreaterThan(0);
 
-	await context.route('**/api/auth/logout-all', stoerung);
+	const entstoeren = await stoereEndpunkt(context, netz, '/api/auth/logout-all', status, body);
 	try {
 		await page.getByRole('button', { name: 'Auf allen Geräten abmelden' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Abmelden', exact: true }).click();
 		// Der Fehlschlag bleibt auf der Seite stehen — es wird NICHT weitergeleitet.
 		await expect(page.getByText(fehlertext)).toBeVisible({ timeout: 15_000 });
 	} finally {
-		await context.unroute('**/api/auth/logout-all');
+		await entstoeren();
 	}
 
 	// Spaeter, voellig regulaer: die Sitzung laeuft ab, der zentrale
@@ -393,38 +397,33 @@ async function abmeldeVersuchScheitertUndRaeumtNichtNach(
 
 test('AC-19: scheitert das Abmelden am Server (500), raeumt ein spaeterer Sitzungsablauf nicht', async ({
 	page,
-	context
+	context,
+	netz
 }) => {
 	await abmeldeVersuchScheitertUndRaeumtNichtNach(
 		page,
 		context,
-		(route) =>
-			route.fulfill({
-				status: 500,
-				contentType: 'application/json',
-				body: JSON.stringify({ error: 'Serverfehler beim Abmelden' })
-			}),
-		'Serverfehler beim Abmelden'
+		netz,
+		500,
+		'Serverfehler beim Abmelden',
+		JSON.stringify({ error: 'Serverfehler beim Abmelden' })
 	);
 });
 
 test('AC-19: scheitert das Abmelden am Funkloch, raeumt ein spaeterer Sitzungsablauf nicht', async ({
 	page,
-	context
+	context,
+	netz
 }) => {
 	// Geworfener Netzfehler statt Fehlerstatus — der andere Fehlerzweig: hier
 	// bekommt der Aufrufer eine TypeError von `fetch`, keine Antwort mit Status.
-	await abmeldeVersuchScheitertUndRaeumtNichtNach(
-		page,
-		context,
-		(route) => route.abort('failed'),
-		'Abmelden fehlgeschlagen'
-	);
+	await abmeldeVersuchScheitertUndRaeumtNichtNach(page, context, netz, 0, 'Abmelden fehlgeschlagen');
 });
 
 test('AC-22: antwortet der Server 401, ist der Nutzer wirklich abgemeldet und es wird geraeumt', async ({
 	page,
-	context
+	context,
+	netz
 }) => {
 	// AC-22 (nicht AC-19): geprueft wird der 401-Ausgang von "Auf allen Geraeten
 	// abmelden" -- der Nutzer IST abgemeldet, also MUSS geraeumt werden. AC-19
@@ -438,12 +437,12 @@ test('AC-22: antwortet der Server 401, ist der Nutzer wirklich abgemeldet und es
 	await activateServiceWorker(page, '/account');
 	expect((await readCacheEntries(page)).length).toBeGreaterThan(0);
 
-	await context.route('**/api/auth/logout-all', (route) =>
-		route.fulfill({
-			status: 401,
-			contentType: 'application/json',
-			body: JSON.stringify({ error: 'unauthorized' })
-		})
+	const entstoeren = await stoereEndpunkt(
+		context,
+		netz,
+		'/api/auth/logout-all',
+		401,
+		JSON.stringify({ error: 'unauthorized' })
 	);
 	try {
 		await page.getByRole('button', { name: 'Auf allen Geräten abmelden' }).click();
@@ -452,7 +451,7 @@ test('AC-22: antwortet der Server 401, ist der Nutzer wirklich abgemeldet und es
 		// Abmelde-Merkmal steht deshalb nur im Sitzungsspeicher.
 		await page.waitForURL(/\/login\?expired=1/);
 	} finally {
-		await context.unroute('**/api/auth/logout-all');
+		await entstoeren();
 	}
 
 	await expect
@@ -582,8 +581,10 @@ test('AC-24: scheitert das Raeumen, bleibt der Merker fuer den naechsten Versuch
 	// Wartezeit trifft mal vor, mal nach dem Raeumen ein (nachgemessen: 2 von
 	// 5 Laeufen daneben) und der Nachweis wuerfelte, ob er den Defekt sieht.
 	await page.addInitScript(() => {
-		const echt = caches.delete.bind(caches);
-		caches.delete = async (name: string) => {
+		// Am Prototyp: WebKit nimmt eine Zuweisung an `caches.delete` nicht an.
+		const original = CacheStorage.prototype.delete;
+		const echt = (name: string) => original.call(caches, name);
+		CacheStorage.prototype.delete = async (name: string) => {
 			if (sessionStorage.getItem('gz-e2e-loeschen-kaputt') === '1') {
 				throw new DOMException('Speicher nicht verfuegbar', 'InvalidStateError');
 			}

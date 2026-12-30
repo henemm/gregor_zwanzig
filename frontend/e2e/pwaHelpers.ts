@@ -212,7 +212,7 @@ export interface Auslieferung {
 	 * Weiterleitung selbst mit `status` und Body „Bad Gateway“, ohne
 	 * weiterzuleiten. `context.route` faengt Abrufe des Service Workers nicht ab.
 	 */
-	stoereSeite: (pfad: string, status: number) => void;
+	stoereSeite: (pfad: string, status: number, body?: string) => void;
 	/** Hebt alle Stoerungen wieder auf. */
 	entstoeren: () => void;
 	/**
@@ -235,7 +235,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 	const zielUrl = new URL(ziel);
 	const abrufe: string[] = [];
 	let fassungB: { alt: string; neu: string } | null = null;
-	const gestoert = new Map<string, number>();
+	const gestoert = new Map<string, { status: number; body?: string }>();
 	const ueberschrieben = new Map<string, (echt: any) => unknown>();
 
 	let getrennt = false;
@@ -246,10 +246,16 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		}
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
 		abrufe.push(pfad);
-		const stoerStatus = gestoert.get(pfad);
-		if (stoerStatus !== undefined) {
-			res.writeHead(stoerStatus, { 'content-type': 'text/plain' });
-			res.end('Bad Gateway');
+		const stoerung = gestoert.get(pfad);
+		if (stoerung) {
+			// Status 0: Netzfehler statt Antwort (Funkloch auf genau diesem Pfad).
+			if (stoerung.status === 0) {
+				req.socket.destroy();
+				return;
+			}
+			const typ = stoerung.body ? 'application/json' : 'text/plain';
+			res.writeHead(stoerung.status, { 'content-type': typ });
+			res.end(stoerung.body ?? 'Bad Gateway');
 			return;
 		}
 		const umschreiber = ueberschrieben.get(pfad);
@@ -324,7 +330,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		verbinde: () => {
 			getrennt = false;
 		},
-		stoereSeite: (pfad, status) => void gestoert.set(pfad, status),
+		stoereSeite: (pfad, status, body) => void gestoert.set(pfad, { status, body }),
 		entstoeren: () => gestoert.clear(),
 		antwortUeberschreiben: (pfad, erzeuge) => void ueberschrieben.set(pfad, erzeuge),
 		marke: () => abrufe.length,
