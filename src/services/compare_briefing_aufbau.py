@@ -129,8 +129,8 @@ def compare_vortag_laden(preset: dict, result, zieltag: date, user_id: str) -> d
 
 
 def compare_vortag_speichern(preset: dict, result, zieltag: date, user_id: str) -> None:
-    """Issue #3342: Tagesaggregat je Ort fuer den Zieltag ablegen (immer, auch
-    bei ausgeschaltetem Schalter). Aufrufer entscheidet ``on_demand``."""
+    """Issue #3342/#4194: Tagesaggregat und Stundenwerte je Ort fuer den Zieltag
+    ablegen (immer, auch bei ausgeschaltetem Schalter). Aufrufer entscheidet ``on_demand``."""
     import logging
 
     from services.compare_weather_snapshot import CompareWeatherSnapshotService
@@ -144,7 +144,10 @@ def compare_vortag_speichern(preset: dict, result, zieltag: date, user_id: str) 
                 continue
             summary = summarize_points(lr.hourly_data)
             if summary is not None:
-                store.save_vortag(preset.get("id", ""), lr.location.id, zieltag, summary)
+                store.save_vortag(
+                    preset.get("id", ""), lr.location.id, zieltag, summary,
+                    hourly=lr.hourly_data,
+                )
         except Exception as exc:
             log.warning("Vortag-Stand Ort %s nicht gespeichert (#3342): %s",
                         getattr(getattr(lr, "location", None), "id", "?"), exc)  # i18n-log

@@ -97,7 +97,7 @@ class CompareWeatherSnapshotService:
             logger.error(f"Failed to save compare snapshot {label}: {e}")
 
     # ------------------------------------------------------------------
-    # Issue #3342: datierter Vortag-Stand je Abo/Ort (nur Tagesaggregat)
+    # Issue #3342: datierter Vortag-Stand je Abo/Ort (Tagesaggregat; #4194: plus Stunden)
     # ------------------------------------------------------------------
     _VORTAG_RE = re.compile(r"__vortag_(\d{4}-\d{2}-\d{2})\.json$")
     VORTAG_TAGE = 7
@@ -105,17 +105,22 @@ class CompareWeatherSnapshotService:
     def _vortag_path(self, preset_id: str, location_id: str, tag: date) -> Path:
         return self._dir / f"{self._key(preset_id, location_id)}__vortag_{tag.isoformat()}.json"
 
-    def save_vortag(self, preset_id: str, location_id: str, tag: date, summary) -> None:
-        """Tagesaggregat (`SegmentWeatherSummary`) des Zieltags `tag` ablegen.
-        Fail-soft (Log). Raeumt danach Dateien dieses Abos aelter als 7 Tage
+    def save_vortag(
+        self, preset_id: str, location_id: str, tag: date, summary, *, hourly=None,
+    ) -> None:
+        """Tagesaggregat (`SegmentWeatherSummary`) des Zieltags `tag` ablegen,
+        dazu die Stundenwerte `hourly` (#4194, additiv). Fail-soft (Log). Raeumt danach Dateien dieses Abos aelter als 7 Tage
         vor `tag` weg (auch von nicht mehr gefuehrten Orten)."""
         try:
             self._dir.mkdir(parents=True, exist_ok=True)
-            atomic_write_json(self._vortag_path(preset_id, location_id, tag), {
+            entry: dict = {
                 "target_date": tag.isoformat(),
                 "saved_at": datetime.now(timezone.utc).isoformat(),
                 "aggregated": _serialize_summary(summary),
-            })
+            }
+            if hourly:
+                entry["hourly"] = [_serialize_hourly_point(dp) for dp in hourly]
+            atomic_write_json(self._vortag_path(preset_id, location_id, tag), entry)
         except OSError as e:
             logger.error(f"Failed to save vortag snapshot {preset_id}/{location_id}: {e}")
             return
@@ -130,6 +135,20 @@ class CompareWeatherSnapshotService:
             return _deserialize_summary(json.loads(path.read_text())["aggregated"])
         except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError, OSError) as e:
             logger.warning(f"Vortag-Stand {path.name} unlesbar (#3342): {e}")
+            return None
+
+    def load_vortag_stunden(self, preset_id: str, location_id: str, tag: date):
+        """Issue #4194: Stundenwerte (`ForecastDataPoint`-Liste) fuer genau `tag`
+        oder `None` (fehlt, Altbestand ohne Stunden, unlesbar mit Warnung)."""
+        path = self._vortag_path(preset_id, location_id, tag)
+        if not path.is_file():
+            return None
+        try:
+            # Anbieter steht nur in den Meta-Daten, die hier niemand liest.
+            reihe = _deserialize_timeseries(json.loads(path.read_text()), "openmeteo")
+            return reihe.data if reihe else None
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError, AttributeError, OSError) as e:
+            logger.warning(f"Vortag-Stunden {path.name} unlesbar (#4194): {e}")
             return None
 
     def _prune_vortag(self, preset_id: str, tag: date) -> None:
