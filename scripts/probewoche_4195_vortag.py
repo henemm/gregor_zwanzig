@@ -47,6 +47,7 @@ ABEND_START = date(2026, 12, 30)  # nachgeholter erster Abendtext (PO, 30.12.202
 ISSUE, REPO = "4195", "henemm/gregor_zwanzig"
 ABLAGE = Path.home() / ".local/state/gregor-probewoche-4195"
 GRUENDE = ("Regen", "Böen", "Kälte", "Dunkelheit")  # Reihenfolge der Gewichte
+REGEN_UEBER_MM = 5  # auch innerhalb einer Regenstufe spürbar (wie TREND_NOTIZ_UEBER der App)
 FAST_GLEICH = 0.03  # Anteil an der höchsten Note je Stunde
 
 
@@ -130,6 +131,9 @@ def _windverlauf(rest: list[dict]) -> dict:
 def rechne_probe(d: dict, taetigkeit: str) -> dict:
     bereiche = rechne(d, taetigkeit)["bereiche"]
     g, h = d["tag"]["gestern"], d["tag"]["heute"]
+    mehr = h["regen_mm"] - g["regen_mm"]
+    if bereiche["Regen"]["urteil"] == "wie gestern" and round(abs(mehr), 1) > REGEN_UEBER_MM:
+        bereiche["Regen"]["urteil"] = "spürbar nasser" if mehr > 0 else "spürbar trockener"
     seiten = [{"seite": wort, "gestern": _r(g[feld]), "heute": _r(h[feld]), "einheit": "°C"}
               for wort, feld in (("höchstens", "gefuehlt_max"), ("mindestens", "gefuehlt_min"))]
     staerker = max(seiten, key=lambda s: abs(s["heute"] - s["gestern"]))

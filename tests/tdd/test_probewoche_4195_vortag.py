@@ -246,3 +246,16 @@ def test_abend_zaehlt_getrennt_und_beginnt_einen_tag_frueher(tmp_path):
     assert abends.gesendet[0][1] == f"Text {START - timedelta(days=1)}"
     assert morgens.gesendet[0][1] == f"Text {START}"
     assert "Abend" in abends.vermerke[0]
+
+
+@pytest.mark.parametrize("gestern, heute, urteil", [
+    (14.6, 6.6, "spürbar trockener"),   # beide „nass“, weniger als die Hälfte
+    (17.1, 6.6, "spürbar trockener"),
+    (6.6, 14.6, "spürbar nasser"),
+    (30.0, 20.0, "spürbar trockener"),  # beide „sehr nass“
+    (13.0, 8.0, "wie gestern"),         # genau 5 mm: noch nicht spürbar
+])
+def test_grosse_regenmenge_zaehlt_auch_innerhalb_einer_stufe(gestern, heute, urteil):
+    d = _daten([_stunde(u) for u in range(6, 24)])
+    d["tag"]["gestern"]["regen_mm"], d["tag"]["heute"]["regen_mm"] = gestern, heute
+    assert rechne_probe(d, "rad")["bereiche"]["Regen"]["urteil"] == urteil
