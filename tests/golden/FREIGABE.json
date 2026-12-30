@@ -976,18 +976,16 @@
    "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
   },
   "f9_trip_flaechen/anlegen_route.de.html": {
-   "sha256": "fd9e05e062a19b7299db16d3fc21faef8d8a08ba016c8d30d4b4840d0f88e86f",
-   "art": "fachlich",
-   "datum": "2026-12-24",
-   "beleg": "#3962",
-   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
+   "sha256": "93b732b7eb8275cf4377a375a16eefb606bc3c1ead727aebe18df0bf55c2ee7c",
+   "art": "technisch",
+   "datum": "2026-12-30",
+   "beleg": "#4197"
   },
   "f9_trip_flaechen/anlegen_route.en.html": {
-   "sha256": "bf523aa85f8e997b5a6a3c7ed361a2aff02d03699e586ddfbefe92651d2f0ed6",
-   "art": "fachlich",
-   "datum": "2026-12-24",
-   "beleg": "#3962",
-   "notiz": "Alter Alarme-Block im Anlegen entfällt, Entwurf A von Henning am 2026-12-24 freigegeben"
+   "sha256": "d61bf8a46b8542b23b79c6982b6b9ee9072c7ce2647736ea68c1585d514e34e0",
+   "art": "technisch",
+   "datum": "2026-12-30",
+   "beleg": "#4197"
   },
   "f9_trip_flaechen/anlegen_weiter.de.html": {
    "sha256": "fd557f55e1bfee92d9a2180c9db9ae390fdb0f77977d2baca08a99b4d7339652",
