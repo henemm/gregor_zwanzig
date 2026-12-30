@@ -24,6 +24,7 @@ type ComparePreset struct {
 	Schedule         string `json:"schedule"`                    // "daily"|"weekly"|"manual" — nur noch Pause-Flag
 	PreviousSchedule string `json:"previous_schedule,omitempty"` // #631: konserviert Rhythmus über Pause hinweg
 	Profil           string `json:"profil"`                      // ActivityProfile als string
+	Fortbewegung     string `json:"fortbewegung,omitempty"`      // #4197: Schlüssel aus FortbewegungRef; leer = allgemein
 	HourFrom         int    `json:"hour_from"`
 	HourTo           int    `json:"hour_to"`
 	ForecastHours    int    `json:"forecast_hours"` // 24|48|72 — Vorhersage-Horizont; Issue #764
