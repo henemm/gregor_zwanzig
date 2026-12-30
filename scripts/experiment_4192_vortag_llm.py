@@ -23,7 +23,7 @@ import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 PROD = Path("/home/hem/gregor_zwanzig")
@@ -61,10 +61,10 @@ def daten(args) -> None:
     jetzt = datetime.now(timezone.utc)
     heute = aufbau.compare_zieltag_bestimmen([ort], jetzt, context_label="Experiment 4192")
 
-    lr = aufbau.compare_wetter_laden(
-        preset, [ort], heute, args.user, report_type="morning")["result"].locations[0]
-    if lr.error or not lr.hourly_data:
-        sys.exit(f"keine Stundenwerte fuer heute: {lr.error}")
+    if args.tag:  # Rueckblick: beide Tage nachtraeglich, gelesen wie am Morgen um 6
+        heute, uhrzeit = date.fromisoformat(args.tag), "06:00"
+    else:
+        uhrzeit = jetzt.astimezone(zone).strftime("%H:%M")
 
     def ortszeit(p) -> datetime:
         return p.ts.replace(tzinfo=p.ts.tzinfo or timezone.utc).astimezone(zone)
@@ -73,21 +73,30 @@ def daten(args) -> None:
         return [{"uhr": ortszeit(p).hour} | {k: getattr(p, a, None) for k, a in STUNDENFELDER.items()}
                 for p in punkte]
 
-    # Gestern: Gregor speichert nur Tageswerte. Stundenwerte kommen nachtraeglich vom
-    # selben Wettermodell (Modellwerte fuer gestern, NICHT die gestrige Vorhersage).
-    gestern = heute - timedelta(days=1)
-    start = datetime.combine(gestern, datetime.min.time(), tzinfo=zone).astimezone(timezone.utc)
-    stunden = {ortszeit(p).hour for p in lr.hourly_data}
-    p_gestern = [p for p in get_provider("openmeteo").fetch_forecast(
-        Location(latitude=ort.lat, longitude=ort.lon), start=start, end=start + timedelta(days=1),
-        enrich_ensemble=False, enrich_snow=False).data
-        if ortszeit(p).date() == gestern and ortszeit(p).hour in stunden]
-    std_heute, tw_heute = zeilen(lr.hourly_data), _tageswerte(summarize_points(lr.hourly_data))
+    # Gregor speichert nur Tageswerte. Stundenwerte vergangener Tage kommen nachtraeglich
+    # vom selben Wettermodell (Modellwerte, NICHT die damalige Vorhersage).
+    def nachtraeglich(tag) -> list:
+        start = datetime.combine(tag, datetime.min.time(), tzinfo=zone).astimezone(timezone.utc)
+        reihe = get_provider("openmeteo").fetch_forecast(
+            Location(latitude=ort.lat, longitude=ort.lon), start=start,
+            end=start + timedelta(days=1), enrich_ensemble=False, enrich_snow=False)
+        return [p for p in reihe.data if ortszeit(p).date() == tag and 6 <= ortszeit(p).hour <= 23]
+
+    if args.tag:
+        p_heute = nachtraeglich(heute)
+    else:
+        lr = aufbau.compare_wetter_laden(
+            preset, [ort], heute, args.user, report_type="morning")["result"].locations[0]
+        if lr.error or not lr.hourly_data:
+            sys.exit(f"keine Stundenwerte fuer heute: {lr.error}")
+        p_heute = lr.hourly_data
+    p_gestern = nachtraeglich(heute - timedelta(days=1))
+    std_heute, tw_heute = zeilen(p_heute), _tageswerte(summarize_points(p_heute))
     std_gestern, tw_gestern = zeilen(p_gestern), _tageswerte(summarize_points(p_gestern))
     gespeichert = CompareWeatherSnapshotService(user_id=args.user).load_vortag(
         args.abo, args.ort, heute - timedelta(days=1))
     print(json.dumps({
-        "zieltag": heute.isoformat(), "jetzt": jetzt.astimezone(zone).strftime("%H:%M"),
+        "zieltag": heute.isoformat(), "jetzt": uhrzeit,
         "unternehmungsart": preset.get("profil") or "allgemein",
         "wohlfuehlbereich": (preset.get("display_config") or {}).get("ideal_ranges") or {},
         "gestern_gespeichert": _tageswerte(gespeichert) if gespeichert else None,
@@ -154,16 +163,35 @@ def _regenklasse(mm: float) -> str:
                                (1e9, "sehr nass")) if mm < g)
 
 
-def bewerte_stunde(z: dict) -> float:
-    """Unannehmlichkeit 0..20: Regen zaehlt am meisten, dann Boeen, Kaelte, Dunkelheit."""
+# Gewichte je Taetigkeit: Regen, Boeen, Kaelte, Dunkelheit; ab wann Boeen spuerbar anders sind.
+# "allgemein" hat der PO am 30.12.2026 bestaetigt, die beiden anderen sind Annahmen.
+TAETIGKEITEN = {
+    "allgemein": {"gewichte": (10, 5, 4, 1), "boeen_ab": 10, "hintergrund": "draußen unterwegs"},
+    "wandern": {"gewichte": (10, 3, 3, 4), "boeen_ab": 10, "hintergrund":
+                "zu Fuß, stundenlang draußen: Dauerregen und Dunkelheit stören am meisten, "
+                "Wind im Flachland wenig"},
+    "rad": {"gewichte": (6, 12, 4, 3), "boeen_ab": 5, "hintergrund":
+            "auf dem Fahrrad: Böen stören am meisten (Gegenwind, Seitenwind), dann Nässe, "
+            "Fahrtwind verstärkt die Kälte"},
+}
+
+
+def bewerte_stunde(z: dict, gewichte: tuple = TAETIGKEITEN["allgemein"]["gewichte"]) -> float:
+    """Unannehmlichkeit 0..Summe der Gewichte."""
+    regen, boeen, kaelte, dunkel = gewichte
+
     def anteil(x):
         return min(1.0, max(0.0, x))
-    return (10 * anteil((z["regen_mm"] or 0) / 2.5) + 5 * anteil(((z["boeen_kmh"] or 0) - 25) / 40)
-            + 4 * anteil((10 - (z["gefuehlt_c"] or 10)) / 20) + (0 if z["tageslicht"] else 1))
+    return (regen * anteil((z["regen_mm"] or 0) / 2.5)
+            + boeen * anteil(((z["boeen_kmh"] or 0) - 25) / 40)
+            + kaelte * anteil((10 - (z["gefuehlt_c"] or 10)) / 20)
+            + (0 if z["tageslicht"] else dunkel))
 
 
-def rechne(d: dict) -> dict:
-    """Alles, was der Code sicher weiss: Urteil je Bereich, bestes/schlechtestes Fenster."""
+def rechne(d: dict, taetigkeit: str = "allgemein", rechnet_mit: bool = True) -> dict:
+    """Alles, was der Code sicher weiss: Urteil je Bereich, bestes/schlechtestes Fenster.
+    ``rechnet_mit=False``: Taetigkeit nur als Wort an das Modell, gerechnet wie "allgemein"."""
+    regel = TAETIGKEITEN[taetigkeit if rechnet_mit else "allgemein"]
     g, h = d["tag"]["gestern"], d["tag"]["heute"]
 
     def paar(feld, einheit, stellen=0):
@@ -185,7 +213,7 @@ def rechne(d: dict) -> dict:
         "Regen": {"urteil": urteil(kg != kh, "spürbar nasser", "spürbar trockener",
                                    regen["differenz"]),
                   "gestern_war": kg, "heute_ist": kh, "menge": regen},
-        "Wind": {"urteil": urteil(abs(boe["differenz"]) >= 10, "spürbar windiger",
+        "Wind": {"urteil": urteil(abs(boe["differenz"]) >= regel["boeen_ab"], "spürbar windiger",
                                   "spürbar ruhiger", boe["differenz"]), "boeen_bis": boe},
         "Sonne/Wolken": {"urteil": urteil(abs(sonne["differenz"]) >= 3, "spürbar sonniger",
                                           "spürbar trüber", sonne["differenz"]),
@@ -201,7 +229,7 @@ def rechne(d: dict) -> dict:
     for i in range(len(rest) - FENSTER + 1):
         f = rest[i:i + FENSTER]
         fenster.append({"von_uhr": f[0]["uhr"], "bis_uhr": f[-1]["uhr"],
-                        "note": sum(map(bewerte_stunde, f)),
+                        "note": sum(bewerte_stunde(z, regel["gewichte"]) for z in f),
                         "regen_mm": _r(sum(z["regen_mm"] or 0 for z in f), 1),
                         "boeen_bis_kmh": _r(max(z["boeen_kmh"] for z in f)),
                         "gefuehlt_c": _r(sum(z["gefuehlt_c"] for z in f) / FENSTER)})
@@ -223,12 +251,13 @@ def rechne(d: dict) -> dict:
         "wind": "lässt deutlich nach", "ab_uhr": rest[ruhig]["uhr"],
         "boeen_dann_bis_kmh": _r(max(z["boeen_kmh"] for z in rest[ruhig:]))}
     nasse = [z["uhr"] for z in rest if (z["regen_mm"] or 0) >= 0.2]
-    return {"jetzt": d["jetzt"], "unternehmungsart": d["unternehmungsart"], "bereiche": bereiche,
+    return {"jetzt": d["jetzt"], "unternehmungsart": taetigkeit,
+            "hintergrund": TAETIGKEITEN[taetigkeit]["hintergrund"], "bereiche": bereiche,
             "regen_ab_jetzt": "durchgehend" if len(nasse) == len(rest) else {"stunden": nasse},
             "windverlauf_ab_jetzt": verlauf, **out}
 
 
-SYSTEM_C = """Du formulierst einen Wetterbericht aus fertig gerechneten Ergebnissen, auf Deutsch, wie ein ortskundiger Mensch, für jemanden, der draußen unterwegs ist. Alle Urteile stehen fest; du gewichtest und formulierst nur.
+SYSTEM_C = """Du formulierst einen Wetterbericht aus fertig gerechneten Ergebnissen, auf Deutsch, wie ein ortskundiger Mensch, für jemanden, der draußen unterwegs ist. Alle Urteile stehen fest; du gewichtest und formulierst nur. Gewichte nach „unternehmungsart“ und „hintergrund“, ohne den Hintergrund zu zitieren.
 - bereiche: nur Bereiche, deren „urteil“ nicht „wie gestern“ lautet, das Wichtigste zuerst, je ein kurzer Satz ohne den Bereichsnamen zu wiederholen. Ändern sich Höchstwert und gefühlter Wert verschieden stark, nimm den stärkeren und sag, dass er gefühlt ist.
 - wie_gestern: Namen der übrigen Bereiche, die heute eine Rolle spielen (Wind mit Böen über 40 km/h ja, fehlendes Gewitter nein).
 - heute: ein, zwei Sätze, was den heutigen Tag ausmacht. Nutze „regen_ab_jetzt“ und „windverlauf_ab_jetzt“. Wiederhole keine Zahl aus „bereiche“.
@@ -300,6 +329,8 @@ def vorrat_c(e: dict) -> set[tuple[float, str]]:
                 out |= {(float(abs(v[k]) if k == "differenz" else v[k]), v["einheit"])
                         for k in ("gestern", "heute", "differenz")}
     out.add((float(e["bereiche"]["Sonne/Wolken"]["heute_bewoelkt_prozent"]), "%"))
+    if isinstance(e["regen_ab_jetzt"], dict):
+        out |= {(float(u), "Uhr") for u in e["regen_ab_jetzt"]["stunden"]}
     if "ab_uhr" in (w := e["windverlauf_ab_jetzt"]):
         out |= {(float(w["ab_uhr"]), "Uhr"), (float(w["boeen_dann_bis_kmh"]), "km/h")}
     for f in (e["am_besten"], e["am_schlechtesten"]):
@@ -353,8 +384,9 @@ def lauf_ab(d: dict, bauen) -> dict:
     return {"text": text_, "fehler": [pruefe(text_, vorrat_roh(d))], "dauer_s": round(dauer, 1)}
 
 
-def lauf_c(d: dict, versuche: int = 3) -> dict:
-    e = rechne(d)
+def lauf_c(d: dict, versuche: int = 3, taetigkeit: str = "allgemein",
+           rechnet_mit: bool = True) -> dict:
+    e = rechne(d, taetigkeit, rechnet_mit)
     basis = json.dumps(e, ensure_ascii=False, indent=1)
     eingabe, protokoll, gesamt = basis, [], 0.0
     for _ in range(versuche):
@@ -366,6 +398,25 @@ def lauf_c(d: dict, versuche: int = 3) -> dict:
         eingabe = (f"{basis}\n\nDein letzter Text:\n{setze_zusammen(a)}\nAbgelehnt: "
                    + "; ".join(protokoll[-1]) + ". Schreibe ihn neu.")
     return {"text": setze_zusammen(a), "fehler": protokoll, "dauer_s": round(gesamt, 1)}
+
+
+def taetigkeiten(args) -> None:
+    """Dieselben Tage je Taetigkeit: einmal nur als Wort im Prompt, einmal auch gerechnet."""
+    faelle = [("allgemein", True)] + [(t, m) for t in ("wandern", "rad") for m in (False, True)]
+    ergebnis = []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for datei in args.dateien:
+            d = json.loads(Path(datei).read_text())
+            jobs = [(t, m, pool.submit(lauf_c, d, 3, t, m)) for t, m in faelle]
+            for t, m, j in jobs:
+                e = rechne(d, t, m)
+                ergebnis.append({"tag": d["zieltag"], "taetigkeit": t, "gerechnet": m,
+                                 "am_schlechtesten": e["am_schlechtesten"], "am_besten": e["am_besten"],
+                                 **j.result()})
+    Path(args.aus).write_text(json.dumps(ergebnis, ensure_ascii=False, indent=1))
+    for x in ergebnis:
+        print(f"=== {x['tag']} · {x['taetigkeit']} · {'gerechnet' if x['gerechnet'] else 'nur Wort'} · "
+              f"{x['dauer_s']} s · {x['fehler']}\n{x['text']}\n")
 
 
 def text(args) -> None:
@@ -387,6 +438,7 @@ if __name__ == "__main__":
     p = sub.add_parser("daten")
     for n in ("--user", "--abo", "--ort"):
         p.add_argument(n, required=True)
+    p.add_argument("--tag", help="JJJJ-MM-TT: Rueckblick auf einen vergangenen Tag")
     p.set_defaults(f=daten)
     p = sub.add_parser("text")
     p.add_argument("datei")
@@ -394,5 +446,9 @@ if __name__ == "__main__":
     p.add_argument("--stufen", default="ABC")
     p.add_argument("--mal", type=int, default=1)
     p.set_defaults(f=text)
+    p = sub.add_parser("taetigkeiten")
+    p.add_argument("aus")
+    p.add_argument("dateien", nargs="+")
+    p.set_defaults(f=taetigkeiten)
     args = ap.parse_args()
     args.f(args)

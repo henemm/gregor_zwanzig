@@ -71,3 +71,20 @@ def test_gegen_die_daten_gerichtetes_urteil_faellt_durch():
     antwort = copy.deepcopy(GUT)
     antwort["bereiche"].append({"name": "Wind", "text": "Es wird windiger."})
     assert pruefe_c(antwort, ERGEBNIS)
+
+
+def test_stunden_mit_regen_sind_belegt():
+    antwort = copy.deepcopy(GUT) | {"heute": "Regen fällt um 15 Uhr."}
+    assert pruefe_c(antwort, ERGEBNIS) == []
+
+
+def test_taetigkeit_aendert_das_fenster_nur_wenn_sie_mitrechnet():
+    # Morgens nass und ruhig, nachmittags trocken und stürmisch, dazwischen nur nass.
+    stunden = ([_stunde(u, 1.5, 25.0) for u in range(9, 12)] + [_stunde(u, 0.5, 40.0) for u in range(12, 15)]
+               + [_stunde(u, 0.0, 65.0) for u in range(15, 18)])
+    d = DATEN | {"stunden": {"gestern": DATEN["stunden"]["gestern"], "heute": stunden}}
+
+    def schlechteste(*a):
+        return rechne(d, *a)["am_schlechtesten"]["von_uhr"]
+    assert schlechteste("allgemein") == schlechteste("rad", False) == 9
+    assert schlechteste("rad") == 15
