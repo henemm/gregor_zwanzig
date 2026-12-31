@@ -1,0 +1,38 @@
+{
+  "verified_commit": "b6d8ccc6f21c5594729d631a08d2dd7f77f8fe3e",
+  "findings": [
+    {
+      "ac": "AC-1",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf b6d8ccc, Python 3.12.3, pillow 13.0.0, soupsieve 4.1, drei Dienste active, Health 200",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "AC-2",
+      "status": "PASS",
+      "url": "/api/scheduler",
+      "evidence": "mail-pruefen am 31.12.2026 gegen 06:36 MEZ: Trip und Orte, de und en, Validator Exit 0",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2026-12-31T05:36:57.229177+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Staging b6d8ccc: Dienste laufen, Mails de und en Validator Exit 0",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Staging b6d8ccc: Dienste laufen, Mails de und en Validator Exit 0",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2026-12-31T05:36:57.229177+00:00"
+    }
+  }
+}
