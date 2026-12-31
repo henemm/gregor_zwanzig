@@ -475,7 +475,10 @@ test('AC-16: nach einem angenommenen Update bleibt der vorgehaltene Inhalt erhal
 	await triggerServiceWorkerUpdate(page);
 	await expect(page.getByText('Neue Version verfügbar')).toBeVisible({ timeout: 20_000 });
 	// Issue #2316: Knopf heisst jetzt "Aktualisieren" (Zweiknopf-Hinweis).
+	// Erst das Neuladen abwarten: eine Abfrage mitten hinein bricht mit zerstoertem Kontext ab.
+	const neuGeladen = page.waitForEvent('load');
 	await page.getByTestId('update-hinweis').getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+	await neuGeladen;
 	await page.waitForFunction(
 		(alt) => navigator.serviceWorker.controller?.scriptURL !== alt,
 		alteSkriptUrl,
