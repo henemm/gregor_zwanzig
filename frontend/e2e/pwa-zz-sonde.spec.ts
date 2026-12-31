@@ -13,7 +13,13 @@ async function stand(page: Page) {
 	return page.evaluate(async () => {
 		const speicher: Record<string, number> = {};
 		for (const name of await caches.keys()) speicher[name.slice(0, 14)] = (await (await caches.open(name)).keys()).length;
+		const pfade: Record<string, string> = {};
+		for (const name of await caches.keys()) {
+			const k = await (await caches.open(name)).keys();
+			pfade[name.slice(0, 14)] = k.slice(0, 6).map((r) => new URL(r.url).pathname.slice(-28)).join(' ');
+		}
 		return {
+			pfade,
 			speicher,
 			offline: !!(await caches.match('/offline.html')),
 			aktiv: !!(await navigator.serviceWorker.getRegistration())?.active,
@@ -22,8 +28,8 @@ async function stand(page: Page) {
 	});
 }
 
-for (const art of ['fluechtig', 'profil'] as const) {
-	for (const update of [false, true]) {
+for (const art of ['fluechtig'] as const) {
+	for (const update of [true]) {
 		test(`SONDE ${art} update=${update}`, async ({ browser }) => {
 			test.setTimeout(120_000);
 			const ausl = await starteAuslieferung();
@@ -50,11 +56,14 @@ for (const art of ['fluechtig', 'profil'] as const) {
 				const dritte = art === 'profil' ? await context.newPage() : null;
 				await dritte?.goto('about:blank');
 				await erste.close();
+				const marke = ausl.marke();
 				const zweite = await context.newPage();
 				await zweite.waitForTimeout(2_000);
 				await zweite.goto(`${ausl.origin}/manifest.webmanifest`).catch((e: Error) => {
 					bericht.goto = e.message.slice(0, 120);
 				});
+				const nach = ausl.abrufeSeit(marke);
+				bericht.abrufe = [nach.length, nach.slice(0, 8)];
 				bericht.nachher = await stand(zweite).catch((e: Error) => e.message.slice(0, 120));
 			} finally {
 				await context.close();
