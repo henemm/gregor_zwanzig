@@ -225,12 +225,44 @@ export interface Auslieferung {
 	trenne: () => void;
 	/** #4174: stellt die Verbindung wieder her. */
 	verbinde: () => void;
+	/**
+	 * #4174: die naechsten Antworten auf `pfad` werden MIT Netz geholt, aber erst bei
+	 * `ausliefern` geschickt — auch wenn zwischendurch `trenne` lief. Noetig, weil
+	 * `page.route` in WebKit Abrufe unter einem Service Worker nicht sieht.
+	 */
+	halteZurueck: (pfad: string) => ZurueckgehalteneAntwort;
 	schliessen: () => Promise<void>;
+}
+
+export interface ZurueckgehalteneAntwort {
+	/** Aufgeloest, sobald die erste Antwort bereitliegt. */
+	eingetroffen: Promise<void>;
+	/** Schickt alle zurueckgehaltenen Antworten an den Browser. */
+	ausliefern: () => Promise<void>;
 }
 
 const WORKER_SKRIPT = '/service-worker.js';
 
-export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promise<Auslieferung> {
+// #4174, nur WebKit: Playwright-WebKit haelt CacheStorage rein im Arbeitsspeicher und
+// verliert den Speicher der alten Fassung (Name bleibt, 0 Eintraege), wenn die neue
+// Fassung ihn nie geoeffnet hat und alle Fenster schliessen (gemessen in CI: ohne
+// Zugriff 5 von 5 leer, mit lesendem Zugriff 7 von 7 erhalten; vgl. airos-works/summit#514).
+// Darum oeffnet die AUSGELIEFERTE Worker-Datei alle Speicher einmal nur lesend. Das
+// schreibt und loescht nichts: raeumt `activate` wirklich weg, bleibt es weg.
+const SPEICHER_LESEND_OEFFNEN = `
+for (const art of ['install', 'activate']) {
+	self.addEventListener(art, (ereignis) => {
+		ereignis.waitUntil((async () => {
+			for (const name of await caches.keys()) await (await caches.open(name)).keys();
+		})());
+	});
+}
+`;
+
+export async function starteAuslieferung(
+	ziel = 'http://localhost:4173',
+	{ speicherOffenHalten = false } = {}
+): Promise<Auslieferung> {
 	const http = await import('node:http');
 	const zielUrl = new URL(ziel);
 	const abrufe: string[] = [];
@@ -239,6 +271,9 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 	const ueberschrieben = new Map<string, (echt: any) => unknown>();
 
 	let getrennt = false;
+	const verbindungen = new Set<import('node:net').Socket>();
+	const gehalten = new Set<import('node:net').Socket>();
+	const zurueckhalten = new Map<string, (ausliefern: () => void) => void>();
 	const server = http.createServer((req, res) => {
 		if (getrennt) {
 			req.socket.destroy();
@@ -246,6 +281,27 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		}
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
 		abrufe.push(pfad);
+		const halter = zurueckhalten.get(pfad);
+		if (halter) {
+			gehalten.add(req.socket);
+			const kopf = { ...req.headers };
+			delete kopf['accept-encoding'];
+			http.get(
+				{ hostname: zielUrl.hostname, port: zielUrl.port, path: req.url, headers: kopf },
+				(antwort) => {
+					const teile: Buffer[] = [];
+					antwort.on('data', (t: Buffer) => teile.push(t));
+					antwort.on('end', () =>
+						halter(() => {
+							res.writeHead(antwort.statusCode ?? 502, antwort.headers);
+							res.end(Buffer.concat(teile));
+							gehalten.delete(req.socket);
+						})
+					);
+				}
+			);
+			return;
+		}
 		const stoerung = gestoert.get(pfad);
 		if (stoerung) {
 			// Status 0: Netzfehler statt Antwort (Funkloch auf genau diesem Pfad).
@@ -282,7 +338,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		const weiter = http.request(
 			{ hostname: zielUrl.hostname, port: zielUrl.port, path: req.url, method: req.method, headers },
 			(antwort) => {
-				if (pfad !== WORKER_SKRIPT || !fassungB) {
+				if (pfad !== WORKER_SKRIPT || (!fassungB && !speicherOffenHalten)) {
 					res.writeHead(antwort.statusCode ?? 502, antwort.headers);
 					antwort.pipe(res);
 					return;
@@ -291,10 +347,14 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 				antwort.on('data', (t: Buffer) => teile.push(t));
 				antwort.on('end', () => {
 					const text = Buffer.concat(teile).toString('utf8');
-					const b = fassungB!;
-					const veraendert = text.includes(b.alt)
-						? text.split(b.alt).join(b.neu)
-						: `${text}\n// gz-e2e-fassung-B ${b.neu}\n`;
+					const b = fassungB;
+					let veraendert = text;
+					if (b) {
+						veraendert = text.includes(b.alt)
+							? text.split(b.alt).join(b.neu)
+							: `${text}\n// gz-e2e-fassung-B ${b.neu}\n`;
+					}
+					if (speicherOffenHalten) veraendert += SPEICHER_LESEND_OEFFNEN;
 					const body = Buffer.from(veraendert, 'utf8');
 					const kopf = { ...antwort.headers, 'content-length': String(body.length) };
 					delete kopf.etag;
@@ -311,6 +371,11 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		req.pipe(weiter);
 	});
 
+	server.on('connection', (s) => {
+		verbindungen.add(s);
+		s.on('close', () => verbindungen.delete(s));
+	});
+
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const port = (server.address() as import('node:net').AddressInfo).port;
 
@@ -325,10 +390,27 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		},
 		trenne: () => {
 			getrennt = true;
-			server.closeAllConnections();
+			// Zurueckgehaltene Antworten waren schon unterwegs: ihre Verbindung bleibt.
+			for (const s of verbindungen) if (!gehalten.has(s)) s.destroy();
 		},
 		verbinde: () => {
 			getrennt = false;
+		},
+		halteZurueck(pfad) {
+			const bereit: (() => void)[] = [];
+			let melde!: () => void;
+			const eingetroffen = new Promise<void>((r) => (melde = r));
+			zurueckhalten.set(pfad, (ausliefern) => {
+				bereit.push(ausliefern);
+				melde();
+			});
+			return {
+				eingetroffen,
+				async ausliefern() {
+					zurueckhalten.delete(pfad);
+					for (const schicke of bereit.splice(0)) schicke();
+				}
+			};
 		},
 		stoereSeite: (pfad, status, body) => void gestoert.set(pfad, { status, body }),
 		entstoeren: () => gestoert.clear(),

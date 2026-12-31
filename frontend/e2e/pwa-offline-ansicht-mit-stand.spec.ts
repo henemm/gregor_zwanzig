@@ -468,6 +468,9 @@ test('AC-16: nach einem angenommenen Update bleibt der vorgehaltene Inhalt erhal
 	const vorher = await readCacheBody(page, `/trips/${tripId}`);
 	expect(vorher, 'kein abgelegter Inhalt — nichts zu verlieren').not.toBeNull();
 
+	// „Aktualisieren“ laedt die offene Seite neu. Stuende dabei die Trip-Ansicht offen,
+	// wuerde sie neu abgelegt und der Vergleich unten maesse Zeitverhalten statt `activate`.
+	await page.goto('/');
 	const alteSkriptUrl = await controllingScriptUrl(page);
 	await triggerServiceWorkerUpdate(page);
 	await expect(page.getByText('Neue Version verfügbar')).toBeVisible({ timeout: 20_000 });
@@ -479,7 +482,6 @@ test('AC-16: nach einem angenommenen Update bleibt der vorgehaltene Inhalt erhal
 		{ timeout: 30_000 }
 	);
 
-	await page.goto('/');
 	await expect
 		.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${tripId}`)).length, {
 			timeout: 20_000

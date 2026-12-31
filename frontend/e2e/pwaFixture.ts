@@ -13,8 +13,8 @@
 // "Verbindung der Weiterleitung kappen" um. Fuer den Worker und die Seite ist das ein
 // echter Netzfehler (TypeError im fetch), genau wie ohne Empfang -- nur eben unterhalb
 // des Browsers statt in dessen Fehlerbehandlung.
-import { test as basis, type BrowserContext } from '@playwright/test';
-import { starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
+import { test as basis, type APIResponse, type BrowserContext, type Page, type Route } from '@playwright/test';
+import { starteAuslieferung, type Auslieferung, type ZurueckgehalteneAntwort } from './pwaHelpers.ts';
 
 type Rahmen = { netz: Auslieferung | null };
 
@@ -26,7 +26,7 @@ export const test = basis.extend<Rahmen>({
 				return;
 			}
 			const ziel = testInfo.project.use.baseURL ?? 'http://localhost:4173';
-			const a = await starteAuslieferung(ziel);
+			const a = await starteAuslieferung(ziel, { speicherOffenHalten: true });
 			try {
 				await use(a);
 			} finally {
@@ -112,4 +112,37 @@ export async function stoereEndpunkt(
 			: route.fulfill({ status, contentType: 'application/json', body })
 	);
 	return () => context.unroute(muster);
+}
+
+/**
+ * Holt die Antworten auf `pfad` MIT Netz und haelt sie bis `ausliefern` zurueck.
+ * Chromium: `page.route`. WebKit: die Weiterleitung (Grund wie bei `netzWeg`).
+ */
+export async function halteAntwort(
+	page: Page,
+	netz: Auslieferung | null,
+	pfad: string
+): Promise<ZurueckgehalteneAntwort> {
+	if (netz) return netz.halteZurueck(pfad);
+	const gehalten: { route: Route; antwort: APIResponse }[] = [];
+	let melde!: () => void;
+	const eingetroffen = new Promise<void>((r) => (melde = r));
+	await page.route(`**${pfad}*`, async (route) => {
+		let antwort: APIResponse;
+		try {
+			antwort = await route.fetch();
+		} catch {
+			// Erst nach dem Netzverlust gestellte Anfrage: scheitert wie ohne Netz.
+			await route.abort('internetdisconnected');
+			return;
+		}
+		gehalten.push({ route, antwort });
+		melde();
+	});
+	return {
+		eingetroffen,
+		async ausliefern() {
+			for (const { route, antwort } of gehalten) await route.fulfill({ response: antwort });
+		}
+	};
 }

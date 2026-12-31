@@ -130,8 +130,11 @@ async function zaehleLadungen(page: Page): Promise<() => Promise<number>> {
 	};
 }
 
-async function mitAuslieferung(fn: (ausl: Auslieferung) => Promise<void>): Promise<void> {
-	const ausl = await starteAuslieferung();
+async function mitAuslieferung(
+	fn: (ausl: Auslieferung) => Promise<void>,
+	optionen?: { speicherOffenHalten: boolean }
+): Promise<void> {
+	const ausl = await starteAuslieferung(undefined, optionen);
 	try {
 		await fn(ausl);
 	} finally {
@@ -244,7 +247,7 @@ test('AC-3: nach Pruefen + Schliessen aller Fenster startet die App offline nie 
 		} finally {
 			await context.close();
 		}
-	});
+	}, { speicherOffenHalten: browserName === 'webkit' });
 });
 
 // ===========================================================================
