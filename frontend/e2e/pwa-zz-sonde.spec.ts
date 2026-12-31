@@ -32,7 +32,7 @@ async function stand(page: Page) {
 }
 
 for (const art of ['fluechtig'] as const) {
-	for (const update of [true]) {
+	for (const update of [1, 2, 3, 4, 5, 6]) {
 		test(`SONDE ${art} update=${update}`, async ({ browser }) => {
 			test.setTimeout(120_000);
 			const ausl = await starteAuslieferung();
