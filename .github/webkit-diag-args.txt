@@ -1,5 +1,0 @@
-pwa-update-erkennung.spec.ts
-pwa-update-und-abmelden.spec.ts
-pwa-offline-ansicht-mit-stand.spec.ts
-pwa-offline-sperre-und-mandant.spec.ts
-pwa-grundausstattung.spec.ts

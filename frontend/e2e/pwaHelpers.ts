@@ -386,6 +386,9 @@ export async function starteAuslieferung(
 		req.pipe(weiter);
 	});
 
+	// WebKit verwendet Verbindungen weiter; schliesst Node sie nach 5 s Leerlauf gerade dann,
+	// scheitert der Abruf ("Script … load failed").
+	server.keepAliveTimeout = 120_000;
 	server.on('connection', (s) => {
 		verbindungen.add(s);
 		s.on('close', () => verbindungen.delete(s));

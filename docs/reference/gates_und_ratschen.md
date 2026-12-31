@@ -574,11 +574,18 @@ wie im Projekt `tests`) nutzt das Gerät „iPhone 14“ (390 × 664, Touch) und
 `GZ_WEBKIT=1`** in `frontend/playwright.config.ts`: Ohne die Bedingung liefe es bei jedem
 Dateiaufruf der Chromium-Läufe mit und verdoppelte deren Zählschwellen. Eigener CI-Schritt
 „WebKit-Lauf“ mit Schwelle `E2E_MIN_EXECUTED_WEBKIT` (nichts rot, nichts übersprungen, Mindestzahl),
-nach dem PWA-Zweitlauf und vor bug-703. **Die PWA-Strecke läuft nicht in WebKit:** sie ist auf
-Chromium gebaut (CDP, Offline- und Service-Worker-Simulation); der Probelauf zeigte 36 von 70 Fällen
-rot (Folgearbeit als eigenes Issue). Aufnahme weiterer Dateien = Liste `WEBKIT_MOBIL` ergänzen und
+nach dem PWA-Zweitlauf und vor bug-703. Aufnahme weiterer Dateien = Liste `WEBKIT_MOBIL` ergänzen und
 Schwelle neu messen (`GZ_WEBKIT=1 npx playwright test --list --project=webkit`). Lokal wird nichts
 gestartet (henemm-infra#1019); Nachweis allein über die CI.
+
+**PWA-Nachweise in WebKit (`--project=webkit-pwa`, #4174):** alle `pwa-*.spec.ts` (außer Staging) mit
+aktivem Service Worker, eigener CI-Schritt mit Schwelle `E2E_MIN_EXECUTED_WEBKIT_PWA`. Wo die Testtechnik
+von Playwright-WebKit abweicht, gleicht `frontend/e2e/pwaFixture.ts` aus (in Chromium unverändert):
+Netzausfall, Endpunktstörung und verzögerte Antworten laufen über eine Weiterleitung vor dem
+Vorschau-Server, weil `setOffline`/`route` den Worker nicht erreichen. Die Weiterleitung lässt die
+ausgelieferte Worker-Datei alle Speicher einmal lesend öffnen: Playwright-WebKit hält CacheStorage nur im
+Arbeitsspeicher und leert sonst den Stand der Vorfassung, sobald alle Fenster zu sind (CI-Messung in
+#4174). Auf einem echten iPhone ist dieser Punkt **nicht geprüft**.
 
 **Bildschirmtastatur (#4129, PWA-09):** `frontend/src/lib/pwa/tastatur.ts` misst den von der Tastatur
 verdeckten Streifen (`visualViewport`, Vorbild Paula `tastaturMessen`) und setzt `--tastatur` an `<html>`;
