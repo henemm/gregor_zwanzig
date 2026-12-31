@@ -20,11 +20,9 @@ process.env.GZ_API_BASE ??= 'http://localhost:8091';
 const WEBKIT_AN = process.env.GZ_WEBKIT === '1';
 // Handy-Nachweise der Bestandsstrecke, die in WebKit mitlaufen (Auswahl, nicht
 // die ganze Positivliste: Ziel ist die Engine-Abdeckung der Handy-Oberflaeche).
-// Die PWA-Strecke (pwa-*.spec.ts) laeuft bewusst NICHT in WebKit: sie ist auf
-// Chromium gebaut (CDP-Sitzung, Offline-Simulation und Service-Worker-Zustand;
-// im CI-Lauf 36 von 70 Faellen rot, u. a. "WebKit encountered an internal error"
-// beim Offline-Laden, "CDP session is only available in Chromium"). Folgearbeit
-// ist als eigenes Issue erfasst.
+// Die PWA-Strecke (pwa-*.spec.ts) laeuft seit #4174 im eigenen Projekt
+// `webkit-pwa`; wo WebKit anders gebaut ist (Netzausfall, abgefangene Abrufe),
+// uebernimmt e2e/pwaFixture.ts.
 const WEBKIT_MOBIL = [
 	/mobile-bottom-nav-floating\.spec\.ts/,
 	/mobile-konto-sheet\.spec\.ts/,
@@ -100,6 +98,19 @@ export default defineConfig({
 							locale: 'de-DE',
 							storageState: 'playwright/.auth/admin.json',
 							serviceWorkers: 'block' as const
+						}
+					},
+					{
+						// #4174: PWA-Nachweise in WebKit (Service Worker aktiv wie im Projekt `pwa`)
+						name: 'webkit-pwa',
+						testMatch: /pwa-.*\.spec\.ts/,
+						testIgnore: /\.staging\.spec\.ts/,
+						dependencies: ['setup'],
+						use: {
+							...devices['Desktop Safari'],
+							locale: 'de-DE',
+							storageState: 'playwright/.auth/admin.json',
+							serviceWorkers: 'allow' as const
 						}
 					}
 				]

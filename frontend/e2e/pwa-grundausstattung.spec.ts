@@ -9,15 +9,15 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test e2e/pwa-grundausstattung.spec.ts
 
-import { test, expect } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {
 	AUTH_STATE,
 	activateServiceWorker,
 	cacheNamenMitEintrag,
 	cacheNames,
-	readCacheEntries
-} from './pwaHelpers.ts';
+	readCacheEntries, controllingScriptUrl, triggerServiceWorkerUpdate } from './pwaHelpers.ts';
 import { createTestTrip } from './helpers.ts';
 
 // Die Bestandsstrecke bekommt den Worker abgeschaltet (AC-16). Diese Datei ist
@@ -392,13 +392,18 @@ test('AC-13: der Speicher einer vorherigen Version wird beim Aktivieren entfernt
 	});
 	expect(await cacheNames(page)).toContain('gz-0.0.0-alte-version');
 
-	// Worker abmelden und neu registrieren lassen: install + activate laufen
-	// erneut, activate muss dabei jeden fremden Speichernamen entfernen.
-	await page.evaluate(async () => {
-		const reg = await navigator.serviceWorker.getRegistration();
-		await reg?.unregister();
-	});
-	await activateServiceWorker(page);
+	// Eine neue Fassung des Workers installieren und annehmen: ihr activate muss jeden
+	// fremden Speichernamen entfernen. (Abmelden + Neuregistrieren taugt nicht: WebKit
+	// belebt die abgemeldete Registrierung wieder, dann laeuft kein activate.)
+	const alteSkriptUrl = await controllingScriptUrl(page);
+	await triggerServiceWorkerUpdate(page);
+	await page.getByTestId('update-hinweis').getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+	await page.waitForFunction(
+		(alt) => navigator.serviceWorker.controller?.scriptURL !== alt,
+		alteSkriptUrl,
+		{ timeout: 30_000 }
+	);
+	await expect.poll(async () => await cacheNames(page)).not.toContain('gz-0.0.0-alte-version');
 
 	const nachher = (await cacheNames(page)).sort();
 	expect(
@@ -413,7 +418,8 @@ test('AC-13: der Speicher einer vorherigen Version wird beim Aktivieren entfernt
 // ===========================================================================
 
 test('AC-14: nach geleertem Gerätespeicher startet die App normal und fuellt neu', async ({
-	page
+	page,
+	browserName
 }) => {
 	const seitenfehler: string[] = [];
 	page.on('pageerror', (e) => seitenfehler.push(e.message));
@@ -435,8 +441,12 @@ test('AC-14: nach geleertem Gerätespeicher startet die App normal und fuellt ne
 		for (const name of await caches.keys()) await caches.delete(name);
 	});
 	expect(await cacheNames(page)).toEqual([]);
-	const cdp = await page.context().newCDPSession(page);
-	await cdp.send('Network.clearBrowserCache');
+	// Den HTTP-Speicher raeumt nur Chromium per CDP; WebKit hat keinen solchen Zugang
+	// (und holt Programmdateien nach geleerter CacheStorage ueber den Worker neu).
+	if (browserName === 'chromium') {
+		const cdp = await page.context().newCDPSession(page);
+		await cdp.send('Network.clearBrowserCache');
+	}
 
 	await page.reload();
 	await expect(page.getByTestId('desktop-sidebar')).toBeVisible();

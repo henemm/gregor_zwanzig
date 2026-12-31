@@ -17,15 +17,13 @@
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-offline-sperre-und-mandant.spec.ts
 
 import {
-	test,
 	expect,
 	request as apiSitzung,
-	type APIResponse,
 	type BrowserContext,
 	type Cookie,
-	type Page,
-	type Route
+	type Page
 } from '@playwright/test';
+import { test, halteAntwort } from './pwaFixture.ts';
 import * as fs from 'node:fs';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {
@@ -508,7 +506,8 @@ test('AC-10: der Bedienversuch an einer gesperrten Flaeche schickt keine schreib
 
 test('AC-11: faellt das Netz an der live geladenen Ansicht weg, sperrt sie ohne vorherigen Bedienversuch', async ({
 	page,
-	context
+	context,
+	netz
 }) => {
 	test.setTimeout(120_000);
 
@@ -525,22 +524,7 @@ test('AC-11: faellt das Netz an der live geladenen Ansicht weg, sperrt sie ohne 
 	// dem Netzverlust ausgeliefert — genau die verspaetete Erfolgsmeldung, die
 	// die Sperre bisher wieder aufhob. (`stages/weather` taugt dafuer nicht: es
 	// laeuft am Verbindungs-Store vorbei ueber ein rohes `fetch`.)
-	type Gehalten = { route: Route; antwort: APIResponse };
-	const gehalten: Gehalten[] = [];
-	let ersteAnfrageGehalten!: () => void;
-	const anfrageGehalten = new Promise<void>((r) => (ersteAnfrageGehalten = r));
-	await page.route('**/api/next-briefings*', async (route) => {
-		let antwort: APIResponse;
-		try {
-			antwort = await route.fetch();
-		} catch {
-			// Erst nach dem Netzverlust gestellte Anfrage: scheitert wie ohne Netz.
-			await route.abort('internetdisconnected');
-			return;
-		}
-		gehalten.push({ route, antwort });
-		ersteAnfrageGehalten();
-	});
+	const verspaetet = await halteAntwort(page, netz, '/api/next-briefings');
 
 	await page.goto(`/trips/${tripId}`);
 	await expect(page.getByTestId('trip-detail-tab-list')).toBeVisible({ timeout: 15_000 });
@@ -549,7 +533,7 @@ test('AC-11: faellt das Netz an der live geladenen Ansicht weg, sperrt sie ohne 
 	await expect(page.getByTestId('subscription-kebab')).toBeEnabled();
 	await expect(page.getByTestId('offline-sperre-hinweis')).toHaveCount(0);
 	// Die Lade-Anfrage ist eingetroffen, ihre Antwort liegt zurueckgehalten bereit.
-	await anfrageGehalten;
+	await verspaetet.eingetroffen;
 
 	const schreibversuche = schreibversucheMitschneiden(context);
 	// Zaehlt die Erfolgsmeldungen von `api.ts` — damit unten feststeht, dass die
@@ -569,7 +553,7 @@ test('AC-11: faellt das Netz an der live geladenen Ansicht weg, sperrt sie ohne 
 		).toBeDisabled({ timeout: 15_000 });
 
 		// Jetzt trifft die vor dem Netzverlust abgeschickte Anfrage verspaetet ein.
-		for (const { route, antwort } of gehalten) await route.fulfill({ response: antwort });
+		await verspaetet.ausliefern();
 		await expect
 			.poll(() => page.evaluate(() => (window as unknown as { __gzGelungen: number }).__gzGelungen), {
 				timeout: 15_000,

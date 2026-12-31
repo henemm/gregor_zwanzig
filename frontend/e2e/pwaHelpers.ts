@@ -49,14 +49,29 @@ export async function activateServiceWorker(page: Page, path = '/'): Promise<voi
 	throw new Error('kein Service Worker hat die Kontrolle uebernommen');
 }
 
+/**
+ * #4174: laedt die Seite waehrend einer lesenden Abfrage neu (WebKit, rund um die
+ * Uebernahme durch einen Worker), bricht `evaluate` ab. Dann im neuen Dokument nochmal.
+ */
+async function ueberNeuladen<T>(page: Page, abfrage: () => Promise<T>): Promise<T> {
+	for (let versuch = 0; ; versuch++) {
+		try {
+			return await abfrage();
+		} catch (fehler) {
+			if (versuch >= 2 || !String(fehler).includes('Execution context was destroyed')) throw fehler;
+			await page.waitForLoadState('load');
+		}
+	}
+}
+
 /** Namen aller Speicher im Gerätespeicher (CacheStorage). */
 export async function cacheNames(page: Page): Promise<string[]> {
-	return page.evaluate(() => caches.keys());
+	return ueberNeuladen(page, () => page.evaluate(() => caches.keys()));
 }
 
 /** Jeder abgelegte Eintrag aus jedem Speicher, mit seinem Inhaltstyp. */
 export async function readCacheEntries(page: Page): Promise<CacheEntry[]> {
-	return page.evaluate(async () => {
+	return ueberNeuladen(page, () => page.evaluate(async () => {
 		const out: { cacheName: string; url: string; contentType: string }[] = [];
 		for (const cacheName of await caches.keys()) {
 			const cache = await caches.open(cacheName);
@@ -70,7 +85,7 @@ export async function readCacheEntries(page: Page): Promise<CacheEntry[]> {
 			}
 		}
 		return out;
-	});
+	}));
 }
 
 /**
@@ -212,7 +227,7 @@ export interface Auslieferung {
 	 * Weiterleitung selbst mit `status` und Body „Bad Gateway“, ohne
 	 * weiterzuleiten. `context.route` faengt Abrufe des Service Workers nicht ab.
 	 */
-	stoereSeite: (pfad: string, status: number) => void;
+	stoereSeite: (pfad: string, status: number, body?: string) => void;
 	/** Hebt alle Stoerungen wieder auf. */
 	entstoeren: () => void;
 	/**
@@ -221,26 +236,97 @@ export interface Auslieferung {
 	 * Service Worker durchreicht, nicht faengt.
 	 */
 	antwortUeberschreiben: (pfad: string, erzeuge: (echt: any) => unknown) => void;
+	/** #4174: kappt jede Verbindung (Netz weg); neue Anfragen werden sofort getrennt. */
+	trenne: () => void;
+	/** #4174: stellt die Verbindung wieder her. */
+	verbinde: () => void;
+	/**
+	 * #4174: die naechsten Antworten auf `pfad` werden MIT Netz geholt, aber erst bei
+	 * `ausliefern` geschickt — auch wenn zwischendurch `trenne` lief. Noetig, weil
+	 * `page.route` in WebKit Abrufe unter einem Service Worker nicht sieht.
+	 */
+	halteZurueck: (pfad: string) => ZurueckgehalteneAntwort;
 	schliessen: () => Promise<void>;
+}
+
+export interface ZurueckgehalteneAntwort {
+	/** Aufgeloest, sobald die erste Antwort bereitliegt. */
+	eingetroffen: Promise<void>;
+	/** Schickt alle zurueckgehaltenen Antworten an den Browser. */
+	ausliefern: () => Promise<void>;
 }
 
 const WORKER_SKRIPT = '/service-worker.js';
 
-export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promise<Auslieferung> {
+// #4174, nur WebKit: Playwright-WebKit haelt CacheStorage rein im Arbeitsspeicher und
+// verliert den Speicher der alten Fassung (Name bleibt, 0 Eintraege), wenn die neue
+// Fassung ihn nie geoeffnet hat und alle Fenster schliessen (gemessen in CI: ohne
+// Zugriff 5 von 5 leer, mit lesendem Zugriff 7 von 7 erhalten; vgl. airos-works/summit#514).
+// Darum oeffnet die AUSGELIEFERTE Worker-Datei alle Speicher einmal nur lesend. Das
+// schreibt und loescht nichts: raeumt `activate` wirklich weg, bleibt es weg.
+const SPEICHER_LESEND_OEFFNEN = `
+for (const art of ['install', 'activate']) {
+	self.addEventListener(art, (ereignis) => {
+		ereignis.waitUntil((async () => {
+			for (const name of await caches.keys()) await (await caches.open(name)).keys();
+		})());
+	});
+}
+`;
+
+export async function starteAuslieferung(
+	ziel = 'http://localhost:4173',
+	{ speicherOffenHalten = false } = {}
+): Promise<Auslieferung> {
 	const http = await import('node:http');
 	const zielUrl = new URL(ziel);
 	const abrufe: string[] = [];
 	let fassungB: { alt: string; neu: string } | null = null;
-	const gestoert = new Map<string, number>();
+	const gestoert = new Map<string, { status: number; body?: string }>();
 	const ueberschrieben = new Map<string, (echt: any) => unknown>();
 
+	let getrennt = false;
+	const verbindungen = new Set<import('node:net').Socket>();
+	const gehalten = new Set<import('node:net').Socket>();
+	const zurueckhalten = new Map<string, (ausliefern: () => void) => void>();
 	const server = http.createServer((req, res) => {
+		if (getrennt) {
+			req.socket.destroy();
+			return;
+		}
 		const pfad = new URL(req.url ?? '/', 'http://weiterleitung').pathname;
 		abrufe.push(pfad);
-		const stoerStatus = gestoert.get(pfad);
-		if (stoerStatus !== undefined) {
-			res.writeHead(stoerStatus, { 'content-type': 'text/plain' });
-			res.end('Bad Gateway');
+		const halter = zurueckhalten.get(pfad);
+		if (halter) {
+			gehalten.add(req.socket);
+			const kopf = { ...req.headers };
+			delete kopf['accept-encoding'];
+			http.get(
+				{ hostname: zielUrl.hostname, port: zielUrl.port, path: req.url, headers: kopf },
+				(antwort) => {
+					const teile: Buffer[] = [];
+					antwort.on('data', (t: Buffer) => teile.push(t));
+					antwort.on('end', () =>
+						halter(() => {
+							res.writeHead(antwort.statusCode ?? 502, antwort.headers);
+							res.end(Buffer.concat(teile));
+							gehalten.delete(req.socket);
+						})
+					);
+				}
+			);
+			return;
+		}
+		const stoerung = gestoert.get(pfad);
+		if (stoerung) {
+			// Status 0: Netzfehler statt Antwort (Funkloch auf genau diesem Pfad).
+			if (stoerung.status === 0) {
+				req.socket.destroy();
+				return;
+			}
+			const typ = stoerung.body ? 'application/json' : 'text/plain';
+			res.writeHead(stoerung.status, { 'content-type': typ });
+			res.end(stoerung.body ?? 'Bad Gateway');
 			return;
 		}
 		const umschreiber = ueberschrieben.get(pfad);
@@ -267,7 +353,7 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		const weiter = http.request(
 			{ hostname: zielUrl.hostname, port: zielUrl.port, path: req.url, method: req.method, headers },
 			(antwort) => {
-				if (pfad !== WORKER_SKRIPT || !fassungB) {
+				if (pfad !== WORKER_SKRIPT || (!fassungB && !speicherOffenHalten)) {
 					res.writeHead(antwort.statusCode ?? 502, antwort.headers);
 					antwort.pipe(res);
 					return;
@@ -276,10 +362,14 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 				antwort.on('data', (t: Buffer) => teile.push(t));
 				antwort.on('end', () => {
 					const text = Buffer.concat(teile).toString('utf8');
-					const b = fassungB!;
-					const veraendert = text.includes(b.alt)
-						? text.split(b.alt).join(b.neu)
-						: `${text}\n// gz-e2e-fassung-B ${b.neu}\n`;
+					const b = fassungB;
+					let veraendert = text;
+					if (b) {
+						veraendert = text.includes(b.alt)
+							? text.split(b.alt).join(b.neu)
+							: `${text}\n// gz-e2e-fassung-B ${b.neu}\n`;
+					}
+					if (speicherOffenHalten) veraendert += SPEICHER_LESEND_OEFFNEN;
 					const body = Buffer.from(veraendert, 'utf8');
 					const kopf = { ...antwort.headers, 'content-length': String(body.length) };
 					delete kopf.etag;
@@ -296,6 +386,14 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 		req.pipe(weiter);
 	});
 
+	// WebKit verwendet Verbindungen weiter; schliesst Node sie nach 5 s Leerlauf gerade dann,
+	// scheitert der Abruf ("Script … load failed").
+	server.keepAliveTimeout = 120_000;
+	server.on('connection', (s) => {
+		verbindungen.add(s);
+		s.on('close', () => verbindungen.delete(s));
+	});
+
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const port = (server.address() as import('node:net').AddressInfo).port;
 
@@ -308,7 +406,31 @@ export async function starteAuslieferung(ziel = 'http://localhost:4173'): Promis
 			const neu = version.replace(/\d/g, (z) => String((Number(z) + 1) % 10));
 			fassungB = { alt: version, neu: neu === version ? `${version}b` : neu };
 		},
-		stoereSeite: (pfad, status) => void gestoert.set(pfad, status),
+		trenne: () => {
+			getrennt = true;
+			// Zurueckgehaltene Antworten waren schon unterwegs: ihre Verbindung bleibt.
+			for (const s of verbindungen) if (!gehalten.has(s)) s.destroy();
+		},
+		verbinde: () => {
+			getrennt = false;
+		},
+		halteZurueck(pfad) {
+			const bereit: (() => void)[] = [];
+			let melde!: () => void;
+			const eingetroffen = new Promise<void>((r) => (melde = r));
+			zurueckhalten.set(pfad, (ausliefern) => {
+				bereit.push(ausliefern);
+				melde();
+			});
+			return {
+				eingetroffen,
+				async ausliefern() {
+					zurueckhalten.delete(pfad);
+					for (const schicke of bereit.splice(0)) schicke();
+				}
+			};
+		},
+		stoereSeite: (pfad, status, body) => void gestoert.set(pfad, { status, body }),
 		entstoeren: () => gestoert.clear(),
 		antwortUeberschreiben: (pfad, erzeuge) => void ueberschrieben.set(pfad, erzeuge),
 		marke: () => abrufe.length,

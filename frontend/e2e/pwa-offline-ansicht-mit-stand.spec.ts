@@ -11,7 +11,8 @@
 // Ausfuehrung:
 //   cd frontend && npx playwright test --project=pwa e2e/pwa-offline-ansicht-mit-stand.spec.ts
 
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
 import {
 	abgelegteAnsichten,
@@ -467,18 +468,23 @@ test('AC-16: nach einem angenommenen Update bleibt der vorgehaltene Inhalt erhal
 	const vorher = await readCacheBody(page, `/trips/${tripId}`);
 	expect(vorher, 'kein abgelegter Inhalt — nichts zu verlieren').not.toBeNull();
 
+	// „Aktualisieren“ laedt die offene Seite neu. Stuende dabei die Trip-Ansicht offen,
+	// wuerde sie neu abgelegt und der Vergleich unten maesse Zeitverhalten statt `activate`.
+	await page.goto('/');
 	const alteSkriptUrl = await controllingScriptUrl(page);
 	await triggerServiceWorkerUpdate(page);
 	await expect(page.getByText('Neue Version verfügbar')).toBeVisible({ timeout: 20_000 });
 	// Issue #2316: Knopf heisst jetzt "Aktualisieren" (Zweiknopf-Hinweis).
+	// Erst das Neuladen abwarten: eine Abfrage mitten hinein bricht mit zerstoertem Kontext ab.
+	const neuGeladen = page.waitForEvent('load');
 	await page.getByTestId('update-hinweis').getByRole('button', { name: 'Aktualisieren', exact: true }).click();
+	await neuGeladen;
 	await page.waitForFunction(
 		(alt) => navigator.serviceWorker.controller?.scriptURL !== alt,
 		alteSkriptUrl,
 		{ timeout: 30_000 }
 	);
 
-	await page.goto('/');
 	await expect
 		.poll(async () => (await cacheNamenMitEintrag(page, `/trips/${tripId}`)).length, {
 			timeout: 20_000
