@@ -126,6 +126,9 @@ func validateComparePreset(p model.ComparePreset) error {
 	if !model.IsValidProfile(model.ActivityProfile(normalizeProfile(p.Profil))) {
 		return fmt.Errorf("profil is not a valid activity profile")
 	}
+	if _, ok := model.FortbewegungRef[p.Fortbewegung]; p.Fortbewegung != "" && !ok {
+		return fmt.Errorf("fortbewegung must be fuss, rad, mtb, or ski")
+	}
 	if p.ForecastHours != 24 && p.ForecastHours != 48 && p.ForecastHours != 72 {
 		return fmt.Errorf("forecast_hours must be 24, 48, or 72")
 	}

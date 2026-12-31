@@ -97,6 +97,7 @@ func syntheticComparePreset(id, userID string) model.ComparePreset {
 	p.UserID = userID
 	p.Schedule = "daily"
 	p.Profil = "ALLGEMEIN"
+	p.Fortbewegung = "rad" // #4197: Enum aus FortbewegungRef
 	p.ForecastHours = 48
 	p.HourFrom = 6
 	p.HourTo = 18

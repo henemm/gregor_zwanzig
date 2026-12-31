@@ -14,13 +14,14 @@
 	import { Btn, Skelett } from '$lib/components/atoms';
 	import Bereichskopf from '$lib/components/molecules/Bereichskopf.svelte';
 	import { api } from '$lib/api';
-	import type { ComparePreset, MetricPreset, Trip } from '$lib/types';
+	import type { ComparePreset, Fortbewegung, MetricPreset, Trip } from '$lib/types';
 	import type { SaveStatus } from '$lib/stores/saveStatusStore.svelte';
 	import { t, locale } from '$lib/i18n';
 	import { metricLabel } from '$lib/i18n/metricLabel';
 	import { loadCompareSelectionEntries } from '../../shared/wetter-tab/compareMetricCatalogLoader.ts';
 	import type { CompareSelectionEntry } from '../../shared/weather-metrics-tab/compareMetricSelection.ts';
 	import VorlageKarte from './VorlageKarte.svelte';
+	import FortbewegungWahl from '../tempo-karte/FortbewegungWahl.svelte';
 	import AlarmAbKopf from './AlarmAbKopf.svelte';
 	import MetrikZeile from './MetrikZeile.svelte';
 	import NichtImBriefing from './NichtImBriefing.svelte';
@@ -32,7 +33,7 @@
 	import type { AlarmAb, AltSchluessel, Farbe, Grundauswahl, Kontext } from '../../shared/wetter-tab/ampelModell.ts';
 	import { eigeneVorlageAus, ladeGrundauswahl, ladeWetterDaten, ortAnzahlVon, vorlageHerkunft, type WetterDaten } from '../../shared/wetter-tab/wetterTabLaden.ts';
 	import { eintragAusAbo, loeseAmpelnAuf, type Aufgeloest } from '../../shared/wetter-tab/ampelAufloesung.ts';
-	import { SPEICHERER, anlegeSpeicherer, type SpeicherOptionen } from '../../shared/wetter-tab/wetterTabSpeicherung.ts';
+	import { SPEICHERER, anlegeSpeicherer, fortbewegungMelden, type SpeicherOptionen } from '../../shared/wetter-tab/wetterTabSpeicherung.ts';
 	import * as Z from '../../shared/wetter-tab/wetterZustand.ts';
 	import { vorlageFuerFortbewegung } from '../../shared/wetter-tab/vorlageFortbewegung.ts';
 	import type { KarteAnlegeStand } from '../../shared/wetter-tab/wasStehtWoSpeicherung.ts';
@@ -51,12 +52,16 @@
 		/** #3305: Stand der Karte „Was steht wo“ im Anlegen (Start nach Neuaufbau, eigener Rückkanal). */
 		karteStart?: KarteAnlegeStand;
 		onAnlegeKarte?: (s: KarteAnlegeStand) => void;
+		/** #4197: Wahl der Fortbewegung im Anlegen (nur Orte). */
+		onAnlegeFortbewegung?: (f: Fortbewegung) => void;
 	}
-	let { context, trip, preset, createMode = false, saveController, enqueueHubWrite, onTripUpdate, onCompareUpdate, onAnlegeStand, karteStart, onAnlegeKarte }: Props = $props();
+	let { context, trip, preset, createMode = false, saveController, enqueueHubWrite, onTripUpdate, onCompareUpdate, onAnlegeStand, karteStart, onAnlegeKarte, onAnlegeFortbewegung }: Props = $props();
 
 	/** Kontext-Unterschiede als Daten (Ratsche context_herkunft_zweige_eingefroren). */
 	// #2800 (S8): Radar-Regen auch im Trip; der Hinweis nennt dort „deine Etappe".
 	const MIT_RADAR: Record<Kontext, boolean> = { route: true, vergleich: true };
+	// #4197: Trips waehlen die Fortbewegung im Reiter Etappen (Tempo-Karte), Orte hier bei der Vorlage.
+	const MIT_FORTBEWEGUNG: Record<Kontext, boolean> = { route: false, vergleich: true };
 	// Vergleichs-Katalog: Auswertung neuer Metriken und Altformat-Schluessel von `active_metrics`
 	// (Fix-Loop 3, C2 — muss VOR der Erst-Hydration da sein). Scheitert er, ist das ein Ladefehler
 	// wie beim Metrik-Katalog (Fix-Loop 4, F001): Fehlerzustand AC-9, keine Hydration, kein Speichern;
@@ -244,6 +249,14 @@
 		entwurf = { ...basis, thunder: { ...basis.thunder, [stufe]: farbe } };
 	}
 
+	// #4197: eigene Angabe des Abos, unabhaengig von Vorlage, Metriken und Grenzen (eigener PUT).
+	let fortbewegung = $derived((preset as { fortbewegung?: Fortbewegung } | undefined)?.fortbewegung);
+	function fortbewegungWaehlen(f: Fortbewegung): void {
+		fortbewegung = f;
+		if (createMode) onAnlegeFortbewegung?.(f);
+		else fortbewegungMelden(optionen(), f);
+	}
+
 	// ── Auswahl, Vorlage, Karten ─────────────────────────────────────────────
 	function entfernen(id: string): void {
 		if (offen === id) ((offen = null), (entwurf = null), (fehler = []));
@@ -340,6 +353,11 @@
 			{ortAnzahl}
 			{herkunft}
 		/>
+		{#if MIT_FORTBEWEGUNG[context]}
+			<div class="wt-karte wt-fortbewegung" data-abschnitt="fortbewegung">
+				<FortbewegungWahl wert={fortbewegung} onwahl={fortbewegungWaehlen} />
+			</div>
+		{/if}
 		<div class="wt-karte wt-metriken" data-abschnitt="metriken">
 			<AlarmAbKopf {zaehler} onAlle={(s: AlarmAb) => aendern(Z.mitAlarmAbFuerAlle(stand!, s, daten!.eig))} />
 			{#each gruppen as g (g.gruppe)}
@@ -420,6 +438,11 @@
 		overflow: hidden;
 		container-type: inline-size;
 	}
+	/* #4197: die Auswahl so breit wie ihre Werte (wie in der Tempo-Karte), nicht kartenbreit. */
+	.wt-fortbewegung {
+		display: flex;
+		padding: var(--g-size-14px) var(--g-s-5);
+	}
 	.wt-laden {
 		display: flex;
 		flex-direction: column;
@@ -455,6 +478,9 @@
 	@media (max-width: 899px) {
 		.wt {
 			padding: var(--g-s-4) 0 var(--g-s-10);
+		}
+		.wt-fortbewegung {
+			padding: var(--g-s-3) var(--g-s-4);
 		}
 		.wt-gh {
 			padding: var(--g-size-14px) var(--g-s-4) var(--g-s-1);

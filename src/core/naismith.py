@@ -94,6 +94,21 @@ def _trip_tempo(trip: Any) -> dict:
     return tempo
 
 
+def fortbewegung_von(abo: Any) -> "str | None":
+    """Fortbewegung eines Trips oder Ortsvergleichs (Issue #4197); None = allgemein.
+
+    Trip (mit ``stages``): ``tempo`` bzw. Altfeld ``activity``. Ortsvergleich
+    (Preset oder roher Dict): Feld ``fortbewegung``. Unbekannte Werte → None.
+    """
+    if isinstance(abo, dict):
+        wert = abo.get("fortbewegung")
+    elif hasattr(abo, "stages"):
+        wert = (_trip_tempo(abo) or {}).get("fortbewegung")
+    else:
+        wert = getattr(abo, "fortbewegung", None)
+    return wert if wert in _REFERENZ else None
+
+
 def stage_speeds(trip: Any, stage: Any) -> Speeds:
     """Tempo einer Etappe (Issue #3197, ADR-0108; Spiegel Go ResolveStageTempo).
 

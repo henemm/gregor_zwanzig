@@ -42,5 +42,9 @@
 	"neuigkeiten.6.datum": "2026-12-29",
 	"neuigkeiten.6.kanaele": "APP",
 	"neuigkeiten.6.satz": "New data appears on its own when you return to the app.",
-	"neuigkeiten.6.punkt.1": "No need to reload the page. While you type, the view waits until you are done."
+	"neuigkeiten.6.punkt.1": "No need to reload the page. While you type, the view waits until you are done.",
+	"neuigkeiten.7.datum": "2026-12-30",
+	"neuigkeiten.7.kanaele": "APP",
+	"neuigkeiten.7.satz": "You can now choose the mode of travel for a location comparison.",
+	"neuigkeiten.7.punkt.1": "On foot, bike, MTB or ski, in the “Weather” tab. Your template and limits stay as they are."
 }

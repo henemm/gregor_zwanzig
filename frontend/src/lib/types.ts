@@ -675,6 +675,8 @@ export interface ComparePreset {
 	previous_schedule?: string;         // #631: konserviert Rhythmus über Pause hinweg
 	weekday?: number;  // 0=Montag … 6=Sonntag; nur relevant wenn schedule='weekly'
 	profil: ActivityProfile;
+	/** Issue #4197: nur gesetzt, wenn gewaehlt (Werte wie Trip-Tempo). */
+	fortbewegung?: Fortbewegung;
 	hour_from: number;
 	hour_to: number;
 	empfaenger: string[];
