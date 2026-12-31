@@ -49,14 +49,29 @@ export async function activateServiceWorker(page: Page, path = '/'): Promise<voi
 	throw new Error('kein Service Worker hat die Kontrolle uebernommen');
 }
 
+/**
+ * #4174: laedt die Seite waehrend einer lesenden Abfrage neu (WebKit, rund um die
+ * Uebernahme durch einen Worker), bricht `evaluate` ab. Dann im neuen Dokument nochmal.
+ */
+async function ueberNeuladen<T>(page: Page, abfrage: () => Promise<T>): Promise<T> {
+	for (let versuch = 0; ; versuch++) {
+		try {
+			return await abfrage();
+		} catch (fehler) {
+			if (versuch >= 2 || !String(fehler).includes('Execution context was destroyed')) throw fehler;
+			await page.waitForLoadState('load');
+		}
+	}
+}
+
 /** Namen aller Speicher im Gerätespeicher (CacheStorage). */
 export async function cacheNames(page: Page): Promise<string[]> {
-	return page.evaluate(() => caches.keys());
+	return ueberNeuladen(page, () => page.evaluate(() => caches.keys()));
 }
 
 /** Jeder abgelegte Eintrag aus jedem Speicher, mit seinem Inhaltstyp. */
 export async function readCacheEntries(page: Page): Promise<CacheEntry[]> {
-	return page.evaluate(async () => {
+	return ueberNeuladen(page, () => page.evaluate(async () => {
 		const out: { cacheName: string; url: string; contentType: string }[] = [];
 		for (const cacheName of await caches.keys()) {
 			const cache = await caches.open(cacheName);
@@ -70,7 +85,7 @@ export async function readCacheEntries(page: Page): Promise<CacheEntry[]> {
 			}
 		}
 		return out;
-	});
+	}));
 }
 
 /**
