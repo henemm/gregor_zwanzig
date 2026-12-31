@@ -14,12 +14,15 @@ async function stand(page: Page) {
 		const speicher: Record<string, number> = {};
 		for (const name of await caches.keys()) speicher[name.slice(0, 14)] = (await (await caches.open(name)).keys()).length;
 		const pfade: Record<string, string> = {};
-		for (const name of await caches.keys()) {
+		for (const name of []) {
 			const k = await (await caches.open(name)).keys();
 			pfade[name.slice(0, 14)] = k.slice(0, 6).map((r) => new URL(r.url).pathname.slice(-28)).join(' ');
 		}
+		const log: string[] = [];
+		const c = await caches.open('sonde');
+		for (const r of await c.keys()) log.push(`${new URL(r.url).pathname.slice(7, 20)} ${await (await c.match(r))!.text()}`);
 		return {
-			pfade,
+			log: log.sort(),
 			speicher,
 			offline: !!(await caches.match('/offline.html')),
 			aktiv: !!(await navigator.serviceWorker.getRegistration())?.active,

@@ -99,7 +99,18 @@ async function programmdateienAblegen(): Promise<void> {
 	await cache.addAll(PROGRAMMDATEIEN);
 }
 
+async function sonde(wo: string): Promise<void> {
+	const stand: string[] = [];
+	for (const n of await caches.keys()) {
+		if (n !== 'sonde') stand.push(`${n.slice(3, 9)}=${(await (await caches.open(n)).keys()).length}`);
+	}
+	const c = await caches.open('sonde');
+	const nr = `/sonde/${Date.now()}-${Math.random()}`;
+	await c.put(nr, new Response(`${version.slice(-5)} ${wo} a=${!!sw.registration.active} ${stand.join(' ')}`));
+}
+
 sw.addEventListener('install', (event) => {
+	event.waitUntil(sonde('install'));
 	// KEIN skipWaiting: die neue Fassung wartet, bis der Nutzer zustimmt.
 	//
 	// Ist bereits eine Fassung aktiv, ist dies ein UPDATE. Dann wird hier
@@ -130,13 +141,14 @@ sw.addEventListener('activate', (event) => {
 			// Antwort schaffen.
 			const eigenerGefuellt =
 				(await caches.has(CACHE)) && (await (await caches.open(CACHE)).keys()).length > 0;
+			await sonde(`activate-start gefuellt=${eigenerGefuellt}`);
 			if (eigenerGefuellt) {
 				for (const name of await caches.keys()) {
 					// Issue #2131: der Sweep raeumt PROGRAMM-Staende. Der
 					// Inhaltsspeicher ist ausgenommen -- er gehoert nicht zur
 					// Programmversion, sondern zum Nutzer, und unterliegt statt
 					// dessen der Obergrenze (AC-16).
-					if (name !== CACHE && !name.startsWith(DATEN_PRAEFIX)) await caches.delete(name);
+					if (name !== CACHE && name !== 'sonde' && !name.startsWith(DATEN_PRAEFIX)) await caches.delete(name);
 				}
 			}
 			// Issue #2961: nichts Vorgehaltenes ist aelter als das Hoechstalter.
@@ -148,7 +160,9 @@ sw.addEventListener('activate', (event) => {
 			// einmal komplett aus dem Netz. `claim` widerspricht dem Leitsatz
 			// "Update erst auf Nachfrage" nicht: aktiviert wird ein wartender
 			// Worker ausschliesslich nach SKIP_WAITING, also nach dem Antippen.
+			await sonde('activate-vor-claim');
 			await sw.clients.claim();
+			await sonde('activate-ende');
 		})()
 	);
 });
