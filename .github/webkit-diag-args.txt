@@ -1,5 +1,1 @@
-e2e/pwa-grundausstattung.spec.ts
-e2e/pwa-offline-ansicht-mit-stand.spec.ts
-e2e/pwa-offline-sperre-und-mandant.spec.ts
-e2e/pwa-update-erkennung.spec.ts
-e2e/pwa-update-und-abmelden.spec.ts
+pwa-zz-sonde.spec.ts
