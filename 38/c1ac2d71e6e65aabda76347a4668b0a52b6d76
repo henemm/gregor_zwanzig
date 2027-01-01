@@ -1,0 +1,52 @@
+{
+  "verified_commit": "38c1ac2d71e6e65aabda76347a4668b0a52b6d76",
+  "findings": [
+    {
+      "ac": "Smoke",
+      "status": "PASS",
+      "url": "/api/health",
+      "evidence": "Staging auf 38c1ac2d (rev), HEALTH 200; ROOT 401 = Basic-Auth-Schutz von Staging",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Briefing DE",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "mail-pruefen trip de: Mail zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "Briefing EN",
+      "status": "PASS",
+      "url": "mail",
+      "evidence": "mail-pruefen trip en: Mail zugestellt, Validator Exit 0",
+      "workflow": "unknown"
+    },
+    {
+      "ac": "#4195 Text aus einem Guss",
+      "status": "PASS",
+      "url": "scripts/probewoche_4195_text.py",
+      "evidence": "Aenderung betrifft nur das eigenstaendige Probewochen-Skript samt Tests (kein Dienstcode); CI PR 4205 gruen; Probelauf auf dem Server ohne Versand vor dem Merge: 10 Texte, 2 von 12 Antworten abgelehnt",
+      "workflow": "unknown"
+    }
+  ],
+  "verified_at": "2027-01-01T11:03:00.268622+00:00",
+  "environment": "staging",
+  "staging_verdict": "VERIFIED: Nur befristetes Skript und Tests geaendert; Staging gesund, Trip-Mail DE und EN geprueft",
+  "scope": "backend",
+  "langs": [
+    "de",
+    "en"
+  ],
+  "verdicts": {
+    "unknown": {
+      "verdict": "VERIFIED: Nur befristetes Skript und Tests geaendert; Staging gesund, Trip-Mail DE und EN geprueft",
+      "scope": "backend",
+      "langs": [
+        "de",
+        "en"
+      ],
+      "at": "2027-01-01T11:03:00.268622+00:00"
+    }
+  }
+}
