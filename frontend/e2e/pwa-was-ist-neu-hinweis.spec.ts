@@ -11,7 +11,7 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
-import { activateServiceWorker, cacheNames, starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
+import { activateServiceWorker, cacheNames, loeseSichtbarkeitAus, starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
 
 test.use({ serviceWorkers: 'allow' });
 test.beforeEach(({ baseURL }) => assertNotProdBaseURL(baseURL ?? ''));
@@ -67,8 +67,7 @@ async function appLaeuft(page: Page, ausl: Auslieferung): Promise<void> {
 
 async function neueFassungMitHinweis(page: Page, ausl: Auslieferung): Promise<void> {
 	await ausl.neueFassungAusliefern();
-	await page.clock.fastForward(61_000);
-	await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	await loeseSichtbarkeitAus(page, 61_000);
 	await expect(hinweis(page)).toBeVisible({ timeout: 30_000 });
 }
 

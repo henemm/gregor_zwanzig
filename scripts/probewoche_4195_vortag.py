@@ -3,13 +3,13 @@
 
 Zeitplan (Crontab hem, UTC) ruft ``lauf`` auf. Aufbau wie Stufe C aus #4192: Der Code rechnet,
 ``claude -p`` (Abo) formuliert, danach strenge Prüfung. Endet nach sieben Texten von selbst,
-spätestens an ENDE. Fällt etwas aus: keine Nachricht, Vermerk im Issue ohne Namen und Kennungen.
+spätestens an ENDE. Text und Prüfung: ``probewoche_4195_text.py``. Fällt etwas aus: keine Nachricht, Vermerk im Issue ohne Namen und Kennungen.
 
   lauf --abend      „morgen gegen heute“ über den ganzen morgigen Tag, eigene Zählung ab ABEND_START
   lauf [--trocken]  als hem; Kennungen nur als Argumente, nie im Repo. --trocken: nur ausgeben
   daten / senden    ruft ``lauf`` als claude-gregor mit den Modulen aus PROD auf
 
-Nach dem Urteil des PO entfernen: Zeitplan-Zeilen, ABLAGE, dieses Skript samt Test.
+Nach dem Urteil des PO entfernen: Zeitplan-Zeilen, ABLAGE, beide Skripte samt Test.
 """
 from __future__ import annotations
 
@@ -27,11 +27,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from experiment_4192_vortag_llm import (  # noqa: E402
-    _GEGENTEIL,
-    _TEXT,
-    _ZAHLWORT,
     PROD,
-    SCHEMA_C,
     STUNDENFELDER,
     TAETIGKEITEN,
     _r,
@@ -39,8 +35,8 @@ from experiment_4192_vortag_llm import (  # noqa: E402
     bewerte_stunde,
     frage_claude,
     rechne,
-    zahlen_im_text,
 )
+from probewoche_4195_text import SYSTEM, aussagen, pruefe, schema, setze  # noqa: E402
 
 START, ENDE, TEXTE = date(2026, 12, 31), date(2027, 1, 13), 7
 ABEND_START = date(2026, 12, 30)  # nachgeholter erster Abendtext (PO, 30.12.2026)
@@ -102,7 +98,9 @@ def _zeiten(rest: list[dict], gewichte: tuple) -> tuple[dict | None, dict | None
             # Dunkelheit zählt halb: „weil es hell ist“ nur, wenn sonst wenig dafür spricht
             haupt = (min if gut else max)(range(4), key=lambda i: (t[i] - mittel[i]) * (0.5 if i == 3 else 1))
             z = {"von_uhr": lauf_[0]["uhr"], "bis_uhr": lauf_[-1]["uhr"],
-                 "hauptgrund": _wert(GRUENDE[haupt], lauf_, gut)}
+                 "hauptgrund": _wert(GRUENDE[haupt], lauf_, gut),
+                 "regen": {"wert": _r(sum(x["regen_mm"] or 0 for x in lauf_), 1), "einheit": "mm"},
+                 "boeen": {"wert": _r(max(x["boeen_kmh"] or 0 for x in lauf_)), "einheit": "km/h"}}
             stoert = [i for i in range(4) if gewichte[i] and t[i] >= (1 if i == 3 else 0.3) * gewichte[i] and (gut or i != haupt)]
             if len(laeufe) == 1 and stoert:
                 z["aber_auch_dann" if gut else "dazu"] = _wert(GRUENDE[max(stoert, key=lambda i: t[i])], lauf_, False)
@@ -145,6 +143,9 @@ def rechne_probe(d: dict, taetigkeit: str) -> dict:
         for v in b.values():
             if isinstance(v, dict):
                 v.pop("differenz", None)
+    bereiche["Gewitter/Glätte"] |= {
+        "gewitter_gestern": "keins" if g["gewitter"] == "NONE" else g["gewitter"],
+        "glaette_gestern": any((z["temp_c"] or 9) <= 1 and (z["regen_mm"] or 0) > 0 for z in d["stunden"]["gestern"])}
     rest = [z for z in d["stunden"]["heute"] if int(d["jetzt"][:2]) < z["uhr"] <= 22]
     nass, abschnitte = [z["uhr"] for z in rest if (z["regen_mm"] or 0) >= 0.2], []
     for u in nass:
@@ -160,27 +161,10 @@ def rechne_probe(d: dict, taetigkeit: str) -> dict:
 
 
 # --------------------------------------------------------------- formulieren
-SYSTEM = """Du formulierst einen Wetterbericht aus fertig gerechneten Ergebnissen, auf Deutsch, wie ein ortskundiger Mensch, in kurzen, einfachen Sätzen. Alle Urteile stehen fest. Gewichte nach „unternehmungsart“ und „hintergrund“, ohne sie zu nennen.
-- bereiche: genau die Bereiche, deren „urteil“ nicht „wie gestern“ lautet, das Wichtigste zuerst. Je ein Satz, höchstens 14 Wörter und zwei Zahlen, ohne den Bereichsnamen zu wiederholen.
-- heute: was den heutigen Tag ausmacht, ein oder zwei Sätze, zusammen höchstens 25 Wörter. Nutze „regen_ab_jetzt“ und „windverlauf_ab_jetzt“. Wiederhole keine Zahl aus „bereiche“.
-- schlechteste_zeit und beste_zeit: je genau ein Satz, höchstens 25 Wörter. Beginne mit „von … bis … Uhr“; davor steht schon „Am schlechtesten:“ bzw. „Am besten:“. Stehen dort zwei „zeiten“, nenne beide gleichrangig. Nenne je Zeit nur den „hauptgrund“, dazu höchstens „dazu“ bzw. „aber_auch_dann“ als Einschränkung. Behaupte keine Höchst- oder Tiefstwerte.
-Temperaturen sind immer gefühlte: Jeder Satz über Temperatur, kälter oder milder enthält „gefühlt“ oder „fühlt“.
-Zahlen nur aus den Daten, als Ziffern mit Einheit; nichts selbst rechnen, keine Zahlwörter, keine Verhältnisse. Keine Ratschläge, keine Gedankenstriche, kein Ortsname."""
-GLEICH = "Über den Tag bleibt es ähnlich, keine Zeit ist deutlich besser oder schlechter."
-
-
-def _schema(e: dict) -> dict:
-    felder = {"bereiche": SCHEMA_C["properties"]["bereiche"], "heute": _TEXT}
-    if e["am_besten"]:
-        felder |= {"schlechteste_zeit": _TEXT, "beste_zeit": _TEXT}
-    return {"type": "object", "additionalProperties": False, "required": list(felder), "properties": felder}
-
-
 # Abends wird wie morgens gerechnet, formuliert und geprüft; erst der fertige Text rückt einen Tag weiter.
 _ZEITWORT = re.compile(r"\b([Hh]eute (?:früh|Morgen)\b|[Hh]eute\b|[Hh]eutig|[Gg]estern\b|[Gg]estrig)")
 _ABEND = {"heute früh": "morgen früh", "heute morgen": "morgen früh", "heute": "morgen",
           "heutig": "morgig", "gestern": "heute", "gestrig": "heutig"}
-_FALSCH_ABENDS = re.compile(r"\b(jetzt|gerade|derzeit|momentan|aktuell|morgen|morgig\w*)\b")
 
 
 def abendsprache(text: str) -> str:
@@ -190,90 +174,25 @@ def abendsprache(text: str) -> str:
     return _ZEITWORT.sub(neu, text)
 
 
-def setze_probe(a: dict, e: dict, abend: bool = False) -> str:
-    b = e["bereiche"]
-    wolken = b["Sonne/Wolken"]["heute_bewoelkt_prozent"]
-    gleich = {"Temperatur": "gefühlte Temperatur", "Regen": b["Regen"]["heute_ist"],
-              "Sonne/Wolken": "bedeckt" if wolken >= 80 else "wechselnd bewölkt" if wolken >= 40 else "meist klar"}
-    if b["Wind"]["boeen_bis"]["heute"] >= 40:
-        gleich["Wind"] = "windig"
-    gleich = [wort for n, wort in gleich.items() if b[n]["urteil"] == "wie gestern"]
-    zeilen = [f"{x['name']}: {x['text']}" for x in a["bereiche"]] or ["Keine spürbare Änderung zu gestern."]
-    if gleich and a["bereiche"]:
-        zeilen.append("Wie gestern: " + ", ".join(gleich) + ".")
-    zeilen += ["", "Heute: " + a["heute"], ""]
-    zeilen += ["Am schlechtesten: " + a["schlechteste_zeit"], "Am besten: " + a["beste_zeit"]] if e["am_besten"] else [GLEICH]
-    text = re.sub(r"(\d)\.(\d)", r"\1,\2", "\n".join(zeilen))
-    return abendsprache(text) if abend else text
-
-
-def _vorrat(x) -> set[tuple[float, str]]:
-    """Alle Zahlen eines Ergebnisteils mit ihrer Einheit."""
-    if isinstance(x, list):
-        return set().union(*map(_vorrat, x))
-    if not isinstance(x, dict):
-        return set()
-    out = set().union(*map(_vorrat, x.values()))
-    for k, v in x.items():
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            einheit = "Uhr" if k.endswith("_uhr") else "%" if k.endswith("prozent") else x.get("einheit")
-            out.add((float(v), einheit))
-    return out
-
-
-def pruefe_probe(a: dict, e: dict, abend: bool = False) -> list[str]:
-    fehler = []
-    if abend:
-        texte = [b["text"] for b in a["bereiche"]] + [v for v in a.values() if isinstance(v, str)]
-        fehler += [f"Zeitbezug „{m}“ nicht verwenden" for t in texte for m in _FALSCH_ABENDS.findall(t)]
-
-    def pruefe(name, text, vorrat, saetze=1, woerter=25, zahlen=2):
-        gefunden = zahlen_im_text(text)
-        fehler.extend(f"{name}: {w:g} {u} steht nicht in den Daten" for w, u in gefunden if (w, u) not in vorrat)
-        fehler.extend(f"{name}: Zahlwort oder Verhältnis „{m}“" for m in _ZAHLWORT.findall(text))
-        if len(re.findall(r"[.!?](?=\s|$)", text.strip().rstrip(".!?"))) >= saetze or len(text.split()) > woerter:
-            fehler.append(f"{name}: höchstens {saetze} Satz/Sätze und {woerter} Wörter")
-        if len([u for _, u in gefunden if u != "Uhr"]) > zahlen:
-            fehler.append(f"{name}: höchstens {zahlen} Zahlen")
-        for satz in re.split(r"(?<=[.!?])\s", text):
-            if re.search(r"°|\bGrad\b|kälter|kühler|milder|wärmer", satz) and not re.search(r"fühl", satz, re.I):
-                fehler.append(f"{name}: Temperatur nicht als gefühlt benannt")
-    geaendert = {n for n, b in e["bereiche"].items() if b["urteil"] != "wie gestern"}
-    if sorted(b["name"] for b in a["bereiche"]) != sorted(geaendert):
-        fehler.append(f"Bereiche müssen genau {sorted(geaendert)} sein")
-    for b in a["bereiche"]:
-        soll = e["bereiche"].get(b["name"], {})
-        pruefe(b["name"], b["text"], _vorrat(soll), woerter=14)
-        wort = _GEGENTEIL.get(soll.get("urteil", ""))
-        if wort and re.search(wort, b["text"], re.I):
-            fehler.append(f"{b['name']}: Richtung widerspricht den Daten")
-    pruefe("heute", a["heute"], _vorrat(e), saetze=2, zahlen=3)
-    for feld, name in (("schlechteste_zeit", "am_schlechtesten"), ("beste_zeit", "am_besten")):
-        if e[name]:
-            soll = _vorrat(e[name])
-            pruefe(feld, a[feld], soll)
-            if {x for x in zahlen_im_text(a[feld]) if x[1] == "Uhr"} != {x for x in soll if x[1] == "Uhr"}:
-                fehler.append(feld + " muss nennen: " + " und ".join(
-                    f"von {z['von_uhr']} bis {z['bis_uhr']} Uhr" for z in e[name]["zeiten"]))
-    return fehler
-
-
-def formuliere(d: dict, taetigkeit: str, abend: bool = False) -> dict:
-    e, protokoll, pause = rechne_probe(d, taetigkeit), [], 0
-    basis = eingabe = json.dumps(e, ensure_ascii=False, indent=1)
+def formuliere(e: dict, abend: bool = False) -> dict:
+    eins, zwei, pflicht = aussagen(e)
+    basis = eingabe = json.dumps({"hintergrund": e["hintergrund"], "pflicht": pflicht, "absatz_1": eins, "absatz_2": zwei},
+                                 ensure_ascii=False, indent=1)
+    protokoll, pause = [], 0
     for _ in range(4):
         time.sleep(pause)
         try:
-            a, _dauer = frage_claude(SYSTEM, eingabe, _schema(e))
+            a, _dauer = frage_claude(SYSTEM, eingabe, schema(e))
         except (RuntimeError, subprocess.TimeoutExpired, KeyError, ValueError) as exc:
             protokoll.append(f"Modell: {exc}")
             pause = 60
             continue
-        text, pause = setze_probe(a, e), 0
-        if not (fehler := pruefe_probe(a, e, abend)):
+        text, pause = setze(a), 0
+        if not (fehler := pruefe(a, e, abend)):
             return {"text": abendsprache(text) if abend else text, "ergebnis": e, "abgelehnt": protokoll}
         protokoll.append({"text": text, "fehler": fehler})
-        eingabe = f"{basis}\n\nDein letzter Text:\n{text}\nAbgelehnt: {'; '.join(fehler)}. Schreibe ihn neu."
+        eingabe = (f"{basis}\n\nDein letzter Text:\n{json.dumps(a, ensure_ascii=False)}\n"
+                   f"Abgelehnt: {'; '.join(fehler)}. Schreibe ihn neu.")
     grund = "Modell nicht erreichbar" if isinstance(protokoll[-1], str) else (
         "Prüfung viermal nicht bestanden (zuletzt: " + "; ".join(protokoll[-1]["fehler"]) + ")")
     raise Ausfall(grund, protokoll)
@@ -336,7 +255,7 @@ def lauf(args) -> None:
         if d["zieltag"] != str(tag):
             raise Ausfall("Wetterdaten gehören zum falschen Tag", d["zieltag"])
         t = taetigkeit_von(d["fortbewegung"])
-        return {"quelle": d["quelle"], "taetigkeit": t, **formuliere(d, t, args.abend)}
+        return {"quelle": d["quelle"], "taetigkeit": t, **formuliere(rechne_probe(d, t), args.abend)}
 
     heute = datetime.now(ZoneInfo("Europe/Berlin")).date()
     if args.trocken:
