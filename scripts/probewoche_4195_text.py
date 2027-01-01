@@ -241,7 +241,7 @@ def _bleibt(gleich: dict, text: str) -> tuple[set, set, list[str]]:
         fehler.append("Temperatur falsch beschrieben")
     if _hat(_STEIGERUNG.replace(r"|\bzu\b(?!r)", ""), text):
         fehler.append("keine Änderung behaupten")
-    if _hat(r"himmel[^,.]*wind", text):
+    if _hat(r"himmel[^,.]*windig", text):
         fehler.append("nicht der Himmel ist windig, trenne Himmel und Wind")
     if not _hat(r"bleib|ähnlich|gestern|gleich|weiter|auch|wieder|erneut|unverändert|nach wie vor", text):
         fehler.append("sage, dass es so bleibt")

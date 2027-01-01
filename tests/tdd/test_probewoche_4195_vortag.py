@@ -288,6 +288,17 @@ def test_trockener_tag_nach_regen(text, gut):
 
 
 @pytest.mark.parametrize("text, gut", [
+    ("Es fühlt sich ähnlich kalt an, und der graue Himmel und der Wind bleiben.", True),
+    ("Es fühlt sich ähnlich kalt an, und der Himmel bleibt grau und windig.", False),
+])
+def test_himmel_ist_nicht_windig(text, gut):
+    e = copy.deepcopy(ERGEBNIS)
+    e["bereiche"] = {**e["bereiche"], **{n: {**e["bereiche"][n], "urteil": "wie gestern"} for n in ("Wind", "Temperatur")}}
+    a = {"absatz_1": [{"bezug": "bleibt", "text": text}], "absatz_2": []}
+    assert gut == (not [f for f in pruefe(a, e) if f.startswith("bleibt")])
+
+
+@pytest.mark.parametrize("text, gut", [
     ("Ab 15 Uhr lässt der Wind nach.", True),
     ("Am Nachmittag lässt der Wind nach, mit Böen bis 20 km/h.", True),
     ("Ab 15 Uhr nimmt der Wind zu.", False),
