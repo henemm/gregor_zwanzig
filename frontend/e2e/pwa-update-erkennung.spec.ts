@@ -34,6 +34,7 @@ import {
 	AUTH_STATE,
 	activateServiceWorker,
 	cacheNames,
+	loeseSichtbarkeitAus,
 	programmpfadeImSpeicher,
 	starteAuslieferung,
 	type Auslieferung
@@ -84,10 +85,9 @@ type Ausloeser = 'sichtbar' | 'pageshow' | 'intervall' | 'navigation';
 
 /** Feuert einen Pruef-Ausloeser — jeweils nach Ablauf der 60-s-Drossel. */
 async function feuere(page: Page, art: Ausloeser): Promise<void> {
+	if (art === 'sichtbar') return loeseSichtbarkeitAus(page, 61_000);
 	await page.clock.fastForward(61_000);
-	if (art === 'sichtbar') {
-		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-	} else if (art === 'pageshow') {
+	if (art === 'pageshow') {
 		await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
 	} else if (art === 'intervall') {
 		await page.clock.fastForward('30:00');

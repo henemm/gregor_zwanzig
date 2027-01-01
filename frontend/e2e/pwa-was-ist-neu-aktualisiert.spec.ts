@@ -8,7 +8,7 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './pwaFixture.ts';
 import { assertNotProdBaseURL } from './prodUrlGuard.ts';
-import { AUTH_STATE, activateServiceWorker, starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
+import { AUTH_STATE, activateServiceWorker, loeseSichtbarkeitAus, starteAuslieferung, type Auslieferung } from './pwaHelpers.ts';
 
 test.use({ serviceWorkers: 'allow' });
 test.beforeEach(({ baseURL }) => assertNotProdBaseURL(baseURL ?? ''));
@@ -107,7 +107,7 @@ test('AC-24 (mobil): neue Version wartet, Tipp auf „Nach neuer Version suchen�
 		await page.clock.install();
 		await activateServiceWorker(page, `${ausl.origin}/trips`);
 		// Eine Pruefung laeuft eben (Sichtbarkeitswechsel) → die 60-s-Drossel ist scharf.
-		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+		await loeseSichtbarkeitAus(page);
 		await ausl.neueFassungAusliefern();
 
 		await page.getByTestId('konto-kreis').click();
@@ -124,7 +124,7 @@ test('AC-24 (Desktop): dasselbe über das Benutzermenü', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.clock.install();
 		await activateServiceWorker(page, `${ausl.origin}/trips`);
-		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+		await loeseSichtbarkeitAus(page);
 		await ausl.neueFassungAusliefern();
 
 		await page.getByTestId('desktop-sidebar').getByTestId('benutzermenue-knopf').click();

@@ -64,6 +64,18 @@ async function ueberNeuladen<T>(page: Page, abfrage: () => Promise<T>): Promise<
 	}
 }
 
+/**
+ * Sichtbarkeitswechsel ausloesen. Direkt nach `activateServiceWorker` laedt die App sich in
+ * WebKit gelegentlich noch einmal neu (Kontrollwechsel); trifft das den Aufruf, gilt das
+ * Ereignis dem neuen Dokument. `vorstellen`: vorher so viele ms vorspulen (60-s-Drossel).
+ */
+export async function loeseSichtbarkeitAus(page: Page, vorstellen = 0): Promise<void> {
+	await ueberNeuladen(page, async () => {
+		if (vorstellen) await page.clock.fastForward(vorstellen);
+		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+	});
+}
+
 /** Namen aller Speicher im Gerätespeicher (CacheStorage). */
 export async function cacheNames(page: Page): Promise<string[]> {
 	return ueberNeuladen(page, () => page.evaluate(() => caches.keys()));
